@@ -1,0 +1,185 @@
+"""Validated, serializable scientific configuration; no implicit task information."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Literal
+import hashlib
+import json
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    input_dim: int = 1024
+    hidden_dim: int = 200
+    num_classes: int = 10
+
+    def validate(self) -> None:
+        if min(self.input_dim, self.hidden_dim, self.num_classes) < 1:
+            raise ValueError("All architecture dimensions must be positive")
+
+
+@dataclass(frozen=True)
+class BGDConfig:
+    std_init: float = 0.06
+    mean_eta: float = 1.0
+    mc_samples: int = 10
+    prediction_samples: int = 10
+    min_std: float = 1e-8
+
+    def validate(self) -> None:
+        if not (0 < self.std_init < 10 and 0 < self.mean_eta <= 100):
+            raise ValueError("Invalid BGD Gaussian/mean-eta initialization")
+        if self.mc_samples < 1 or self.prediction_samples < 1 or self.min_std <= 0:
+            raise ValueError("MC sample counts and min_std must be positive")
+
+
+@dataclass(frozen=True)
+class DetectorConfig:
+    enabled: bool = True
+    warmup_steps: int = 200
+    reference_rate: float = 0.003
+    fast_decay: float = 0.85
+    persistent_decay: float = 0.98
+    excess_threshold: float = 0.5
+    fast_low: float = 0.15
+    fast_high: float = 1.5
+    persistent_low: float = 0.08
+    persistent_high: float = 0.8
+    alarm_high: float = 0.60
+    alarm_low: float = 0.25
+    alarm_consecutive: int = 3
+    quiet_consecutive: int = 5
+    cooldown_steps: int = 30
+    z_clip: float = 10.0
+    use_gradient_conflict: bool = False
+    gradient_decay: float = 0.99
+    gradient_weight: float = 0.25
+
+    def validate(self) -> None:
+        if self.warmup_steps < 2 or self.cooldown_steps < 0:
+            raise ValueError("Invalid detector temporal settings")
+        if self.alarm_consecutive < 1 or self.quiet_consecutive < 1:
+            raise ValueError("Alarm persistence must be >=1")
+        for x in (self.reference_rate, self.fast_decay, self.persistent_decay,
+                  self.gradient_decay):
+            if not 0 < x < 1:
+                raise ValueError("EMA rates must be between zero and one")
+        if self.fast_decay >= self.persistent_decay:
+            raise ValueError("Fast average must decay faster than persistent average")
+        if not (self.fast_low < self.fast_high and
+                self.persistent_low < self.persistent_high and
+                self.alarm_low < self.alarm_high):
+            raise ValueError("Detector threshold ordering is invalid")
+        if self.gradient_weight < 0 or self.z_clip <= 0:
+            raise ValueError("Invalid gradient weight or clipping")
+
+
+@dataclass(frozen=True)
+class DiffusionConfig:
+    mode: Literal["none", "constant", "uniform", "selective", "oracle"] = "none"
+    strength: float = 1e-3
+    constant_level: float = 0.5
+    min_gate: float = 0.05
+    exponent: float = 1.0
+    max_std_multiplier: float = 2.0
+
+    def validate(self) -> None:
+        if self.strength < 0 or not 0 <= self.constant_level <= 1:
+            raise ValueError("Invalid process-noise parameters")
+        if not 0 <= self.min_gate <= 1 or self.exponent <= 0:
+            raise ValueError("Invalid parameter plasticity gate")
+        if self.max_std_multiplier < 1:
+            raise ValueError("Max std multiplier must be >= 1")
+
+
+@dataclass(frozen=True)
+class StreamConfig:
+    name: Literal["permuted", "rotated", "synthetic"] = "permuted"
+    num_domains: int = 5
+    total_steps: int = 20_000
+    batch_size: int = 128
+    transition_steps: int = 200
+    ramp: Literal["linear", "cosine", "power"] = "linear"
+    ramp_power: float = 2.0
+    severity: Literal["mild", "medium", "strong"] = "strong"
+    validation_size: int = 5_000
+    training_seed: int = 42
+    transformation_seed: int = 121
+    max_eval_examples: int = 1000
+
+    def validate(self) -> None:
+        if self.num_domains < 2 or self.batch_size < 2:
+            raise ValueError("Use at least two domains and batch size >= 2")
+        if self.total_steps < self.num_domains or self.total_steps % self.num_domains:
+            raise ValueError("total_steps must be divisible by num_domains")
+        budget = self.total_steps // self.num_domains
+        if self.transition_steps < 0 or self.transition_steps % 2:
+            raise ValueError("transition_steps must be nonnegative and even")
+        if self.transition_steps > budget:
+            raise ValueError("Transition longer than per-domain budget")
+        if self.ramp_power <= 0 or self.validation_size < 0 or self.max_eval_examples < 1:
+            raise ValueError("Invalid stream transformation/evaluation settings")
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    model: ModelConfig = field(default_factory=ModelConfig)
+    bgd: BGDConfig = field(default_factory=BGDConfig)
+    detector: DetectorConfig = field(default_factory=DetectorConfig)
+    diffusion: DiffusionConfig = field(default_factory=DiffusionConfig)
+    stream: StreamConfig = field(default_factory=StreamConfig)
+    seed: int = 42
+    device: str = "auto"
+    output_dir: str = "results/run"
+    evaluation_interval: int = 500
+    checkpoint_interval: int = 1000
+    prediction_interval: int = 1
+    strict_determinism: bool = False
+
+    def validate(self) -> None:
+        for obj in (self.model, self.bgd, self.detector, self.diffusion, self.stream):
+            obj.validate()
+        if self.evaluation_interval < 1 or self.checkpoint_interval < 1:
+            raise ValueError("Evaluation/checkpoint intervals must be positive")
+        if self.prediction_interval != 1:
+            raise ValueError("Prequential prediction must occur on every batch")
+        if self.diffusion.mode in {"uniform", "selective"} and not self.detector.enabled:
+            raise ValueError("Gated adaptation requires the task-free detector")
+        if self.device not in {"auto", "cpu", "cuda"}:
+            raise ValueError("device must be auto, cpu, or cuda")
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+    def digest(self) -> str:
+        payload = json.dumps(self.as_dict(), sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "RunConfig":
+        known = {"model", "bgd", "detector", "diffusion", "stream", "seed", "device",
+                 "output_dir", "evaluation_interval", "checkpoint_interval",
+                 "prediction_interval", "strict_determinism"}
+        unknown = set(data) - known
+        if unknown:
+            raise ValueError(f"Unknown configuration fields: {sorted(unknown)}")
+        opts = dict(data)
+        for key, datacls in (("model", ModelConfig), ("bgd", BGDConfig),
+                             ("detector", DetectorConfig), ("diffusion", DiffusionConfig),
+                             ("stream", StreamConfig)):
+            if key in opts:
+                opts[key] = datacls(**opts[key])
+        out = cls(**opts)
+        out.validate()
+        return out
+
+    @classmethod
+    def load(cls, path: str | Path) -> "RunConfig":
+        return cls.from_dict(json.loads(Path(path).read_text()))
+
+    def save(self, path: str | Path) -> None:
+        self.validate()
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.as_dict(), indent=2, sort_keys=True) + "\n")

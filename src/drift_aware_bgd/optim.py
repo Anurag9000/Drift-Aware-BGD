@@ -1,0 +1,178 @@
+"""Original diagonal-Gaussian BGD and optional predictive-prior process noise.
+
+Gradient loss is SUM over examples, following the original BGD code's
+mean-loss gradient * batch-size accumulation convention.
+"""
+from __future__ import annotations
+
+import math
+from typing import Iterable
+import torch
+from torch import nn
+from .config import BGDConfig, DiffusionConfig
+
+
+class DiagonalBGD:
+    def __init__(self, model: nn.Module, cfg: BGDConfig):
+        cfg.validate()
+        self.model = model
+        self.cfg = cfg
+        self.parameters = [(name, p) for name, p in model.named_parameters()
+                           if p.requires_grad]
+        if not self.parameters:
+            raise ValueError("BGD requires trainable parameters")
+        self.mean = {n: p.detach().clone() for n, p in self.parameters}
+        self.std = {n: torch.full_like(p, cfg.std_init) for n, p in self.parameters}
+        self.initial_variance = {n: torch.full_like(p, cfg.std_init ** 2)
+                                 for n, p in self.parameters}
+        self.acc_g = {n: torch.zeros_like(p) for n, p in self.parameters}
+        self.acc_h = {n: torch.zeros_like(p) for n, p in self.parameters}
+        self.last_g = {n: torch.zeros_like(p) for n, p in self.parameters}
+        self.mc_taken = 0
+        self.last_diffusion = 0.0
+        self.cumulative_diffusion = 0.0
+
+    @torch.no_grad()
+    def set_to_mean(self) -> None:
+        for n, p in self.parameters:
+            p.copy_(self.mean[n])
+
+    @torch.no_grad()
+    def sample_into_model(self, generator: torch.Generator) -> dict[str, torch.Tensor]:
+        eps = {}
+        for n, p in self.parameters:
+            e = torch.randn(p.shape, dtype=p.dtype, device=p.device, generator=generator)
+            p.copy_(self.mean[n] + self.std[n] * e)
+            eps[n] = e
+        return eps
+
+    @torch.no_grad()
+    def accumulate(self, eps: dict[str, torch.Tensor], batch_size: int,
+                   *, gradients_are_means: bool = True) -> None:
+        if batch_size < 1:
+            raise ValueError("Cannot aggregate zero-sized batch")
+        scale = batch_size if gradients_are_means else 1
+        for n, p in self.parameters:
+            if p.grad is None:
+                continue
+            g = p.grad.detach() * scale
+            self.acc_g[n].add_(g)
+            self.acc_h[n].add_(g * eps[n])
+        self.mc_taken += 1
+
+    @torch.no_grad()
+    def apply_diffusion(self, cfg: DiffusionConfig, volatility: float,
+                        *, oracle_level: float | None = None) -> dict:
+        cfg.validate()
+        if cfg.mode == "none" or cfg.strength == 0:
+            self.last_diffusion = 0.0
+            return {"added_variance_mean": 0.0, "cap_fraction": 0.0}
+        if cfg.mode == "constant":
+            level = cfg.constant_level
+        elif cfg.mode == "oracle":
+            if oracle_level is None:
+                raise ValueError("Oracle method requires environment-only oracle level")
+            level = oracle_level
+        else:
+            level = volatility
+        if not math.isfinite(float(level)):
+            raise ValueError("Non-finite volatility")
+        level = min(1.0, max(0.0, float(level)))
+        total, capped, added = 0, 0, 0.0
+        for n, _ in self.parameters:
+            v = self.std[n].square()
+            base = self.initial_variance[n]
+            if cfg.mode == "selective":
+                ratio = torch.clamp(v / base.clamp_min(1e-30), 0.0, 1.0)
+                gate = cfg.min_gate + (1 - cfg.min_gate) * ratio.pow(cfg.exponent)
+            else:
+                gate = torch.ones_like(v)
+            proposed = v + cfg.strength * level * base * gate
+            maximum = base * cfg.max_std_multiplier ** 2
+            bounded = torch.minimum(proposed, maximum)
+            increment = (bounded - v).clamp_min(0)
+            self.std[n].copy_(bounded.clamp_min(self.cfg.min_std ** 2).sqrt())
+            added += float(increment.sum().item())
+            capped += int((bounded >= maximum).sum().item())
+            total += v.numel()
+        self.last_diffusion = added / max(1, total)
+        self.cumulative_diffusion += added
+        return {"added_variance_mean": self.last_diffusion,
+                "cap_fraction": capped / max(1, total)}
+
+    @torch.no_grad()
+    def step(self) -> None:
+        if self.mc_taken != self.cfg.mc_samples:
+            raise RuntimeError(f"Expected {self.cfg.mc_samples} MC gradients, got {self.mc_taken}")
+        for n, _ in self.parameters:
+            g = self.acc_g[n] / self.mc_taken
+            h = self.acc_h[n] / self.mc_taken
+            sigma = self.std[n]
+            self.mean[n].add_(-self.cfg.mean_eta * sigma.square() * g)
+            z = sigma * h / 2
+            # exp(-asinh(z)) == sqrt(1+z^2)-z; numerically stable.
+            sigma_new = sigma * torch.exp(-torch.asinh(z))
+            self.std[n].copy_(sigma_new.clamp_min(self.cfg.min_std))
+            self.last_g[n].copy_(g)
+            self.acc_g[n].zero_()
+            self.acc_h[n].zero_()
+        self.mc_taken = 0
+        self.set_to_mean()
+        self.assert_finite()
+
+    @torch.no_grad()
+    def assert_finite(self) -> None:
+        for n, _ in self.parameters:
+            if not (torch.isfinite(self.mean[n]).all()
+                    and torch.isfinite(self.std[n]).all()
+                    and (self.std[n] > 0).all()):
+                raise FloatingPointError(f"Invalid BGD posterior for parameter {n}")
+
+    @torch.no_grad()
+    def posterior_summary(self) -> dict:
+        means = torch.cat([v.detach().flatten() for v in self.std.values()])
+        return {"std_mean": float(means.mean()),
+                "std_min": float(means.min()),
+                "std_median": float(means.median()),
+                "std_max": float(means.max()),
+                "last_diffusion_mean": self.last_diffusion,
+                "cumulative_diffusion": self.cumulative_diffusion}
+
+    @torch.no_grad()
+    def copy_posterior(self) -> dict:
+        return {"mean": {n: v.clone() for n, v in self.mean.items()},
+                "std": {n: v.clone() for n, v in self.std.items()}}
+
+    @torch.no_grad()
+    def kl_from(self, old: dict, *, per_parameter: bool = True) -> float:
+        total, nparams = 0.0, 0
+        for n in self.mean:
+            v0 = old["std"][n].square().clamp_min(1e-24)
+            v1 = self.std[n].square().clamp_min(1e-24)
+            kl = 0.5 * (torch.log(v1 / v0) + (v0 + (old["mean"][n] -
+                self.mean[n]).square()) / v1 - 1.0)
+            total += float(kl.sum().item())
+            nparams += kl.numel()
+        return total / nparams if per_parameter else total
+
+    def state_dict(self) -> dict:
+        return {"mean": self.mean, "std": self.std, "initial_variance": self.initial_variance,
+                "acc_g": self.acc_g, "acc_h": self.acc_h, "last_g": self.last_g,
+                "mc_taken": self.mc_taken, "last_diffusion": self.last_diffusion,
+                "cumulative_diffusion": self.cumulative_diffusion}
+
+    @torch.no_grad()
+    def load_state_dict(self, state: dict) -> None:
+        for field in ("mean", "std", "initial_variance", "acc_g", "acc_h", "last_g"):
+            if set(state[field]) != set(getattr(self, field)):
+                raise ValueError(f"BGD state parameter mismatch: {field}")
+            for n, v in getattr(self, field).items():
+                incoming = state[field][n].to(v.device)
+                if incoming.shape != v.shape:
+                    raise ValueError(f"BGD shape mismatch: {field}/{n}")
+                v.copy_(incoming)
+        self.mc_taken = int(state["mc_taken"])
+        self.last_diffusion = float(state["last_diffusion"])
+        self.cumulative_diffusion = float(state["cumulative_diffusion"])
+        self.set_to_mean()
+        self.assert_finite()

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drift-aware-bgd"
+version = "0.1.0"
+description = "Task-agnostic Bayesian continual learning and controlled drift-rate research."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.2", "numpy>=1.24", "torchvision>=0.17"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "ruff>=0.8"]
+plot = ["matplotlib>=3.8", "pandas>=2.1"]
+
+[project.scripts]
+drift-bgd = "drift_aware_bgd.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
