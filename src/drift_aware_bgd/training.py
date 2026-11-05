@@ -21,6 +21,7 @@ from .metrics import (detection_metrics, evaluate_retention, prequential_metrics
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
 from .point import PointOptimizer
+from .drift_truth import DriftTruth
 
 
 def resolve_device(request: str) -> torch.device:
@@ -207,6 +208,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     environment_file = out/"environment_truth.jsonl"
     eval_file = out/"evaluations.jsonl"
     ref_steps = _hold_reference_steps(stream)
+    hidden_drift = DriftTruth(config.stream, stream.schedule)
     eval_steps = {0, len(stream.schedule), *(r for r in ref_steps if r is not None)}
     eval_steps.update(range(config.evaluation_interval, len(stream.schedule)+1,
                             config.evaluation_interval))
@@ -332,7 +334,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 continuous_count = int((known < 0).sum().item())
                 if sum(hist) + continuous_count != len(y):
                     raise AssertionError("Environmental source accounting mismatch")
+                true_change = hidden_drift.at(stream.cursor - 1)
                 envp.write(json.dumps({"step": stream.cursor,
+                            "true_drift_rate_proxy": true_change.rate,
+                            "truth_measure": true_change.measure,
+                            "nominal_domain_probabilities": true_change.domain_probabilities,
+                            "continuous_rotation_degrees": true_change.rotation_degrees,
                             "source_domain_counts": hist,
                             "continuous_transform_count": continuous_count,
                             "is_continuous_trajectory": continuous_count > 0,

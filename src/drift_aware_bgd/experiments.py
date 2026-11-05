@@ -133,6 +133,9 @@ def validate_run(path: str | Path) -> dict:
                 int(r.get("continuous_transform_count", 0))) != cfg.stream.batch_size
                for r in environment):
             problems.append("Per-step environment exposure mismatch")
+        if any("true_drift_rate_proxy" not in r or
+               "truth_measure" not in r for r in environment):
+            problems.append("Missing nominal evaluator-only drift-rate annotation")
         if len(rows) != cfg.stream.total_steps:
             problems.append("Prequential trace length mismatch")
         if [row["step"] for row in rows] != list(range(1, len(rows)+1)):

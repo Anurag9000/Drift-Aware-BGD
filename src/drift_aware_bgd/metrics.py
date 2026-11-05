@@ -186,51 +186,61 @@ def recurrence_metrics(rows: list[dict], transitions: list[dict]) -> list[dict]:
 def rate_tracking_metrics(prediction_trace: list[dict],
                           environment_trace: list[dict],
                           *, scenario: str) -> dict:
-    """Evaluator-only correlation with known SCHEDULE rate proxy, not population TV.
+    """Evaluator-only comparison with a known, designed drift-rate proxy.
 
-    No schedule fields are read by the learner. Paper-profile max probability
-    and stationary null cases do not define interpretable rate-regression targets.
+    This rate is TV over latent source-domain IDs for mixture streams, or
+    normalized angular speed for rotation trajectories. It is NOT population
+    total variation between observed image distributions, and model volatility
+    need not have the same scale as the truth proxy.
     """
-    if scenario == "paper_profile":
-        return {"status": "unavailable", "reason": "paper_profile_requires_full_probability_vector"}
     if len(prediction_trace) != len(environment_trace) or not prediction_trace:
         return {"status": "unavailable", "reason": "missing_or_misaligned_trace"}
-    rates = []
-    previous = None
-    for row in environment_trace:
-        phase = row["phase"]
-        if phase == "transition":
-            previous_weight = (previous["mixture_weight"] if previous is not None
-                               and previous["phase"] == "transition"
-                               and previous["transition_index"] == row["transition_index"]
-                               else 0.0)
-            actual = abs(float(row["mixture_weight"])-float(previous_weight))
-        elif (previous is not None and previous["phase"] == "transition"
-              and phase == "hold"):
-            actual = abs(1.0-float(previous["mixture_weight"]))
-        elif (previous is not None and phase == "hold"
-              and previous["phase"] == "hold" and
-              previous["source_domain_counts"] != row["source_domain_counts"]
-              and scenario == "balanced"):
-            # Abrupt boundary: both pure batches use a distinct source domain.
-            actual = 1.0 if not row["is_continuous_trajectory"] else 0.0
-        else:
-            actual = 0.0
-        rates.append(actual)
-        previous = row
-    estimate = [float(r.get("rate_proxy",0.0)) for r in prediction_trace]
-    if max(rates) == 0:
-        return {"status": "stationary", "true_rate_proxy_mean": 0.0,
-                "rate_correlation": None}
-    mean_a,mean_b=sum(rates)/len(rates),sum(estimate)/len(estimate)
-    covariance=sum((a-mean_a)*(b-mean_b) for a,b in zip(rates,estimate))
-    va=sum((a-mean_a)**2 for a in rates)
-    vb=sum((b-mean_b)**2 for b in estimate)
-    corr=covariance/math.sqrt(va*vb) if va>0 and vb>0 else None
-    return {"status": "ok", "rate_correlation": corr,
-            "true_rate_proxy_mean": mean_a,
-            "estimated_rate_proxy_mean": mean_b,
-            "definition": "Time-difference of scenario mixture weight, not population TV"}
+    if any("true_drift_rate_proxy" not in row for row in environment_trace):
+        return {"status": "unavailable", "reason": "true_rate_proxy_not_recorded"}
+    rates = [float(row["true_drift_rate_proxy"]) for row in environment_trace]
+    predicted = [float(row.get("rate_proxy", 0.0)) for row in prediction_trace]
+    if any(not math.isfinite(x) or x < 0 for x in rates):
+        return {"status": "unavailable", "reason": "nonfinite_true_rate"}
+    if any(not math.isfinite(x) for x in predicted):
+        return {"status": "unavailable", "reason": "nonfinite_estimated_rate"}
+
+    def correlation(a: list[float], b: list[float]):
+        ma, mb = sum(a)/len(a), sum(b)/len(b)
+        va = sum((x-ma)**2 for x in a)
+        vb = sum((x-mb)**2 for x in b)
+        if va <= 1e-25 or vb <= 1e-25:
+            return None
+        return sum((x-ma)*(y-mb) for x,y in zip(a,b))/math.sqrt(va*vb)
+
+    def average_tie_ranks(values: list[float]) -> list[float]:
+        ordering = sorted(range(len(values)), key=values.__getitem__)
+        ranks = [0.0]*len(values)
+        lo = 0
+        while lo < len(ordering):
+            hi = lo+1
+            while hi < len(ordering) and values[ordering[hi]]==values[ordering[lo]]:
+                hi += 1
+            mean_rank = (lo+hi+1)/2
+            for j in range(lo,hi):
+                ranks[ordering[j]] = mean_rank
+            lo = hi
+        return ranks
+
+    measure = environment_trace[0].get("truth_measure", "unspecified")
+    if any(row.get("truth_measure", "unspecified") != measure
+           for row in environment_trace):
+        return {"status": "unavailable", "reason": "mixed_rate_measure_types"}
+    if max(rates) <= 0:
+        return {"status": "stationary", "truth_measure": measure,
+                "true_rate_proxy_mean": 0.0, "rate_correlation": None,
+                "rate_spearman": None}
+    return {"status": "ok", "scenario": scenario, "truth_measure": measure,
+            "rate_correlation": correlation(rates,predicted),
+            "rate_spearman": correlation(average_tie_ranks(rates),
+                                         average_tie_ranks(predicted)),
+            "true_rate_proxy_mean": sum(rates)/len(rates),
+            "estimated_rate_proxy_mean": sum(predicted)/len(predicted),
+            "definition": "Evaluator-only designed drift proxy; not population image TV"}
 
 
 def stable_false_alarm_rate(alarm_steps: list[int], transitions: list[dict],
