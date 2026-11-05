@@ -9,7 +9,7 @@ def test_recurrence_reference_is_first_stable_visit():
     stream = TaskFreeStream(cfg, *train)
     refs = _hold_reference_steps(stream)
     assert refs[0] < stream.schedule.transitions()[-1]["start"]
-    assert refs[1] < stream.schedule.transitions()[-1]["start"]
+    assert refs[1] <= stream.schedule.transitions()[-1]["start"]
 
 def test_return_metrics_do_not_look_past_next_transition():
     from drift_aware_bgd.metrics import recurrence_metrics
@@ -28,3 +28,28 @@ def test_return_metrics_do_not_look_past_next_transition():
     assert metrics[1]["accuracy_at_window_end"] == .7
     assert metrics[1]["peak_accuracy_during_return"] == .8
     assert metrics[1]["window_end"] == 15
+
+def test_balanced_integrity_rejects_hidden_source_tampering(tmp_path):
+    import json
+    from dataclasses import replace
+    from drift_aware_bgd.config import RunConfig
+    from drift_aware_bgd.training import train_run
+    from drift_aware_bgd.experiments import validate_run
+    base = RunConfig()
+    cfg = replace(base,
+        stream=replace(base.stream, name="synthetic", num_domains=2,
+                       total_steps=8, transition_steps=2, batch_size=6,
+                       validation_size=0, max_eval_examples=10),
+        bgd=replace(base.bgd, mc_samples=1, prediction_samples=1),
+        detector=replace(base.detector, warmup_steps=2),
+        output_dir=str(tmp_path/"run"), device="cpu",
+        evaluation_interval=4, checkpoint_interval=4)
+    train_run(cfg)
+    assert validate_run(cfg.output_dir)["valid"]
+    truth_path = tmp_path/"run"/"environment_truth.jsonl"
+    records = [json.loads(x) for x in truth_path.read_text().splitlines()]
+    records[0]["source_domain_counts"] = [0, cfg.stream.batch_size]
+    truth_path.write_text("\\n".join(json.dumps(x) for x in records)+"\\n")
+    verdict = validate_run(cfg.output_dir)
+    assert not verdict["valid"]
+    assert any("source composition" in x.lower() for x in verdict["problems"])

@@ -168,6 +168,24 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Schedule length mismatch")
         if cfg.stream.scenario == "balanced" and len(set(schedule.exposure_counts())) != 1:
             problems.append("Balanced-schedule exposure mismatch")
+        if cfg.stream.scenario != "paper_profile" and len(environment) == len(schedule):
+            # Verify the EXACT scheduled per-source composition, not only
+            # the overall number of examples. This catches mislabeled streams
+            # with otherwise plausible total sample accounting.
+            for step_index, (record, plan) in enumerate(zip(environment, schedule.steps), 1):
+                expected = [0] * cfg.stream.num_domains
+                expected[plan.from_domain] += plan.from_count
+                expected[plan.to_domain] += plan.to_count
+                if cfg.stream.scenario == "trajectory" and plan.phase == "transition":
+                    expected = [0] * cfg.stream.num_domains
+                    expected_continuous = cfg.stream.batch_size
+                else:
+                    expected_continuous = 0
+                if (record["source_domain_counts"] != expected or
+                        int(record.get("continuous_transform_count", 0)) != expected_continuous or
+                        record["step"] != step_index):
+                    problems.append(f"Source composition differs from schedule at step {step_index}")
+                    break
         return {"valid": not problems, "problems": problems,
                 "config_digest": expected, "steps": len(rows),
                 "evaluations": len(evaluations)}
