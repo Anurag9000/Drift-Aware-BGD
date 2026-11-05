@@ -197,4 +197,9 @@ class ScenarioSchedule:
 
 
 def make_schedule(cfg: StreamConfig):
-    return BalancedSchedule(cfg) if cfg.scenario == "balanced" else ScenarioSchedule(cfg)
+    if cfg.scenario == "balanced":
+        return BalancedSchedule(cfg)
+    if cfg.scenario == "paper_profile":
+        from .paper_profile import OriginalPaperSchedule
+        return OriginalPaperSchedule(cfg)
+    return ScenarioSchedule(cfg)

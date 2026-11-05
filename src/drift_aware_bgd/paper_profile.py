@@ -1,0 +1,126 @@
+"""Original BGD continuous multinomial task-probability profile.
+
+The profile follows the official implementation's triangular/plateau profile
+and categorical per-example source sampling, rather than the new finite
+exposure-balanced intervention. This is a SEPARATE research protocol.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import torch
+from .config import StreamConfig
+from .schedule import StepPlan
+from .data import (LearnerBatch, EnvironmentTruth, StreamEnvelope,
+                   DomainQueue, DomainTransformer)
+
+
+def paper_probability_profiles(steps: int, domains: int, beta: float) -> torch.Tensor:
+    if steps < 1 or domains < 2 or beta <= 1:
+        raise ValueError("Invalid original-paper probability profile settings")
+    profiles = torch.zeros(domains, steps, dtype=torch.float64)
+    for j in range(domains):
+        start = max(int((beta*j-1)*steps/(beta*domains)), 0)
+        peak_start = int((beta*j+1)*steps/(beta*domains))
+        peak_end = int((beta*j+(beta-1))*steps/(beta*domains))
+        end = min(int((beta*j+(beta+1))*steps/(beta*domains)), steps)
+        if j == 0:
+            profiles[j, start:peak_start] = 1.0
+        elif peak_start > start:
+            profiles[j, start:peak_start] = torch.arange(
+                peak_start-start, dtype=torch.float64)/(peak_start-start)
+        profiles[j, peak_start:peak_end] = 1.0
+        if j == domains-1:
+            profiles[j, peak_end:end] = 1.0
+        elif end > peak_end:
+            profiles[j, peak_end:end] = 1.0 - (
+                torch.arange(end-peak_end, dtype=torch.float64)/(end-peak_end))
+    totals = profiles.sum(0)
+    if torch.any(totals <= 0):
+        raise ValueError("Original probability profile leaves zero-probability steps")
+    return (profiles/totals).T.contiguous()
+
+
+class OriginalPaperSchedule:
+    def __init__(self, cfg: StreamConfig):
+        cfg.validate()
+        if cfg.scenario != "paper_profile":
+            raise ValueError("Paper schedule requires paper_profile scenario")
+        self.cfg = cfg
+        self.probs = paper_probability_profiles(
+            cfg.total_steps, cfg.num_domains, cfg.paper_beta)
+        dominant = self.probs.argmax(dim=1).tolist()
+        self.steps = [StepPlan("hold" if self.probs[t].max().item() >= 0.999999
+                               else "transition", j, j, cfg.batch_size,
+                               0, 0.0, None)
+                      for t,j in enumerate(dominant)]
+        self._transition_events = []
+        for j in range(1, cfg.num_domains):
+            active = torch.where(self.probs[:, j] > 1e-12)[0]
+            if active.numel():
+                begin = int(active[0])
+                previous_active = torch.where(self.probs[:, j-1] > 1e-12)[0]
+                end = int(previous_active[-1])+1 if previous_active.numel() else begin
+                self._transition_events.append({
+                    "index": j-1, "start": begin, "end": max(end, begin),
+                    "from_domain": j-1, "to_domain": j})
+
+    def __len__(self):
+        return self.cfg.total_steps
+
+    def __getitem__(self, t: int):
+        return self.steps[t]
+
+    def transitions(self):
+        return self._transition_events
+
+    def exposure_counts(self):
+        return (self.probs.sum(0)*self.cfg.batch_size).tolist()
+
+
+class OriginalPaperStream:
+    def __init__(self, cfg: StreamConfig, images: torch.Tensor, labels: torch.Tensor):
+        cfg.validate()
+        if len(images) != len(labels) or len(labels) == 0:
+            raise ValueError("Empty/inconsistent training dataset")
+        self.cfg, self.images, self.labels = cfg, images, labels
+        self.schedule = OriginalPaperSchedule(cfg)
+        self.transforms = DomainTransformer(cfg)
+        self.queues = [DomainQueue(len(labels), cfg.training_seed+7919*j)
+                       for j in range(cfg.num_domains)]
+        self.generator = torch.Generator().manual_seed(cfg.training_seed+34871)
+        self.cursor = 0
+
+    def next_batch(self):
+        if self.cursor >= len(self.schedule):
+            raise StopIteration
+        p = self.schedule.probs[self.cursor].float()
+        assigned = torch.multinomial(p, self.cfg.batch_size, replacement=True,
+                                    generator=self.generator)
+        first = torch.empty((self.cfg.batch_size, 1, 32, 32), dtype=torch.float32)
+        targets = torch.empty(self.cfg.batch_size, dtype=torch.long)
+        sample_ids = torch.empty(self.cfg.batch_size, dtype=torch.long)
+        for j in range(self.cfg.num_domains):
+            positions = torch.where(assigned == j)[0]
+            if len(positions):
+                source_idx = self.queues[j].take(len(positions))
+                first[positions] = self.transforms(self.images[source_idx], j)
+                targets[positions] = self.labels[source_idx]
+                sample_ids[positions] = source_idx
+        self.cursor += 1
+        truth = EnvironmentTruth(assigned, sample_ids, "continuous_multinomial",
+                                 None, float(p.max().item()))
+        return StreamEnvelope(LearnerBatch(first, targets), truth)
+
+    def state_dict(self):
+        return {"cursor": self.cursor,
+                "queues": [q.state_dict() for q in self.queues],
+                "generator_state": self.generator.get_state()}
+
+    def load_state_dict(self, state):
+        if not 0 <= state["cursor"] <= len(self.schedule):
+            raise ValueError("Invalid paper stream cursor")
+        if len(state["queues"]) != len(self.queues):
+            raise ValueError("Paper stream domain count mismatch")
+        self.cursor = int(state["cursor"])
+        for q, saved in zip(self.queues, state["queues"]):
+            q.load_state_dict(saved)
+        self.generator.set_state(state["generator_state"])

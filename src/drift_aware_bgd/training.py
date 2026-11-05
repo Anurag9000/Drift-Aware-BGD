@@ -13,6 +13,7 @@ import torch
 import torch.nn.functional as F
 from .config import RunConfig
 from .data import TaskFreeStream, build_eval_sets, load_mnist, make_synthetic
+from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
 from .metrics import detection_metrics, evaluate_retention, prequential_metrics
 from .models import MNISTMLP, count_parameters
@@ -179,7 +180,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     data = (make_synthetic(config.stream) if config.stream.name == "synthetic"
             else load_mnist(config.stream, data_root, download=download))
     train_data, val_data, test_data = data
-    stream = TaskFreeStream(config.stream, *train_data)
+    stream = (OriginalPaperStream(config.stream, *train_data)
+              if config.stream.scenario == "paper_profile"
+              else TaskFreeStream(config.stream, *train_data))
     eval_sets = build_eval_sets(config.stream,
                                 val_data if eval_split == "validation" else test_data)
     model = MNISTMLP(config.model).to(device)
