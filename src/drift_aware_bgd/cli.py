@@ -1,0 +1,161 @@
+"""Command-line workflow: download, plan, train, resume, validate, aggregate, plot."""
+from __future__ import annotations
+import argparse
+import json
+from dataclasses import replace
+from pathlib import Path
+from .config import RunConfig
+from .data import load_mnist, make_synthetic
+from .experiments import planned_configs, write_plan, read_plan, validate_run, aggregate
+from .training import train_run
+
+
+def _base_config(args) -> RunConfig:
+    cfg = RunConfig.load(args.config) if args.config else RunConfig()
+    stream = cfg.stream
+    diffusion = cfg.diffusion
+    changed = {}
+    for key, attr in (("steps", "total_steps"), ("transition", "transition_steps"),
+                      ("batch_size", "batch_size"), ("severity", "severity"),
+                      ("ramp", "ramp"), ("dataset", "name")):
+        value = getattr(args, key, None)
+        if value is not None:
+            changed[attr] = value
+    if changed:
+        stream = replace(stream, **changed)
+    method = getattr(args, "method", None)
+    if method is not None:
+        diffusion = replace(diffusion, mode=method)
+    changes = {"stream": stream, "diffusion": diffusion}
+    if getattr(args, "output", None) is not None:
+        changes["output_dir"] = args.output
+    if getattr(args, "seed", None) is not None:
+        changes["seed"] = args.seed
+    if getattr(args, "device", None) is not None:
+        changes["device"] = args.device
+    if getattr(args, "eval_every", None) is not None:
+        changes["evaluation_interval"] = args.eval_every
+    if getattr(args, "checkpoint_every", None) is not None:
+        changes["checkpoint_interval"] = args.checkpoint_every
+    cfg = replace(cfg, **changes)
+    cfg.validate()
+    return cfg
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(prog="drift-bgd",
+        description="Task-free drift-aware Bayesian gradient descent research")
+    parser.add_argument("--config", help="Run configuration JSON")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("defaults", help="Print default validated configuration")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--config", help="Run configuration JSON")
+    common.add_argument("--output")
+    common.add_argument("--seed", type=int)
+    common.add_argument("--device", choices=("auto", "cpu", "cuda"))
+    common.add_argument("--method", choices=("none","constant","uniform","selective","oracle"))
+    common.add_argument("--steps", type=int)
+    common.add_argument("--transition", type=int)
+    common.add_argument("--batch-size", type=int)
+    common.add_argument("--severity", choices=("mild","medium","strong"))
+    common.add_argument("--ramp", choices=("linear","cosine","power"))
+    common.add_argument("--dataset", choices=("permuted","rotated","synthetic"))
+    common.add_argument("--eval-every", type=int)
+    common.add_argument("--checkpoint-every", type=int)
+    sub.add_parser("download", parents=[common], help="Download and prepare official MNIST")
+    run = sub.add_parser("run", parents=[common], help="Train and evaluate a single full job")
+    run.add_argument("--data-root", default="data")
+    run.add_argument("--no-download", action="store_true")
+    run.add_argument("--eval-split", choices=("validation","test"), default="test")
+    run.add_argument("--resume", action="store_true")
+    run.add_argument("--stop-after", type=int, help="Explicitly partial test run")
+    smoke = sub.add_parser("smoke", help="Synthetic 10-update local end-to-end test")
+    smoke.add_argument("--output", default="results/smoke")
+    smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
+    plan = sub.add_parser("plan", parents=[common], help="Write planned JSONL job manifest")
+    plan.add_argument("--stage", choices=("main","pilot","baseline"), default="main")
+    plan.add_argument("--plan-path", default="results/plans/main.jsonl")
+    plan.add_argument("--seeds", default="41,42,43,44,45")
+    suite = sub.add_parser("run-plan", help="Execute selected planned jobs sequentially")
+    suite.add_argument("--plan-path", required=True)
+    suite.add_argument("--limit", type=int, default=0)
+    suite.add_argument("--data-root", default="data")
+    suite.add_argument("--eval-split", choices=("validation","test"), default="test")
+    suite.add_argument("--resume", action="store_true")
+    audit = sub.add_parser("validate", help="Validate scientific results for one run")
+    audit.add_argument("output")
+    agg = sub.add_parser("aggregate", help="Aggregate only scientifically valid runs")
+    agg.add_argument("--plan-path", required=True)
+    agg.add_argument("--output", default="results/aggregated")
+    plots = sub.add_parser("plots", help="Generate figures from validated aggregate CSV")
+    plots.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
+    plots.add_argument("--output", default="results/plots")
+    args = parser.parse_args(argv)
+
+    if args.command == "defaults":
+        print(json.dumps(RunConfig().as_dict(), indent=2))
+        return
+    if args.command == "validate":
+        verdict = validate_run(args.output)
+        print(json.dumps(verdict, indent=2))
+        if not verdict["valid"]:
+            raise SystemExit(2)
+        return
+    if args.command == "aggregate":
+        print(json.dumps(aggregate(args.plan_path, args.output), indent=2))
+        return
+    if args.command == "plots":
+        from .plots import create_plots
+        print(json.dumps(create_plots(args.csv, args.output), indent=2))
+        return
+    if args.command == "run-plan":
+        jobs = read_plan(args.plan_path)
+        if args.limit > 0:
+            jobs = jobs[:args.limit]
+        for i, job in enumerate(jobs, 1):
+            out = Path(job.output_dir)
+            if (out/"summary.json").exists() and validate_run(out)["valid"]:
+                print(f"[{i}/{len(jobs)}] Reusing valid {out}")
+                continue
+            print(f"[{i}/{len(jobs)}] {out}", flush=True)
+            result = train_run(job, data_root=args.data_root, eval_split=args.eval_split,
+                               resume=args.resume)
+            print(json.dumps({"job": str(out), "status": result["status"]}))
+        return
+    if args.command == "smoke":
+        cfg = RunConfig()
+        cfg = replace(cfg, stream=replace(cfg.stream, name="synthetic",
+                      num_domains=2, total_steps=10, transition_steps=2,
+                      batch_size=8, validation_size=0, max_eval_examples=20),
+                      bgd=replace(cfg.bgd, mc_samples=2, prediction_samples=2),
+                      detector=replace(cfg.detector, warmup_steps=2),
+                      diffusion=replace(cfg.diffusion, mode="selective"),
+                      output_dir=args.output, device=args.device,
+                      evaluation_interval=5, checkpoint_interval=5)
+        print(json.dumps(train_run(cfg, eval_split="test"), indent=2))
+        return
+    cfg = _base_config(args)
+    if args.command == "download":
+        if cfg.stream.name != "synthetic":
+            pools = load_mnist(cfg.stream)
+            print(json.dumps({"train": len(pools[0][1]), "validation": len(pools[1][1]),
+                              "test": len(pools[2][1])}))
+        else:
+            print("Synthetic dataset requires no download")
+        return
+    if args.command == "plan":
+        seeds = tuple(int(s) for s in args.seeds.split(","))
+        jobs = planned_configs(cfg, stage=args.stage, seeds=seeds)
+        write_plan(jobs, args.plan_path)
+        print(json.dumps({"planned": len(jobs), "manifest": args.plan_path}, indent=2))
+        return
+    if args.command == "run":
+        print(json.dumps(train_run(cfg, data_root=args.data_root,
+                      download=not args.no_download, eval_split=args.eval_split,
+                      resume=args.resume, stop_after=args.stop_after), indent=2))
+        return
+    raise AssertionError("Unreachable CLI command")
+
+
+if __name__ == "__main__":
+    main()

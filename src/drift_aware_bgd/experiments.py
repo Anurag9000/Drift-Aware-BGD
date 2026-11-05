@@ -1,0 +1,158 @@
+"""Deterministic job matrix, aggregation, and fail-closed scientific artifact checks."""
+from __future__ import annotations
+from dataclasses import replace
+from pathlib import Path
+import csv
+import hashlib
+import json
+import math
+from .config import RunConfig
+from .schedule import BalancedSchedule
+from .metrics import detection_metrics, evaluate_retention
+
+
+def planned_configs(base: RunConfig, *, stage: str = "main",
+                    seeds=(41, 42, 43, 44, 45)) -> list[RunConfig]:
+    """No jobs run from planning. Main matrix: 5 rates x 3 severities x
+    5 seeds x 4 implemented BGD variants = 300 physical jobs.
+    FOO-VB/external Bayesian methods require separately verified adapters.
+    """
+    rates = (0, 50, 200, 800, 3200) if stage == "main" else (0, 200, 3200)
+    severities = ("mild", "medium", "strong") if stage == "main" else ("strong",)
+    methods = ("none", "constant", "uniform", "selective")
+    if stage == "baseline":
+        methods = ("none",)
+    if stage not in {"main", "pilot", "baseline"}:
+        raise ValueError("Unknown stage")
+    jobs = []
+    for seed in seeds:
+        for severity in severities:
+            for rate in rates:
+                for method in methods:
+                    stream = replace(base.stream, transition_steps=rate, severity=severity,
+                                     training_seed=seed)
+                    cfg = replace(base, stream=stream,
+                                  diffusion=replace(base.diffusion, mode=method),
+                                  seed=seed)
+                    path_key = f"{stage}-S{seed}-{severity}-R{rate}-{method}"
+                    cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))
+                    cfg.validate()
+                    jobs.append(cfg)
+    if len(set(x.digest() for x in jobs)) != len(jobs):
+        raise AssertionError("Duplicate job configurations in plan")
+    return jobs
+
+
+def write_plan(configs: list[RunConfig], path: str | Path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as f:
+        for config in configs:
+            f.write(json.dumps({"job_id": config.digest()[:16],
+                                "config": config.as_dict()}, sort_keys=True)+"\n")
+
+
+def read_plan(path: str | Path) -> list[RunConfig]:
+    result = []
+    for line in Path(path).read_text().splitlines():
+        if line.strip():
+            item = json.loads(line)
+            cfg = RunConfig.from_dict(item["config"])
+            if item["job_id"] != cfg.digest()[:16]:
+                raise ValueError("Job manifest hash mismatch")
+            result.append(cfg)
+    if len(set(x.digest() for x in result)) != len(result):
+        raise ValueError("Duplicate manifests")
+    return result
+
+
+def _read_lines(path: Path) -> list[dict]:
+    return [json.loads(row) for row in path.read_text().splitlines() if row.strip()]
+
+
+def validate_run(path: str | Path) -> dict:
+    """Scientific integrity, not just process exit code."""
+    path = Path(path)
+    problems = []
+    try:
+        manifest = json.loads((path/"manifest.json").read_text())
+        cfg = RunConfig.from_dict(manifest["config"])
+        expected = cfg.digest()
+        if manifest["config_digest"] != expected:
+            problems.append("Configuration SHA256 mismatch")
+        if manifest["status"] != "completed":
+            problems.append("Run has not completed")
+        summary = json.loads((path/"summary.json").read_text())
+        rows = _read_lines(path/"prequential.jsonl")
+        evaluations = _read_lines(path/"evaluations.jsonl")
+        if len(rows) != cfg.stream.total_steps:
+            problems.append("Prequential trace length mismatch")
+        if [row["step"] for row in rows] != list(range(1, len(rows)+1)):
+            problems.append("Non-contiguous prequential stream steps")
+        if not evaluations or evaluations[0]["step"] != 0 or (
+                evaluations[-1]["step"] != cfg.stream.total_steps):
+            problems.append("Missing initial or final evaluation")
+        if len({r["step"] for r in evaluations}) != len(evaluations):
+            problems.append("Duplicate evaluation step")
+        if any(not 0 <= r["prequential_accuracy"] <= 1 or
+               not math.isfinite(r["prequential_nll"]) for r in rows):
+            problems.append("Invalid accuracy/NLL")
+        if any(r["batch_size"] != cfg.stream.batch_size for r in rows):
+            problems.append("Stream batch-size mismatch")
+        if any(len(row["accuracies"]) != cfg.stream.num_domains for row in evaluations):
+            problems.append("Missing per-domain evaluator results")
+        if summary["stream_examples"] != cfg.stream.batch_size * cfg.stream.total_steps:
+            problems.append("Stream exposure accounting mismatch")
+        if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:
+            problems.append("BGD backward accounting mismatch")
+        if summary["prediction_forwards"] != (
+                cfg.stream.total_steps*cfg.bgd.prediction_samples):
+            problems.append("Prequential prediction accounting mismatch")
+        if summary["known_task_oracle"] != (cfg.diffusion.mode == "oracle"):
+            problems.append("Task-oracle status mismatch")
+        if any(key in row for row in rows for key in (
+                "task_id", "source_domain", "mixture_weight", "true_rate")):
+            problems.append("Learner trace contains source-truth training metadata")
+        schedule = BalancedSchedule(cfg.stream)
+        if len(schedule) != cfg.stream.total_steps or len(set(schedule.exposure_counts())) != 1:
+            problems.append("Schedule exposure mismatch")
+        return {"valid": not problems, "problems": problems,
+                "config_digest": expected, "steps": len(rows),
+                "evaluations": len(evaluations)}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"valid": False, "problems": problems+[str(exc)]}
+
+
+def aggregate(plan: str | Path, output: str | Path) -> dict:
+    jobs = read_plan(plan)
+    rows, failures = [], []
+    for cfg in jobs:
+        audit = validate_run(cfg.output_dir)
+        if not audit["valid"]:
+            failures.append({"job": cfg.output_dir, "problems": audit["problems"]})
+            continue
+        summary = json.loads((Path(cfg.output_dir)/"summary.json").read_text())
+        retain = summary["retention"]
+        rows.append({"job_id": cfg.digest()[:16], "method": cfg.diffusion.mode,
+                     "severity": cfg.stream.severity, "R": cfg.stream.transition_steps,
+                     "seed": cfg.seed, "prequential_nll": summary["mean_prequential_nll"],
+                     "prequential_accuracy": summary["mean_prequential_accuracy"],
+                     "final_mean_accuracy": retain["final_mean_accuracy"],
+                     "final_forgetting": retain["mean_final_forgetting"],
+                     "retention_auc": retain["mean_retention_auc"],
+                     "false_alarms_per_1000": summary["detection"][
+                         "false_alarms_per_1000_batches"],
+                     "detection_delay": summary["detection"]["mean_detection_delay"],
+                     "wall_seconds": summary["wall_seconds"]})
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=True)
+    keys = ("job_id", "method", "severity", "R", "seed", "prequential_nll",
+            "prequential_accuracy", "final_mean_accuracy", "final_forgetting",
+            "retention_auc", "false_alarms_per_1000", "detection_delay", "wall_seconds")
+    with (out/"all_validated_runs.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=keys)
+        writer.writeheader()
+        writer.writerows(rows)
+    (out/"audit.json").write_text(json.dumps({"valid_jobs": len(rows),
+                      "invalid_or_incomplete_jobs": failures}, indent=2)+"\n")
+    return {"validated": len(rows), "invalid": len(failures), "output": str(out)}
