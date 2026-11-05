@@ -1,5 +1,87 @@
 # Drift-Aware-BGD
 
-Task-agnostic Bayesian continual learning under controlled distribution drift.
+An implementation-oriented research framework for task-agnostic Bayesian continual learning under controlled distribution drift. Includes the original Bayesian Gradient Descent (BGD) equation structure, a proposed **Volatility-Gated BGD (VG-BGD)** extension, deterministic exposure-balanced streams, prequential evaluation, task-free detection, atomic checkpoints, and experiment planning.
 
-This repository is being implemented as a reproducible research framework. Methods, experiments, and results will be documented with explicit separation of source-truth drift schedules from learner-visible data. No experiment is claimed complete until its artifacts have passed validation.
+**Scientific status:** source implemented for the core BGD/VG-BGD pipeline; full MNIST/CUDA research sweeps and published-original reproduction are **not** claimed complete. External FOO-VB and Li et al. change-adaptive baselines are not yet integrated (see the completion ledger). The proposed adaptation is a hypothesis, not an established improvement.
+
+## Installation
+
+~~~bash
+git clone https://github.com/Anurag9000/Drift-Aware-BGD.git
+cd Drift-Aware-BGD
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test,plot]"
+python -m pytest -q
+~~~
+
+PyTorch runs on CUDA if available; pass --device cuda to require a GPU explicitly.
+
+## Fast smoke test (no data download)
+
+~~~bash
+python -m drift_aware_bgd smoke --output results/smoke
+python -m drift_aware_bgd validate results/smoke
+~~~
+
+## Download MNIST, train baseline and proposed algorithm
+
+~~~bash
+python -m drift_aware_bgd download --config configs/reference.json
+python -m drift_aware_bgd run --config configs/reference.json --method none --transition 0 --output results/bgd_abrupt
+python -m drift_aware_bgd run --config configs/reference.json --method selective --transition 200 --output results/vg_gradual
+python -m drift_aware_bgd validate results/vg_gradual
+~~~
+
+The official MNIST training set is stratified into 55,000 online training and 5,000 validation examples; the 10,000 official test images are reserved for independent evaluation.
+
+## Resume a partial experiment
+
+~~~bash
+python -m drift_aware_bgd run --config configs/reference.json --method selective --transition 200 --output results/partial --stop-after 1000
+python -m drift_aware_bgd run --config configs/reference.json --method selective --transition 200 --output results/partial --resume
+~~~
+
+## Plan and run a limited scientific matrix
+
+~~~bash
+python -m drift_aware_bgd plan --config configs/reference.json --stage pilot --seeds 42 --output results/pilot --plan-path results/plans/pilot.jsonl
+python -m drift_aware_bgd run-plan --plan-path results/plans/pilot.jsonl --limit 1
+python -m drift_aware_bgd aggregate --plan-path results/plans/pilot.jsonl --output results/aggregated
+python -m drift_aware_bgd plots --csv results/aggregated/all_validated_runs.csv --output results/plots
+~~~
+
+The main implemented matrix contains 3 severities x 5 transition durations x 5 seeds x 4 BGD/diffusion methods = **300 jobs**. The previously proposed 375-job comparison additionally includes FOO-VB, which has not yet been faithfully integrated. Planning does not execute jobs.
+
+## Design contracts
+
+- The learner sees only image tensors and supervised labels. No source domain ID, task ID, boundary, true drift rate or mixture weight is passed to a non-oracle model.
+- All primary domains share ten output classes, without new task heads or label-trick routing.
+- Prequential predictions are computed before learning from each labeled minibatch.
+- BGD accumulates gradients of the **summed** minibatch likelihood, matching the original optimizer convention.
+- The controlled finite schedules allocate exactly equal input-example presentations to each domain.
+- The proposed posterior predictive-prior diffusion can be disabled to reduce to ordinary BGD.
+- A separate oracle mode uses environment truth and is explicitly **not task-agnostic**.
+- Test accuracy does not control learning or detector thresholds.
+- The scientific validator checks complete traces, exact counts, model outputs and method provenance; process exit alone is not certification.
+
+## Source map
+
+- src/drift_aware_bgd/optim.py: Gaussian posterior, MC BGD updates, bounded selective diffusion.
+- src/drift_aware_bgd/schedule.py: exact balanced task-mixture schedules.
+- src/drift_aware_bgd/data.py: MNIST domains, paired seeded source queues, hidden provenance isolation.
+- src/drift_aware_bgd/detector.py: surprise, multi-timescale volatility, hysteresis, gradient-history ablation.
+- src/drift_aware_bgd/passive_detectors.py: Page-Hinkley, River ADWIN adapter, offline detector scoring.
+- src/drift_aware_bgd/training.py: end-to-end training, evaluation, RNGs, checkpoints, resume.
+- src/drift_aware_bgd/metrics.py: forgetting, retention, BWT, prequential calibration and detection.
+- src/drift_aware_bgd/experiments.py: planned jobs, fail-closed validation, aggregates.
+- src/drift_aware_bgd/cli.py: all user-facing commands.
+
+## References
+
+- Zeno et al. (2018): https://arxiv.org/abs/1803.10123
+- Official BGD code: https://github.com/igolan/bgd
+- Zeno et al. (2021), FOO-VB: https://arxiv.org/abs/2010.00373
+- Li et al. (NeurIPS 2021), irregular Bayesian distribution shifts.
+
+See docs/SCIENTIFIC_PROTOCOL.md and docs/COMPLETION_LEDGER.md for detailed research scope and honest completion status.
