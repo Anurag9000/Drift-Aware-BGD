@@ -16,7 +16,8 @@ from .data import TaskFreeStream, build_eval_sets, load_mnist, make_synthetic
 from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
 from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
-                      adaptation_delay_metrics, recurrence_metrics)
+                      adaptation_delay_metrics, recurrence_metrics,
+                      rate_tracking_metrics, stable_false_alarm_rate)
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
 from .point import PointOptimizer
@@ -344,6 +345,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     else:
         retention = evaluate_retention(evaluation, ref_steps, config.stream.num_domains)
         alarms = [row["step"] for row in records if row["alarm"]]
+        environment_rows = _read_jsonl(environment_file)
         report = {
             "status": "completed", "completed_steps": stream.cursor,
             "total_steps": len(stream.schedule), "device": str(device),
@@ -365,6 +367,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "adaptation": adaptation_delay_metrics(evaluation, stream.schedule.transitions(),
                                                    adaptation_targets),
             "recurrence": recurrence_metrics(evaluation, stream.schedule.transitions()),
+            "rate_tracking": rate_tracking_metrics(records, environment_rows,
+                                                   scenario=config.stream.scenario),
+            "stable_false_alarms": stable_false_alarm_rate(
+                alarms, stream.schedule.transitions(), stream.cursor),
             "posterior": opt.posterior_summary(),
             "wall_seconds": elapsed_previous+time.monotonic()-start,
             "known_task_oracle": config.diffusion.mode == "oracle",

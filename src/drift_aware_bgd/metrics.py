@@ -173,3 +173,67 @@ def recurrence_metrics(rows: list[dict], transitions: list[dict]) -> list[dict]:
                        and before is not None else None})
         seen.add(dest)
     return result
+
+
+def rate_tracking_metrics(prediction_trace: list[dict],
+                          environment_trace: list[dict],
+                          *, scenario: str) -> dict:
+    """Evaluator-only correlation with known SCHEDULE rate proxy, not population TV.
+
+    No schedule fields are read by the learner. Paper-profile max probability
+    and stationary null cases do not define interpretable rate-regression targets.
+    """
+    if scenario == "paper_profile":
+        return {"status": "unavailable", "reason": "paper_profile_requires_full_probability_vector"}
+    if len(prediction_trace) != len(environment_trace) or not prediction_trace:
+        return {"status": "unavailable", "reason": "missing_or_misaligned_trace"}
+    rates = []
+    previous = None
+    for row in environment_trace:
+        phase = row["phase"]
+        if phase == "transition":
+            previous_weight = (previous["mixture_weight"] if previous is not None
+                               and previous["phase"] == "transition"
+                               and previous["transition_index"] == row["transition_index"]
+                               else 0.0)
+            actual = abs(float(row["mixture_weight"])-float(previous_weight))
+        elif (previous is not None and previous["phase"] == "transition"
+              and phase == "hold"):
+            actual = abs(1.0-float(previous["mixture_weight"]))
+        elif (previous is not None and phase == "hold"
+              and previous["phase"] == "hold" and
+              previous["source_domain_counts"] != row["source_domain_counts"]
+              and scenario == "balanced"):
+            # Abrupt boundary: both pure batches use a distinct source domain.
+            actual = 1.0 if not row["is_continuous_trajectory"] else 0.0
+        else:
+            actual = 0.0
+        rates.append(actual)
+        previous = row
+    estimate = [float(r.get("rate_proxy",0.0)) for r in prediction_trace]
+    if max(rates) == 0:
+        return {"status": "stationary", "true_rate_proxy_mean": 0.0,
+                "rate_correlation": None}
+    mean_a,mean_b=sum(rates)/len(rates),sum(estimate)/len(estimate)
+    covariance=sum((a-mean_a)*(b-mean_b) for a,b in zip(rates,estimate))
+    va=sum((a-mean_a)**2 for a in rates)
+    vb=sum((b-mean_b)**2 for b in estimate)
+    corr=covariance/math.sqrt(va*vb) if va>0 and vb>0 else None
+    return {"status": "ok", "rate_correlation": corr,
+            "true_rate_proxy_mean": mean_a,
+            "estimated_rate_proxy_mean": mean_b,
+            "definition": "Time-difference of scenario mixture weight, not population TV"}
+
+
+def stable_false_alarm_rate(alarm_steps: list[int], transitions: list[dict],
+                            total_steps: int, *, tolerance: int = 100) -> dict:
+    """Exclude transition/detection-grace windows from true-stationarity denominator."""
+    excluded = set()
+    for event in transitions:
+        begin = max(1,int(event["start"]))
+        end = min(total_steps, max(int(event["end"]),begin+tolerance))
+        excluded.update(range(begin,end+1))
+    stable = total_steps-len(excluded)
+    false = sum(int(t not in excluded) for t in alarm_steps)
+    return {"stable_steps": stable, "alarms_during_stable_steps": false,
+            "stable_false_alarms_per_1000": 1000*false/stable if stable else None}
