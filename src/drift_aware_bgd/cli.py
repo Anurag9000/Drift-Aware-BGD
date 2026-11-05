@@ -25,7 +25,9 @@ def _base_config(args) -> RunConfig:
         bgd = replace(bgd, point_lr=args.point_lr)
     for key, attr in (("steps", "total_steps"), ("transition", "transition_steps"),
                       ("batch_size", "batch_size"), ("severity", "severity"),
-                      ("ramp", "ramp"), ("dataset", "name")):
+                      ("ramp", "ramp"), ("dataset", "name"),
+                      ("scenario", "scenario"), ("pulse_steps", "pulse_steps"),
+                      ("switch_count", "switch_count")):
         value = getattr(args, key, None)
         if value is not None:
             changed[attr] = value
@@ -69,7 +71,10 @@ def main(argv=None) -> None:
     common.add_argument("--batch-size", type=int)
     common.add_argument("--severity", choices=("mild","medium","strong"))
     common.add_argument("--ramp", choices=("linear","cosine","power"))
-    common.add_argument("--dataset", choices=("permuted","rotated","synthetic"))
+    common.add_argument("--dataset", choices=("permuted","rotated","continuous_rotation","synthetic"))
+    common.add_argument("--scenario", choices=("balanced","stationary","recurrence","pulse","rapid_switch","trajectory"))
+    common.add_argument("--pulse-steps", type=int)
+    common.add_argument("--switch-count", type=int)
     common.add_argument("--eval-every", type=int)
     common.add_argument("--checkpoint-every", type=int)
     sub.add_parser("download", parents=[common], help="Download and prepare official MNIST")

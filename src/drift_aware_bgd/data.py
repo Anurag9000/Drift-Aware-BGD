@@ -10,7 +10,7 @@ import math
 import torch
 import torch.nn.functional as F
 from .config import StreamConfig
-from .schedule import BalancedSchedule
+from .schedule import make_schedule
 
 
 @dataclass(frozen=True)
@@ -112,10 +112,14 @@ class DomainTransformer:
                        for d in range(cfg.num_domains)]
 
     def __call__(self, images: torch.Tensor, domain: int) -> torch.Tensor:
-        x = prepare_mnist(images)
         if self.cfg.name in ("permuted", "synthetic"):
+            x = prepare_mnist(images)
             return x.reshape(len(x), -1)[:, self.permutations[domain]].reshape(-1, 1, 32, 32)
-        angle = math.radians(self.angles[domain])
+        return self.rotate_at_angle(images, self.angles[domain])
+
+    def rotate_at_angle(self, images: torch.Tensor, degrees: float) -> torch.Tensor:
+        x = prepare_mnist(images)
+        angle = math.radians(degrees)
         mat = torch.tensor([[math.cos(angle), -math.sin(angle), 0],
                             [math.sin(angle), math.cos(angle), 0]],
                            dtype=x.dtype).unsqueeze(0).repeat(len(x), 1, 1)
@@ -172,7 +176,7 @@ class TaskFreeStream:
         self.cfg = cfg
         self.images = train_images
         self.labels = train_labels
-        self.schedule = BalancedSchedule(cfg)
+        self.schedule = make_schedule(cfg)
         self.transforms = DomainTransformer(cfg)
         self.queues = [DomainQueue(len(train_labels),
                       cfg.training_seed + 7919*d) for d in range(cfg.num_domains)]
@@ -183,6 +187,18 @@ class TaskFreeStream:
         if self.cursor >= len(self.schedule):
             raise StopIteration
         plan = self.schedule[self.cursor]
+        if self.cfg.name == "continuous_rotation" and plan.phase == "transition":
+            idx = self.queues[plan.from_domain].take(self.cfg.batch_size)
+            alpha = (1-plan.weight)*self.transforms.angles[plan.from_domain] + (\
+                     plan.weight)*self.transforms.angles[plan.to_domain]
+            x = self.transforms.rotate_at_angle(self.images[idx], alpha)
+            order = torch.randperm(self.cfg.batch_size, generator=self.mix_generator)
+            batch = LearnerBatch(x[order], self.labels[idx][order])
+            truth = EnvironmentTruth(torch.full((len(idx),), -1, dtype=torch.long),
+                                     idx[order], plan.phase, plan.transition_index,
+                                     plan.weight)
+            self.cursor += 1
+            return StreamEnvelope(batch, truth)
         idx_a = self.queues[plan.from_domain].take(plan.from_count)
         idx_b = self.queues[plan.to_domain].take(plan.to_count)
         xs = [self.transforms(self.images[idx_a], plan.from_domain)]

@@ -7,7 +7,7 @@ import hashlib
 import json
 import math
 from .config import RunConfig
-from .schedule import BalancedSchedule
+from .schedule import make_schedule
 from .metrics import detection_metrics, evaluate_retention
 
 
@@ -121,9 +121,11 @@ def validate_run(path: str | Path) -> dict:
         if any(key in row for row in rows for key in (
                 "task_id", "source_domain", "mixture_weight", "true_rate")):
             problems.append("Learner trace contains source-truth training metadata")
-        schedule = BalancedSchedule(cfg.stream)
-        if len(schedule) != cfg.stream.total_steps or len(set(schedule.exposure_counts())) != 1:
-            problems.append("Schedule exposure mismatch")
+        schedule = make_schedule(cfg.stream)
+        if len(schedule) != cfg.stream.total_steps:
+            problems.append("Schedule length mismatch")
+        if cfg.stream.scenario == "balanced" and len(set(schedule.exposure_counts())) != 1:
+            problems.append("Balanced-schedule exposure mismatch")
         return {"valid": not problems, "problems": problems,
                 "config_digest": expected, "steps": len(rows),
                 "evaluations": len(evaluations)}

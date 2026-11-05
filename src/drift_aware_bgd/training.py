@@ -144,9 +144,7 @@ def _hold_reference_steps(stream: TaskFreeStream) -> list[int]:
         last = max((i for i, item in enumerate(steps)
                     if item.phase == "hold" and item.from_domain == domain),
                    default=None)
-        if last is None:
-            raise ValueError("No stable hold for domain")
-        references.append(last+1)
+        references.append(last+1 if last is not None else None)
     return references
 
 
@@ -194,7 +192,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     traces = out/"prequential.jsonl"
     eval_file = out/"evaluations.jsonl"
     ref_steps = _hold_reference_steps(stream)
-    eval_steps = {0, len(stream.schedule), *ref_steps}
+    eval_steps = {0, len(stream.schedule), *(r for r in ref_steps if r is not None)}
     eval_steps.update(range(config.evaluation_interval, len(stream.schedule)+1,
                             config.evaluation_interval))
     for event in stream.schedule.transitions():

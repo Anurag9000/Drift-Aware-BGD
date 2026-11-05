@@ -99,7 +99,10 @@ class DiffusionConfig:
 
 @dataclass(frozen=True)
 class StreamConfig:
-    name: Literal["permuted", "rotated", "synthetic"] = "permuted"
+    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic"] = "permuted"
+    scenario: Literal["balanced", "stationary", "recurrence", "pulse", "rapid_switch", "trajectory"] = "balanced"
+    pulse_steps: int = 200
+    switch_count: int = 8
     num_domains: int = 5
     total_steps: int = 20_000
     batch_size: int = 128
@@ -115,13 +118,19 @@ class StreamConfig:
     def validate(self) -> None:
         if self.num_domains < 2 or self.batch_size < 2:
             raise ValueError("Use at least two domains and batch size >= 2")
-        if self.total_steps < self.num_domains or self.total_steps % self.num_domains:
-            raise ValueError("total_steps must be divisible by num_domains")
+        if self.total_steps < self.num_domains:
+            raise ValueError("total_steps too short")
+        if self.scenario == "balanced" and self.total_steps % self.num_domains:
+            raise ValueError("Balanced total_steps must be divisible by num_domains")
         budget = self.total_steps // self.num_domains
         if self.transition_steps < 0 or self.transition_steps % 2:
             raise ValueError("transition_steps must be nonnegative and even")
-        if self.transition_steps > budget:
+        if self.scenario == "balanced" and self.transition_steps > budget:
             raise ValueError("Transition longer than per-domain budget")
+        if self.pulse_steps < 1 or self.switch_count < 1:
+            raise ValueError("Invalid pulse/switch settings")
+        if (self.name == "continuous_rotation") != (self.scenario == "trajectory"):
+            raise ValueError("Continuous rotation requires trajectory scenario and vice versa")
         if self.ramp_power <= 0 or self.validation_size < 0 or self.max_eval_examples < 1:
             raise ValueError("Invalid stream transformation/evaluation settings")
 

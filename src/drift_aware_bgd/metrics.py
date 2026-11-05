@@ -45,6 +45,9 @@ def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
     out = []
     for j in range(num_domains):
         ref_step = hold_reference_steps[j]
+        if ref_step is None:
+            out.append({"domain": j, "status": "not_seen"})
+            continue
         ref = next((row for row in rows if row["step"] == ref_step), None)
         if ref is None:
             out.append({"domain": j, "status": "reference_missing"})

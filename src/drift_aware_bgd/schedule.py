@@ -114,3 +114,87 @@ class BalancedSchedule:
 
     def __len__(self) -> int:
         return len(self.steps)
+
+
+class ScenarioSchedule:
+    """Clearly labeled non-balanced stress scenarios, no equal-exposure claim."""
+
+    def __init__(self, cfg: StreamConfig):
+        cfg.validate()
+        self.cfg = cfg
+        self.steps: list[StepPlan] = []
+        T, B, R = cfg.total_steps, cfg.batch_size, cfg.transition_steps
+        if cfg.scenario == "stationary":
+            domains = [0]
+        elif cfg.scenario == "pulse":
+            domains = [0, 1, 0]
+        elif cfg.scenario == "recurrence":
+            domains = ([0, 1, 0] if cfg.num_domains == 2 else
+                       [0, 1, 2, 0] + list(range(3, cfg.num_domains)))
+        elif cfg.scenario == "rapid_switch":
+            domains = [i % 2 for i in range(cfg.switch_count+1)]
+        elif cfg.scenario == "trajectory":
+            domains = list(range(cfg.num_domains))
+        else:
+            raise ValueError("Unknown stress-scenario type")
+        available = T - max(0, len(domains)-1)*R
+        if available < len(domains):
+            raise ValueError("Insufficient time for scenario holds and transitions")
+        base_hold = available // len(domains)
+        holds = [base_hold]*len(domains)
+        holds[-1] += available-sum(holds)
+        if cfg.scenario == "pulse":
+            desired = min(cfg.pulse_steps, available-2)
+            outer = available-desired
+            holds = [outer//2, desired, outer-outer//2]
+        for pos, domain in enumerate(domains):
+            self.steps.extend(StepPlan("hold", domain, domain, B, 0, 0.0, None)
+                              for _ in range(holds[pos]))
+            if pos+1 < len(domains):
+                next_domain = domains[pos+1]
+                for s in range(R):
+                    w = BalancedSchedule._weight(self, s)
+                    if cfg.scenario == "trajectory":
+                        outgoing, incoming = B, 0
+                    else:
+                        incoming = min(B-1, max(1, math.floor(B*w+0.5)))
+                        outgoing = B-incoming
+                    self.steps.append(StepPlan("transition", domain, next_domain,
+                                               outgoing, incoming, w, pos))
+        if len(self.steps) != T or any(s.batch_size != B for s in self.steps):
+            raise AssertionError("Stress schedule length/batch inconsistency")
+
+    def __getitem__(self, index: int) -> StepPlan:
+        return self.steps[index]
+
+    def __len__(self) -> int:
+        return len(self.steps)
+
+    def exposure_counts(self) -> list[int]:
+        counts = [0]*self.cfg.num_domains
+        for step in self.steps:
+            counts[step.from_domain] += step.from_count
+            counts[step.to_domain] += step.to_count
+        return counts
+
+    def transitions(self) -> list[dict]:
+        result = []
+        if self.cfg.transition_steps:
+            for idx, step in enumerate(self.steps):
+                if step.phase == "transition" and (
+                        idx == 0 or self.steps[idx-1].phase != "transition"):
+                    result.append({"index": step.transition_index, "start": idx,
+                                   "end": idx+self.cfg.transition_steps,
+                                   "from_domain": step.from_domain,
+                                   "to_domain": step.to_domain})
+        else:
+            for i in range(1, len(self.steps)):
+                if self.steps[i].from_domain != self.steps[i-1].from_domain:
+                    result.append({"index": len(result), "start": i, "end": i,
+                                   "from_domain": self.steps[i-1].from_domain,
+                                   "to_domain": self.steps[i].from_domain})
+        return result
+
+
+def make_schedule(cfg: StreamConfig):
+    return BalancedSchedule(cfg) if cfg.scenario == "balanced" else ScenarioSchedule(cfg)
