@@ -24,35 +24,53 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
         methods = ("none",)
     if stage == "baselines":
         methods = ("sgd", "adam")
-    if stage not in {"main", "pilot", "baseline", "baselines", "stress"}:
+    if stage not in {"main", "pilot", "baseline", "baselines", "stress",
+                      "mc_ablation", "batch_ablation"}:
         raise ValueError("Unknown stage")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
         "stationary", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
     if stage == "stress":
         rates, severities = (200,), ("strong",)
+    if stage in {"mc_ablation", "batch_ablation"}:
+        rates, severities, methods = (200,), ("strong",), ("none", "selective")
     for seed in seeds:
         for severity in severities:
             for rate in rates:
                 for scenario in scenarios:
                   for method in methods:
-                    name = ("continuous_rotation" if scenario == "trajectory"
-                            else base.stream.name)
-                    stream = replace(base.stream, transition_steps=rate, severity=severity,
-                                     training_seed=seed, scenario=scenario, name=name)
-                    if method in {"sgd", "adam"}:
-                        bgd = replace(base.bgd, optimizer=method,
-                                      mc_samples=1, prediction_samples=1)
-                        diffusion = replace(base.diffusion, mode="none")
-                    else:
-                        bgd = replace(base.bgd, optimizer="bgd")
-                        diffusion = replace(base.diffusion, mode=method)
-                    cfg = replace(base, stream=stream, bgd=bgd,
-                                  diffusion=diffusion, seed=seed)
-                    path_key = f"{stage}-S{seed}-{severity}-R{rate}-{scenario}-{method}"
-                    cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))
-                    cfg.validate()
-                    jobs.append(cfg)
+                    sweep_values = ((1, 5, 10, 20) if stage == "mc_ablation" else
+                                    (16, 32, 128) if stage == "batch_ablation" else
+                                    (None,))
+                    for sweep in sweep_values:
+                        name = ("continuous_rotation" if scenario == "trajectory"
+                                else base.stream.name)
+                        batch = sweep if stage == "batch_ablation" else base.stream.batch_size
+                        total = (base.stream.total_steps*base.stream.batch_size//batch
+                                 if stage == "batch_ablation" else base.stream.total_steps)
+                        duration = (rate*base.stream.batch_size//batch
+                                    if stage == "batch_ablation" else rate)
+                        stream = replace(base.stream, total_steps=total, batch_size=batch,
+                                         transition_steps=duration, severity=severity,
+                                         training_seed=seed,
+                                         transformation_seed=100000+seed,
+                                         scenario=scenario, name=name)
+                        if method in {"sgd", "adam"}:
+                            bgd = replace(base.bgd, optimizer=method,
+                                          mc_samples=1, prediction_samples=1)
+                            diffusion = replace(base.diffusion, mode="none")
+                        else:
+                            bgd = replace(base.bgd, optimizer="bgd",
+                                          mc_samples=sweep if stage == "mc_ablation"
+                                          else base.bgd.mc_samples)
+                            diffusion = replace(base.diffusion, mode=method)
+                        cfg = replace(base, stream=stream, bgd=bgd,
+                                      diffusion=diffusion, seed=seed)
+                        path_key = (f"{stage}-S{seed}-{severity}-R{duration}-{scenario}-"
+                                    f"{method}-X{sweep if sweep is not None else 0}")
+                        cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))
+                        cfg.validate()
+                        jobs.append(cfg)
     if len(set(x.digest() for x in jobs)) != len(jobs):
         raise AssertionError("Duplicate job configurations in plan")
     return jobs

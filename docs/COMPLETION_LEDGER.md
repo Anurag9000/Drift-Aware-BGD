@@ -29,3 +29,5 @@ States are deliberately separated: CODED, VERIFIED, EXECUTED. A file existing in
 | Full CUDA run and numerical stress verification | NOT EXECUTED | Required |
 
 No scientific claim of improved accuracy, calibration or forgetting can be made before valid paired real-data runs.
+
+Additional implemented planning: explicit SGD/Adam controls, Monte Carlo sample-count sweeps, fixed-example-exposure batch-size sweeps, and stress scenario registries. These are planned jobs only; no numerical advantage is claimed.
