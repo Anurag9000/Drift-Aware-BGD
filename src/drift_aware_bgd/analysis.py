@@ -81,6 +81,71 @@ def pareto_front(rows: list[dict], *, group_keys=("severity","R")) -> list[dict]
     return front
 
 
+
+def rate_interactions(rows: list[dict], *,
+                      metric: str = "prequential_nll",
+                      treatment: str = "selective",
+                      control: str = "none",
+                      anchor_R: int = 0,
+                      bootstrap_samples: int = 5000,
+                      bootstrap_seed: int = 19) -> list[dict]:
+    """Paired difference-in-differences across transition durations.
+
+    For each seed, D(R) = [treatment(R)-control(R)] -
+                           [treatment(anchor_R)-control(anchor_R)].
+    This isolates rate-by-method interaction from a method's main effect.
+    """
+    if bootstrap_samples < 100:
+        raise ValueError("Bootstrap sample count must be >=100")
+    observations = {}
+    for row in rows:
+        value = row.get(metric)
+        if value is None or value in ("", "None"):
+            continue
+        scalar = float(value)
+        if not np.isfinite(scalar):
+            continue
+        key = (row["severity"], int(row["R"]), int(row["seed"]))
+        slot = observations.setdefault(key,{})
+        if row["method"] in slot:
+            raise ValueError("Duplicate method/severity/R/seed in aggregation")
+        slot[row["method"]] = scalar
+    severities = sorted({severity for severity, _, _ in observations})
+    rates = sorted({R for _, R, _ in observations if R != anchor_R})
+    rng = np.random.default_rng(bootstrap_seed)
+    output = []
+    for severity in severities:
+        for R in rates:
+            deltas = []
+            matched_seeds = []
+            seeds = sorted({seed for sev,rate,seed in observations
+                            if sev == severity and rate in (R,anchor_R)})
+            for seed in seeds:
+                current = observations.get((severity,R,seed),{})
+                anchor = observations.get((severity,anchor_R,seed),{})
+                if all(m in current and m in anchor for m in (treatment,control)):
+                    deltas.append((current[treatment]-current[control]) -
+                                  (anchor[treatment]-anchor[control]))
+                    matched_seeds.append(seed)
+            if not deltas:
+                continue
+            arr = np.asarray(deltas,dtype=float)
+            if len(arr) < 2:
+                lo,hi = None,None
+            else:
+                boot = rng.choice(arr,size=(bootstrap_samples,len(arr)),replace=True)
+                lo,hi = (float(v) for v in np.quantile(boot.mean(axis=1),[.025,.975]))
+            output.append({
+                "severity":severity, "R":R, "anchor_R":anchor_R,
+                "treatment":treatment,"control":control,"metric":metric,
+                "n_matched_seeds":len(matched_seeds),"seeds":matched_seeds,
+                "mean_interaction":float(arr.mean()),
+                "bootstrap_95_low":lo,"bootstrap_95_high":hi,
+                "meaning":"Change in method advantage versus anchor rate",
+            })
+    return output
+
+
 def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
     rows = read_aggregates(aggregated_csv)
     out = Path(output)
@@ -90,7 +155,16 @@ def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
                   "retention_auc", "wall_seconds"):
         effects[field] = paired_effects(rows, metric=field)
     frontier = pareto_front(rows)
+    interactions = {}
+    for field in ("prequential_nll", "prequential_accuracy",
+                  "final_forgetting", "retention_auc"):
+        interactions[field] = {}
+        for treatment in ("constant", "uniform", "selective", "rate_selective"):
+            interactions[field][treatment] = rate_interactions(
+                rows, metric=field, treatment=treatment)
     (out/"paired_effects.json").write_text(json.dumps(effects, indent=2)+"\n")
     (out/"pareto_front.json").write_text(json.dumps(frontier, indent=2)+"\n")
+    (out/"rate_interactions.json").write_text(json.dumps(interactions, indent=2)+"\n")
     return {"rows": len(rows), "paired_tables": len(effects),
+            "rate_interaction_metrics": len(interactions),
             "pareto_entries": len(frontier), "output": str(out)}
