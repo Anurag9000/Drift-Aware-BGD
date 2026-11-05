@@ -125,7 +125,7 @@ class ScenarioSchedule:
         self.steps: list[StepPlan] = []
         T, B, R = cfg.total_steps, cfg.batch_size, cfg.transition_steps
         if cfg.scenario == "stationary":
-            domains = [0]
+            domains = [cfg.stationary_domain]
         elif cfg.scenario == "pulse":
             domains = [0, 1, 0]
         elif cfg.scenario == "recurrence":

@@ -28,7 +28,8 @@ def _base_config(args) -> RunConfig:
                       ("ramp", "ramp"), ("dataset", "name"),
                       ("scenario", "scenario"), ("pulse_steps", "pulse_steps"),
                       ("switch_count", "switch_count"),
-                      ("paper_beta", "paper_beta")):
+                      ("paper_beta", "paper_beta"),
+                      ("stationary_domain", "stationary_domain")):
         value = getattr(args, key, None)
         if value is not None:
             changed[attr] = value
@@ -75,6 +76,7 @@ def main(argv=None) -> None:
     common.add_argument("--dataset", choices=("permuted","rotated","continuous_rotation","synthetic"))
     common.add_argument("--scenario", choices=("balanced","stationary","recurrence","pulse","rapid_switch","trajectory","paper_profile"))
     common.add_argument("--paper-beta", type=float)
+    common.add_argument("--stationary-domain", type=int)
     common.add_argument("--pulse-steps", type=int)
     common.add_argument("--switch-count", type=int)
     common.add_argument("--eval-every", type=int)
@@ -82,6 +84,8 @@ def main(argv=None) -> None:
     sub.add_parser("download", parents=[common], help="Download and prepare official MNIST")
     run = sub.add_parser("run", parents=[common], help="Train and evaluate a single full job")
     run.add_argument("--data-root", default="data")
+    run.add_argument("--adaptation-targets", default=None,
+                     help="Evaluator-only validation-derived independent thresholds")
     run.add_argument("--no-download", action="store_true")
     run.add_argument("--eval-split", choices=("validation","test"), default="test")
     run.add_argument("--resume", action="store_true")
@@ -99,6 +103,7 @@ def main(argv=None) -> None:
     suite.add_argument("--data-root", default="data")
     suite.add_argument("--eval-split", choices=("validation","test"), default="test")
     suite.add_argument("--resume", action="store_true")
+    suite.add_argument("--adaptation-targets", default=None)
     audit = sub.add_parser("validate", help="Validate scientific results for one run")
     audit.add_argument("output")
     agg = sub.add_parser("aggregate", help="Aggregate only scientifically valid runs")
@@ -111,6 +116,11 @@ def main(argv=None) -> None:
     analysis = sub.add_parser("analyze", help="Bootstrap paired comparisons and Pareto trade-offs")
     analysis.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     analysis.add_argument("--output", default="results/analysis")
+    reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
+        help="Train independent stationary-domain validation references")
+    reference_targets.add_argument("--reference-steps", type=int, default=4000)
+    reference_targets.add_argument("--data-root", default="data")
+    reference_targets.add_argument("--targets-output", required=True)
     reference = sub.add_parser("external-reference", help="Fetch pinned official source")
     reference.add_argument("--method", choices=("bgd","foo_vb"), required=True)
     reference.add_argument("--directory", default="third_party")
@@ -152,6 +162,13 @@ def main(argv=None) -> None:
         print(json.dumps(fetch_reference(args.method, args.directory,
                     run_git=not args.describe), indent=2))
         return
+    if args.command == "calibrate-adaptation":
+        from .reference_targets import run_stationary_targets
+        print(json.dumps(run_stationary_targets(
+              _base_config(args), output=args.targets_output,
+              reference_steps=args.reference_steps,
+              data_root=args.data_root), indent=2))
+        return
     if args.command == "calibrate-constant":
         from .calibration import freeze_constant_level_from_validation
         print(json.dumps(freeze_constant_level_from_validation(
@@ -176,9 +193,14 @@ def main(argv=None) -> None:
             auto_resume = checkpoint_exists and manifest_exists
             if manifest_exists and not checkpoint_exists:
                 raise RuntimeError(f"Interrupted job without checkpoint: {out}")
+            targets = None
+            if args.adaptation_targets is not None:
+                from .reference_targets import load_adaptation_targets
+                targets = load_adaptation_targets(args.adaptation_targets, job)
             result = train_run(job, data_root=args.data_root,
                                eval_split=args.eval_split,
-                               resume=args.resume or auto_resume)
+                               resume=args.resume or auto_resume,
+                               adaptation_targets=targets)
             print(json.dumps({"job": str(out), "status": result["status"]}))
         return
     if args.command == "smoke":
@@ -209,9 +231,14 @@ def main(argv=None) -> None:
         print(json.dumps({"planned": len(jobs), "manifest": args.plan_path}, indent=2))
         return
     if args.command == "run":
+        targets = None
+        if args.adaptation_targets is not None:
+            from .reference_targets import load_adaptation_targets
+            targets = load_adaptation_targets(args.adaptation_targets, cfg)
         print(json.dumps(train_run(cfg, data_root=args.data_root,
                       download=not args.no_download, eval_split=args.eval_split,
-                      resume=args.resume, stop_after=args.stop_after), indent=2))
+                      resume=args.resume, stop_after=args.stop_after,
+                      adaptation_targets=targets), indent=2))
         return
     raise AssertionError("Unreachable CLI command")
 

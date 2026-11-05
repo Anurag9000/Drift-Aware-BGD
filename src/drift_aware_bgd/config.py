@@ -107,6 +107,7 @@ class StreamConfig:
     pulse_steps: int = 200
     paper_beta: float = 4.0
     switch_count: int = 8
+    stationary_domain: int = 0
     num_domains: int = 5
     total_steps: int = 20_000
     batch_size: int = 128
@@ -122,6 +123,8 @@ class StreamConfig:
     def validate(self) -> None:
         if self.num_domains < 2 or self.batch_size < 2:
             raise ValueError("Use at least two domains and batch size >= 2")
+        if not 0 <= self.stationary_domain < self.num_domains:
+            raise ValueError("stationary_domain out of bounds")
         if self.total_steps < self.num_domains:
             raise ValueError("total_steps too short")
         if self.scenario == "balanced" and self.total_steps % self.num_domains:
