@@ -49,7 +49,7 @@ def test_balanced_integrity_rejects_hidden_source_tampering(tmp_path):
     truth_path = tmp_path/"run"/"environment_truth.jsonl"
     records = [json.loads(x) for x in truth_path.read_text().splitlines()]
     records[0]["source_domain_counts"] = [0, cfg.stream.batch_size]
-    truth_path.write_text("\\n".join(json.dumps(x) for x in records)+"\\n")
+    truth_path.write_text("\n".join(json.dumps(x) for x in records)+"\n")
     verdict = validate_run(cfg.output_dir)
     assert not verdict["valid"]
     assert any("source composition" in x.lower() for x in verdict["problems"])
