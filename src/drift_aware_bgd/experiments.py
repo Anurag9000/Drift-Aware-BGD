@@ -24,15 +24,22 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
         methods = ("none",)
     if stage == "baselines":
         methods = ("sgd", "adam")
-    if stage not in {"main", "pilot", "baseline", "baselines"}:
+    if stage not in {"main", "pilot", "baseline", "baselines", "stress"}:
         raise ValueError("Unknown stage")
     jobs = []
+    scenarios = ("balanced",) if stage != "stress" else (
+        "stationary", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
+    if stage == "stress":
+        rates, severities = (200,), ("strong",)
     for seed in seeds:
         for severity in severities:
             for rate in rates:
-                for method in methods:
+                for scenario in scenarios:
+                  for method in methods:
+                    name = ("continuous_rotation" if scenario == "trajectory"
+                            else base.stream.name)
                     stream = replace(base.stream, transition_steps=rate, severity=severity,
-                                     training_seed=seed)
+                                     training_seed=seed, scenario=scenario, name=name)
                     if method in {"sgd", "adam"}:
                         bgd = replace(base.bgd, optimizer=method,
                                       mc_samples=1, prediction_samples=1)
@@ -42,7 +49,7 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                         diffusion = replace(base.diffusion, mode=method)
                     cfg = replace(base, stream=stream, bgd=bgd,
                                   diffusion=diffusion, seed=seed)
-                    path_key = f"{stage}-S{seed}-{severity}-R{rate}-{method}"
+                    path_key = f"{stage}-S{seed}-{severity}-R{rate}-{scenario}-{method}"
                     cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))
                     cfg.validate()
                     jobs.append(cfg)
@@ -93,6 +100,12 @@ def validate_run(path: str | Path) -> dict:
         summary = json.loads((path/"summary.json").read_text())
         rows = _read_lines(path/"prequential.jsonl")
         evaluations = _read_lines(path/"evaluations.jsonl")
+        environment = _read_lines(path/"environment_truth.jsonl")
+        if len(environment) != cfg.stream.total_steps:
+            problems.append("Missing environment-only source exposure trace")
+        elif (sum(sum(r["source_domain_counts"]) for r in environment)
+              != cfg.stream.total_steps*cfg.stream.batch_size):
+            problems.append("Environment source count mismatch")
         if len(rows) != cfg.stream.total_steps:
             problems.append("Prequential trace length mismatch")
         if [row["step"] for row in rows] != list(range(1, len(rows)+1)):
@@ -113,6 +126,8 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Stream exposure accounting mismatch")
         if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:
             problems.append("BGD backward accounting mismatch")
+        if summary["training_forwards"] != cfg.stream.total_steps*cfg.bgd.mc_samples:
+            problems.append("Training forward accounting mismatch")
         if summary["prediction_forwards"] != (
                 cfg.stream.total_steps*cfg.bgd.prediction_samples):
             problems.append("Prequential prediction accounting mismatch")

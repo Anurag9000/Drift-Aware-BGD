@@ -132,10 +132,19 @@ class DiagonalBGD:
     @torch.no_grad()
     def posterior_summary(self) -> dict:
         means = torch.cat([v.detach().flatten() for v in self.std.values()])
+        q = torch.quantile(means, torch.tensor([0.01, 0.1, 0.5, 0.9, 0.99],
+                                              device=means.device))
+        layers = {}
+        for name, tensor in self.std.items():
+            layers[name] = {"mean": float(tensor.mean()),
+                            "min": float(tensor.min()), "max": float(tensor.max())}
         return {"std_mean": float(means.mean()),
                 "std_min": float(means.min()),
-                "std_median": float(means.median()),
+                "std_median": float(q[2]),
                 "std_max": float(means.max()),
+                "std_q01": float(q[0]), "std_q10": float(q[1]),
+                "std_q90": float(q[3]), "std_q99": float(q[4]),
+                "layer_std": layers,
                 "last_diffusion_mean": self.last_diffusion,
                 "cumulative_diffusion": self.cumulative_diffusion}
 

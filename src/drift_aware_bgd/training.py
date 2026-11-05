@@ -195,6 +195,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     rng_predict = _make_generator(device, config.seed + 22009)
     rng_eval = _make_generator(device, config.seed + 33013)
     traces = out/"prequential.jsonl"
+    environment_file = out/"environment_truth.jsonl"
     eval_file = out/"evaluations.jsonl"
     ref_steps = _hold_reference_steps(stream)
     eval_steps = {0, len(stream.schedule), *(r for r in ref_steps if r is not None)}
@@ -228,11 +229,13 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         elapsed_previous = float(state.get("elapsed_seconds", 0))
         _truncate_trace(traces, stream.cursor)
         _truncate_trace(eval_file, stream.cursor)
-    elif traces.exists() or eval_file.exists() or checkpoint.exists():
+        _truncate_trace(environment_file, stream.cursor)
+    elif traces.exists() or eval_file.exists() or environment_file.exists() or checkpoint.exists():
         raise FileExistsError("Run contains existing trace/checkpoint; use --resume")
     start = time.monotonic()
     try:
-        with traces.open("a") as tp, eval_file.open("a") as ep:
+        with traces.open("a") as tp, eval_file.open("a") as ep, \
+                environment_file.open("a") as envp:
             already_evaluated = {r["step"] for r in _read_jsonl(eval_file)}
             def do_eval(step: int) -> None:
                 if step not in eval_steps or step in already_evaluated:
@@ -261,6 +264,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 }
                 tp.flush()
                 ep.flush()
+                envp.flush()
                 _atomic_torch_save(checkpoint, state)
 
             if stream.cursor == 0:
@@ -301,7 +305,18 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                        "alarm": detection.alarm, "alarm_active": detection.active,
                        "gradient_conflict": detector.last_conflict,
                        "posterior_kl": kl, **diffusion}
+                if stream.cursor % config.evaluation_interval == 0:
+                    row["posterior"] = opt.posterior_summary()
                 tp.write(json.dumps(row, allow_nan=False)+"\n")
+                # Evaluator-only ground-truth trace; never passed to learner.
+                hist = torch.bincount(envelope.truth.source_domains.clamp_min(0),
+                                      minlength=config.stream.num_domains).tolist()
+                envp.write(json.dumps({"step": stream.cursor,
+                            "source_domain_counts": hist,
+                            "is_continuous_trajectory": bool((envelope.truth.source_domains < 0).any()),
+                            "phase": envelope.truth.phase,
+                            "transition_index": envelope.truth.transition_index,
+                            "mixture_weight": envelope.truth.mixture_weight})+"\n")
                 if stream.cursor in eval_steps:
                     do_eval(stream.cursor)
                 if stream.cursor % config.checkpoint_interval == 0:
@@ -329,6 +344,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "stream_examples": stream.cursor * config.stream.batch_size,
             "training_backwards": stream.cursor * config.bgd.mc_samples,
             "prediction_forwards": stream.cursor * config.bgd.prediction_samples,
+            "training_forwards": stream.cursor * config.bgd.mc_samples,
+            "evaluation_forwards": sum((sum((len(labels)+255)//256
+                 for _, labels in eval_sets)*config.bgd.prediction_samples)
+                 for _ in evaluation),
+            "peak_cuda_allocated_bytes": (torch.cuda.max_memory_allocated(device)
+                     if device.type == "cuda" else None),
             "mean_prequential_nll": sum(r["prequential_nll"] for r in records)/len(records),
             "mean_prequential_accuracy": sum(r["prequential_accuracy"] for r in records)/len(records),
             "retention": retention,

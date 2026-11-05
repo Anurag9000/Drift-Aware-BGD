@@ -90,7 +90,7 @@ def main(argv=None) -> None:
     smoke.add_argument("--output", default="results/smoke")
     smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
     plan = sub.add_parser("plan", parents=[common], help="Write planned JSONL job manifest")
-    plan.add_argument("--stage", choices=("main","pilot","baseline","baselines"), default="main")
+    plan.add_argument("--stage", choices=("main","pilot","baseline","baselines","stress"), default="main")
     plan.add_argument("--plan-path", default="results/plans/main.jsonl")
     plan.add_argument("--seeds", default="41,42,43,44,45")
     suite = sub.add_parser("run-plan", help="Execute selected planned jobs sequentially")
@@ -104,6 +104,13 @@ def main(argv=None) -> None:
     agg = sub.add_parser("aggregate", help="Aggregate only scientifically valid runs")
     agg.add_argument("--plan-path", required=True)
     agg.add_argument("--output", default="results/aggregated")
+    detectors = sub.add_parser("detectors", help="Replay passive detectors on committed prequential traces")
+    detectors.add_argument("--run-dir", required=True)
+    detectors.add_argument("--detector", choices=("page_hinkley","adwin","volatility"), default="volatility")
+    detectors.add_argument("--output", default=None)
+    analysis = sub.add_parser("analyze", help="Bootstrap paired comparisons and Pareto trade-offs")
+    analysis.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
+    analysis.add_argument("--output", default="results/analysis")
     plots = sub.add_parser("plots", help="Generate figures from validated aggregate CSV")
     plots.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     plots.add_argument("--output", default="results/plots")
@@ -120,6 +127,18 @@ def main(argv=None) -> None:
         return
     if args.command == "aggregate":
         print(json.dumps(aggregate(args.plan_path, args.output), indent=2))
+        return
+    if args.command == "detectors":
+        from .passive_detectors import replay_passive
+        value = replay_passive(args.run_dir, detector=args.detector)
+        if args.output is not None:
+            Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.output).write_text(json.dumps(value, indent=2)+"\n")
+        print(json.dumps(value, indent=2))
+        return
+    if args.command == "analyze":
+        from .analysis import export_analysis
+        print(json.dumps(export_analysis(args.csv, args.output), indent=2))
         return
     if args.command == "plots":
         from .plots import create_plots
