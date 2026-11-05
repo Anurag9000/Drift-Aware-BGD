@@ -111,6 +111,13 @@ def main(argv=None) -> None:
     analysis = sub.add_parser("analyze", help="Bootstrap paired comparisons and Pareto trade-offs")
     analysis.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     analysis.add_argument("--output", default="results/analysis")
+    reference = sub.add_parser("external-reference", help="Fetch pinned official source")
+    reference.add_argument("--method", choices=("bgd","foo_vb"), required=True)
+    reference.add_argument("--directory", default="third_party")
+    reference.add_argument("--describe", action="store_true")
+    calibrate = sub.add_parser("calibrate-constant", help="Freeze mean volatility on validation ONLY")
+    calibrate.add_argument("--run-dir", required=True)
+    calibrate.add_argument("--output", required=True)
     plots = sub.add_parser("plots", help="Generate figures from validated aggregate CSV")
     plots.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     plots.add_argument("--output", default="results/plots")
@@ -139,6 +146,16 @@ def main(argv=None) -> None:
     if args.command == "analyze":
         from .analysis import export_analysis
         print(json.dumps(export_analysis(args.csv, args.output), indent=2))
+        return
+    if args.command == "external-reference":
+        from .reference_sources import fetch_reference
+        print(json.dumps(fetch_reference(args.method, args.directory,
+                    run_git=not args.describe), indent=2))
+        return
+    if args.command == "calibrate-constant":
+        from .calibration import freeze_constant_level_from_validation
+        print(json.dumps(freeze_constant_level_from_validation(
+                    args.run_dir, args.output), indent=2))
         return
     if args.command == "plots":
         from .plots import create_plots
