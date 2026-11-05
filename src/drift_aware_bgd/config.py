@@ -102,7 +102,7 @@ class DiffusionConfig:
 
 @dataclass(frozen=True)
 class StreamConfig:
-    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic"] = "permuted"
+    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation"] = "permuted"
     scenario: Literal["balanced", "stationary", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 4.0
@@ -138,7 +138,8 @@ class StreamConfig:
             raise ValueError("Paper profile beta must be >1")
         if self.pulse_steps < 1 or self.switch_count < 1:
             raise ValueError("Invalid pulse/switch settings")
-        if (self.name == "continuous_rotation") != (self.scenario == "trajectory"):
+        if (self.name in {"continuous_rotation", "synthetic_rotation"}) != (
+                self.scenario == "trajectory"):
             raise ValueError("Continuous rotation requires trajectory scenario and vice versa")
         if self.ramp_power <= 0 or self.validation_size < 0 or self.max_eval_examples < 1:
             raise ValueError("Invalid stream transformation/evaluation settings")

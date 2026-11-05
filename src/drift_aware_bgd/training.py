@@ -189,7 +189,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                      "evaluation_split": eval_split, "method": config.diffusion.mode,
                      "status": "initialized", "version": "0.1.0"})
     seed_everything(config.seed, config.strict_determinism)
-    data = (make_synthetic(config.stream) if config.stream.name == "synthetic"
+    data = (make_synthetic(config.stream)
+            if config.stream.name in {"synthetic", "synthetic_rotation"}
             else load_mnist(config.stream, data_root, download=download))
     train_data, val_data, test_data = data
     stream = (OriginalPaperStream(config.stream, *train_data)

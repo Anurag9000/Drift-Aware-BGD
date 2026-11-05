@@ -22,4 +22,6 @@ jobs:
       - name: Unit and synthetic end-to-end tests
         run: python -m pytest -q
       - name: Syntax compilation
-        run: python -m compileall -q src tests
+        run: python -m compileall -q src tests scripts
+      - name: Full tiny synthetic smoke suite
+        run: python scripts/smoke_suite.py --output results/ci_smoke

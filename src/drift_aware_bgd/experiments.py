@@ -47,8 +47,9 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                                     (16, 32, 128) if stage == "batch_ablation" else
                                     (None,))
                     for sweep in sweep_values:
-                        name = ("continuous_rotation" if scenario == "trajectory"
-                                else base.stream.name)
+                        name = (("synthetic_rotation" if base.stream.name == "synthetic"
+                                 else "continuous_rotation")
+                                if scenario == "trajectory" else base.stream.name)
                         batch = sweep if stage == "batch_ablation" else base.stream.batch_size
                         if stage == "batch_ablation" and base.stream.batch_size % batch:
                             raise ValueError("Batch ablation requires an integral stream-batch ratio")

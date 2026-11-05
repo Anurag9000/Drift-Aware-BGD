@@ -187,7 +187,7 @@ class TaskFreeStream:
         if self.cursor >= len(self.schedule):
             raise StopIteration
         plan = self.schedule[self.cursor]
-        if self.cfg.name == "continuous_rotation" and plan.phase == "transition":
+        if self.cfg.name in {"continuous_rotation", "synthetic_rotation"} and plan.phase == "transition":
             idx = self.queues[plan.from_domain].take(self.cfg.batch_size)
             alpha = (1-plan.weight)*self.transforms.angles[plan.from_domain] + (\
                      plan.weight)*self.transforms.angles[plan.to_domain]
