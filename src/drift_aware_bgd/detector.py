@@ -15,6 +15,9 @@ class Detection:
     fast: float
     persistent: float
     gradient_conflict: float | None
+    rate_proxy: float = 0.0
+    acceleration_proxy: float = 0.0
+    active_duration: int = 0
 
 
 class VolatilityDetector:
@@ -36,6 +39,9 @@ class VolatilityDetector:
         self.last_alarm_step = -10**10
         self.last_conflict = None
         self.history_grad = None
+        self.rate_proxy = 0.0
+        self.acceleration_proxy = 0.0
+        self.active_duration = 0
 
     def _reference_std(self) -> float:
         if self.reference_count < 2:
@@ -80,6 +86,9 @@ class VolatilityDetector:
         vol *= self._activate(self.persistent, self.cfg.persistent_low,
                               self.cfg.persistent_high)
         self.volatility = vol
+        next_rate = max(0.0, self.fast - self.persistent)
+        self.acceleration_proxy = next_rate - self.rate_proxy
+        self.rate_proxy = next_rate
         alarm = False
         if not self.active:
             self.high_streak = self.high_streak + 1 if vol >= self.cfg.alarm_high else 0
@@ -93,10 +102,12 @@ class VolatilityDetector:
             if self.low_streak >= self.cfg.quiet_consecutive:
                 self.active = False
                 self.low_streak = 0
+        self.active_duration = self.active_duration + 1 if self.active else 0
         if not self.active and vol <= self.cfg.alarm_low:
             self._update_reference(surprise, self.cfg.reference_rate)
         return Detection(vol, alarm, self.active, z,
-                         self.fast, self.persistent, self.last_conflict)
+                         self.fast, self.persistent, self.last_conflict,
+                         self.rate_proxy, self.acceleration_proxy, self.active_duration)
 
     @torch.no_grad()
     def update_gradient(self, grads: dict[str, torch.Tensor]) -> float | None:
@@ -125,7 +136,8 @@ class VolatilityDetector:
         return {k: getattr(self, k) for k in (
             "steps", "reference_mean", "reference_m2", "reference_count",
             "fast", "persistent", "volatility", "active", "high_streak",
-            "low_streak", "last_alarm_step", "last_conflict", "history_grad")}
+            "low_streak", "last_alarm_step", "last_conflict", "history_grad",
+            "rate_proxy", "acceleration_proxy", "active_duration")}
 
     def load_state_dict(self, state: dict) -> None:
         for key in self.state_dict():

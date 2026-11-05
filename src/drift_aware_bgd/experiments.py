@@ -24,14 +24,18 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
         methods = ("none",)
     if stage == "baselines":
         methods = ("sgd", "adam")
+    if stage == "rate_policy":
+        methods = ("none", "selective", "rate_selective")
     if stage not in {"main", "pilot", "baseline", "baselines", "stress",
-                      "mc_ablation", "batch_ablation"}:
+                      "mc_ablation", "batch_ablation", "rate_policy"}:
         raise ValueError("Unknown stage")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
         "stationary", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
     if stage == "stress":
         rates, severities = (200,), ("strong",)
+    if stage == "rate_policy":
+        rates, severities = (0, 50, 200, 800, 3200), ("strong",)
     if stage in {"mc_ablation", "batch_ablation"}:
         rates, severities, methods = (200,), ("strong",), ("none", "selective")
     for seed in seeds:

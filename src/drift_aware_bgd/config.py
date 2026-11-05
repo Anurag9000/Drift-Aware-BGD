@@ -81,18 +81,21 @@ class DetectorConfig:
 
 @dataclass(frozen=True)
 class DiffusionConfig:
-    mode: Literal["none", "constant", "uniform", "selective", "oracle"] = "none"
+    mode: Literal["none", "constant", "uniform", "selective", "rate_selective", "oracle"] = "none"
     strength: float = 1e-3
     constant_level: float = 0.5
     min_gate: float = 0.05
     exponent: float = 1.0
     max_std_multiplier: float = 2.0
+    rate_gain: float = 1.0
 
     def validate(self) -> None:
         if self.strength < 0 or not 0 <= self.constant_level <= 1:
             raise ValueError("Invalid process-noise parameters")
         if not 0 <= self.min_gate <= 1 or self.exponent <= 0:
             raise ValueError("Invalid parameter plasticity gate")
+        if self.rate_gain < 0:
+            raise ValueError("Rate gain cannot be negative")
         if self.max_std_multiplier < 1:
             raise ValueError("Max std multiplier must be >= 1")
 
@@ -160,7 +163,7 @@ class RunConfig:
             raise ValueError("Evaluation/checkpoint intervals must be positive")
         if self.prediction_interval != 1:
             raise ValueError("Prequential prediction must occur on every batch")
-        if self.diffusion.mode in {"uniform", "selective"} and not self.detector.enabled:
+        if self.diffusion.mode in {"uniform", "selective", "rate_selective"} and not self.detector.enabled:
             raise ValueError("Gated adaptation requires the task-free detector")
         if self.bgd.optimizer != "bgd" and (self.bgd.mc_samples != 1 or
                 self.bgd.prediction_samples != 1 or self.diffusion.mode != "none"):

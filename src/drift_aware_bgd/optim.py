@@ -82,7 +82,7 @@ class DiagonalBGD:
         for n, _ in self.parameters:
             v = self.std[n].square()
             base = self.initial_variance[n]
-            if cfg.mode == "selective":
+            if cfg.mode in {"selective", "rate_selective"}:
                 ratio = torch.clamp(v / base.clamp_min(1e-30), 0.0, 1.0)
                 gate = cfg.min_gate + (1 - cfg.min_gate) * ratio.pow(cfg.exponent)
             else:

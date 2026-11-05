@@ -290,8 +290,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 if config.diffusion.mode == "oracle":
                     # Clearly non-task-free diagnostic only.
                     oracle = 1.0 if envelope.truth.phase == "transition" else 0.0
+                applied_volatility = (min(1.0, detection.volatility *
+                    (1 + config.diffusion.rate_gain*detection.rate_proxy))
+                    if config.diffusion.mode == "rate_selective"
+                    else detection.volatility)
                 diffusion = opt.apply_diffusion(
-                    config.diffusion, detection.volatility, oracle_level=oracle)
+                    config.diffusion, applied_volatility, oracle_level=oracle)
                 bgd_train_step(model, opt, x, y, rng_train)
                 detector.update_gradient(opt.last_g)
                 kl = opt.kl_from(before) if before is not None else None
@@ -300,6 +304,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                        "prequential_accuracy": scores["accuracy"],
                        "prequential_brier": scores["brier"],
                        "volatility": detection.volatility,
+                       "applied_volatility": applied_volatility,
+                       "rate_proxy": detection.rate_proxy,
+                       "acceleration_proxy": detection.acceleration_proxy,
+                       "active_duration": detection.active_duration,
                        "surprise_z": detection.surprise_z,
                        "fast": detection.fast, "persistent": detection.persistent,
                        "alarm": detection.alarm, "alarm_active": detection.active,
