@@ -50,6 +50,8 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                         name = ("continuous_rotation" if scenario == "trajectory"
                                 else base.stream.name)
                         batch = sweep if stage == "batch_ablation" else base.stream.batch_size
+                        if stage == "batch_ablation" and base.stream.batch_size % batch:
+                            raise ValueError("Batch ablation requires an integral stream-batch ratio")
                         total = (base.stream.total_steps*base.stream.batch_size//batch
                                  if stage == "batch_ablation" else base.stream.total_steps)
                         duration = (rate*base.stream.batch_size//batch
@@ -68,8 +70,22 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                                           mc_samples=sweep if stage == "mc_ablation"
                                           else base.bgd.mc_samples)
                             diffusion = replace(base.diffusion, mode=method)
+                        if stage == "batch_ablation":
+                            # Match evaluation and calibration by observed
+                            # examples, not by optimizer-step count.
+                            step_ratio = base.stream.batch_size // batch
+                            eval_interval = base.evaluation_interval * step_ratio
+                            checkpoint_interval = base.checkpoint_interval * step_ratio
+                            det = replace(base.detector,
+                                          warmup_steps=base.detector.warmup_steps*step_ratio)
+                        else:
+                            eval_interval = base.evaluation_interval
+                            checkpoint_interval = base.checkpoint_interval
+                            det = base.detector
                         cfg = replace(base, stream=stream, bgd=bgd,
-                                      diffusion=diffusion, seed=seed)
+                                      detector=det, diffusion=diffusion,
+                                      evaluation_interval=eval_interval,
+                                      checkpoint_interval=checkpoint_interval, seed=seed)
                         path_key = (f"{stage}-S{seed}-{severity}-R{duration}-{scenario}-"
                                     f"{method}-X{sweep if sweep is not None else 0}")
                         cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))

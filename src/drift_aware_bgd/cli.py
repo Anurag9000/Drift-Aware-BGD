@@ -171,8 +171,14 @@ def main(argv=None) -> None:
                 print(f"[{i}/{len(jobs)}] Reusing valid {out}")
                 continue
             print(f"[{i}/{len(jobs)}] {out}", flush=True)
-            result = train_run(job, data_root=args.data_root, eval_split=args.eval_split,
-                               resume=args.resume)
+            checkpoint_exists = (out/"training_checkpoint.pt").exists()
+            manifest_exists = (out/"manifest.json").exists()
+            auto_resume = checkpoint_exists and manifest_exists
+            if manifest_exists and not checkpoint_exists:
+                raise RuntimeError(f"Interrupted job without checkpoint: {out}")
+            result = train_run(job, data_root=args.data_root,
+                               eval_split=args.eval_split,
+                               resume=args.resume or auto_resume)
             print(json.dumps({"job": str(out), "status": result["status"]}))
         return
     if args.command == "smoke":
