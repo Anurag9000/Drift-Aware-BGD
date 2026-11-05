@@ -31,6 +31,12 @@ Uniform diffusion adds kappa * volatility * initial_parameter_variance before th
 
 Detector performance, uncertainty distributions, old-domain accuracy curves, forgetting, backward transfer, retention AUC, confidence calibration, and full compute accounting.
 
-### Deferred experiments
+### Updated implementation and evidence boundaries
 
-Original-paper continuous beta-sampler replication, continuous geometric trajectories, rapid recurrence, transient pulse changes, old-domain adaptation-time reference trajectories, full SGD/Adam and FOO-VB baselines, fixed-compute matching, mixed-effects statistical testing and cross-dataset CIFAR drift are not yet complete. Do not mark them as executed.
+Original-paper continuous multinomial probability profiles, continuous geometric rotation, recurrence, pulses, frequent switching, stationary same-distribution chunks, SGD/Adam controls, and adaptation reference calibration now have source-level implementations. These were NOT executed or verified as scientific experiments. Matching an original probability curve does not automatically reproduce every detail of the original published sampler.
+
+The evaluator-only nominal rate is 0.5 times the L1 change in latent generating-source probabilities for discrete mixtures. For continuous rotation the unit is normalized absolute angular change per minibatch. Neither quantity should be misrepresented as population total variation between observed image distributions.
+
+For recurrence, old-domain references are anchored at the end of the first stable visit; recovery on a later visit is measured separately. Same-distribution sampler chunk restarts are a no-drift false-alarm control.
+
+Still outstanding: exact published BGD reproduction, fully faithful FOO-VB and other Bayesian drift-adaptation baselines, matched compute, multi-seed significance and CIFAR cross-domain evaluation.

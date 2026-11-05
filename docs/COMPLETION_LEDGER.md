@@ -19,13 +19,13 @@ States are deliberately separated: CODED, VERIFIED, EXECUTED. A file existing in
 | Forgetting, BWT, retention AUC, ECE and detection scores | Coded | Unit tests written |
 | Plan/execute/validate/aggregate/plot pipeline | Coded | Full pipeline execution pending |
 | Scientific main 300-job registry | Coded | Main experiments not executed |
-| Original-paper sampler and exact empirical reproduction | NOT COMPLETE | Required |
-| Continuous geometric drift, recurrence, transient pulses | NOT COMPLETE | Required |
-| Classical SGD/Adam baseline adapters | NOT COMPLETE | Required |
+| Original-paper multinomial profile sampler | Coded | Exact historical empirical reproduction pending |
+| Continuous geometric drift, recurrence, transient pulses | Coded | Real-data execution and verification pending |
+| Classical SGD/Adam baseline adapters | Coded | Real-data baseline training pending |
 | FOO-VB faithful baseline | NOT COMPLETE | Required |
 | Li et al. 2021 Bayesian shift baseline | NOT COMPLETE | Required |
-| Adaptation time with censored target reference | NOT COMPLETE | Required |
-| Multiseed statistical significance and Pareto analysis | NOT COMPLETE | Required |
+| Adaptation time and independent stationary reference calibration | Coded | Calibration training and scoring pending |
+| Paired bootstrap, rate interaction and Pareto analysis | Coded | Main multi-seed results pending; stronger inferential tests remain |
 | Full CUDA run and numerical stress verification | NOT EXECUTED | Required |
 
 No scientific claim of improved accuracy, calibration or forgetting can be made before valid paired real-data runs.
@@ -33,3 +33,24 @@ No scientific claim of improved accuracy, calibration or forgetting can be made 
 Additional implemented planning: explicit SGD/Adam controls, Monte Carlo sample-count sweeps, fixed-example-exposure batch-size sweeps, and stress scenario registries. These are planned jobs only; no numerical advantage is claimed.
 
 Independent evaluator-only stationary reference calibration has now been implemented as an optional CLI workflow. Full reference trainings remain unexecuted; adaptation-delay results are unavailable until their validation targets are produced.
+
+## Additional source-level work
+
+- Stationary same-distribution chunk restarts with evaluator-only chunk IDs and no true drift.
+- Ground-truth nominal source-mixture rates and continuous rotation angular rates, held separately from the learner.
+- Per-step source-mixture artifact validation and corrected first-visit retention/recurrence windows.
+- Dedicated rate-selective BGD variant, fixed-exposure batch-size and Monte Carlo ablation planners.
+- Reproducible independent validation stationary-domain targets for censored adaptation scoring.
+- Tiny CPU synthetic full-pipeline smoke suite covering BGD variants, SGD/Adam and stress families.
+
+## Verification blockage
+
+GitHub Actions currently reports job failure within seconds while exposing no executed steps or logs through the connector. These failures do NOT establish that pytest assertions were run. All new components above are coded, but have not been verified by a passing local or hosted execution in this conversation.
+
+## Required next milestones
+
+1. Execute Python compileall, pytest, and the synthetic smoke suite successfully.
+2. Reproduce numerical BGD updates against the pinned original reference and validate real-MNIST CUDA runs.
+3. Integrate published FOO-VB and Li et al. change-adaptive Bayesian baselines faithfully.
+4. Execute independent validation calibration, paired main runs and compute-matched studies.
+5. Publish statistical analysis only from validated completed experiments.

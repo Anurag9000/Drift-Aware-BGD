@@ -85,3 +85,36 @@ The main implemented matrix contains 3 severities x 5 transition durations x 5 s
 - Li et al. (NeurIPS 2021), irregular Bayesian distribution shifts.
 
 See docs/SCIENTIFIC_PROTOCOL.md and docs/COMPLETION_LEDGER.md for detailed research scope and honest completion status.
+
+## Expanded offline verification and experiments
+
+Run the synthetic integration suite without MNIST downloads:
+
+~~~bash
+python scripts/smoke_suite.py --output results/integration_smoke
+python -m pytest -q
+~~~
+
+Stationary chunking negative control:
+
+~~~bash
+python -m drift_aware_bgd run --config configs/reference.json --dataset synthetic --scenario stationary_chunks --steps 100 --chunk-steps 10 --transition 0 --batch-size 8 --eval-every 20 --checkpoint-every 20 --method selective --output results/stationary_chunks
+python -m drift_aware_bgd validate results/stationary_chunks
+~~~
+
+Continuous rotation synthetic test:
+
+~~~bash
+python -m drift_aware_bgd run --config configs/reference.json --dataset synthetic_rotation --scenario trajectory --steps 100 --transition 10 --batch-size 8 --eval-every 20 --checkpoint-every 20 --method rate_selective --output results/rotation_smoke
+~~~
+
+Independent evaluation-only reference targets (validation split):
+
+~~~bash
+python -m drift_aware_bgd calibrate-adaptation --config configs/reference.json --reference-steps 4000 --targets-output results/reference_targets.json
+python -m drift_aware_bgd run --config configs/reference.json --method selective --transition 200 --adaptation-targets results/reference_targets.json --output results/with_adaptation_targets
+~~~
+
+Reference targets must match transformation configurations; the program rejects mismatches. The main plan generates 300 jobs, and additional rate-policy, Monte Carlo, fixed-exposure batch-size, classical optimizer and stress registries are available.
+
+GitHub Actions has not provided a usable executed-test trace. Do not interpret the presence of test code or a CI workflow as proof of correctness or completed GPU experiments.
