@@ -31,7 +31,7 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
         raise ValueError("Unknown stage")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
-        "stationary", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
+        "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
     if stage == "stress":
         rates, severities = (200,), ("strong",)
     if stage == "rate_policy":

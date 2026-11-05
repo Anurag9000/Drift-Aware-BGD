@@ -26,6 +26,7 @@ class EnvironmentTruth:
     phase: str
     transition_index: int | None
     mixture_weight: float
+    chunk_index: int | None = None
 
 
 @dataclass(frozen=True)
@@ -187,6 +188,16 @@ class TaskFreeStream:
         if self.cursor >= len(self.schedule):
             raise StopIteration
         plan = self.schedule[self.cursor]
+        chunk_id = None
+        if self.cfg.scenario == "stationary_chunks":
+            chunk_id = self.cursor // self.cfg.chunk_steps
+            if self.cursor > 0 and self.cursor % self.cfg.chunk_steps == 0:
+                # Restart the source sampler without changing P(x,y).
+                # This is an environmental chunking control, NOT a task switch.
+                j = self.cfg.stationary_domain
+                self.queues[j] = DomainQueue(
+                    len(self.labels), self.cfg.training_seed + 7919*j +
+                    chunk_id*1000003)
         if self.cfg.name in {"continuous_rotation", "synthetic_rotation"} and plan.phase == "transition":
             idx = self.queues[plan.from_domain].take(self.cfg.batch_size)
             alpha = (1-plan.weight)*self.transforms.angles[plan.from_domain] + (\
@@ -213,7 +224,8 @@ class TaskFreeStream:
         order = torch.randperm(self.cfg.batch_size, generator=self.mix_generator)
         batch = LearnerBatch(torch.cat(xs)[order], torch.cat(ys)[order])
         truth = EnvironmentTruth(torch.cat(ids)[order], torch.cat(indices)[order],
-                                 plan.phase, plan.transition_index, plan.weight)
+                                 plan.phase, plan.transition_index, plan.weight,
+                                 chunk_index=chunk_id)
         self.cursor += 1
         return StreamEnvelope(batch, truth)
 

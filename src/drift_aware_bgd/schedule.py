@@ -124,7 +124,7 @@ class ScenarioSchedule:
         self.cfg = cfg
         self.steps: list[StepPlan] = []
         T, B, R = cfg.total_steps, cfg.batch_size, cfg.transition_steps
-        if cfg.scenario == "stationary":
+        if cfg.scenario in {"stationary", "stationary_chunks"}:
             domains = [cfg.stationary_domain]
         elif cfg.scenario == "pulse":
             domains = [0, 1, 0]

@@ -14,7 +14,7 @@ from drift_aware_bgd.training import train_run
 from drift_aware_bgd.experiments import validate_run
 
 METHODS = ("none", "constant", "uniform", "selective", "rate_selective")
-SCENARIOS = ("balanced", "stationary", "recurrence", "pulse",
+SCENARIOS = ("balanced", "stationary", "stationary_chunks", "recurrence", "pulse",
              "rapid_switch", "trajectory", "paper_profile")
 
 

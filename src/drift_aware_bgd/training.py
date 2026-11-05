@@ -346,6 +346,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                             "is_continuous_trajectory": continuous_count > 0,
                             "phase": envelope.truth.phase,
                             "transition_index": envelope.truth.transition_index,
+                            "chunk_index": envelope.truth.chunk_index,
                             "mixture_weight": envelope.truth.mixture_weight})+"\n")
                 if stream.cursor in eval_steps:
                     do_eval(stream.cursor)

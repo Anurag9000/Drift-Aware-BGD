@@ -103,11 +103,12 @@ class DiffusionConfig:
 @dataclass(frozen=True)
 class StreamConfig:
     name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation"] = "permuted"
-    scenario: Literal["balanced", "stationary", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile"] = "balanced"
+    scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 4.0
     switch_count: int = 8
     stationary_domain: int = 0
+    chunk_steps: int = 100
     num_domains: int = 5
     total_steps: int = 20_000
     batch_size: int = 128
@@ -136,6 +137,8 @@ class StreamConfig:
             raise ValueError("Transition longer than per-domain budget")
         if self.paper_beta <= 1:
             raise ValueError("Paper profile beta must be >1")
+        if self.chunk_steps < 1:
+            raise ValueError("chunk_steps must be positive")
         if self.pulse_steps < 1 or self.switch_count < 1:
             raise ValueError("Invalid pulse/switch settings")
         if (self.name in {"continuous_rotation", "synthetic_rotation"}) != (
