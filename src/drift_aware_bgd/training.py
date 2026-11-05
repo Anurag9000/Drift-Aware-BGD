@@ -1,0 +1,338 @@
+"""End-to-end causally ordered BGD/VG-BGD runner, evaluation and exact state saving."""
+from __future__ import annotations
+from dataclasses import replace
+from pathlib import Path
+import json
+import math
+import os
+import random
+import time
+import hashlib
+import numpy as np
+import torch
+import torch.nn.functional as F
+from .config import RunConfig
+from .data import TaskFreeStream, build_eval_sets, load_mnist, make_synthetic
+from .detector import VolatilityDetector
+from .metrics import detection_metrics, evaluate_retention, prequential_metrics
+from .models import MNISTMLP, count_parameters
+from .optim import DiagonalBGD
+
+
+def resolve_device(request: str) -> torch.device:
+    if request == "auto":
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if request == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA explicitly requested, but no CUDA device is available")
+    return torch.device(request)
+
+
+def seed_everything(seed: int, strict: bool = False) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    if strict:
+        torch.use_deterministic_algorithms(True)
+        if torch.cuda.is_available():
+            os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
+
+def _make_generator(device: torch.device, seed: int) -> torch.Generator:
+    return torch.Generator(device=device).manual_seed(seed)
+
+
+@torch.no_grad()
+def posterior_predict(model: torch.nn.Module, optimizer: DiagonalBGD,
+                      x: torch.Tensor, rng: torch.Generator, samples: int) -> torch.Tensor:
+    if samples < 1:
+        raise ValueError("Prediction MC count must be >=1")
+    probabilities = None
+    try:
+        for _ in range(samples):
+            optimizer.sample_into_model(rng)
+            p = F.softmax(model(x), dim=1)
+            probabilities = p if probabilities is None else probabilities+p
+    finally:
+        optimizer.set_to_mean()
+    return probabilities / samples
+
+
+def bgd_train_step(model: torch.nn.Module, optimizer: DiagonalBGD,
+                   x: torch.Tensor, labels: torch.Tensor,
+                   rng: torch.Generator) -> None:
+    """One optimizer update, K MC backpropagations, original summed-loss scaling."""
+    for _ in range(optimizer.cfg.mc_samples):
+        eps = optimizer.sample_into_model(rng)
+        model.zero_grad(set_to_none=True)
+        outputs = model(x)
+        loss = F.cross_entropy(outputs, labels, reduction="mean")
+        if not torch.isfinite(loss):
+            raise FloatingPointError("Nonfinite BGD training loss")
+        loss.backward()
+        optimizer.accumulate(eps, len(labels), gradients_are_means=True)
+    optimizer.step()
+
+
+@torch.no_grad()
+def evaluate_all(model, optimizer, eval_sets, generator, mc_samples: int,
+                 device: torch.device, batch_size: int = 256) -> dict:
+    """Evaluator sees hidden domains; only aggregate scores are saved."""
+    result_acc, result_nll, result_ece = [], [], []
+    was_training = model.training
+    model.eval()
+    try:
+        for images, labels in eval_sets:
+            count, correct, nll = 0, 0, 0.0
+            all_probs, all_labels = [], []
+            for offset in range(0, len(labels), batch_size):
+                x = images[offset:offset+batch_size].to(device)
+                y = labels[offset:offset+batch_size].to(device)
+                p = posterior_predict(model, optimizer, x, generator, mc_samples)
+                count += len(y)
+                correct += int((p.argmax(dim=1)==y).sum().item())
+                nll += float(-p.gather(1, y[:, None]).clamp_min(1e-12).log().sum())
+                all_probs.append(p.cpu())
+                all_labels.append(y.cpu())
+            from .metrics import expected_calibration_error
+            result_acc.append(correct/count)
+            result_nll.append(nll/count)
+            result_ece.append(expected_calibration_error(
+                torch.cat(all_probs), torch.cat(all_labels)))
+    finally:
+        optimizer.set_to_mean()
+        model.train(was_training)
+    return {"accuracies": result_acc, "nlls": result_nll, "eces": result_ece}
+
+
+def _atomic_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix+".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, sort_keys=True, allow_nan=False)+"\n")
+    os.replace(tmp, path)
+
+
+def _atomic_torch_save(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix+".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
+def _read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _truncate_trace(path: Path, max_completed_step: int, *, key: str = "step"):
+    rows = [row for row in _read_jsonl(path) if row[key] <= max_completed_step]
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, allow_nan=False)+"\n")
+    os.replace(tmp, path)
+    return rows
+
+
+def _hold_reference_steps(stream: TaskFreeStream) -> list[int]:
+    steps = stream.schedule.steps
+    references = []
+    for domain in range(stream.cfg.num_domains):
+        last = max((i for i, item in enumerate(steps)
+                    if item.phase == "hold" and item.from_domain == domain),
+                   default=None)
+        if last is None:
+            raise ValueError("No stable hold for domain")
+        references.append(last+1)
+    return references
+
+
+def train_run(config: RunConfig, *, data_root: str = "data",
+              download: bool = True, eval_split: str = "test",
+              resume: bool = False, stop_after: int | None = None) -> dict:
+    """Execute one complete scientific job or an explicitly partial smoke job.
+
+    Non-oracle methods never use the environment truth within detector/optimizer.
+    Evaluation scores do not influence online model decisions.
+    """
+    config.validate()
+    if eval_split not in {"test", "validation"}:
+        raise ValueError("eval_split must be test or validation")
+    device = resolve_device(config.device)
+    out = Path(config.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    checkpoint = out / "training_checkpoint.pt"
+    manifest_path = out / "manifest.json"
+    if manifest_path.exists():
+        old = json.loads(manifest_path.read_text())
+        if old["config_digest"] != config.digest() or old["evaluation_split"] != eval_split:
+            raise ValueError("Existing run manifest does not match configuration/split")
+    elif resume:
+        raise FileNotFoundError("Cannot resume without existing manifest")
+    else:
+        _atomic_json(manifest_path, {"config": config.as_dict(),
+                     "config_digest": config.digest(),
+                     "evaluation_split": eval_split, "method": config.diffusion.mode,
+                     "status": "initialized", "version": "0.1.0"})
+    seed_everything(config.seed, config.strict_determinism)
+    data = (make_synthetic(config.stream) if config.stream.name == "synthetic"
+            else load_mnist(config.stream, data_root, download=download))
+    train_data, val_data, test_data = data
+    stream = TaskFreeStream(config.stream, *train_data)
+    eval_sets = build_eval_sets(config.stream,
+                                val_data if eval_split == "validation" else test_data)
+    model = MNISTMLP(config.model).to(device)
+    opt = DiagonalBGD(model, config.bgd)
+    detector = VolatilityDetector(config.detector)
+    rng_train = _make_generator(device, config.seed + 11003)
+    rng_predict = _make_generator(device, config.seed + 22009)
+    rng_eval = _make_generator(device, config.seed + 33013)
+    traces = out/"prequential.jsonl"
+    eval_file = out/"evaluations.jsonl"
+    ref_steps = _hold_reference_steps(stream)
+    eval_steps = {0, len(stream.schedule), *ref_steps}
+    eval_steps.update(range(config.evaluation_interval, len(stream.schedule)+1,
+                            config.evaluation_interval))
+    for event in stream.schedule.transitions():
+        eval_steps.add(event["start"])
+        eval_steps.add(event["end"])
+        for frac in (0.1, 0.25, 0.5, 0.75, 0.9):
+            eval_steps.add(round(event["start"]+(event["end"]-event["start"])*frac))
+    eval_steps = {x for x in eval_steps if 0 <= x <= len(stream.schedule)}
+    elapsed_previous = 0.0
+    if resume:
+        if not checkpoint.exists():
+            raise FileNotFoundError("Cannot resume without checkpoint")
+        state = torch.load(checkpoint, map_location=device, weights_only=False)
+        if state["config_digest"] != config.digest() or state["evaluation_split"] != eval_split:
+            raise ValueError("Checkpoint configuration mismatch")
+        model.load_state_dict(state["model"])
+        opt.load_state_dict(state["optimizer"])
+        detector.load_state_dict(state["detector"])
+        stream.load_state_dict(state["stream"])
+        rng_train.set_state(state["rng_train"])
+        rng_predict.set_state(state["rng_predict"])
+        rng_eval.set_state(state["rng_eval"])
+        torch.set_rng_state(state["torch_rng_cpu"])
+        if device.type == "cuda" and state.get("torch_rng_cuda") is not None:
+            torch.cuda.set_rng_state_all(state["torch_rng_cuda"])
+        random.setstate(state["python_rng"])
+        np.random.set_state(state["numpy_rng"])
+        elapsed_previous = float(state.get("elapsed_seconds", 0))
+        _truncate_trace(traces, stream.cursor)
+        _truncate_trace(eval_file, stream.cursor)
+    elif traces.exists() or eval_file.exists() or checkpoint.exists():
+        raise FileExistsError("Run contains existing trace/checkpoint; use --resume")
+    start = time.monotonic()
+    try:
+        with traces.open("a") as tp, eval_file.open("a") as ep:
+            already_evaluated = {r["step"] for r in _read_jsonl(eval_file)}
+            def do_eval(step: int) -> None:
+                if step not in eval_steps or step in already_evaluated:
+                    return
+                vals = evaluate_all(model, opt, eval_sets, rng_eval,
+                                    config.bgd.prediction_samples, device)
+                vals["step"] = step
+                ep.write(json.dumps(vals, allow_nan=False)+"\n")
+                ep.flush()
+                already_evaluated.add(step)
+
+            def save_checkpoint() -> None:
+                state = {
+                    "config_digest": config.digest(), "evaluation_split": eval_split,
+                    "model": model.state_dict(), "optimizer": opt.state_dict(),
+                    "detector": detector.state_dict(), "stream": stream.state_dict(),
+                    "rng_train": rng_train.get_state(),
+                    "rng_predict": rng_predict.get_state(),
+                    "rng_eval": rng_eval.get_state(),
+                    "torch_rng_cpu": torch.get_rng_state(),
+                    "torch_rng_cuda": (torch.cuda.get_rng_state_all()
+                                        if device.type == "cuda" else None),
+                    "python_rng": random.getstate(),
+                    "numpy_rng": np.random.get_state(),
+                    "elapsed_seconds": elapsed_previous + time.monotonic()-start,
+                }
+                tp.flush()
+                ep.flush()
+                _atomic_torch_save(checkpoint, state)
+
+            if stream.cursor == 0:
+                do_eval(0)
+            maximum = len(stream.schedule) if stop_after is None else min(
+                len(stream.schedule), stop_after)
+            if maximum < stream.cursor:
+                raise ValueError("stop_after earlier than checkpoint progress")
+            while stream.cursor < maximum:
+                envelope = stream.next_batch()
+                # Absolutely no domain or transition metadata is supplied
+                # to detector/model in the task-free methods.
+                x = envelope.learner.inputs.to(device)
+                y = envelope.learner.labels.to(device)
+                with torch.no_grad():
+                    probs = posterior_predict(model, opt, x, rng_predict,
+                                              config.bgd.prediction_samples)
+                    scores = prequential_metrics(probs, y)
+                detection = detector.observe(scores["nll"])
+                before = opt.copy_posterior() if (
+                    stream.cursor % config.evaluation_interval == 0) else None
+                oracle = None
+                if config.diffusion.mode == "oracle":
+                    # Clearly non-task-free diagnostic only.
+                    oracle = 1.0 if envelope.truth.phase == "transition" else 0.0
+                diffusion = opt.apply_diffusion(
+                    config.diffusion, detection.volatility, oracle_level=oracle)
+                bgd_train_step(model, opt, x, y, rng_train)
+                detector.update_gradient(opt.last_g)
+                kl = opt.kl_from(before) if before is not None else None
+                row = {"step": stream.cursor, "batch_size": len(y),
+                       "prequential_nll": scores["nll"],
+                       "prequential_accuracy": scores["accuracy"],
+                       "prequential_brier": scores["brier"],
+                       "volatility": detection.volatility,
+                       "surprise_z": detection.surprise_z,
+                       "fast": detection.fast, "persistent": detection.persistent,
+                       "alarm": detection.alarm, "alarm_active": detection.active,
+                       "gradient_conflict": detector.last_conflict,
+                       "posterior_kl": kl, **diffusion}
+                tp.write(json.dumps(row, allow_nan=False)+"\n")
+                if stream.cursor in eval_steps:
+                    do_eval(stream.cursor)
+                if stream.cursor % config.checkpoint_interval == 0:
+                    save_checkpoint()
+            save_checkpoint()
+    except BaseException as exc:
+        _atomic_json(out/"failure.json", {"type": type(exc).__name__,
+                                         "error": str(exc),
+                                         "completed_steps": stream.cursor})
+        raise
+    records = _read_jsonl(traces)
+    evaluation = _read_jsonl(eval_file)
+    complete = stream.cursor == len(stream.schedule)
+    if not complete:
+        report = {"status": "partial", "completed_steps": stream.cursor,
+                  "total_steps": len(stream.schedule), "device": str(device)}
+    else:
+        retention = evaluate_retention(evaluation, ref_steps, config.stream.num_domains)
+        alarms = [row["step"] for row in records if row["alarm"]]
+        report = {
+            "status": "completed", "completed_steps": stream.cursor,
+            "total_steps": len(stream.schedule), "device": str(device),
+            "parameters": count_parameters(model),
+            "stream_examples": stream.cursor * config.stream.batch_size,
+            "training_backwards": stream.cursor * config.bgd.mc_samples,
+            "prediction_forwards": stream.cursor * config.bgd.prediction_samples,
+            "mean_prequential_nll": sum(r["prequential_nll"] for r in records)/len(records),
+            "mean_prequential_accuracy": sum(r["prequential_accuracy"] for r in records)/len(records),
+            "retention": retention,
+            "detection": detection_metrics(alarms, stream.schedule.transitions(), stream.cursor),
+            "posterior": opt.posterior_summary(),
+            "wall_seconds": elapsed_previous+time.monotonic()-start,
+            "known_task_oracle": config.diffusion.mode == "oracle",
+        }
+    _atomic_json(out/"summary.json", report)
+    _atomic_json(manifest_path, {"config": config.as_dict(), "config_digest": config.digest(),
+                 "evaluation_split": eval_split, "method": config.diffusion.mode,
+                 "status": report["status"], "version": "0.1.0"})
+    return report
