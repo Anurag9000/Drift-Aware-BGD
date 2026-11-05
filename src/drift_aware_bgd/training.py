@@ -17,6 +17,7 @@ from .detector import VolatilityDetector
 from .metrics import detection_metrics, evaluate_retention, prequential_metrics
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
+from .point import PointOptimizer
 
 
 def resolve_device(request: str) -> torch.device:
@@ -184,7 +185,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     eval_sets = build_eval_sets(config.stream,
                                 val_data if eval_split == "validation" else test_data)
     model = MNISTMLP(config.model).to(device)
-    opt = DiagonalBGD(model, config.bgd)
+    opt = (DiagonalBGD(model, config.bgd) if config.bgd.optimizer == "bgd"
+           else PointOptimizer(model, config.bgd))
     detector = VolatilityDetector(config.detector)
     rng_train = _make_generator(device, config.seed + 11003)
     rng_predict = _make_generator(device, config.seed + 22009)
@@ -320,6 +322,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "status": "completed", "completed_steps": stream.cursor,
             "total_steps": len(stream.schedule), "device": str(device),
             "parameters": count_parameters(model),
+            "optimizer": config.bgd.optimizer,
             "stream_examples": stream.cursor * config.stream.batch_size,
             "training_backwards": stream.cursor * config.bgd.mc_samples,
             "prediction_forwards": stream.cursor * config.bgd.prediction_samples,

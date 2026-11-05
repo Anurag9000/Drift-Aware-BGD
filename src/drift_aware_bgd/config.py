@@ -26,12 +26,16 @@ class BGDConfig:
     mc_samples: int = 10
     prediction_samples: int = 10
     min_std: float = 1e-8
+    optimizer: Literal["bgd", "sgd", "adam"] = "bgd"
+    point_lr: float = 0.03
 
     def validate(self) -> None:
         if not (0 < self.std_init < 10 and 0 < self.mean_eta <= 100):
             raise ValueError("Invalid BGD Gaussian/mean-eta initialization")
         if self.mc_samples < 1 or self.prediction_samples < 1 or self.min_std <= 0:
             raise ValueError("MC sample counts and min_std must be positive")
+        if self.optimizer not in {"bgd", "sgd", "adam"} or self.point_lr <= 0:
+            raise ValueError("Unknown optimizer or nonpositive point learning rate")
 
 
 @dataclass(frozen=True)
@@ -146,6 +150,9 @@ class RunConfig:
             raise ValueError("Prequential prediction must occur on every batch")
         if self.diffusion.mode in {"uniform", "selective"} and not self.detector.enabled:
             raise ValueError("Gated adaptation requires the task-free detector")
+        if self.bgd.optimizer != "bgd" and (self.bgd.mc_samples != 1 or
+                self.bgd.prediction_samples != 1 or self.diffusion.mode != "none"):
+            raise ValueError("Point-estimate baselines require K=1 and no posterior diffusion")
         if self.device not in {"auto", "cpu", "cuda"}:
             raise ValueError("device must be auto, cpu, or cuda")
 

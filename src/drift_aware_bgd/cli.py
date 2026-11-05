@@ -15,6 +15,14 @@ def _base_config(args) -> RunConfig:
     stream = cfg.stream
     diffusion = cfg.diffusion
     changed = {}
+    bgd = cfg.bgd
+    if getattr(args, "optimizer", None) is not None:
+        kind = args.optimizer
+        bgd = replace(bgd, optimizer=kind,
+                      mc_samples=1 if kind != "bgd" else cfg.bgd.mc_samples,
+                      prediction_samples=1 if kind != "bgd" else cfg.bgd.prediction_samples)
+    if getattr(args, "point_lr", None) is not None:
+        bgd = replace(bgd, point_lr=args.point_lr)
     for key, attr in (("steps", "total_steps"), ("transition", "transition_steps"),
                       ("batch_size", "batch_size"), ("severity", "severity"),
                       ("ramp", "ramp"), ("dataset", "name")):
@@ -26,7 +34,7 @@ def _base_config(args) -> RunConfig:
     method = getattr(args, "method", None)
     if method is not None:
         diffusion = replace(diffusion, mode=method)
-    changes = {"stream": stream, "diffusion": diffusion}
+    changes = {"stream": stream, "diffusion": diffusion, "bgd": bgd}
     if getattr(args, "output", None) is not None:
         changes["output_dir"] = args.output
     if getattr(args, "seed", None) is not None:
@@ -54,6 +62,8 @@ def main(argv=None) -> None:
     common.add_argument("--seed", type=int)
     common.add_argument("--device", choices=("auto", "cpu", "cuda"))
     common.add_argument("--method", choices=("none","constant","uniform","selective","oracle"))
+    common.add_argument("--optimizer", choices=("bgd","sgd","adam"))
+    common.add_argument("--point-lr", type=float)
     common.add_argument("--steps", type=int)
     common.add_argument("--transition", type=int)
     common.add_argument("--batch-size", type=int)
@@ -73,7 +83,7 @@ def main(argv=None) -> None:
     smoke.add_argument("--output", default="results/smoke")
     smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
     plan = sub.add_parser("plan", parents=[common], help="Write planned JSONL job manifest")
-    plan.add_argument("--stage", choices=("main","pilot","baseline"), default="main")
+    plan.add_argument("--stage", choices=("main","pilot","baseline","baselines"), default="main")
     plan.add_argument("--plan-path", default="results/plans/main.jsonl")
     plan.add_argument("--seeds", default="41,42,43,44,45")
     suite = sub.add_parser("run-plan", help="Execute selected planned jobs sequentially")

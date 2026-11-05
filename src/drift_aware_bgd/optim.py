@@ -89,7 +89,8 @@ class DiagonalBGD:
                 gate = torch.ones_like(v)
             proposed = v + cfg.strength * level * base * gate
             maximum = base * cfg.max_std_multiplier ** 2
-            bounded = torch.minimum(proposed, maximum)
+            # Only cap added diffusion; do not silently reduce pre-existing BGD variance.
+            bounded = torch.maximum(v, torch.minimum(proposed, maximum))
             increment = (bounded - v).clamp_min(0)
             self.std[n].copy_(bounded.clamp_min(self.cfg.min_std ** 2).sqrt())
             added += float(increment.sum().item())

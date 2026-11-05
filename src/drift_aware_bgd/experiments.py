@@ -22,7 +22,9 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
     methods = ("none", "constant", "uniform", "selective")
     if stage == "baseline":
         methods = ("none",)
-    if stage not in {"main", "pilot", "baseline"}:
+    if stage == "baselines":
+        methods = ("sgd", "adam")
+    if stage not in {"main", "pilot", "baseline", "baselines"}:
         raise ValueError("Unknown stage")
     jobs = []
     for seed in seeds:
@@ -31,9 +33,15 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                 for method in methods:
                     stream = replace(base.stream, transition_steps=rate, severity=severity,
                                      training_seed=seed)
-                    cfg = replace(base, stream=stream,
-                                  diffusion=replace(base.diffusion, mode=method),
-                                  seed=seed)
+                    if method in {"sgd", "adam"}:
+                        bgd = replace(base.bgd, optimizer=method,
+                                      mc_samples=1, prediction_samples=1)
+                        diffusion = replace(base.diffusion, mode="none")
+                    else:
+                        bgd = replace(base.bgd, optimizer="bgd")
+                        diffusion = replace(base.diffusion, mode=method)
+                    cfg = replace(base, stream=stream, bgd=bgd,
+                                  diffusion=diffusion, seed=seed)
                     path_key = f"{stage}-S{seed}-{severity}-R{rate}-{method}"
                     cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))
                     cfg.validate()
@@ -133,7 +141,9 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             continue
         summary = json.loads((Path(cfg.output_dir)/"summary.json").read_text())
         retain = summary["retention"]
-        rows.append({"job_id": cfg.digest()[:16], "method": cfg.diffusion.mode,
+        rows.append({"job_id": cfg.digest()[:16],
+                     "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
+                                else cfg.diffusion.mode),
                      "severity": cfg.stream.severity, "R": cfg.stream.transition_steps,
                      "seed": cfg.seed, "prequential_nll": summary["mean_prequential_nll"],
                      "prequential_accuracy": summary["mean_prequential_accuracy"],
