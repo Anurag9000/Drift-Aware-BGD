@@ -110,3 +110,66 @@ def detection_metrics(alarm_steps: list[int], transitions: list[dict],
             "false_alarms_per_1000_batches": 1000*fp/total_steps,
             "mean_detection_delay": sum(delays)/len(delays) if delays else None,
             "matches": matched}
+
+
+def adaptation_delay_metrics(rows: list[dict], transitions: list[dict],
+                             targets: dict[int, float] | None,
+                             *, tolerance: float = 0.02,
+                             consecutive: int = 2) -> dict:
+    """Target must come from an INDEPENDENT, predeclared reference learner.
+
+    Never construct the target from future peak accuracy of the evaluated method.
+    Nonattainment is right censored; no invented recovery time is recorded.
+    """
+    if targets is None:
+        return {"status": "unavailable", "reason": "independent_targets_not_supplied"}
+    if consecutive < 1 or tolerance < 0:
+        raise ValueError("Invalid attainment settings")
+    result = []
+    final_step = rows[-1]["step"] if rows else 0
+    for event in transitions:
+        dest, begin = int(event["to_domain"]), int(event["start"])
+        target = targets.get(dest)
+        if target is None:
+            result.append({"transition": event["index"], "status": "missing_target"})
+            continue
+        if not 0 <= target <= 1:
+            raise ValueError("Target accuracy outside [0,1]")
+        following = [r for r in rows if r["step"] >= begin]
+        attained = None
+        for index in range(len(following)-consecutive+1):
+            window = following[index:index+consecutive]
+            if all(r["accuracies"][dest] >= target-tolerance for r in window):
+                attained = window[0]["step"]
+                break
+        result.append({"transition": event["index"], "source_domain": event["from_domain"],
+                       "destination_domain": dest, "onset": begin,
+                       "target_accuracy": target, "tolerance": tolerance,
+                       "attainment_step": attained, "right_censored": attained is None,
+                       "adaptation_delay": attained-begin if attained is not None else None,
+                       "observed_followup_steps": final_step-begin})
+    return {"status": "ok", "events": result}
+
+
+def recurrence_metrics(rows: list[dict], transitions: list[dict]) -> list[dict]:
+    """Separate knowledge present immediately BEFORE return from reacquisition."""
+    result = []
+    seen = set()
+    if not rows:
+        return result
+    previous = transitions[0]["from_domain"] if transitions else 0
+    seen.add(previous)
+    for event in transitions:
+        dest, start = event["to_domain"], event["start"]
+        returning = dest in seen
+        available = [r for r in rows if r["step"] <= start]
+        before = available[-1]["accuracies"][dest] if available else None
+        following = [r for r in rows if r["step"] >= start]
+        later = following[-1]["accuracies"][dest] if following else None
+        result.append({"transition": event["index"], "returning_domain": bool(returning),
+                       "destination": dest, "accuracy_before_return": before,
+                       "accuracy_at_end": later,
+                       "change_after_return": later-before if later is not None
+                       and before is not None else None})
+        seen.add(dest)
+    return result

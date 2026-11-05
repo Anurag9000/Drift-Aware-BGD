@@ -15,7 +15,8 @@ from .config import RunConfig
 from .data import TaskFreeStream, build_eval_sets, load_mnist, make_synthetic
 from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
-from .metrics import detection_metrics, evaluate_retention, prequential_metrics
+from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
+                      adaptation_delay_metrics, recurrence_metrics)
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
 from .point import PointOptimizer
@@ -151,7 +152,8 @@ def _hold_reference_steps(stream: TaskFreeStream) -> list[int]:
 
 def train_run(config: RunConfig, *, data_root: str = "data",
               download: bool = True, eval_split: str = "test",
-              resume: bool = False, stop_after: int | None = None) -> dict:
+              resume: bool = False, stop_after: int | None = None,
+              adaptation_targets: dict[int, float] | None = None) -> dict:
     """Execute one complete scientific job or an explicitly partial smoke job.
 
     Non-oracle methods never use the environment truth within detector/optimizer.
@@ -331,6 +333,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "mean_prequential_accuracy": sum(r["prequential_accuracy"] for r in records)/len(records),
             "retention": retention,
             "detection": detection_metrics(alarms, stream.schedule.transitions(), stream.cursor),
+            "adaptation": adaptation_delay_metrics(evaluation, stream.schedule.transitions(),
+                                                   adaptation_targets),
+            "recurrence": recurrence_metrics(evaluation, stream.schedule.transitions()),
             "posterior": opt.posterior_summary(),
             "wall_seconds": elapsed_previous+time.monotonic()-start,
             "known_task_oracle": config.diffusion.mode == "oracle",
