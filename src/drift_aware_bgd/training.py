@@ -144,10 +144,18 @@ def _hold_reference_steps(stream: TaskFreeStream) -> list[int]:
     steps = stream.schedule.steps
     references = []
     for domain in range(stream.cfg.num_domains):
-        last = max((i for i, item in enumerate(steps)
-                    if item.phase == "hold" and item.from_domain == domain),
-                   default=None)
-        references.append(last+1 if last is not None else None)
+        # Reference the FIRST contiguous stable visit. Using the last visit
+        # would credit recovery after recurrence as long-term retention.
+        first = next((i for i, item in enumerate(steps)
+                      if item.phase == "hold" and item.from_domain == domain), None)
+        if first is None:
+            references.append(None)
+            continue
+        end = first
+        while (end + 1 < len(steps) and steps[end+1].phase == "hold"
+               and steps[end+1].from_domain == domain):
+            end += 1
+        references.append(end + 1)
     return references
 
 
@@ -318,11 +326,16 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     row["posterior"] = opt.posterior_summary()
                 tp.write(json.dumps(row, allow_nan=False)+"\n")
                 # Evaluator-only ground-truth trace; never passed to learner.
-                hist = torch.bincount(envelope.truth.source_domains.clamp_min(0),
-                                      minlength=config.stream.num_domains).tolist()
+                known = envelope.truth.source_domains
+                discrete = known[known >= 0]
+                hist = torch.bincount(discrete, minlength=config.stream.num_domains).tolist()
+                continuous_count = int((known < 0).sum().item())
+                if sum(hist) + continuous_count != len(y):
+                    raise AssertionError("Environmental source accounting mismatch")
                 envp.write(json.dumps({"step": stream.cursor,
                             "source_domain_counts": hist,
-                            "is_continuous_trajectory": bool((envelope.truth.source_domains < 0).any()),
+                            "continuous_transform_count": continuous_count,
+                            "is_continuous_trajectory": continuous_count > 0,
                             "phase": envelope.truth.phase,
                             "transition_index": envelope.truth.transition_index,
                             "mixture_weight": envelope.truth.mixture_weight})+"\n")

@@ -152,25 +152,33 @@ def adaptation_delay_metrics(rows: list[dict], transitions: list[dict],
 
 
 def recurrence_metrics(rows: list[dict], transitions: list[dict]) -> list[dict]:
-    """Separate knowledge present immediately BEFORE return from reacquisition."""
-    result = []
-    seen = set()
+    """Measure retention immediately before a return, distinct from subsequent relearning.
+
+    A return window ends at the following transition (not at global training end).
+    This prevents later unrelated domains from contaminating recurrence recovery.
+    """
     if not rows:
-        return result
-    previous = transitions[0]["from_domain"] if transitions else 0
-    seen.add(previous)
-    for event in transitions:
-        dest, start = event["to_domain"], event["start"]
+        return []
+    ordered = sorted(transitions, key=lambda event: event["start"])
+    seen = {ordered[0]["from_domain"]} if ordered else set()
+    result = []
+    for idx, event in enumerate(ordered):
+        dest, start = int(event["to_domain"]), int(event["start"])
         returning = dest in seen
-        available = [r for r in rows if r["step"] <= start]
-        before = available[-1]["accuracies"][dest] if available else None
-        following = [r for r in rows if r["step"] >= start]
-        later = following[-1]["accuracies"][dest] if following else None
-        result.append({"transition": event["index"], "returning_domain": bool(returning),
-                       "destination": dest, "accuracy_before_return": before,
-                       "accuracy_at_end": later,
-                       "change_after_return": later-before if later is not None
-                       and before is not None else None})
+        end = (int(ordered[idx+1]["start"]) if idx+1 < len(ordered)
+               else rows[-1]["step"])
+        before_rows = [r for r in rows if r["step"] <= start]
+        during_rows = [r for r in rows if start < r["step"] <= end]
+        before = before_rows[-1]["accuracies"][dest] if before_rows else None
+        at_end = during_rows[-1]["accuracies"][dest] if during_rows else None
+        peak = max((r["accuracies"][dest] for r in during_rows), default=None)
+        result.append({
+            "transition": event["index"], "returning_domain": returning,
+            "destination": dest, "return_start": start, "window_end": end,
+            "accuracy_before_return": before, "accuracy_at_window_end": at_end,
+            "peak_accuracy_during_return": peak,
+            "change_after_return": (
+                at_end-before if before is not None and at_end is not None else None)})
         seen.add(dest)
     return result
 

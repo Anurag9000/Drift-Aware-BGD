@@ -125,9 +125,14 @@ def validate_run(path: str | Path) -> dict:
         environment = _read_lines(path/"environment_truth.jsonl")
         if len(environment) != cfg.stream.total_steps:
             problems.append("Missing environment-only source exposure trace")
-        elif (sum(sum(r["source_domain_counts"]) for r in environment)
+        elif (sum(sum(r["source_domain_counts"]) +
+                  int(r.get("continuous_transform_count",0)) for r in environment)
               != cfg.stream.total_steps*cfg.stream.batch_size):
             problems.append("Environment source count mismatch")
+        if any((sum(r["source_domain_counts"]) +
+                int(r.get("continuous_transform_count", 0))) != cfg.stream.batch_size
+               for r in environment):
+            problems.append("Per-step environment exposure mismatch")
         if len(rows) != cfg.stream.total_steps:
             problems.append("Prequential trace length mismatch")
         if [row["step"] for row in rows] != list(range(1, len(rows)+1)):
