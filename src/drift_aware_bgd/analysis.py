@@ -45,6 +45,7 @@ def _build_observations(rows: list[dict], metric: str) -> dict:
     if metric not in METRICS:
         raise ValueError(f"Unregistered metric: {metric}")
     observed = {}
+    source_seeds = {}
     for row in rows:
         value = row.get(metric)
         if value is None or value in ("", "None"):
@@ -53,6 +54,11 @@ def _build_observations(rows: list[dict], metric: str) -> dict:
         if not np.isfinite(scalar):
             raise ValueError("Nonfinite data in scientific aggregates")
         condition = (_design(row), int(row["R"]), int(row["seed"]))
+        source_identity = (row.get("training_seed"), row.get("transformation_seed"))
+        if condition in source_seeds and source_seeds[condition] != source_identity:
+            raise ValueError(
+                "Inconsistent source stream seeds within a purported paired experiment")
+        source_seeds[condition] = source_identity
         slot = observed.setdefault(condition, {})
         method = row["method"]
         if method in slot:

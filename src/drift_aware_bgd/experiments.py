@@ -254,6 +254,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "model_hidden": cfg.model.hidden_dim,
             "num_domains": cfg.stream.num_domains,
             "seed": cfg.seed,
+            "training_seed": cfg.stream.training_seed,
             "transformation_seed": cfg.stream.transformation_seed,
             "prequential_nll": summary["mean_prequential_nll"],
             "prequential_accuracy": summary["mean_prequential_accuracy"],
@@ -271,7 +272,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "dataset", "scenario", "ramp", "severity", "R", "batch_size",
             "total_steps", "validation_size", "max_eval_examples",
             "mc_samples", "prediction_samples", "model_hidden", "num_domains",
-            "seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
+            "seed", "training_seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "false_alarms_per_1000", "detection_delay", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:
