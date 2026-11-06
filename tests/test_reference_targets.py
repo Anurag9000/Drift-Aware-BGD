@@ -33,3 +33,13 @@ def test_adaptation_target_contract_disallows_test_and_mismatched_domains(tmp_pa
     other=replace(cfg,stream=replace(cfg.stream,severity="mild"))
     with pytest.raises(ValueError,match="protocol mismatch"):
         load_adaptation_targets(path,other)
+
+
+def test_stationary_reference_supports_continuous_rotation_endpoints():
+    cfg=RunConfig()
+    for name in ("continuous_rotation","synthetic_rotation"):
+        stream=replace(cfg.stream,scenario="stationary",name=name,
+                       num_domains=2,total_steps=20,transition_steps=0)
+        stream.validate()
+        from drift_aware_bgd.schedule import make_schedule
+        assert make_schedule(stream).exposure_counts()==[20*stream.batch_size,0]

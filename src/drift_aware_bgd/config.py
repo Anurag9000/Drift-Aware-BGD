@@ -186,9 +186,11 @@ class StreamConfig:
             raise ValueError("chunk_steps must be positive")
         if self.pulse_steps < 1 or self.switch_count < 1:
             raise ValueError("Invalid pulse/switch settings")
-        if (self.name in {"continuous_rotation", "synthetic_rotation"}) != (
-                self.scenario == "trajectory"):
-            raise ValueError("Continuous rotation requires trajectory scenario and vice versa")
+        rotation_names = {"continuous_rotation", "synthetic_rotation"}
+        if self.scenario == "trajectory" and self.name not in rotation_names:
+            raise ValueError("Continuous trajectory requires a rotation data source")
+        if self.name in rotation_names and self.scenario not in {"trajectory", "stationary"}:
+            raise ValueError("Rotation data sources support trajectory or stationary endpoint calibration")
         if self.ramp_power <= 0 or self.validation_size < 0 or self.max_eval_examples < 1:
             raise ValueError("Invalid stream transformation/evaluation settings")
 
