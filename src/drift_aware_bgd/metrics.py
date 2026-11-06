@@ -101,18 +101,22 @@ def detection_metrics(alarm_steps: list[int], transitions: list[dict],
     matched = []
     for event_index, event in enumerate(events):
         begin, end = int(event["start"]), int(event["end"])
-        first_eligible = max(1, begin)
-        last_eligible = min(total_steps, max(begin+tolerance, end+tolerance))
+        # Event 'start' is a zero-based STREAM POSITION. Logged alarm 'step'
+        # counts completed observations starting at one. The first shifted
+        # observation therefore has timestamp start+1 (delay zero).
+        onset_step = begin + 1
+        first_eligible = onset_step
+        last_eligible = min(total_steps, max(onset_step+tolerance, end+tolerance))
         if event_index+1 < len(events):
-            next_begin = int(events[event_index+1]["start"])
-            last_eligible = min(last_eligible, next_begin-1)
+            next_onset_step = int(events[event_index+1]["start"]) + 1
+            last_eligible = min(last_eligible, next_onset_step-1)
         candidates = sorted(t for t in unmatched
                             if first_eligible <= t <= last_eligible)
         if candidates:
             t = candidates[0]
             unmatched.remove(t)
             matched.append({"transition": event["index"],
-                            "alarm_step": t, "delay": t-begin})
+                            "alarm_step": t, "delay": t-onset_step})
         else:
             matched.append({"transition": event["index"],
                             "alarm_step": None, "delay": None})
@@ -267,7 +271,8 @@ def stable_false_alarm_rate(alarm_steps: list[int], transitions: list[dict],
     """Exclude transition/detection-grace windows from true-stationarity denominator."""
     excluded = set()
     for event in transitions:
-        begin = max(1,int(event["start"]))
+        # Event onset is the NEXT batch after the zero-based start position.
+        begin = max(1,int(event["start"])+1)
         end = min(total_steps, max(int(event["end"]),begin+tolerance))
         excluded.update(range(begin,end+1))
     stable = total_steps-len(excluded)
