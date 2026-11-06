@@ -80,15 +80,34 @@ def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
 
 def detection_metrics(alarm_steps: list[int], transitions: list[dict],
                       total_steps: int, tolerance: int = 100) -> dict:
-    """First-alarm matching; no multiple alarms may claim the same event."""
-    if total_steps < 1:
-        raise ValueError("total_steps must be positive")
+    """One-to-one causal detection matching, with disjoint event windows.
+
+    A late alarm may not be retroactively assigned to an earlier shift once
+    a newer shift has begun. Windows extend through a finite tolerance but
+    stop immediately before the following transition's onset.
+    """
+    if total_steps < 1 or tolerance < 0:
+        raise ValueError("total_steps positive and tolerance nonnegative required")
+    if any(not isinstance(t, int) or not 1 <= t <= total_steps
+           for t in alarm_steps):
+        raise ValueError("Alarm timestamps outside observed stream")
+    if len(set(alarm_steps)) != len(alarm_steps):
+        raise ValueError("Duplicate alarm timestamps are invalid")
+    events = sorted(transitions, key=lambda e: (int(e["start"]), int(e["index"])))
+    if any(not 0 <= int(e["start"]) <= total_steps or
+           not 0 <= int(e["end"]) <= total_steps for e in events):
+        raise ValueError("Shift annotation falls outside observed stream")
     unmatched = set(alarm_steps)
     matched = []
-    for event in transitions:
+    for event_index, event in enumerate(events):
         begin, end = int(event["start"]), int(event["end"])
-        candidates = sorted(t for t in unmatched if begin <= t <= max(
-            begin+tolerance, end+tolerance))
+        first_eligible = max(1, begin)
+        last_eligible = min(total_steps, max(begin+tolerance, end+tolerance))
+        if event_index+1 < len(events):
+            next_begin = int(events[event_index+1]["start"])
+            last_eligible = min(last_eligible, next_begin-1)
+        candidates = sorted(t for t in unmatched
+                            if first_eligible <= t <= last_eligible)
         if candidates:
             t = candidates[0]
             unmatched.remove(t)
@@ -99,12 +118,12 @@ def detection_metrics(alarm_steps: list[int], transitions: list[dict],
                             "alarm_step": None, "delay": None})
     tp = len(alarm_steps)-len(unmatched)
     fp = len(unmatched)
-    recall = tp/len(transitions) if transitions else None
-    precision = tp/len(alarm_steps) if alarm_steps else (1.0 if not transitions else 0.0)
+    recall = tp/len(events) if events else None
+    precision = tp/len(alarm_steps) if alarm_steps else (1.0 if not events else 0.0)
     f1 = (2*precision*recall/(precision+recall) if recall is not None
           and precision+recall else 0.0 if recall is not None else None)
     delays = [e["delay"] for e in matched if e["delay"] is not None]
-    return {"transition_count": len(transitions), "alarm_count": len(alarm_steps),
+    return {"transition_count": len(events), "alarm_count": len(alarm_steps),
             "matched": tp, "false_alarms": fp, "recall": recall,
             "precision": precision, "f1": f1,
             "false_alarms_per_1000_batches": 1000*fp/total_steps,

@@ -223,6 +223,8 @@ class RunConfig:
             raise ValueError("Evaluation/checkpoint intervals must be positive")
         if self.prediction_interval != 1:
             raise ValueError("Prequential prediction must occur on every batch")
+        if self.model.input_dim != 1024 or self.model.num_classes != 10:
+            raise ValueError("Current MNIST/synthetic pipeline requires 1024 inputs and 10 shared classes")
         if self.diffusion.mode in {"uniform", "selective", "rate_selective"} and not self.detector.enabled:
             raise ValueError("Gated adaptation requires the task-free detector")
         if self.bgd.optimizer != "bgd" and (self.bgd.mc_samples != 1 or
