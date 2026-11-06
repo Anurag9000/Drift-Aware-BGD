@@ -22,6 +22,7 @@ from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
+from .provenance import source_fingerprint
 
 
 def resolve_device(request: str) -> torch.device:
@@ -170,6 +171,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     Evaluation scores do not influence online model decisions.
     """
     config.validate()
+    code_fingerprint = source_fingerprint()
     if eval_split not in {"test", "validation"}:
         raise ValueError("eval_split must be test or validation")
     device = resolve_device(config.device)
@@ -181,12 +183,15 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         old = json.loads(manifest_path.read_text())
         if old["config_digest"] != config.digest() or old["evaluation_split"] != eval_split:
             raise ValueError("Existing run manifest does not match configuration/split")
+        if old.get("code_fingerprint") != code_fingerprint:
+            raise ValueError("Source code changed since run initialization; refuse silent resume")
     elif resume:
         raise FileNotFoundError("Cannot resume without existing manifest")
     else:
         _atomic_json(manifest_path, {"config": config.as_dict(),
                      "config_digest": config.digest(),
                      "evaluation_split": eval_split, "method": config.diffusion.mode,
+                     "code_fingerprint": code_fingerprint,
                      "status": "initialized", "version": "0.1.0"})
     seed_everything(config.seed, config.strict_determinism)
     data = (make_synthetic(config.stream)
@@ -226,6 +231,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         state = torch.load(checkpoint, map_location=device, weights_only=False)
         if state["config_digest"] != config.digest() or state["evaluation_split"] != eval_split:
             raise ValueError("Checkpoint configuration mismatch")
+        if state.get("code_fingerprint") != code_fingerprint:
+            raise ValueError("Checkpoint was produced by a different implementation")
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         detector.load_state_dict(state["detector"])
@@ -262,6 +269,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             def save_checkpoint() -> None:
                 state = {
                     "config_digest": config.digest(), "evaluation_split": eval_split,
+                    "code_fingerprint": code_fingerprint,
                     "model": model.state_dict(), "optimizer": opt.state_dict(),
                     "detector": detector.state_dict(), "stream": stream.state_dict(),
                     "rng_train": rng_train.get_state(),
@@ -373,6 +381,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "total_steps": len(stream.schedule), "device": str(device),
             "parameters": count_parameters(model),
             "optimizer": config.bgd.optimizer,
+            "code_fingerprint": code_fingerprint,
             "stream_examples": stream.cursor * config.stream.batch_size,
             "training_backwards": stream.cursor * config.bgd.mc_samples,
             "prediction_forwards": stream.cursor * config.bgd.prediction_samples,
@@ -400,5 +409,6 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     _atomic_json(out/"summary.json", report)
     _atomic_json(manifest_path, {"config": config.as_dict(), "config_digest": config.digest(),
                  "evaluation_split": eval_split, "method": config.diffusion.mode,
+                 "code_fingerprint": code_fingerprint,
                  "status": report["status"], "version": "0.1.0"})
     return report

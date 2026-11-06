@@ -8,6 +8,7 @@ import json
 import math
 from .config import RunConfig
 from .schedule import make_schedule
+from .provenance import source_fingerprint
 from .metrics import detection_metrics, evaluate_retention
 
 
@@ -134,6 +135,9 @@ def validate_run(path: str | Path) -> dict:
         expected = cfg.digest()
         if manifest["config_digest"] != expected:
             problems.append("Configuration SHA256 mismatch")
+        code_hash = manifest.get("code_fingerprint")
+        if not isinstance(code_hash, str) or len(code_hash) != 64:
+            problems.append("Missing or invalid source-code fingerprint")
         if manifest["status"] != "completed":
             problems.append("Run has not completed")
         summary = json.loads((path/"summary.json").read_text())
@@ -169,6 +173,8 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Stream batch-size mismatch")
         if any(len(row["accuracies"]) != cfg.stream.num_domains for row in evaluations):
             problems.append("Missing per-domain evaluator results")
+        if summary.get("code_fingerprint") != code_hash:
+            problems.append("Run summary and manifest source fingerprints disagree")
         if summary["stream_examples"] != cfg.stream.batch_size * cfg.stream.total_steps:
             problems.append("Stream exposure accounting mismatch")
         if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:
@@ -207,8 +213,10 @@ def validate_run(path: str | Path) -> dict:
                     problems.append(f"Source composition differs from schedule at step {step_index}")
                     break
         return {"valid": not problems, "problems": problems,
-                "config_digest": expected, "steps": len(rows),
-                "evaluations": len(evaluations)}
+                "config_digest": expected,
+                "source_code_matches_current": code_hash == source_fingerprint(),
+                "source_fingerprint": code_hash,
+                "steps": len(rows), "evaluations": len(evaluations)}
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return {"valid": False, "problems": problems+[str(exc)]}
 
