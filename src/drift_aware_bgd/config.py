@@ -6,6 +6,18 @@ from pathlib import Path
 from typing import Literal
 import hashlib
 import json
+import math
+
+
+def _positive_int(name: str, value: object, *, minimum: int = 1) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
+
+
+def _finite(*values: object) -> None:
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"Configuration contains an invalid nonfinite/non-numeric value: {value!r}")
 
 
 @dataclass(frozen=True)
@@ -15,6 +27,8 @@ class ModelConfig:
     num_classes: int = 10
 
     def validate(self) -> None:
+        for name in ("input_dim", "hidden_dim", "num_classes"):
+            _positive_int(name, getattr(self, name))
         if min(self.input_dim, self.hidden_dim, self.num_classes) < 1:
             raise ValueError("All architecture dimensions must be positive")
 
@@ -30,6 +44,9 @@ class BGDConfig:
     point_lr: float = 0.03
 
     def validate(self) -> None:
+        _finite(self.std_init, self.mean_eta, self.min_std, self.point_lr)
+        _positive_int("mc_samples", self.mc_samples)
+        _positive_int("prediction_samples", self.prediction_samples)
         if not (0 < self.std_init < 10 and 0 < self.mean_eta <= 100):
             raise ValueError("Invalid BGD Gaussian/mean-eta initialization")
         if self.mc_samples < 1 or self.prediction_samples < 1 or self.min_std <= 0:
@@ -61,6 +78,14 @@ class DetectorConfig:
     gradient_weight: float = 0.25
 
     def validate(self) -> None:
+        for name in ("warmup_steps", "cooldown_steps", "alarm_consecutive", "quiet_consecutive"):
+            _positive_int(name, getattr(self, name), minimum=0)
+        _finite(self.reference_rate, self.fast_decay, self.persistent_decay,
+                self.excess_threshold, self.fast_low, self.fast_high,
+                self.persistent_low, self.persistent_high, self.alarm_high,
+                self.alarm_low, self.z_clip, self.gradient_decay, self.gradient_weight)
+        if not isinstance(self.enabled, bool) or not isinstance(self.use_gradient_conflict, bool):
+            raise ValueError("Detector enable/conflict flags must be booleans")
         if self.warmup_steps < 2 or self.cooldown_steps < 0:
             raise ValueError("Invalid detector temporal settings")
         if self.alarm_consecutive < 1 or self.quiet_consecutive < 1:
@@ -90,6 +115,10 @@ class DiffusionConfig:
     rate_gain: float = 1.0
 
     def validate(self) -> None:
+        if self.mode not in {"none", "constant", "uniform", "selective", "rate_selective", "oracle"}:
+            raise ValueError(f"Unknown diffusion mode: {self.mode!r}")
+        _finite(self.strength, self.constant_level, self.min_gate,
+                self.exponent, self.max_std_multiplier, self.rate_gain)
         if self.strength < 0 or not 0 <= self.constant_level <= 1:
             raise ValueError("Invalid process-noise parameters")
         if not 0 <= self.min_gate <= 1 or self.exponent <= 0:
@@ -122,6 +151,22 @@ class StreamConfig:
     max_eval_examples: int = 1000
 
     def validate(self) -> None:
+        if self.name not in {"permuted", "rotated", "continuous_rotation",
+                             "synthetic", "synthetic_rotation"}:
+            raise ValueError(f"Unknown stream dataset: {self.name!r}")
+        if self.scenario not in {"balanced", "stationary", "stationary_chunks",
+                                 "recurrence", "pulse", "rapid_switch", "trajectory",
+                                 "paper_profile"}:
+            raise ValueError(f"Unknown stream scenario: {self.scenario!r}")
+        if self.ramp not in {"linear", "cosine", "power"} or self.severity not in {
+                "mild", "medium", "strong"}:
+            raise ValueError("Unknown stream ramp or shift severity")
+        for name in ("num_domains", "total_steps", "batch_size", "transition_steps",
+                     "pulse_steps", "switch_count", "stationary_domain",
+                     "chunk_steps", "validation_size", "training_seed",
+                     "transformation_seed", "max_eval_examples"):
+            _positive_int(name, getattr(self, name), minimum=0)
+        _finite(self.paper_beta, self.ramp_power)
         if self.num_domains < 2 or self.batch_size < 2:
             raise ValueError("Use at least two domains and batch size >= 2")
         if not 0 <= self.stationary_domain < self.num_domains:
@@ -164,6 +209,12 @@ class RunConfig:
     strict_determinism: bool = False
 
     def validate(self) -> None:
+        for name in ("seed", "evaluation_interval", "checkpoint_interval", "prediction_interval"):
+            _positive_int(name, getattr(self, name), minimum=0)
+        if not isinstance(self.output_dir, str) or not self.output_dir.strip():
+            raise ValueError("output_dir must be a non-empty path")
+        if not isinstance(self.strict_determinism, bool):
+            raise ValueError("strict_determinism must be boolean")
         for obj in (self.model, self.bgd, self.detector, self.diffusion, self.stream):
             obj.validate()
         if self.evaluation_interval < 1 or self.checkpoint_interval < 1:
