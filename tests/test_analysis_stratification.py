@@ -35,7 +35,9 @@ def test_rate_interactions_cannot_mix_scenarios_or_mc_budgets():
 
 def test_pareto_front_has_separate_protocols():
     result=pareto_front(make_rows())
-    assert len(result)==8
+    # At R=0 both tied methods remain Pareto-optimal (8 entries);
+    # at R=200 only selective survives in each of the 4 strata.
+    assert len(result)==12
     assert all(x["method"]=="selective" if x["R"]=="200"
                else x["method"] in ("none","selective") for x in result)
 
