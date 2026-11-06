@@ -134,7 +134,7 @@ class StreamConfig:
     name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation"] = "permuted"
     scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile"] = "balanced"
     pulse_steps: int = 200
-    paper_beta: float = 4.0
+    paper_beta: float = 3.0
     switch_count: int = 8
     stationary_domain: int = 0
     chunk_steps: int = 100

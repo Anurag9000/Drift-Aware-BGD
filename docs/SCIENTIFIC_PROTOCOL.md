@@ -40,3 +40,13 @@ The evaluator-only nominal rate is 0.5 times the L1 change in latent generating-
 For recurrence, old-domain references are anchored at the end of the first stable visit; recovery on a later visit is measured separately. Same-distribution sampler chunk restarts are a no-drift false-alarm control.
 
 Still outstanding: exact published BGD reproduction, fully faithful FOO-VB and other Bayesian drift-adaptation baselines, matched compute, multi-seed significance and CIFAR cross-domain evaluation.
+
+### Published sampler fidelity details
+
+With `scenario=paper_profile`, the probability profiles use the original
+BGD `contpermuted_beta=3` default and draw a fresh per-source random
+permutation for each minibatch, concatenating source groups as in the
+official ContinuousMultinomialSampler. The experimental framework instead
+uses its own seeded torch generators and the 55k/5k validation split, so
+distributional behavior is substantially aligned but *exact source RNG
+and published outcome reproduction* are not established.

@@ -95,18 +95,31 @@ class OriginalPaperStream:
         p = self.schedule.probs[self.cursor].float()
         assigned = torch.multinomial(p, self.cfg.batch_size, replacement=True,
                                     generator=self.generator)
-        first = torch.empty((self.cfg.batch_size, 1, 32, 32), dtype=torch.float32)
-        targets = torch.empty(self.cfg.batch_size, dtype=torch.long)
-        sample_ids = torch.empty(self.cfg.batch_size, dtype=torch.long)
+        # The original sampler concatenates each source-domain's selected
+        # samples in task order, using a NEW random permutation of its
+        # complete source pool for every streamed batch. Unlike cycling
+        # queues, this allows repetition across consecutive minibatches.
+        x_parts, y_parts, id_parts, index_parts = [], [], [], []
         for j in range(self.cfg.num_domains):
-            positions = torch.where(assigned == j)[0]
-            if len(positions):
-                source_idx = self.queues[j].take(len(positions))
-                first[positions] = self.transforms(self.images[source_idx], j)
-                targets[positions] = self.labels[source_idx]
-                sample_ids[positions] = source_idx
+            count = int((assigned == j).sum().item())
+            if not count:
+                continue
+            if count > len(self.labels):
+                raise ValueError("Original minibatch sampler requires count <= source pool size")
+            idx = torch.randperm(len(self.labels),
+                                 generator=self.queues[j].generator)[:count]
+            x_parts.append(self.transforms(self.images[idx], j))
+            y_parts.append(self.labels[idx])
+            id_parts.append(torch.full((count,), j, dtype=torch.long))
+            index_parts.append(idx)
+        first = torch.cat(x_parts)
+        targets = torch.cat(y_parts)
+        source_ids = torch.cat(id_parts)
+        sample_ids = torch.cat(index_parts)
+        if len(targets) != self.cfg.batch_size:
+            raise AssertionError("Paper sampler failed to fill complete minibatch")
         self.cursor += 1
-        truth = EnvironmentTruth(assigned, sample_ids, "continuous_multinomial",
+        truth = EnvironmentTruth(source_ids, sample_ids, "continuous_multinomial",
                                  None, float(p.max().item()))
         return StreamEnvelope(LearnerBatch(first, targets), truth)
 
