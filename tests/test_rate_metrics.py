@@ -32,4 +32,5 @@ def test_false_alarm_denominator_is_stable_exposure():
     result=stable_false_alarm_rate([2,12,15],
         [{"start":10,"end":12}],20,tolerance=2)
     assert result["stable_steps"] < 20
-    assert result["alarms_during_stable_steps"]==1
+    # Alarm 12 falls within the change/grace interval; 2 and 15 do not.
+    assert result["alarms_during_stable_steps"]==2
