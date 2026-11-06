@@ -28,13 +28,19 @@ def calibration_protocol(config: RunConfig) -> dict:
     }
 
 
-def _replay_false_alarms(losses: list[float], config: DetectorConfig) -> tuple[int,int]:
+def _replay_false_alarms(rows: list[dict], config: DetectorConfig) -> tuple[int,int]:
     d = VolatilityDetector(config)
     count=0
-    for nll in losses:
-        if d.observe(nll).alarm:
+    previous_gradient_conflict = None
+    for row in rows:
+        # Training records post-update gradient conflict at t. The causal
+        # detector sees this evidence at t+1, never at t.
+        if config.use_gradient_conflict:
+            d.last_conflict = previous_gradient_conflict
+        if d.observe(float(row["prequential_nll"])).alarm:
             count += 1
-    eligible = max(0,len(losses)-config.warmup_steps)
+        previous_gradient_conflict = row.get("gradient_conflict")
+    eligible = max(0,len(rows)-config.warmup_steps)
     return count,eligible
 
 
@@ -81,13 +87,18 @@ def fit_stationary_detector(run_dirs: list[str | Path], *,
         rows = [json.loads(x) for x in raw.decode("utf-8").splitlines() if x.strip()]
         if any(not math.isfinite(float(r["prequential_nll"])) for r in rows):
             raise ValueError("Nonfinite reference surprise")
-        loss_traces.append([float(r["prequential_nll"]) for r in rows])
+        if cfg.detector.use_gradient_conflict and any(
+                "gradient_conflict" not in r for r in rows):
+            raise ValueError("Missing causal gradient-conflict trace")
+        loss_traces.append(rows)
         source_refs.append({"run_directory":str(root),
                             "sha256_prequential":hashlib.sha256(raw).hexdigest(),
                             "config_digest":manifest["config_digest"],
                             "total_steps":len(rows)})
     if detector is None:
         raise AssertionError("Detector config not initialized")
+    if not detector.enabled:
+        raise ValueError("Cannot calibrate a disabled detector")
     observed = sum(max(0,len(losses)-detector.warmup_steps) for losses in loss_traces)
     if observed < min_observations:
         raise ValueError(f"Insufficient stationary observations after warmup: {observed}")
