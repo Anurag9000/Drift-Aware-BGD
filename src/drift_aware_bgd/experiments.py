@@ -231,24 +231,42 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             continue
         summary = json.loads((Path(cfg.output_dir)/"summary.json").read_text())
         retain = summary["retention"]
-        rows.append({"job_id": cfg.digest()[:16],
-                     "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
-                                else cfg.diffusion.mode),
-                     "severity": cfg.stream.severity, "R": cfg.stream.transition_steps,
-                     "seed": cfg.seed, "prequential_nll": summary["mean_prequential_nll"],
-                     "prequential_accuracy": summary["mean_prequential_accuracy"],
-                     "final_mean_accuracy": retain["final_mean_accuracy"],
-                     "final_forgetting": retain["mean_final_forgetting"],
-                     "retention_auc": retain["mean_retention_auc"],
-                     "false_alarms_per_1000": summary["detection"][
-                         "false_alarms_per_1000_batches"],
-                     "detection_delay": summary["detection"]["mean_detection_delay"],
-                     "wall_seconds": summary["wall_seconds"]})
+        run_manifest = json.loads((Path(cfg.output_dir)/"manifest.json").read_text())
+        rows.append({
+            "job_id": cfg.digest()[:16],
+            "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
+                       else cfg.diffusion.mode),
+            "evaluation_split": run_manifest["evaluation_split"],
+            "dataset": cfg.stream.name,
+            "scenario": cfg.stream.scenario,
+            "ramp": cfg.stream.ramp,
+            "severity": cfg.stream.severity,
+            "R": cfg.stream.transition_steps,
+            "batch_size": cfg.stream.batch_size,
+            "mc_samples": cfg.bgd.mc_samples,
+            "prediction_samples": cfg.bgd.prediction_samples,
+            "model_hidden": cfg.model.hidden_dim,
+            "num_domains": cfg.stream.num_domains,
+            "seed": cfg.seed,
+            "transformation_seed": cfg.stream.transformation_seed,
+            "prequential_nll": summary["mean_prequential_nll"],
+            "prequential_accuracy": summary["mean_prequential_accuracy"],
+            "final_mean_accuracy": retain["final_mean_accuracy"],
+            "final_forgetting": retain["mean_final_forgetting"],
+            "retention_auc": retain["mean_retention_auc"],
+            "false_alarms_per_1000": summary["detection"][
+                "false_alarms_per_1000_batches"],
+            "detection_delay": summary["detection"]["mean_detection_delay"],
+            "wall_seconds": summary["wall_seconds"],
+        })
     out = Path(output)
     out.mkdir(parents=True, exist_ok=True)
-    keys = ("job_id", "method", "severity", "R", "seed", "prequential_nll",
-            "prequential_accuracy", "final_mean_accuracy", "final_forgetting",
-            "retention_auc", "false_alarms_per_1000", "detection_delay", "wall_seconds")
+    keys = ("job_id", "method", "evaluation_split", "dataset", "scenario",
+            "ramp", "severity", "R", "batch_size", "mc_samples",
+            "prediction_samples", "model_hidden", "num_domains", "seed",
+            "transformation_seed", "prequential_nll", "prequential_accuracy",
+            "final_mean_accuracy", "final_forgetting", "retention_auc",
+            "false_alarms_per_1000", "detection_delay", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=keys)
         writer.writeheader()
