@@ -205,9 +205,20 @@ def main(argv=None) -> None:
             jobs = jobs[:args.limit]
         for i, job in enumerate(jobs, 1):
             out = Path(job.output_dir)
-            if (out/"summary.json").exists() and validate_run(out)["valid"]:
-                print(f"[{i}/{len(jobs)}] Reusing valid {out}")
-                continue
+            if (out/"summary.json").exists():
+                audit = validate_run(out)
+                if audit["valid"]:
+                    existing = json.loads((out/"manifest.json").read_text())
+                    if existing["evaluation_split"] != args.eval_split:
+                        raise ValueError(
+                            f"Existing result {out} uses {existing['evaluation_split']} "
+                            f"rather than requested {args.eval_split}; use a fresh output directory")
+                    if not audit.get("source_code_matches_current", False):
+                        raise ValueError(
+                            f"Existing result {out} comes from a different source revision; "
+                            "do not silently reuse historical results")
+                    print(f"[{i}/{len(jobs)}] Reusing valid {out}")
+                    continue
             print(f"[{i}/{len(jobs)}] {out}", flush=True)
             checkpoint_exists = (out/"training_checkpoint.pt").exists()
             manifest_exists = (out/"manifest.json").exists()
