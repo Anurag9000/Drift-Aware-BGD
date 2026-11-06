@@ -175,6 +175,8 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Missing per-domain evaluator results")
         if summary.get("code_fingerprint") != code_hash:
             problems.append("Run summary and manifest source fingerprints disagree")
+        if summary.get("optimizer") != cfg.bgd.optimizer:
+            problems.append("Optimizer identity does not match run configuration")
         if summary["stream_examples"] != cfg.stream.batch_size * cfg.stream.total_steps:
             problems.append("Stream exposure accounting mismatch")
         if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:
@@ -237,12 +239,16 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
                        else cfg.diffusion.mode),
             "evaluation_split": run_manifest["evaluation_split"],
+            "code_fingerprint": run_manifest["code_fingerprint"],
             "dataset": cfg.stream.name,
             "scenario": cfg.stream.scenario,
             "ramp": cfg.stream.ramp,
             "severity": cfg.stream.severity,
             "R": cfg.stream.transition_steps,
             "batch_size": cfg.stream.batch_size,
+            "total_steps": cfg.stream.total_steps,
+            "validation_size": cfg.stream.validation_size,
+            "max_eval_examples": cfg.stream.max_eval_examples,
             "mc_samples": cfg.bgd.mc_samples,
             "prediction_samples": cfg.bgd.prediction_samples,
             "model_hidden": cfg.model.hidden_dim,
@@ -261,10 +267,11 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
         })
     out = Path(output)
     out.mkdir(parents=True, exist_ok=True)
-    keys = ("job_id", "method", "evaluation_split", "dataset", "scenario",
-            "ramp", "severity", "R", "batch_size", "mc_samples",
-            "prediction_samples", "model_hidden", "num_domains", "seed",
-            "transformation_seed", "prequential_nll", "prequential_accuracy",
+    keys = ("job_id", "method", "evaluation_split", "code_fingerprint",
+            "dataset", "scenario", "ramp", "severity", "R", "batch_size",
+            "total_steps", "validation_size", "max_eval_examples",
+            "mc_samples", "prediction_samples", "model_hidden", "num_domains",
+            "seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "false_alarms_per_1000", "detection_delay", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:
