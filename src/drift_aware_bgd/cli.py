@@ -109,7 +109,7 @@ def main(argv=None) -> None:
     suite.add_argument("--plan-path", required=True)
     suite.add_argument("--limit", type=int, default=0)
     suite.add_argument("--data-root", default="data")
-    suite.add_argument("--eval-split", choices=("validation","test"), default="test")
+    suite.add_argument("--eval-split", choices=("validation","test"), default="validation")
     suite.add_argument("--resume", action="store_true")
     suite.add_argument("--adaptation-targets", default=None)
     audit = sub.add_parser("validate", help="Validate scientific results for one run")
