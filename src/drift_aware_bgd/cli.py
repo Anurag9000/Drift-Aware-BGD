@@ -51,6 +51,10 @@ def _base_config(args) -> RunConfig:
     if getattr(args, "checkpoint_every", None) is not None:
         changes["checkpoint_interval"] = args.checkpoint_every
     cfg = replace(cfg, **changes)
+    calibration_file = getattr(args, "detector_calibration", None)
+    if calibration_file is not None:
+        from .detector_calibration import load_detector_calibration
+        cfg = replace(cfg, detector=load_detector_calibration(calibration_file,cfg))
     cfg.validate()
     return cfg
 
@@ -63,6 +67,8 @@ def main(argv=None) -> None:
     sub.add_parser("defaults", help="Print default validated configuration")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--config", help="Run configuration JSON")
+    common.add_argument("--detector-calibration",
+                        help="Independent stationary validation-derived detector settings")
     common.add_argument("--output")
     common.add_argument("--seed", type=int)
     common.add_argument("--device", choices=("auto", "cpu", "cuda"))
@@ -118,6 +124,12 @@ def main(argv=None) -> None:
     analysis = sub.add_parser("analyze", help="Bootstrap paired comparisons and Pareto trade-offs")
     analysis.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     analysis.add_argument("--output", default="results/analysis")
+    detector_calibration = sub.add_parser(
+        "calibrate-detector", help="Choose thresholds from stationary VALIDATION traces only")
+    detector_calibration.add_argument("--run-dir", action="append", required=True)
+    detector_calibration.add_argument("--target-fpr", type=float, default=1.0)
+    detector_calibration.add_argument("--min-observations", type=int, default=1000)
+    detector_calibration.add_argument("--output", required=True)
     reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
         help="Train independent stationary-domain validation references")
     reference_targets.add_argument("--reference-steps", type=int, default=4000)
@@ -163,6 +175,13 @@ def main(argv=None) -> None:
         from .reference_sources import fetch_reference
         print(json.dumps(fetch_reference(args.method, args.directory,
                     run_git=not args.describe), indent=2))
+        return
+    if args.command == "calibrate-detector":
+        from .detector_calibration import fit_stationary_detector
+        print(json.dumps(fit_stationary_detector(
+            args.run_dir, output=args.output,
+            target_false_alarms_per_1000=args.target_fpr,
+            min_observations=args.min_observations), indent=2))
         return
     if args.command == "calibrate-adaptation":
         from .reference_targets import run_stationary_targets
