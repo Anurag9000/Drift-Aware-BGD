@@ -45,7 +45,11 @@ class ThreeSignalCUSUM:
         if not math.isfinite(float(surprise)):
             raise FloatingPointError("Nonfinite prequential surprise")
         self.steps += 1
-        if not self.cfg.enabled:
+        # During startup, the network's initial fitting transient should
+        # not trigger environmental drift adaptation. Do not build CUSUM
+        # memory in this period; KL/gradient diagnostics still update after
+        # each optimization step and become available causally afterwards.
+        if not self.cfg.enabled or self.steps <= self.cfg.warmup_steps:
             return Detection(0.0, False, False, 0.0, 0.0, 0.0,
                              self.last_conflict)
         zs = self._normalize("surprise", surprise)

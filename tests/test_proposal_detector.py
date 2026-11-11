@@ -13,7 +13,8 @@ CAL = {k: {"median": 0.0, "mad": 1.0, "scale_floor": 0.01}
 def config(**kwargs):
     args = {"mode": "proposal_cusum", "calibration": copy.deepcopy(CAL),
             "cusum_weights": (1.0, 0.0, 0.0), "cusum_kappa": 0.0,
-            "cusum_low": 0.0, "cusum_high": 1.0}
+            "cusum_low": 0.0, "cusum_high": 1.0,
+            "warmup_steps": 0}
     args.update(kwargs)
     return DetectorConfig(**args)
 
@@ -75,3 +76,23 @@ def test_disabled_detector_gives_no_oracle_like_signal():
     d.update_posterior_kl(3.0)
     r = d.observe(9.0)
     assert r.volatility == 0.0 and not r.alarm
+
+
+
+def test_warmup_suppresses_early_false_alarms_without_losing_future_evidence():
+    d = ThreeSignalCUSUM(config(warmup_steps=4))
+    for _ in range(4):
+        observed = d.observe(100.0)
+        assert not observed.alarm
+        assert not observed.active
+        assert observed.volatility == 0.0
+        assert d.cusum == 0.0
+    triggered = d.observe(100.0)
+    assert triggered.alarm and triggered.active
+    assert d.steps == 5
+
+
+def test_zero_warmup_is_allowed_only_for_proposal_cusum():
+    DetectorConfig(mode="proposal_cusum", warmup_steps=0).validate()
+    with pytest.raises(ValueError, match="temporal settings"):
+        DetectorConfig(mode="ema", warmup_steps=0).validate()

@@ -15,7 +15,7 @@ def config():
     return DetectorConfig(
         mode="proposal_cusum", enabled=True, calibration=CAL,
         cusum_weights=(1.0, 0.0, 0.0), cusum_kappa=0.1,
-        cusum_low=1.0, cusum_high=3.0
+        cusum_low=1.0, cusum_high=3.0, warmup_steps=0
     )
 
 

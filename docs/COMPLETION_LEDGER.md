@@ -233,3 +233,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Planned-job identity must match stored valid-run identity
 
 - Fixed a scientific result-reuse bug: the execution planner previously accepted any individually valid completed artifact in the output directory, without checking whether its manifest configuration digest matched the planned job. Aggregation likewise labeled the metrics of a valid run with planned-method metadata even when those configurations differed. Both now fail closed on planned-vs-recorded digest mismatch; added end-to-end synthetic tests for rejected mismatches and permitted exact matches. CODED; full-checkout tests pending.
+
+## Causal CUSUM startup warmup bug fixed
+
+- Discovered proposal_cusum ignored the configured `warmup_steps`, so initial network learning could spuriously trigger drift adaptation. `observe()` now increments the causal clock but holds CUSUM and adaptation at zero throughout its configured warmup. The warmup policy is included in frozen signal-calibration provenance and matched to threshold and audit runs. Zero warmup is explicitly allowed only in proposal CUSUM stress tests; EMA retains its prior >=2 constraint. Tests cover suppression and subsequent activation. CODED; full repository test run remains pending.

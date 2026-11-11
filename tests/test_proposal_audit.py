@@ -21,7 +21,8 @@ def frozen_document(root):
     cfg = RunConfig()
     policy = {k:getattr(cfg.detector,k) for k in (
         "cusum_weights","cusum_low","cusum_max","z_clip",
-        "cusum_fast_decay","cusum_slow_decay","kl_evidence_basis")}
+        "cusum_fast_decay","cusum_slow_decay","kl_evidence_basis",
+        "warmup_steps")}
     frozen = {
         "method":"proposal_cusum","code_fingerprint":source_fingerprint(),
         "signal_policy":policy,"calibration":CAL,
@@ -46,7 +47,8 @@ def make_source(root,seed,*,surprise=0.0,total_steps=25):
         bgd=replace(cfg.bgd,backend="original"),
         stream=replace(cfg.stream,scenario="stationary",
             total_steps=total_steps,training_seed=seed),
-        detector=replace(cfg.detector,mode="proposal_cusum",enabled=False),
+        detector=replace(cfg.detector,mode="proposal_cusum",enabled=False,
+                         warmup_steps=0),
         diffusion=replace(cfg.diffusion,mode="none"))
     cfg.validate()
     path=root/f"stationary_{seed}"

@@ -157,7 +157,10 @@ class DetectorConfig:
                     raise ValueError("Invalid robust stationary calibration")
         if not isinstance(self.enabled, bool) or not isinstance(self.use_gradient_conflict, bool):
             raise ValueError("Detector enable/conflict flags must be booleans")
-        if self.warmup_steps < 2 or self.cooldown_steps < 0:
+        # EMA needs a minimum adaptation history; the causal CUSUM may
+        # explicitly disable warmup in controlled unit/stress experiments.
+        if ((self.mode == "ema" and self.warmup_steps < 2) or
+                self.warmup_steps < 0 or self.cooldown_steps < 0):
             raise ValueError("Invalid detector temporal settings")
         if self.alarm_consecutive < 1 or self.quiet_consecutive < 1:
             raise ValueError("Alarm persistence must be >=1")
