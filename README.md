@@ -118,3 +118,7 @@ python -m drift_aware_bgd run --config configs/reference.json --method selective
 Reference targets must match transformation configurations; the program rejects mismatches. The main plan generates 300 jobs, and additional rate-policy, Monte Carlo, fixed-exposure batch-size, classical optimizer and stress registries are available.
 
 GitHub Actions has not provided a usable executed-test trace. Do not interpret the presence of test code or a CI workflow as proof of correctness or completed GPU experiments.
+
+## Source-authoritative original BGD and proposal-exact VG-BGD
+
+All 23 non-metadata original files are preserved with identical Git blob SHAs under `upstream/bgd_original/` (pinned upstream commit `275cab5dfd653d45863ba86fd547dec8d3e4f272`). The original optimizer is selectable through `bgd.backend = "original"` or `--bgd-backend original`; historical runs retain the independent default. The proposed diffusion variants are `proposal_constant`, `proposal_global` and `proposal_selective`, distinct from existing exploratory methods. The three-evidence detector requires a stationary frozen calibration file; use the diagnostic-only reference configuration followed by `calibrate-cusum`. See `docs/MIGRATION_AND_PARITY.md` and `docs/ORIGINAL_FIRST_RUNBOOK.md`.

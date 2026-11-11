@@ -54,3 +54,18 @@ GitHub Actions currently reports job failure within seconds while exposing no ex
 3. Integrate published FOO-VB and Li et al. change-adaptive Bayesian baselines faithfully.
 4. Execute independent validation calibration, paired main runs and compute-matched studies.
 5. Publish statistical analysis only from validated completed experiments.
+
+## Original-source migration and proposal-exact implementation — 2026-11-11
+
+| Work package | Coded | Executed/validated | Remaining |
+|---|---|---|---|
+| WP0 provenance | Pinned original and target revisions; active code source fingerprint now includes upstream | Verified matching Git blob SHA for all 23 nonmetadata upstream source files | Immutable experiment environment capture |
+| WP1 upstream source import | 23 original nonmetadata files plus provenance and MIT license in upstream/bgd_original | Source integrity verified | Historical runtime verification |
+| WP2 original optimizer parity | OriginalBGDAdapter backed by upstream BGD aggregate_grads and step; unit parity/resume tests added | NOT EXECUTED (GitHub Actions failure before visible test steps) | Run actual pytest and numerical parity |
+| WP3 original paper benchmark | Historical source/sampler preserved | NOT EXECUTED | Original continuous Permuted-MNIST reproduction |
+| WP4 controlled streams | Existing code preserved | Previously not executed scientifically | Full smoke and schedule audit |
+| WP6 proposal detector | Proposal three-signal causal CUSUM, lagged KL/gradient evidence, frozen stationary calibration CLI | NOT EXECUTED | Fit reference from actual stationarity, detection performance |
+| WP7 proposal VG-BGD | Selective/global/constant per-step injected variance variants; original source backend switch | NOT EXECUTED | End-to-end numerical verification |
+| WP8–WP11 scientific study | Previously planned, no full verified runs | NOT EXECUTED | 100/300-run matrices, external baselines, ablation and manuscript |
+
+The previous independent optimizer and exploratory diffusion remain in place. New tests, CLI paths and runbooks have not yet been executed on a complete checkout in this session; do not infer scientific findings from them.
