@@ -64,6 +64,9 @@ class DiagonalBGD:
     def apply_diffusion(self, cfg: DiffusionConfig, volatility: float,
                         *, oracle_level: float | None = None) -> dict:
         cfg.validate()
+        if cfg.mode in {"proposal_selective", "proposal_global", "proposal_constant"}:
+            from .prior_dynamics import apply_proposal_diffusion
+            return apply_proposal_diffusion(self, cfg, volatility)
         if cfg.mode == "none" or cfg.strength == 0:
             self.last_diffusion = 0.0
             return {"added_variance_mean": 0.0, "cap_fraction": 0.0}
