@@ -205,6 +205,7 @@ class StreamConfig:
     scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 3.0
+    paper_sampler_backend: Literal["torch", "legacy_numpy"] = "torch"
     switch_count: int = 8
     stationary_domain: int = 0
     chunk_steps: int = 100
@@ -252,6 +253,10 @@ class StreamConfig:
             raise ValueError("Transition longer than per-domain budget")
         if self.paper_beta <= 1:
             raise ValueError("Paper profile beta must be >1")
+        if self.paper_sampler_backend not in {"torch", "legacy_numpy"}:
+            raise ValueError("Unknown original-paper source sampler")
+        if self.scenario != "paper_profile" and self.paper_sampler_backend != "torch":
+            raise ValueError("Legacy numpy sampling is only valid for paper_profile")
         if self.chunk_steps < 1:
             raise ValueError("chunk_steps must be positive")
         if self.pulse_steps < 1 or self.switch_count < 1:

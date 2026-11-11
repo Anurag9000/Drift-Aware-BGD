@@ -169,3 +169,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Evaluator-only stratified subset safeguard
 
 - build_eval_sets now selects deterministic class-stratified evaluator subsets (fixed seed 131071, independent of training seeds and task metadata) whenever fewer than all examples are evaluated. All domains share identical base examples. Full historical test evaluation keeps native order. Tests cover class counts, determinism and full-order fidelity. CODED; complete repository execution pending.
+
+## Original sampler NumPy-fidelity option
+
+- Added StreamConfig.paper_sampler_backend with legacy_numpy option restricted to paper_profile. Original-paper reproduction config now uses per-source NumPy full-pool permutation on positive source probability, consuming draws even when sampled count is zero. RNG state is checkpointed. CODED; historical task-categorical RNG remains a documented difference and full MNIST result reproduction is unexecuted.

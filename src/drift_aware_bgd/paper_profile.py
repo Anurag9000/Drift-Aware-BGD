@@ -6,6 +6,7 @@ exposure-balanced intervention. This is a SEPARATE research protocol.
 """
 from __future__ import annotations
 from dataclasses import dataclass
+import numpy as np
 import torch
 from .config import StreamConfig
 from .schedule import StepPlan
@@ -87,6 +88,11 @@ class OriginalPaperStream:
         self.queues = [DomainQueue(len(labels), cfg.training_seed+7919*j)
                        for j in range(cfg.num_domains)]
         self.generator = torch.Generator().manual_seed(cfg.training_seed+34871)
+        # Original 2019 sampler invokes np.random.permutation for every
+        # positive-probability source each minibatch (including zero realized
+        # count). Keep a private RandomState so checkpoint/resume is exact.
+        self.numpy_rng = (np.random.RandomState(cfg.training_seed)
+                          if cfg.paper_sampler_backend == "legacy_numpy" else None)
         self.cursor = 0
 
     def next_batch(self):
@@ -102,12 +108,23 @@ class OriginalPaperStream:
         x_parts, y_parts, id_parts, index_parts = [], [], [], []
         for j in range(self.cfg.num_domains):
             count = int((assigned == j).sum().item())
-            if not count:
-                continue
+            if self.numpy_rng is not None:
+                # Match ContinuousMultinomialSampler.generate_iters_indices:
+                # draw a fresh full NumPy permutation for every source whose
+                # *nominal* probability is positive, even when count == 0.
+                if not bool(p[j] > 0):
+                    continue
+                perm = self.numpy_rng.permutation(len(self.labels))
+                idx = torch.as_tensor(perm[:count].copy(), dtype=torch.long)
+                if not count:
+                    continue
+            else:
+                if not count:
+                    continue
+                idx = torch.randperm(len(self.labels),
+                                     generator=self.queues[j].generator)[:count]
             if count > len(self.labels):
                 raise ValueError("Original minibatch sampler requires count <= source pool size")
-            idx = torch.randperm(len(self.labels),
-                                 generator=self.queues[j].generator)[:count]
             x_parts.append(self.transforms(self.images[idx], j))
             y_parts.append(self.labels[idx])
             id_parts.append(torch.full((count,), j, dtype=torch.long))
@@ -126,6 +143,9 @@ class OriginalPaperStream:
     def state_dict(self):
         return {"cursor": self.cursor,
                 "queues": [q.state_dict() for q in self.queues],
+                "sampler_backend": self.cfg.paper_sampler_backend,
+                "numpy_rng_state": (self.numpy_rng.get_state()
+                                    if self.numpy_rng is not None else None),
                 "generator_state": self.generator.get_state()}
 
     def load_state_dict(self, state):
@@ -133,7 +153,13 @@ class OriginalPaperStream:
             raise ValueError("Invalid paper stream cursor")
         if len(state["queues"]) != len(self.queues):
             raise ValueError("Paper stream domain count mismatch")
+        if state.get("sampler_backend") != self.cfg.paper_sampler_backend:
+            raise ValueError("Paper sampler backend checkpoint mismatch")
         self.cursor = int(state["cursor"])
         for q, saved in zip(self.queues, state["queues"]):
             q.load_state_dict(saved)
         self.generator.set_state(state["generator_state"])
+        if self.numpy_rng is not None:
+            if state.get("numpy_rng_state") is None:
+                raise ValueError("Missing original NumPy sampler RNG state")
+            self.numpy_rng.set_state(state["numpy_rng_state"])
