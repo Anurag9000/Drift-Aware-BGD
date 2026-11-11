@@ -185,3 +185,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Matrix FOO-VB numerical foundation
 
 - Added standalone modern matrix-normal sampling, full factor covariance mean update, strict SPD matrix fixed-point solver and residual tests based on official FOO-VB; original source remains untouched. SOURCE CODED, local isolated SPD residual calculations checked, complete-repo pytest UNEXECUTED. Complete FOO-VB optimizer/experiments NOT IMPLEMENTED. Full protocol distinctions documented in docs/FOO_VB_REFERENCE_AUDIT.md.
+
+## Source-based matrix FOO-VB optimizer acceptance suite
+
+- Implemented standalone `MatrixFOOVB` with layerwise matrix-normal parameters, original MC contractions, source-fixed-point A/B updates, complete accumulator/posterior state, explicit random generator and checkpoint replay. Added `tests/test_foo_vb_matrix.py` to compare all gradient contractions with unchanged official FOO-VB `utils.py`, validate original mean and nonlinear factor equations, reject partial updates, and run a tiny differentiable cross-entropy training+resume. All these changes are CODED but the full repository test execution has NOT been verified. The FOO-VB optimizer remains intentionally unregistered in the scientific run matrix until source-authoritative trajectories, matched image preprocessing, compute budget and GPU validation pass.

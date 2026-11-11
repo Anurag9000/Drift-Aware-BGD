@@ -35,3 +35,7 @@
 3. Run stationary calibrations on independent validation seeds and certify the frozen source fingerprint.
 4. Run an original-source held-out pilot, diagnose posterior/detector traces stage by stage.
 5. Run historical reference and only then scientific 41–45 multi-seed matrix when acceptance criteria pass.
+
+## Additional code-only work after original optimizer CPU parity
+
+The FOO-VB matrix numerical primitives, standalone optimizer, author-contraction parity tests, fixed-point residual tests and resume tests were added **after** the earlier 12/12 isolated BGD CPU pass. That earlier test pass gives no execution evidence about FOO-VB. The full GitHub repository's Actions runs continue to report failure without accessible executed steps/logs. Do not interpret these new test definitions as executed, nor treat preserved FOO-VB source as benchmark parity.
