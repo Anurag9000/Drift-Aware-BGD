@@ -101,6 +101,8 @@ class MatrixFOOVB:
         if set(eps) != {layer.name for layer in self.layers}:
             raise ValueError("FOO-VB perturbation keys mismatch")
         scale = batch_size if gradients_are_means else 1
+        # Never partially advance MC accumulators if a later layer is invalid.
+        prepared = []
         for layer in self.layers:
             mod = layer.module
             if mod.weight.grad is None or mod.bias.grad is None:
@@ -110,25 +112,40 @@ class MatrixFOOVB:
             phi = eps[layer.name]
             if phi.shape != g.shape:
                 raise ValueError("FOO-VB sampled noise shape mismatch")
+            if not torch.isfinite(g).all() or not torch.isfinite(phi).all():
+                raise FloatingPointError("Nonfinite FOO-VB MC gradient or noise")
             p, n = g.shape
-            # Directly from official utils.aggregate_grads / e_a / e_b.
-            layer.avg_g.add_(g, alpha=1/self.mc_samples)
-            layer.ea.add_((g.T @ layer.b @ phi)/(self.mc_samples*p))
-            layer.eb.add_((g @ layer.a @ phi.T)/(self.mc_samples*n))
+            dg = g/self.mc_samples
+            da = (g.T @ layer.b @ phi)/(self.mc_samples*p)
+            db = (g @ layer.a @ phi.T)/(self.mc_samples*n)
+            if not all(torch.isfinite(t).all() for t in (dg, da, db)):
+                raise FloatingPointError("Nonfinite FOO-VB gradient contraction")
+            prepared.append((layer, dg, da, db))
+        for layer, dg, da, db in prepared:
+            layer.avg_g.add_(dg)
+            layer.ea.add_(da)
+            layer.eb.add_(db)
         self.mc_taken += 1
 
     @torch.no_grad()
     def step(self):
         if self.mc_taken != self.mc_samples:
             raise RuntimeError("FOO-VB requires all MC gradients before step")
+        # Nonlinear A/B solves may fail on singular or ill-conditioned data.
+        # Prepare all layers before committing any posterior or gradient state.
+        staged = []
         for layer in self.layers:
-            prefix = layer.name+"." if layer.name else ""
-            self.last_g[prefix+"weight"].copy_(layer.avg_g[:, :-1])
-            self.last_g[prefix+"bias"].copy_(layer.avg_g[:, -1])
             new_mean = matrix_normal_mean_update(
                 layer.mean, layer.a, layer.b, layer.avg_g, self.eta)
             new_a = solve_matrix_equation(layer.a@layer.a.T, layer.ea)
             new_b = solve_matrix_equation(layer.b@layer.b.T, layer.eb)
+            if not all(torch.isfinite(t).all() for t in (new_mean,new_a,new_b)):
+                raise FloatingPointError("Nonfinite FOO-VB posterior update")
+            staged.append((layer,new_mean,new_a,new_b))
+        for layer,new_mean,new_a,new_b in staged:
+            prefix = layer.name+"." if layer.name else ""
+            self.last_g[prefix+"weight"].copy_(layer.avg_g[:, :-1])
+            self.last_g[prefix+"bias"].copy_(layer.avg_g[:, -1])
             layer.mean.copy_(new_mean)
             layer.a.copy_(new_a)
             layer.b.copy_(new_b)
