@@ -209,6 +209,42 @@ def audit_closed_loop_stationarity(
             if q > per_step_bound + max(1e-15, per_step_bound*1e-6):
                 raise ValueError(
                     "Injected process variance exceeds causal volatility-scaled bound")
+            # If a positive volatility enters proposal_selective, G_i >=
+            # min_gate for every parameter, so it must inject a positive
+            # minimum variance. Otherwise a no-op model could masquerade
+            # as the intended adaptive algorithm and pass the safety audit.
+            lower_q = cfg.bgd.std_init**2 * min(
+                cfg.diffusion.max_added_variance_ratio,
+                cfg.diffusion.strength*observed.volatility*
+                cfg.diffusion.min_gate)
+            if q + max(1e-15, lower_q*1e-6) < lower_q:
+                raise ValueError(
+                    "Injected process variance is below the selective gate floor")
+            # In the uncapped regime, source prior_dynamics.py reports
+            # mean_gate = mean(G_i), and all initial variances equal
+            # std_init². This gives an exact check on reported injected Q
+            # without accessing posterior tensors or task metadata.
+            if cfg.diffusion.strength*observed.volatility < (
+                    cfg.diffusion.max_added_variance_ratio):
+                mean_gate = row.get("mean_gate")
+                if mean_gate is None:
+                    raise ValueError("Missing source-selective posterior mean gate")
+                gate = float(mean_gate)
+                if not math.isfinite(gate):
+                    raise ValueError("Nonfinite posterior plasticity gate")
+                if observed.volatility > 0:
+                    if not (cfg.diffusion.min_gate-1e-7 <= gate <= 1+1e-7):
+                        raise ValueError("Posterior mean gate outside configured range")
+                    expected_q = (cfg.bgd.std_init**2 *
+                                  cfg.diffusion.strength *
+                                  observed.volatility*gate)
+                    if not math.isclose(q, expected_q,
+                                        rel_tol=2e-5, abs_tol=1e-13):
+                        raise ValueError(
+                            "Injected Q is inconsistent with the reported "
+                            "posterior plasticity mean gate")
+                elif gate != 0:
+                    raise ValueError("Nonzero plasticity mean gate at zero volatility")
             if index <= cfg.detector.warmup_steps:
                 if alarm or active or v != 0 or q != 0:
                     raise ValueError("Closed-loop source adapted inside detector warmup")

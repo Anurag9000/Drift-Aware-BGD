@@ -288,3 +288,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Independently replayed CUSUM causal state in closed-loop audit
 
 - Closed-loop validation now independently reconstructs frozen `ThreeSignalCUSUM.observe()` at every minibatch using only logged prequential surprise plus previous-step KL and gradient-conflict evidence. The audit compares recomputed alarm, active-time and volatility with trainer-recorded values, checks `applied_volatility` for proposal-selective adaptation, and bounds actual injected Q by the *current step's* detected volatility and gate<=1 (not merely the global variance cap). This catches self-reported or mislabeled detector traces and injection when current drift evidence is zero. Synthetic trace fixtures/regression coverage will be updated to match the causal equations. CODED; complete checkout tests not executed.
+
+## Closed-loop posterior diffusion floor + source mean-gate invariant
+
+- Stationary auditor now rejects a model that reports positive detector volatility but fails to inject minimum process noise required by the configured `min_gate`; this prevents no-op adaptations passing solely through zero injected Q. In the uncapped process-noise regime it also independently recomputes the exact source identity `mean(Q)=std_init² * strength * volatility * mean_gate`, using the reported source `mean_gate` and guarding its allowable range. Synthetic fixtures emit coherent mean-gate values, and tests corrupt either Q or gate. CODED; full-checkout execution pending.

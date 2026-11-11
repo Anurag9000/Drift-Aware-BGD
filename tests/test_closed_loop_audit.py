@@ -116,6 +116,11 @@ def source_dir(tmp_path,seed,calibration_path,passive_path,
             fraction=(0.5 if alarm_permanent else
                       0.2 if subthreshold_diffusion else 0.0)
             q=maximum_q*min(fraction,observed.volatility)
+            # The source's mean_gate is the average posterior-variance ratio
+            # after lower/upper gating. In this uncapped fixture, the exact
+            # identity is Q = sigma0² * alpha * V * mean_gate.
+            mean_gate=(q/(maximum_q*observed.volatility)
+                       if observed.volatility else 0.0)
             file.write(json.dumps({
                 "step":step,"prequential_nll":surprise,
                 "lagged_posterior_kl":None,
@@ -124,7 +129,8 @@ def source_dir(tmp_path,seed,calibration_path,passive_path,
                 "alarm_active":observed.active,
                 "volatility":observed.volatility,
                 "applied_volatility":observed.volatility,
-                "added_variance_mean":q})+"\n")
+                "added_variance_mean":q,
+                "mean_gate":mean_gate})+"\n")
     return str(root)
 
 
@@ -264,6 +270,41 @@ def test_zero_volatility_cannot_inject_process_variance(tmp_path):
     rows[12]["added_variance_mean"]=1e-9
     path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
     with pytest.raises(ValueError,match="causal volatility-scaled bound"):
+        audit_closed_loop_stationarity(
+            str(frozen),str(passive),[str(a),b],
+            str(tmp_path/"result.json"),min_runs=2,min_steps=50)
+
+
+
+def test_nonzero_volatility_cannot_hide_missing_diffusion(tmp_path):
+    frozen,passive=frozen_inputs(tmp_path)
+    a=Path(source_dir(tmp_path,9720,frozen,passive,
+                      subthreshold_diffusion=True))
+    b=source_dir(tmp_path,9721,frozen,passive,
+                 subthreshold_diffusion=True)
+    path=a/"prequential.jsonl"
+    rows=[json.loads(line) for line in path.read_text().splitlines()]
+    # The detector is active at a sub-alarm V=.2 with nonzero min_gate.
+    # Replacing actual Q with zero makes a broken no-op adaptation look safe.
+    rows[12]["added_variance_mean"]=0.0
+    path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
+    with pytest.raises(ValueError,match="below the selective gate floor"):
+        audit_closed_loop_stationarity(
+            str(frozen),str(passive),[str(a),b],
+            str(tmp_path/"result.json"),min_runs=2,min_steps=50)
+
+
+def test_mean_gate_cannot_disagree_with_source_injected_variance(tmp_path):
+    frozen,passive=frozen_inputs(tmp_path)
+    a=Path(source_dir(tmp_path,9720,frozen,passive,
+                      subthreshold_diffusion=True))
+    b=source_dir(tmp_path,9721,frozen,passive,
+                 subthreshold_diffusion=True)
+    path=a/"prequential.jsonl"
+    rows=[json.loads(line) for line in path.read_text().splitlines()]
+    rows[12]["mean_gate"]=0.6
+    path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
+    with pytest.raises(ValueError,match="inconsistent with the reported"):
         audit_closed_loop_stationarity(
             str(frozen),str(passive),[str(a),b],
             str(tmp_path/"result.json"),min_runs=2,min_steps=50)
