@@ -257,6 +257,8 @@ def main(argv=None) -> None:
     proposal_cal.add_argument("--target-fpr", type=float, default=1.0,
                               help="Maximum stationary false alarms per 1000 minibatches")
     proposal_cal.add_argument("--output", required=True)
+    proposal_cal.add_argument("--reuse-if-valid", action="store_true",
+                        help="Recompute and reuse an existing artifact only if byte-identical")
     detector_audit = sub.add_parser("audit-cusum",
         help="Audit frozen CUSUM on new stationary streams without retuning")
     detector_audit.add_argument("--calibration", required=True)
@@ -264,6 +266,8 @@ def main(argv=None) -> None:
     detector_audit.add_argument("--min-runs", type=int, default=2)
     detector_audit.add_argument("--min-steps", type=int, default=2000)
     detector_audit.add_argument("--output", required=True)
+    detector_audit.add_argument("--reuse-if-valid", action="store_true",
+                        help="Recompute and reuse an existing artifact only if byte-identical")
     closed_loop = sub.add_parser("audit-closed-loop",
         help="Audit no-retuning CUSUM under active posterior variance feedback")
     closed_loop.add_argument("--calibration", required=True)
@@ -273,6 +277,8 @@ def main(argv=None) -> None:
     closed_loop.add_argument("--min-steps", type=int, default=2000)
     closed_loop.add_argument("--max-normalized-q", type=float, default=0.05)
     closed_loop.add_argument("--output", required=True)
+    closed_loop.add_argument("--reuse-if-valid", action="store_true",
+                        help="Recompute and reuse an existing artifact only if byte-identical")
     reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
         help="Train independent stationary-domain validation references")
     reference_targets.add_argument("--reference-steps", type=int, default=4000)
@@ -287,6 +293,8 @@ def main(argv=None) -> None:
     budget_cal.add_argument("--run-dir", action="append", required=True)
     budget_cal.add_argument("--min-steps", type=int, default=100)
     budget_cal.add_argument("--output", required=True)
+    budget_cal.add_argument("--reuse-if-valid", action="store_true",
+                        help="Recompute and reuse an existing artifact only if byte-identical")
     calibrate = sub.add_parser("calibrate-constant", help="Freeze mean volatility on validation ONLY")
     calibrate.add_argument("--run-dir", required=True)
     calibrate.add_argument("--output", required=True)
@@ -333,27 +341,37 @@ def main(argv=None) -> None:
         return
     if args.command == "calibrate-cusum":
         from .proposal_calibration import fit_cusum_calibration
-        print(json.dumps(fit_cusum_calibration(
-            args.run_dir, args.output,
-            min_observations=args.min_observations,
-            threshold_run_dirs=args.threshold_run_dir,
-            target_fpr=args.target_fpr), indent=2))
+        from .frozen_artifacts import write_or_revalidate
+        result=write_or_revalidate(
+            lambda target: fit_cusum_calibration(
+                args.run_dir, target,
+                min_observations=args.min_observations,
+                threshold_run_dirs=args.threshold_run_dir,
+                target_fpr=args.target_fpr),
+            args.output, reuse_if_valid=args.reuse_if_valid)
+        print(json.dumps(result, indent=2))
         return
     if args.command == "audit-cusum":
         from .proposal_audit import audit_frozen_cusum
-        report = audit_frozen_cusum(
-            args.calibration, args.run_dir, args.output,
-            min_runs=args.min_runs, min_steps=args.min_steps)
+        from .frozen_artifacts import write_or_revalidate
+        report = write_or_revalidate(
+            lambda target: audit_frozen_cusum(
+                args.calibration, args.run_dir, target,
+                min_runs=args.min_runs, min_steps=args.min_steps),
+            args.output, reuse_if_valid=args.reuse_if_valid)
         print(json.dumps(report, indent=2))
         if not report["passed"]:
             raise SystemExit(2)
         return
     if args.command == "audit-closed-loop":
         from .proposal_closed_loop import audit_closed_loop_stationarity
-        result = audit_closed_loop_stationarity(
-            args.calibration, args.passive_audit, args.run_dir, args.output,
-            min_runs=args.min_runs, min_steps=args.min_steps,
-            max_normalized_q=args.max_normalized_q)
+        from .frozen_artifacts import write_or_revalidate
+        result = write_or_revalidate(
+            lambda target: audit_closed_loop_stationarity(
+                args.calibration, args.passive_audit, args.run_dir, target,
+                min_runs=args.min_runs, min_steps=args.min_steps,
+                max_normalized_q=args.max_normalized_q),
+            args.output, reuse_if_valid=args.reuse_if_valid)
         print(json.dumps(result, indent=2))
         if not result["passed"]:
             raise SystemExit(2)
@@ -367,8 +385,12 @@ def main(argv=None) -> None:
         return
     if args.command == "calibrate-proposal-constant":
         from .constant_budget import freeze_proposal_constant_budget
-        print(json.dumps(freeze_proposal_constant_budget(
-            args.run_dir, args.output, minimum_steps=args.min_steps), indent=2))
+        from .frozen_artifacts import write_or_revalidate
+        result=write_or_revalidate(
+            lambda target: freeze_proposal_constant_budget(
+                args.run_dir, target, minimum_steps=args.min_steps),
+            args.output, reuse_if_valid=args.reuse_if_valid)
+        print(json.dumps(result, indent=2))
         return
     if args.command == "calibrate-constant":
         from .calibration import freeze_constant_level_from_validation

@@ -48,7 +48,7 @@ calibrate() {
     --threshold-run-dir "$THRESHOLD_ROOT" \
     --threshold-run-dir "$THRESHOLD_ROOT_2" \
     --threshold-run-dir "$THRESHOLD_ROOT_3" --target-fpr 1 \
-    --min-observations 500 --output "$CUSUM"
+    --min-observations 500 --output "$CUSUM" --reuse-if-valid
   python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_audit_9706.json \
     --device "$DEVICE" --eval-split validation
@@ -61,7 +61,7 @@ calibrate() {
     --calibration "$CUSUM" \
     --run-dir "$ROOT/proposal_stationary_audit_9706" \
     --run-dir "$ROOT/proposal_stationary_audit_9707" \
-    --min-runs 2 --min-steps 2000 --output "$AUDIT"
+    --min-runs 2 --min-steps 2000 --output "$AUDIT" --reuse-if-valid
   python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_closed_loop_9720.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
@@ -77,7 +77,7 @@ calibrate() {
     --run-dir "$ROOT/proposal_stationary_closed_loop_9720" \
     --run-dir "$ROOT/proposal_stationary_closed_loop_9721" \
     --min-runs 2 --min-steps 2000 --max-normalized-q 0.05 \
-    --output "$CLOSED_LOOP"
+    --output "$CLOSED_LOOP" --reuse-if-valid
   python -m drift_aware_bgd ensure-run \
     --config configs/proposal_budget_validation.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
@@ -100,7 +100,7 @@ calibrate() {
     --run-dir "$ROOT/proposal_budget_validation" \
     --run-dir "$ROOT/proposal_budget_validation_9710" \
     --run-dir "$ROOT/proposal_budget_validation_9711" \
-    --min-steps 6000 --output "$BUDGET"
+    --min-steps 6000 --output "$BUDGET" --reuse-if-valid
 }
 
 plan_and_run() {

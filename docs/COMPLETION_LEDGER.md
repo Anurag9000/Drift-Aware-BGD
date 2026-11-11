@@ -296,3 +296,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Central predeclared scientific RNG seed partitions
 
 - Added `seed_splits.py` as the common source of truth for mutually exclusive stages: confirmatory 41–45; engineering 901; normalizer 9701; threshold 9703–9705; passive audit 9706–9707; process-noise budget 9702/9710/9711; active feedback audit 9720/9721. Calibration/threshold fitting, passive and active audits, and budget fitting now fail closed on other stages' reserved model OR training-stream seeds. Additional unreserved independent replicate seeds remain allowed; this does not establish disjoint MNIST examples. Added role-partition unit tests. CODED; full repository tests not executed.
+
+## Deterministic immutable-stage restart
+
+- Added `frozen_artifacts.write_or_revalidate` and explicit `--reuse-if-valid` to CUSUM normalizer/threshold freezing, passive stationary audit, active feedback audit, and matched-Q budget calibration. If an output already exists, a temporary document is deterministically regenerated from current source traces and settings; the original is reused *only if its bytes are identical*. Changed evidence or conditions fail closed; no artifact is overwritten. Source-first calibration script invokes safe reuse for all four stages, extending `ensure-run` resumability beyond neural-network checkpoints. Added standalone tests covering identical reuse, altered provenance rejection, explicit opt-in, corrupted destination and failed producers. CODED; full checkout pytest unexecuted.
