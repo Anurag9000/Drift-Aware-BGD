@@ -201,3 +201,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Multi-seed stationary FPR confirmation gate
 
 - Added separate source-original stationary holdout configs for seeds 9704 and 9705, alongside 9703. Source-first calibration runs and validates all three before freezing detector thresholds. Detector config records independent holdout count/steps; proposal confirmatory plan refuses fewer than three distinct runs or fewer than 3000 stationary minibatches. Added planner, CLI, and config tests. CODED, all real-data runs pending.
+
+## No-retuning stationary CUSUM audit stage
+
+- Added stationary audit configurations seeds 9706 and 9707, each with 1000 validation minibatches. The source-first pipeline runs both, checks completed traces, audits the previously selected CUSUM without retuning, and aborts before process-noise validation if independent pooled empirical alarm rate exceeds the frozen budget. The confirmatory planner requires the matching passed-audit SHA256 provenance. CODED; GPU/real-data execution remains pending.

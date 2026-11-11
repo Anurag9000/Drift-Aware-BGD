@@ -11,6 +11,7 @@ THRESHOLD_ROOT="$ROOT/proposal_stationary_threshold_validation"
 THRESHOLD_ROOT_2="$ROOT/proposal_stationary_threshold_9704"
 THRESHOLD_ROOT_3="$ROOT/proposal_stationary_threshold_9705"
 BUDGET="$ROOT/calibration/constant_budget.json"
+AUDIT="$ROOT/calibration/proposal_cusum_independent_audit.json"
 
 verify() {
   python scripts/verify_upstream_integrity.py
@@ -48,8 +49,21 @@ calibrate() {
     --threshold-run-dir "$THRESHOLD_ROOT_3" --target-fpr 1 \
     --min-observations 500 --output "$CUSUM"
   python -m drift_aware_bgd run \
+    --config configs/proposal_stationary_audit_9706.json \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_stationary_audit_9706"
+  python -m drift_aware_bgd run \
+    --config configs/proposal_stationary_audit_9707.json \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_stationary_audit_9707"
+  python -m drift_aware_bgd audit-cusum \
+    --calibration "$CUSUM" \
+    --run-dir "$ROOT/proposal_stationary_audit_9706" \
+    --run-dir "$ROOT/proposal_stationary_audit_9707" \
+    --min-runs 2 --min-steps 2000 --output "$AUDIT"
+  python -m drift_aware_bgd run \
     --config configs/proposal_budget_validation.json \
-    --method proposal_selective --cusum-calibration "$CUSUM" \
+    --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation"
   python -m drift_aware_bgd calibrate-proposal-constant \
@@ -64,9 +78,11 @@ plan_and_run() {
   verify
   test -s "$CUSUM" || { echo "Missing frozen CUSUM: run calibrate"; exit 2; }
   test -s "$BUDGET" || { echo "Missing frozen injected-Q budget: run calibrate"; exit 2; }
+  test -s "$AUDIT" || { echo "Missing independently passed CUSUM audit: run calibrate"; exit 2; }
   python -m drift_aware_bgd plan \
     --config configs/original_bgd_balanced_reference.json \
-    --cusum-calibration "$CUSUM" --constant-budget "$BUDGET" \
+    --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --constant-budget "$BUDGET" \
     --stage "$STAGE" --seeds "$SEEDS" \
     --output "$ROOT/$STAGE" --device "$DEVICE" \
     --plan-path "$PLAN"

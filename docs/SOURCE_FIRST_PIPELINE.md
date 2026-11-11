@@ -31,3 +31,7 @@ The budget validation JSON deliberately stores `diffusion.mode=none` and an unca
 ### Three disjoint stationary threshold holdouts
 
 The source-first calibration now runs three independent stationary validation streams with seeds **9703, 9704, and 9705**, each 1000 updates. It fits normalizers only on seed 9701, then selects a CUSUM threshold using all three held-out runs. Confirmatory planning fails unless the frozen detector document records at least three distinct holdouts totaling at least 3000 observations. This improves replication, but empirical threshold selection still does not guarantee a population false-alarm rate under temporal dependence.
+
+### Independent no-retuning stationary audit
+
+CUSUM threshold selection uses seed 9701 for normalizers and 9703–9705 for tuning. After freezing that document, an independent audit uses seeds 9706 and 9707 (each 1000 stationary minibatches), neither of which can alter the selected thresholds. The `audit-cusum` command produces a PASS/FAIL result bound to the source revision and the SHA256 of the frozen CUSUM calibration; a failed audit stops the pipeline rather than automatically retuning the detector. A proposal confirmatory job requires both the selected threshold artifact and a matching passed audit. These are independently seeded streaming replicates, not disjoint MNIST example pools, and the observed audit rate does NOT guarantee a population false-alarm bound.
