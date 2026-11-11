@@ -265,3 +265,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Correct stationary closed-loop variance normalization and Q provenance
 
 - Corrected closed-loop stationary mean-Q denominator to source-VG-BGD's reachable maximum `std_init² * min(diffusion.strength, max_added_variance_ratio)` rather than `std_init² * max_added_variance_ratio` (500x discrepancy at proposal defaults). Budget fitter and loader now bind to frozen passed closed-loop proof SHA256 as well as CUSUM calibration and passive audit SHA256, so a process-variance control from an unverified detector cannot silently join confirmatory results. CODED; source-first experiments not executed.
+
+## Closed-loop proof regression compatibility
+
+- Updated budget test fixtures to carry the distinct, passed closed-loop verification SHA256 and confirm rejection of budgets paired with a different closed-loop audit. Updated the fully verified confirmatory planning fixture and the one-seed Q budget rejection test so new closed-loop gating cannot mask older safeguards. Added explicit absence-of-feedback-proof and CLI frozen-document binding/tampering tests. CODED, full checkout unexecuted.

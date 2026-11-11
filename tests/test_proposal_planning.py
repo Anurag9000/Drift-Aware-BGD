@@ -53,7 +53,9 @@ def test_confirmatory_proposal_has_60_jobs_per_seed_when_calibrated():
                   threshold_holdout_runs=3,
                   threshold_holdout_steps=3000,
                   audit_sha256="c"*64,
-                  audit_empirically_passed=True))
+                  audit_empirically_passed=True,
+                  closed_loop_audit_sha256="d"*64,
+                  closed_loop_empirically_passed=True))
     jobs = planned_configs(cfg, stage="proposal", seeds=(41,))
     assert len(jobs) == 60
     assert all(j.diffusion.constant_budget_sha256 == "a"*64 for j in jobs)
@@ -153,6 +155,25 @@ def test_confirmatory_rejects_one_seed_process_variance_budget():
             threshold_holdout_runs=3,
             threshold_holdout_steps=3000,
             audit_sha256="c"*64,
-            audit_empirically_passed=True))
+            audit_empirically_passed=True,
+            closed_loop_audit_sha256="d"*64,
+            closed_loop_empirically_passed=True))
     with pytest.raises(ValueError,match=">=3 independent injected-Q"):
+        planned_configs(cfg,stage="proposal",seeds=(41,))
+
+
+
+def test_confirmatory_requires_closed_loop_feedback_audit():
+    cfg=reference_config()
+    cfg=replace(cfg,
+        diffusion=replace(cfg.diffusion,
+            constant_budget_sha256="a"*64,
+            constant_budget_source_runs=3,
+            constant_budget_source_steps=6000),
+        detector=replace(cfg.detector,
+            calibration_sha256="b"*64,
+            thresholds_calibrated=True,threshold_holdout_runs=3,
+            threshold_holdout_steps=3000,
+            audit_sha256="c"*64,audit_empirically_passed=True))
+    with pytest.raises(ValueError,match="closed-loop stationary feedback audit"):
         planned_configs(cfg,stage="proposal",seeds=(41,))

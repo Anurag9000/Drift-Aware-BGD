@@ -32,6 +32,8 @@ def make_validation(root, *, steps=6, seed=9702, q_values=None,
         detector=replace(base.detector,mode="proposal_cusum",enabled=True,
                          calibration=CAL,calibration_sha256="a"*64,
                          audit_sha256="b"*64,audit_empirically_passed=True,
+                         closed_loop_audit_sha256="c"*64,
+                         closed_loop_empirically_passed=True,
                          thresholds_calibrated=True,
                          threshold_holdout_runs=3,threshold_holdout_steps=3000))
     cfg.validate()
@@ -117,3 +119,17 @@ def test_multiseed_budget_matches_mean_of_all_injected_variances(tmp_path):
     assert result["num_validation_steps"]==18
     assert result["between_run_mean_variance_range"]==0
     assert len(result["per_source_mean_added_variance"])==3
+
+
+
+def test_constant_budget_rejects_changed_closed_loop_audit(tmp_path):
+    source=make_validation(tmp_path/"s")
+    frozen=tmp_path/"budget.json"
+    payload=freeze_proposal_constant_budget([str(source)],str(frozen),
+                                            minimum_steps=6)
+    assert payload["closed_loop_audit_sha256"] == "c"*64
+    cfg=config_of(source)
+    wrong=replace(cfg, detector=replace(cfg.detector,
+                  closed_loop_audit_sha256="d"*64))
+    with pytest.raises(ValueError, match="closed-loop"):
+        load_proposal_constant_budget(str(frozen),wrong)

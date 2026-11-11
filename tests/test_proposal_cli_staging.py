@@ -156,3 +156,39 @@ def test_frozen_cusum_refuses_changed_batch_size_or_architecture(tmp_path):
     with pytest.raises(ValueError, match="source model/BGD protocol mismatch"):
         _base_config(cli_args(config,method="proposal_selective",
             cusum_calibration=str(frozen)))
+
+
+
+def test_cli_binds_closed_loop_proof_and_rejects_tampering(tmp_path):
+    cfg_path=Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    frozen=frozen_cusum(tmp_path/"cusum.json")
+    passive=tmp_path/"passive.json"
+    passive.write_text(json.dumps({
+        "method":"independent_cusum_stationary_audit",
+        "passed":True,"code_fingerprint":source_fingerprint(),
+        "frozen_calibration_sha256":hashlib.sha256(frozen.read_bytes()).hexdigest(),
+        "audited_run_count":2,"steps":2000}))
+    loop=tmp_path/"closed_loop.json"
+    payload={
+        "method":"closed_loop_stationary_vg_bgd_audit",
+        "passed":True,"code_fingerprint":source_fingerprint(),
+        "frozen_calibration_sha256":hashlib.sha256(frozen.read_bytes()).hexdigest(),
+        "passive_audit_sha256":hashlib.sha256(passive.read_bytes()).hexdigest(),
+        "audited_run_count":2,"total_steps":2000,"eligible_steps":1600,
+    }
+    loop.write_text(json.dumps(payload))
+    kwargs=dict(method="proposal_selective",
+                cusum_calibration=str(frozen),cusum_audit=str(passive),
+                closed_loop_audit=str(loop))
+    activated=_base_config(cli_args(cfg_path,**kwargs))
+    assert activated.detector.closed_loop_empirically_passed
+    assert activated.detector.closed_loop_audit_sha256==hashlib.sha256(loop.read_bytes()).hexdigest()
+    payload["passive_audit_sha256"]="f"*64
+    loop.write_text(json.dumps(payload))
+    with pytest.raises(ValueError,match="does not match frozen detector evidence"):
+        _base_config(cli_args(cfg_path,**kwargs))
+    payload["passive_audit_sha256"]=hashlib.sha256(passive.read_bytes()).hexdigest()
+    payload["passed"]=False
+    loop.write_text(json.dumps(payload))
+    with pytest.raises(ValueError,match="feedback audit failed"):
+        _base_config(cli_args(cfg_path,**kwargs))
