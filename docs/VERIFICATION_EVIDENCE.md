@@ -55,3 +55,7 @@ Run https://github.com/Anurag9000/Drift-Aware-BGD/actions/runs/43085459151 (comm
 ## Isolated immutable-artifact helper execution
 
 On 2026-11-12, the current `frozen_artifacts.py` implementation was copied verbatim into a temporary isolated Python 3.13 environment and tested using pytest 9.0.2. Results before the atomic-publication extension: **5 passed in 0.06s** (creation, byte-identical reuse, mismatch rejection, opt-in enforcement and missing regenerated document), plus py_compile success. This does **not** represent a whole-checkout or GitHub CI pass. Additional atomic-initial-publication failure tests are now coded; a separate local rerun is required before claiming those tests passed.
+
+## Isolated crash-safe evidence publication execution (2026-11-12)
+
+After the atomic `os.link` publication improvement, the self-contained `frozen_artifacts.py` implementation was separately copied into the local Python 3.13 runtime and exercised using pytest 9.0.2. Results: **7 passed in 0.05 s**, with py_compile successful. The cases tested creation, byte-identical reuse, changed-provenance refusal, refusal without opt-in, missing temporary document, interrupted producer leaving NO partial permanent artifact, and missing initial candidate. This is isolated code-level evidence only; full GitHub checkout and all other experiment tests remain unexecuted here.

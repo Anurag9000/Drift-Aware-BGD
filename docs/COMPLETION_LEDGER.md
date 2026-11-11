@@ -308,3 +308,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Crash-safe first publication of frozen evidence
 
 - `frozen_artifacts.write_or_revalidate` now writes a *new* frozen document to a target-filesystem staging directory before atomically publishing it using `os.link` (no replacement/no overwrite). A producer/JSON serialization exception cannot leave a partial permanent calibration/audit file. New tests intentionally write half a JSON document then raise, requiring no published file and no residual staging directory. Original immutable byte-for-byte recomputation and existing-document verification remain intact. CODED, full pytest unexecuted.
+
+## Verified isolated immutable-artifact helper
+
+- Independently exercised the isolated frozen-artifact module with pytest after adding no-clobber atomic publication: 7/7 local temporary-environment tests PASS and py_compile PASS (2026-11-12). The repository's complete test suite and actual MNIST/closed-loop research stages still have no execution evidence. No model performance claim is made.
