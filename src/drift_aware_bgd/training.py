@@ -15,6 +15,7 @@ from .config import RunConfig
 from .data import TaskFreeStream, build_eval_sets, load_mnist, make_synthetic
 from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
+from .proposal_detector import ThreeSignalCUSUM
 from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
                       adaptation_delay_metrics, recurrence_metrics,
                       rate_tracking_metrics, stable_false_alarm_rate)
@@ -211,7 +212,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         opt = optimizer_class(model, config.bgd)
     else:
         opt = PointOptimizer(model, config.bgd)
-    detector = VolatilityDetector(config.detector)
+    detector = (ThreeSignalCUSUM(config.detector)
+                if config.detector.mode == "proposal_cusum"
+                else VolatilityDetector(config.detector))
     rng_train = _make_generator(device, config.seed + 11003)
     rng_predict = _make_generator(device, config.seed + 22009)
     rng_eval = _make_generator(device, config.seed + 33013)
@@ -308,9 +311,14 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     probs = posterior_predict(model, opt, x, rng_predict,
                                               config.bgd.prediction_samples)
                     scores = prequential_metrics(probs, y)
+                # Evidence available to the learner before the current update.
+                lagged_kl = getattr(detector, "last_kl", None)
+                lagged_conflict = detector.last_conflict
                 detection = detector.observe(scores["nll"])
-                before = opt.copy_posterior() if (
-                    stream.cursor % config.evaluation_interval == 0) else None
+                track_kl = (config.detector.mode == "proposal_cusum" or
+                            config.detector.record_full_posterior_kl or
+                            stream.cursor % config.evaluation_interval == 0)
+                before = opt.copy_posterior() if track_kl else None
                 oracle = None
                 if config.diffusion.mode == "oracle":
                     # Clearly non-task-free diagnostic only.
@@ -324,6 +332,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 bgd_train_step(model, opt, x, y, rng_train)
                 detector.update_gradient(opt.last_g)
                 kl = opt.kl_from(before) if before is not None else None
+                if kl is not None and hasattr(detector, "update_posterior_kl"):
+                    # Computed AFTER the update; only used at the next step.
+                    detector.update_posterior_kl(kl)
                 row = {"step": stream.cursor, "batch_size": len(y),
                        "prequential_nll": scores["nll"],
                        "prequential_accuracy": scores["accuracy"],
@@ -337,6 +348,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                        "fast": detection.fast, "persistent": detection.persistent,
                        "alarm": detection.alarm, "alarm_active": detection.active,
                        "gradient_conflict": detector.last_conflict,
+                       "lagged_gradient_conflict": lagged_conflict,
+                       "lagged_posterior_kl": lagged_kl,
                        "posterior_kl": kl, **diffusion}
                 if stream.cursor % config.evaluation_interval == 0:
                     row["posterior"] = opt.posterior_summary()

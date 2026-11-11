@@ -61,6 +61,16 @@ class BGDConfig:
 @dataclass(frozen=True)
 class DetectorConfig:
     enabled: bool = True
+    mode: Literal["ema", "proposal_cusum"] = "ema"
+    calibration: dict[str, dict[str, float]] | None = None
+    cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
+    cusum_kappa: float = 0.35
+    cusum_low: float = 1.0
+    cusum_high: float = 5.0
+    cusum_max: float = 100.0
+    cusum_fast_decay: float = 0.7
+    cusum_slow_decay: float = 0.98
+    record_full_posterior_kl: bool = False
     warmup_steps: int = 200
     reference_rate: float = 0.003
     fast_decay: float = 0.85
@@ -87,6 +97,33 @@ class DetectorConfig:
                 self.excess_threshold, self.fast_low, self.fast_high,
                 self.persistent_low, self.persistent_high, self.alarm_high,
                 self.alarm_low, self.z_clip, self.gradient_decay, self.gradient_weight)
+        if self.mode not in {"ema", "proposal_cusum"}:
+            raise ValueError("Unknown detector implementation")
+        if not isinstance(self.record_full_posterior_kl, bool):
+            raise ValueError("record_full_posterior_kl must be bool")
+        _finite(self.cusum_kappa, self.cusum_low, self.cusum_high,
+                self.cusum_max, self.cusum_fast_decay, self.cusum_slow_decay,
+                *self.cusum_weights)
+        if not (len(self.cusum_weights) == 3 and
+                all(x >= 0 for x in self.cusum_weights) and
+                abs(sum(self.cusum_weights)-1) <= 1e-8):
+            raise ValueError("CUSUM weights must be nonnegative and sum to one")
+        if not (0 <= self.cusum_low < self.cusum_high <= self.cusum_max and
+                0 <= self.cusum_kappa < self.cusum_max and
+                0 < self.cusum_fast_decay < self.cusum_slow_decay < 1):
+            raise ValueError("Invalid proposal CUSUM settings")
+        if self.mode == "proposal_cusum" and self.enabled:
+            if not isinstance(self.calibration, dict) or set(self.calibration) != {
+                    "surprise", "kl", "conflict"}:
+                raise ValueError("Proposal CUSUM requires frozen three-signal calibration")
+            for signal in ("surprise", "kl", "conflict"):
+                stat = self.calibration[signal]
+                if not isinstance(stat, dict) or set(stat) != {
+                        "median", "mad", "scale_floor"}:
+                    raise ValueError(f"Incomplete calibration of {signal}")
+                _finite(stat["median"], stat["mad"], stat["scale_floor"])
+                if stat["mad"] < 0 or stat["scale_floor"] <= 0:
+                    raise ValueError("Invalid robust stationary calibration")
         if not isinstance(self.enabled, bool) or not isinstance(self.use_gradient_conflict, bool):
             raise ValueError("Detector enable/conflict flags must be booleans")
         if self.warmup_steps < 2 or self.cooldown_steps < 0:
