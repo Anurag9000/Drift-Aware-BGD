@@ -61,3 +61,31 @@ def test_source_detector_must_be_enabled_and_calibrated():
     with pytest.raises(ValueError):
         replay_stationary_alarm_rate(
             constant_trace(), replace(config(), enabled=False))
+
+
+
+def test_zero_alarm_holdout_cannot_claim_population_one_per_thousand():
+    from drift_aware_bgd.proposal_thresholds import one_sided_binomial_upper
+    upper = one_sided_binomial_upper(0, 1000)*1000
+    assert 2.9 < upper < 3.1
+    assert 0.99 < one_sided_binomial_upper(0, 3000)*1000 < 1.01
+
+
+def test_more_alarms_implies_higher_iid_upper_limit():
+    from drift_aware_bgd.proposal_thresholds import one_sided_binomial_upper
+    assert one_sided_binomial_upper(1, 1000) > one_sided_binomial_upper(0, 1000)
+    with pytest.raises(ValueError):
+        one_sided_binomial_upper(3, 2)
+
+
+def test_multiple_stationary_runs_report_per_run_and_uncertainty():
+    from drift_aware_bgd.proposal_thresholds import fit_disjoint_cusum_thresholds
+    rows = [constant_trace(1000), constant_trace(1000), constant_trace(1000)]
+    selected = fit_disjoint_cusum_thresholds(
+        rows, CAL, config(), target_false_alarms_per_1000=1.0,
+        kappas=(0.2, 0.5), highs=(3.0, 10.0))
+    assert selected["stationary_holdout_run_count"] == 3
+    assert selected["stationary_holdout_total_steps"] == 3000
+    assert len(selected["selected"]["per_run"]) == 3
+    assert 0.99 < selected["selected"]["iid_binomial_95pct_upper_per_1000"] < 1.01
+    assert "Empirical" in selected["claim_scope"]

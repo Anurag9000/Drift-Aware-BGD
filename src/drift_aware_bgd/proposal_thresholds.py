@@ -17,6 +17,54 @@ DEFAULT_KAPPAS = (0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 1.5, 2.0)
 DEFAULT_HIGHS = (3.0, 5.0, 10.0, 20.0, 40.0, 80.0, 100.0)
 
 
+def one_sided_binomial_upper(k: int, n: int, *, alpha: float = 0.05) -> float:
+    """Exact binomial upper confidence limit, conditional on IID alarms.
+
+    This is DESCRIPTIVE ONLY: CUSUM alarms may be temporally dependent. The
+    bound does not certify a real-world false alarm rate. Report it alongside
+    empirical per-run counts; do not use test data to select thresholds.
+    """
+    if (isinstance(k, bool) or isinstance(n, bool) or
+            not isinstance(k, int) or not isinstance(n, int) or
+            not 0 <= k <= n or n < 1 or
+            not math.isfinite(alpha) or not 0 < alpha < 1):
+        raise ValueError("Invalid binomial confidence calculation")
+    if k == n:
+        return 1.0
+    if k == 0:
+        return -math.expm1(math.log(alpha) / n)
+    target = math.log(alpha)
+    lower, upper = k/n, 1.0
+    for _ in range(65):
+        p = (lower + upper)/2
+        if p >= 1.0:
+            upper = p
+            continue
+        logs = [
+            math.lgamma(n+1)-math.lgamma(i+1)-math.lgamma(n-i+1)
+            + i*math.log(p)+(n-i)*math.log1p(-p)
+            for i in range(k+1)
+        ]
+        peak = max(logs)
+        log_cdf = peak + math.log(sum(math.exp(v-peak) for v in logs))
+        if log_cdf > target:
+            lower = p
+        else:
+            upper = p
+    return upper
+
+
+def _uncertainty_label(k: int, n: int) -> dict:
+    return {
+        "iid_binomial_95pct_upper_per_1000":
+            1000*one_sided_binomial_upper(k, n),
+        "confidence_interpretation":
+            "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a "
+            "distribution-free coverage guarantee. Empirical holdout rate "
+            "is not a population false-alarm guarantee.",
+    }
+
+
 def replay_stationary_alarm_rate(rows: list[dict], cfg: DetectorConfig) -> dict:
     """Replay exactly the production detector's observe() on lagged diagnostics."""
     if not rows:
@@ -46,7 +94,8 @@ def replay_stationary_alarm_rate(rows: list[dict], cfg: DetectorConfig) -> dict:
         observed = detector.observe(float(row["prequential_nll"]))
         alarms += int(observed.alarm)
     return {"alarms": alarms, "steps": len(rows),
-            "false_alarms_per_1000": alarms * 1000.0 / len(rows)}
+            "false_alarms_per_1000": alarms * 1000.0 / len(rows),
+            **_uncertainty_label(alarms, len(rows))}
 
 
 def select_stationary_cusum_thresholds(
@@ -84,6 +133,7 @@ def select_stationary_cusum_thresholds(
     chosen = min(feasible, key=lambda v: (v["cusum_kappa"], v["cusum_high"]))
     return {
         "calibrated": True,
+        "claim_scope": "Empirical stationary holdout threshold selection only",
         "target_false_alarms_per_1000": target_false_alarms_per_1000,
         "selected": chosen,
         "selection_rule": "smallest kappa, then smallest high among feasible candidates",
@@ -116,18 +166,24 @@ def fit_disjoint_cusum_thresholds(
             candidate = replace(base, enabled=True, mode="proposal_cusum",
                                 calibration=calibration, cusum_kappa=kappa,
                                 cusum_high=high, thresholds_calibrated=False)
-            n_alarms = sum(replay_stationary_alarm_rate(run, candidate)["alarms"]
-                           for run in runs)
+            per_run = [replay_stationary_alarm_rate(run, candidate)
+                       for run in runs]
+            n_alarms = sum(row["alarms"] for row in per_run)
             tested.append({"cusum_kappa": float(kappa), "cusum_low": base.cusum_low,
                            "cusum_high": float(high), "alarms": n_alarms,
                            "steps": total_steps,
-                           "false_alarms_per_1000": n_alarms*1000.0/total_steps})
+                           "false_alarms_per_1000": n_alarms*1000.0/total_steps,
+                           "per_run": per_run,
+                           **_uncertainty_label(n_alarms, total_steps)})
     feasible = [r for r in tested
                 if r["false_alarms_per_1000"] <= target_false_alarms_per_1000]
     if not feasible:
         raise ValueError("No stationary CUSUM candidate meets the declared alarm budget")
     chosen = min(feasible, key=lambda r: (r["cusum_kappa"], r["cusum_high"]))
     return {"calibrated": True,
+            "claim_scope": "Empirical stationary holdout threshold selection only",
+            "stationary_holdout_run_count": len(runs),
+            "stationary_holdout_total_steps": total_steps,
             "target_false_alarms_per_1000": target_false_alarms_per_1000,
             "selected": chosen, "candidate_count": len(tested),
             "candidate_grid": {"kappa": list(kappas), "high": list(highs)},

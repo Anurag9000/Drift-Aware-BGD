@@ -193,3 +193,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Executable tiny matrix FOO-VB smoke in CI and source-first preflight
 
 - `scripts/smoke_foo_vb_matrix.py` runs several synthetic multiclass cross-entropy MC gradient/factor updates on a small network and checks exact uninterrupted-vs-resumed posterior tensors; it always re-executes, refusing reuse from a different source fingerprint. Integrated with `scripts/run_source_first_pipeline.sh verify` and the CI workflow. CODED, full checkout execution and real MNIST/CUDA parity still PENDING.
+
+## Stationary detector FPR uncertainty reporting
+
+- Original fitter selected CUSUM thresholds on observed alarms/1000 steps without quantifying finite-holdout uncertainty; a zero-event 1000-step holdout can still have an illustrative IID 95% upper bound around 2.99 alarms/1000. Added exact one-sided binomial diagnostic, per-run alarm counts and explicit warnings that CUSUM dependence invalidates IID confidence guarantees. Threshold acceptance remains prespecified empirical validation, not a claimed population false-alarm guarantee. CODED, full checkout not yet executed.
