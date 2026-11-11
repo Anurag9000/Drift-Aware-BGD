@@ -71,3 +71,17 @@ def test_posterior_detector_incompatible_with_point_estimator():
                   mc_samples=1, prediction_samples=1))
     with pytest.raises(ValueError, match="requires Bayesian BGD"):
         cfg.validate()
+
+
+def test_proposal_rejects_modern_architecture_as_historical_reference():
+    cfg = reference_config()
+    cfg = replace(cfg, model=replace(cfg.model, source_architecture="modern"))
+    with pytest.raises(ValueError, match="original BGD"):
+        planned_configs(cfg, stage="proposal_pilot", seeds=(901,))
+
+
+def test_proposal_rejects_nonhistorical_model_initialization():
+    cfg = reference_config()
+    cfg = replace(cfg, model=replace(cfg.model, initialization="pytorch_default"))
+    with pytest.raises(ValueError, match="legacy Xavier"):
+        planned_configs(cfg, stage="proposal_pilot", seeds=(901,))

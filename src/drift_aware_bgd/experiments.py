@@ -23,9 +23,14 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
     methods = ("none", "constant", "uniform", "selective")
     if stage in {"proposal", "proposal_pilot"}:
         if (base.bgd.optimizer != "bgd" or base.bgd.backend != "original" or
+                base.model.source_architecture != "original" or
+                base.model.initialization != "legacy_xavier" or
+                base.model.hidden_dim != 200 or
                 base.detector.mode != "proposal_cusum" or
                 not base.detector.enabled or not base.detector.calibration):
-            raise ValueError("Proposal matrix requires original BGD with frozen CUSUM")
+            raise ValueError(
+                "Proposal matrix requires original BGD, original 200x200 MLP "
+                "with legacy Xavier init and frozen CUSUM")
         rates = (0, 50, 200, 800, 3200) if stage == "proposal" else (0, 200, 3200)
         severities = ("mild", "medium", "strong") if stage == "proposal" else ("strong",)
         methods = ("none", "proposal_constant", "proposal_global", "proposal_selective")

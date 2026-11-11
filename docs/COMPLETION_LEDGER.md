@@ -121,3 +121,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Original source integrity guard
 
 - Added standalone Python verifier for all 23 pinned non-metadata original blobs using their Git object hashes and preflight in staged runner. The source-original optimizer/MLP/initialization loader now fails closed when any of those three originals is modified. CODED; full project test execution pending.
+
+## Source-original experimental model lock
+
+- Confirmatory and pilot proposal planners now require not merely original optimizer updates but also the actual original 200–200 shared-head FC2Layers architecture and legacy Xavier initialization. Generic modern architectures are disallowed in the source-first reference study. CODED, tests added.
