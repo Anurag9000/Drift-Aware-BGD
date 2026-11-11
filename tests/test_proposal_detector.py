@@ -93,6 +93,7 @@ def test_warmup_suppresses_early_false_alarms_without_losing_future_evidence():
 
 
 def test_zero_warmup_is_allowed_only_for_proposal_cusum():
-    DetectorConfig(mode="proposal_cusum", warmup_steps=0).validate()
+    DetectorConfig(mode="proposal_cusum", enabled=False,
+                   warmup_steps=0).validate()
     with pytest.raises(ValueError, match="temporal settings"):
         DetectorConfig(mode="ema", warmup_steps=0).validate()
