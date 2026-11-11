@@ -95,3 +95,53 @@ class OriginalBGDAdapter(DiagonalBGD):
         super().load_state_dict(state)
         self._bind_storage()
         self._upstream.mc_iters_taken = self.mc_taken
+
+
+
+@lru_cache(maxsize=1)
+def original_mlp_class():
+    """Load the authors' original FC2Layers network from its unmodified source."""
+    source = (Path(__file__).resolve().parents[2] / "upstream" /
+              "bgd_original" / "models" / "mnist_simple.py")
+    if not source.is_file():
+        raise FileNotFoundError(f"Pinned original MNIST MLP missing: {source}")
+    spec = importlib.util.spec_from_file_location("_pinned_original_bgd_mlp", source)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load original MLP: {source}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.FC2Layers
+
+
+@lru_cache(maxsize=1)
+def original_initializer():
+    """Load the original init_model dispatcher; return its original callable."""
+    source = (Path(__file__).resolve().parents[2] / "upstream" /
+              "bgd_original" / "nn_utils" / "init_utils.py")
+    if not source.is_file():
+        raise FileNotFoundError(f"Pinned original initializer missing: {source}")
+    spec = importlib.util.spec_from_file_location("_pinned_original_bgd_init", source)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load original initializer: {source}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.init_model
+
+
+class _InitializerLogger:
+    def info(self, message: str) -> None:
+        # The source initialization expects a logger with an info() method.
+        return None
+
+
+def construct_reference_mlp(cfg: "ModelConfig") -> nn.Module:
+    """Build the unmodified original one-head MLP and optional original init."""
+    model = original_mlp_class()(
+        input_size=cfg.input_dim, layer1_width=cfg.hidden_dim,
+        layer2_width=cfg.hidden_dim, num_of_datasets=1,
+        num_of_classes=cfg.num_classes)
+    if cfg.initialization == "legacy_xavier":
+        original_initializer()(model, logger=_InitializerLogger(),
+                               conv_type="xavier", bias_type="xavier",
+                               bn_init="01")
+    return model

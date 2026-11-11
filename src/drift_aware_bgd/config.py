@@ -25,12 +25,18 @@ class ModelConfig:
     input_dim: int = 1024
     hidden_dim: int = 200
     num_classes: int = 10
+    source_architecture: Literal["modern", "original"] = "modern"
+    initialization: Literal["pytorch_default", "legacy_xavier"] = "pytorch_default"
 
     def validate(self) -> None:
         for name in ("input_dim", "hidden_dim", "num_classes"):
             _positive_int(name, getattr(self, name))
         if min(self.input_dim, self.hidden_dim, self.num_classes) < 1:
             raise ValueError("All architecture dimensions must be positive")
+        if self.source_architecture not in {"modern", "original"}:
+            raise ValueError("Unknown model source architecture")
+        if self.initialization not in {"pytorch_default", "legacy_xavier"}:
+            raise ValueError("Unknown neural-network initialization")
 
 
 @dataclass(frozen=True)

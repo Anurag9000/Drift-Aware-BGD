@@ -21,7 +21,7 @@ from .metrics import (detection_metrics, evaluate_retention, prequential_metrics
                       rate_tracking_metrics, stable_false_alarm_rate)
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
-from .upstream_adapter import OriginalBGDAdapter
+from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
 from .provenance import source_fingerprint
@@ -205,7 +205,15 @@ def train_run(config: RunConfig, *, data_root: str = "data",
               else TaskFreeStream(config.stream, *train_data))
     eval_sets = build_eval_sets(config.stream,
                                 val_data if eval_split == "validation" else test_data)
-    model = MNISTMLP(config.model).to(device)
+    if config.model.source_architecture == "original":
+        model = construct_reference_mlp(config.model)
+    else:
+        model = MNISTMLP(config.model)
+        if config.model.initialization == "legacy_xavier":
+            from .upstream_adapter import original_initializer, _InitializerLogger
+            original_initializer()(model, logger=_InitializerLogger(),
+                                   conv_type="xavier", bias_type="xavier", bn_init="01")
+    model = model.to(device)
     if config.bgd.optimizer == "bgd":
         optimizer_class = (OriginalBGDAdapter if config.bgd.backend == "original"
                            else DiagonalBGD)
