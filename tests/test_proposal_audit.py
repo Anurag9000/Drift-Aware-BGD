@@ -30,6 +30,7 @@ def frozen_document(root):
             "calibrated":True, "stationary_holdout_run_count":3,
             "stationary_holdout_total_steps":3000,
             "target_false_alarms_per_1000":1.0,
+            "max_stationary_active_fraction":0.05,
             "selected":{"cusum_kappa":0.35,"cusum_low":1.0,"cusum_high":5.0},
             "sources":[{"seed":s,"training_seed":s} for s in (9703,9704,9705)],
         },
@@ -140,3 +141,17 @@ def test_audit_document_is_immutable(tmp_path):
     with pytest.raises(FileExistsError):
         audit_frozen_cusum(str(frozen),[a,b],str(dest),
                            min_runs=2,min_steps=40)
+
+
+
+def test_independent_audit_rejects_saturated_false_activation(tmp_path):
+    frozen=frozen_document(tmp_path)
+    a=make_source(tmp_path,9706,surprise=20.0,total_steps=1000)
+    b=make_source(tmp_path,9707,surprise=20.0,total_steps=1000)
+    report=audit_frozen_cusum(str(frozen),[a,b],
+        str(tmp_path/"audit.json"),min_runs=2,min_steps=2000)
+    assert report["alarms"]==2
+    # At 1 alarm per 1000, the event-rate constraint alone would pass.
+    assert report["empirical_false_alarms_per_1000"] == 1.0
+    assert report["stationary_active_fraction"] > 0.95
+    assert not report["passed"]

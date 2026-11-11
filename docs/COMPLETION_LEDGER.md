@@ -213,3 +213,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Fix scientific integrity digest shadowing and audit stratification
 
 - Corrected `validate_run`: an in-loop source-count variable no longer overwrites the expected config SHA256 returned in audit metadata. This was a latent result-integrity reporting error for non-paper runs. Aggregation and statistical/plot design stratification now carry the frozen detector audit SHA256, preventing mixing conditions bound to different independent detector-audit documents. Added CPU synthetic SHA reporting and design-isolation tests. CODED; full checkout not run.
+
+## Stationary false-active occupancy is now a selection and audit gate
+
+- Counting only CUSUM threshold-crossing events misses a detector that fires once and stays active throughout a stationary stream. Selection now requires both the predeclared event rate <=1/1000 minibatches and stationary active-time fraction <=5%, with longest continuous false-activation run and per-run metrics recorded. Independent no-retuning audit enforces both frozen criteria. Added saturated-detector regression tests. CODED; population FPR is not guaranteed and real validation is pending.

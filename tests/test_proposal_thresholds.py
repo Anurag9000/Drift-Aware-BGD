@@ -89,3 +89,33 @@ def test_multiple_stationary_runs_report_per_run_and_uncertainty():
     assert len(selected["selected"]["per_run"]) == 3
     assert 0.99 < selected["selected"]["iid_binomial_95pct_upper_per_1000"] < 1.01
     assert "Empirical" in selected["claim_scope"]
+
+
+
+def test_stationary_occupancy_detects_single_alarm_that_never_clears():
+    from drift_aware_bgd.proposal_thresholds import fit_disjoint_cusum_thresholds
+    rows = constant_trace(1000, val=20.0)
+    cfg = config()
+    rate = replay_stationary_alarm_rate(rows, cfg)
+    # One entering alarm can mask virtually permanent false activity.
+    assert rate["alarms"] == 1
+    assert rate["false_alarms_per_1000"] == 1.0
+    assert rate["active_fraction"] > 0.95
+    assert rate["longest_active_streak"] > 950
+    with pytest.raises(ValueError, match="occupancy"):
+        fit_disjoint_cusum_thresholds(
+            [rows, rows, rows], CAL, cfg,
+            target_false_alarms_per_1000=1,
+            max_stationary_active_fraction=0.05,
+            kappas=(0.2,), highs=(3.0,))
+
+
+def test_stationary_occupancy_cap_is_predeclared_and_reported():
+    from drift_aware_bgd.proposal_thresholds import fit_disjoint_cusum_thresholds
+    selected = fit_disjoint_cusum_thresholds(
+        [constant_trace(1000), constant_trace(1000), constant_trace(1000)],
+        CAL, config(), target_false_alarms_per_1000=1,
+        max_stationary_active_fraction=0.05,
+        kappas=(0.2,), highs=(3.0,))
+    assert selected["max_stationary_active_fraction"] == 0.05
+    assert selected["selected"]["active_fraction"] == 0

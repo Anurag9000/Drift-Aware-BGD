@@ -41,6 +41,9 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
     rate_limit = float(thresh.get("target_false_alarms_per_1000", -1))
     if not math.isfinite(rate_limit) or not 0 <= rate_limit <= 1000:
         raise ValueError("Invalid frozen stationary false-alarm budget")
+    occupancy_limit = float(thresh.get("max_stationary_active_fraction", -1))
+    if not math.isfinite(occupancy_limit) or not 0 <= occupancy_limit <= 1:
+        raise ValueError("Missing or invalid frozen detector occupancy budget")
     policy = frozen.get("signal_policy") or {}
     base = DetectorConfig(**{k:v for k,v in policy.items() if v is not None})
     detector_cfg = replace(
@@ -55,7 +58,7 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         used_seeds.update((int(record["seed"]), int(record["training_seed"])))
     seen_paths = set()
     sources = []
-    alarm_count, exposure = 0, 0
+    alarm_count, exposure, active_count = 0, 0, 0
     for name in run_dirs:
         root = Path(name)
         location = str(root.resolve())
@@ -96,6 +99,7 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         measured = replay_stationary_alarm_rate(rows, detector_cfg)
         alarm_count += measured["alarms"]
         exposure += measured["steps"]
+        active_count += measured["active_steps"]
         sources.append({
             "run_dir": location,
             "seed": cfg.seed,
@@ -107,7 +111,8 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
     if len(sources) < min_runs or exposure < min_steps:
         raise ValueError("Independent CUSUM audit needs more full stationary runs")
     empirical = 1000*alarm_count/exposure
-    passed = empirical <= rate_limit
+    active_fraction = active_count/exposure
+    passed = (empirical <= rate_limit and active_fraction <= occupancy_limit)
     result={
         "method": "independent_cusum_stationary_audit",
         "passed": bool(passed),
@@ -119,6 +124,9 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         "steps": exposure,
         "audited_run_count": len(sources),
         "empirical_false_alarms_per_1000": empirical,
+        "active_steps": active_count,
+        "stationary_active_fraction": active_fraction,
+        "frozen_max_stationary_active_fraction": occupancy_limit,
         **_uncertainty_label(alarm_count, exposure),
         "sources": sources,
     }

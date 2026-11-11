@@ -74,6 +74,10 @@ def replay_stationary_alarm_rate(rows: list[dict], cfg: DetectorConfig) -> dict:
         raise ValueError("Replay requires enabled proposal CUSUM and frozen normalizers")
     detector = ThreeSignalCUSUM(cfg)
     alarms = 0
+    active_steps = 0
+    total_volatility = 0.0
+    longest_active = 0
+    active_streak = 0
     for expected_step, row in enumerate(rows, 1):
         if row.get("step") != expected_step:
             raise ValueError("Non-contiguous replay steps")
@@ -93,14 +97,23 @@ def replay_stationary_alarm_rate(rows: list[dict], cfg: DetectorConfig) -> dict:
             detector.last_conflict = None
         observed = detector.observe(float(row["prequential_nll"]))
         alarms += int(observed.alarm)
+        active_steps += int(observed.active)
+        total_volatility += float(observed.volatility)
+        active_streak = active_streak+1 if observed.active else 0
+        longest_active = max(longest_active, active_streak)
     return {"alarms": alarms, "steps": len(rows),
             "false_alarms_per_1000": alarms * 1000.0 / len(rows),
+            "active_steps": active_steps,
+            "active_fraction": active_steps / len(rows),
+            "mean_volatility": total_volatility / len(rows),
+            "longest_active_streak": longest_active,
             **_uncertainty_label(alarms, len(rows))}
 
 
 def select_stationary_cusum_thresholds(
     rows: list[dict], calibration: dict, base: DetectorConfig,
     target_false_alarms_per_1000: float = 1.0,
+    max_stationary_active_fraction: float = 0.05,
     kappas: tuple[float, ...] = DEFAULT_KAPPAS,
     highs: tuple[float, ...] = DEFAULT_HIGHS,
 ) -> dict:
@@ -112,6 +125,9 @@ def select_stationary_cusum_thresholds(
     if not math.isfinite(target_false_alarms_per_1000) or not (
             0 <= target_false_alarms_per_1000 <= 1000):
         raise ValueError("Invalid false-alarm budget")
+    if not math.isfinite(max_stationary_active_fraction) or not (
+            0 <= max_stationary_active_fraction <= 1):
+        raise ValueError("Invalid stationary detector occupancy budget")
     if not kappas or not highs:
         raise ValueError("CUSUM calibration grid cannot be empty")
     tested = []
@@ -127,14 +143,16 @@ def select_stationary_cusum_thresholds(
             tested.append({"cusum_kappa": kappa, "cusum_low": base.cusum_low,
                            "cusum_high": high, **observation})
     feasible = [v for v in tested
-                if v["false_alarms_per_1000"] <= target_false_alarms_per_1000]
+                if (v["false_alarms_per_1000"] <= target_false_alarms_per_1000 and
+                    v["active_fraction"] <= max_stationary_active_fraction)]
     if not feasible:
-        raise ValueError("No CUSUM threshold candidate meets stationary false-alarm budget")
+        raise ValueError("No CUSUM candidate meets stationary alarm and occupancy budgets")
     chosen = min(feasible, key=lambda v: (v["cusum_kappa"], v["cusum_high"]))
     return {
         "calibrated": True,
         "claim_scope": "Empirical stationary holdout threshold selection only",
         "target_false_alarms_per_1000": target_false_alarms_per_1000,
+        "max_stationary_active_fraction": max_stationary_active_fraction,
         "selected": chosen,
         "selection_rule": "smallest kappa, then smallest high among feasible candidates",
         "candidate_count": len(tested),
@@ -147,12 +165,16 @@ def select_stationary_cusum_thresholds(
 def fit_disjoint_cusum_thresholds(
     runs: list[list[dict]], calibration: dict, base: DetectorConfig,
     target_false_alarms_per_1000: float = 1.0,
+    max_stationary_active_fraction: float = 0.05,
     kappas: tuple[float, ...] = DEFAULT_KAPPAS,
     highs: tuple[float, ...] = DEFAULT_HIGHS,
 ) -> dict:
     """Reset the detector on every independent validation replicate."""
     if not runs or not all(runs):
         raise ValueError("No disjoint stationary threshold runs")
+    if not math.isfinite(max_stationary_active_fraction) or not (
+            0 <= max_stationary_active_fraction <= 1):
+        raise ValueError("Invalid stationary detector occupancy budget")
     if not math.isfinite(target_false_alarms_per_1000) or not (
             0 <= target_false_alarms_per_1000 <= 1000):
         raise ValueError("Invalid stationary false-alarm budget")
@@ -169,22 +191,27 @@ def fit_disjoint_cusum_thresholds(
             per_run = [replay_stationary_alarm_rate(run, candidate)
                        for run in runs]
             n_alarms = sum(row["alarms"] for row in per_run)
+            n_active = sum(row["active_steps"] for row in per_run)
             tested.append({"cusum_kappa": float(kappa), "cusum_low": base.cusum_low,
                            "cusum_high": float(high), "alarms": n_alarms,
                            "steps": total_steps,
                            "false_alarms_per_1000": n_alarms*1000.0/total_steps,
+                           "active_steps": n_active,
+                           "active_fraction": n_active/total_steps,
                            "per_run": per_run,
                            **_uncertainty_label(n_alarms, total_steps)})
     feasible = [r for r in tested
-                if r["false_alarms_per_1000"] <= target_false_alarms_per_1000]
+                if (r["false_alarms_per_1000"] <= target_false_alarms_per_1000 and
+                    r["active_fraction"] <= max_stationary_active_fraction)]
     if not feasible:
-        raise ValueError("No stationary CUSUM candidate meets the declared alarm budget")
+        raise ValueError("No stationary CUSUM candidate meets alarm and occupancy budgets")
     chosen = min(feasible, key=lambda r: (r["cusum_kappa"], r["cusum_high"]))
     return {"calibrated": True,
             "claim_scope": "Empirical stationary holdout threshold selection only",
             "stationary_holdout_run_count": len(runs),
             "stationary_holdout_total_steps": total_steps,
             "target_false_alarms_per_1000": target_false_alarms_per_1000,
+            "max_stationary_active_fraction": max_stationary_active_fraction,
             "selected": chosen, "candidate_count": len(tested),
             "candidate_grid": {"kappa": list(kappas), "high": list(highs)},
             "selection_rule": "smallest kappa, then smallest high meeting holdout alarm constraint",
