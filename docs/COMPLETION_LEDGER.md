@@ -78,3 +78,9 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Aggregated CSV includes backend, model source, initialization, and detector mode, preventing accidental interpretation of different implementations as one method. CODED; aggregate smoke not executed.
 - Stationary CUSUM fitter now requires completed validation-source manifests, complete summaries and complete prequential traces. CODED; no calibration was fit in this session.
 - Actual GitHub Actions runs are reported as failed without exposed executed job steps; neither success nor Python failure has been demonstrated. Manual local isolated test harness (reconstructed core, not complete repository) passed 8 optimizer parity/checkpoint tests and 4 diffusion/CUSUM checks. The entire repository's pytest and true scientific validation remain PENDING.
+
+## Budget-matched constant proposal control
+
+- Implemented original-BGD selective validation-trace collector, analytic constant process-noise matching, source/seed/step/fingerprint validation, frozen SHA256 provenance, `calibrate-proposal-constant` CLI, `--constant-budget` planning and original-BGD proposal-stage acceptance guard: CODED.
+- Confirmatory `proposal` stage now requires a real frozen budget reference; exploratory `proposal_pilot` remains accessible without one.
+- Budget-target collection and matched-control real-data execution: NOT EXECUTED. The resulting control matches **mean added Q**, not all downstream uncertainty or compute.

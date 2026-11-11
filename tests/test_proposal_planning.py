@@ -33,3 +33,17 @@ def test_proposal_pilot_is_twelve_distinct_original_source_jobs():
 def test_proposal_requires_frozen_reference_not_unrelated_ema():
     with pytest.raises(ValueError):
         planned_configs(RunConfig(), stage="proposal_pilot", seeds=(41,))
+
+
+def test_confirmatory_proposal_requires_frozen_mean_variance_budget():
+    with pytest.raises(ValueError, match="frozen added-variance budget"):
+        planned_configs(reference_config(), stage="proposal", seeds=(41,))
+
+
+def test_confirmatory_proposal_has_60_jobs_per_seed_when_calibrated():
+    cfg = reference_config()
+    cfg = replace(cfg, diffusion=replace(cfg.diffusion,
+                  constant_budget_sha256="a"*64))
+    jobs = planned_configs(cfg, stage="proposal", seeds=(41,))
+    assert len(jobs) == 60
+    assert all(j.diffusion.constant_budget_sha256 == "a"*64 for j in jobs)

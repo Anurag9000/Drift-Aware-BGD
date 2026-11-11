@@ -66,6 +66,10 @@ def _base_config(args) -> RunConfig:
             raise ValueError("Wrong detector calibration method")
         cfg = replace(cfg, detector=replace(cfg.detector, mode="proposal_cusum",
                         enabled=True, calibration=frozen["calibration"]))
+    budget_file = getattr(args, "constant_budget", None)
+    if budget_file is not None:
+        from .constant_budget import load_proposal_constant_budget
+        cfg = replace(cfg, diffusion=load_proposal_constant_budget(budget_file, cfg))
     cfg.validate()
     return cfg
 
@@ -80,6 +84,7 @@ def main(argv=None) -> None:
     common.add_argument("--config", help="Run configuration JSON")
     common.add_argument("--bgd-backend", choices=("independent", "original"))
     common.add_argument("--cusum-calibration", help="Frozen proposal CUSUM calibration file")
+    common.add_argument("--constant-budget", help="Frozen injected-variance budget document")
     common.add_argument("--detector-calibration",
                         help="Independent stationary validation-derived detector settings")
     common.add_argument("--output")
@@ -158,6 +163,11 @@ def main(argv=None) -> None:
     reference.add_argument("--method", choices=("bgd","foo_vb"), required=True)
     reference.add_argument("--directory", default="third_party")
     reference.add_argument("--describe", action="store_true")
+    budget_cal = sub.add_parser("calibrate-proposal-constant",
+        help="Match mean added variance using completed independent validation runs")
+    budget_cal.add_argument("--run-dir", action="append", required=True)
+    budget_cal.add_argument("--min-steps", type=int, default=100)
+    budget_cal.add_argument("--output", required=True)
     calibrate = sub.add_parser("calibrate-constant", help="Freeze mean volatility on validation ONLY")
     calibrate.add_argument("--run-dir", required=True)
     calibrate.add_argument("--output", required=True)
@@ -213,6 +223,11 @@ def main(argv=None) -> None:
               _base_config(args), output=args.targets_output,
               reference_steps=args.reference_steps,
               data_root=args.data_root), indent=2))
+        return
+    if args.command == "calibrate-proposal-constant":
+        from .constant_budget import freeze_proposal_constant_budget
+        print(json.dumps(freeze_proposal_constant_budget(
+            args.run_dir, args.output, minimum_steps=args.min_steps), indent=2))
         return
     if args.command == "calibrate-constant":
         from .calibration import freeze_constant_level_from_validation

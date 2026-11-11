@@ -29,6 +29,8 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
         rates = (0, 50, 200, 800, 3200) if stage == "proposal" else (0, 200, 3200)
         severities = ("mild", "medium", "strong") if stage == "proposal" else ("strong",)
         methods = ("none", "proposal_constant", "proposal_global", "proposal_selective")
+        if stage == "proposal" and not base.diffusion.constant_budget_sha256:
+            raise ValueError("Confirmatory proposal stage needs frozen added-variance budget")
     if stage == "baseline":
         methods = ("none",)
     if stage == "baselines":
@@ -254,6 +256,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "model_source": cfg.model.source_architecture,
             "model_initialization": cfg.model.initialization,
             "detector_mode": cfg.detector.mode,
+            "constant_budget_sha256": cfg.diffusion.constant_budget_sha256,
             "code_fingerprint": run_manifest["code_fingerprint"],
             "dataset": cfg.stream.name,
             "scenario": cfg.stream.scenario,
@@ -285,6 +288,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     keys = ("job_id", "method", "evaluation_split", "code_fingerprint",
             "bgd_backend", "model_source", "model_initialization", "detector_mode",
+            "constant_budget_sha256",
             "dataset", "scenario", "ramp", "severity", "R", "batch_size",
             "total_steps", "validation_size", "max_eval_examples",
             "mc_samples", "prediction_samples", "model_hidden", "num_domains",

@@ -12,7 +12,7 @@ def make_validation(root, *, steps=6, seed=9702, q_values=None, split="validatio
                     method="proposal_selective", fingerprint="a"*64):
     root.mkdir()
     if q_values is None:
-        q_values = [0.000002, 0.000003, 0.000004, 0.000001, 0.0, 0.000003]
+        q_values = [0.000001, 0.0000015, 0.000002, 0.0000005, 0.0, 0.0000015]
     config = RunConfig().as_dict()
     config["seed"] = seed
     config["stream"]["training_seed"] = seed
@@ -43,7 +43,7 @@ def test_exact_injected_variance_budget(tmp_path):
                                                 minimum_steps=6)
     cfg = RunConfig()
     control = load_proposal_constant_budget(str(tmp_path/"frozen.json"), cfg)
-    expected = sum([2,3,4,1,0,3]) * 1e-6 / 6
+    expected = sum([1,1.5,2,0.5,0,1.5]) * 1e-6 / 6
     actual = cfg.bgd.std_init**2 * min(cfg.diffusion.max_added_variance_ratio,
                                        cfg.diffusion.strength*control.constant_level)
     assert math.isclose(actual, expected, rel_tol=1e-8)

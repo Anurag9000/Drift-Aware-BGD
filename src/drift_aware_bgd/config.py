@@ -161,6 +161,7 @@ class DiffusionConfig:
     max_std_multiplier: float = 2.0
     rate_gain: float = 1.0
     max_added_variance_ratio: float = 0.5  # Proposal q_max: cap on Q / initial_variance
+    constant_budget_sha256: str | None = None  # Frozen validation-derived budget document
 
     def validate(self) -> None:
         if self.mode not in {"none", "constant", "uniform", "selective", "rate_selective", "oracle",
@@ -179,6 +180,11 @@ class DiffusionConfig:
             raise ValueError("Max std multiplier must be >= 1")
         if self.max_added_variance_ratio <= 0:
             raise ValueError("Proposal injected-variance cap must be positive")
+        if self.constant_budget_sha256 is not None:
+            if (not isinstance(self.constant_budget_sha256, str) or
+                    len(self.constant_budget_sha256) != 64 or
+                    any(x not in "0123456789abcdef" for x in self.constant_budget_sha256)):
+                raise ValueError("constant_budget_sha256 must be a 64-digit lowercase SHA256")
 
 
 @dataclass(frozen=True)
