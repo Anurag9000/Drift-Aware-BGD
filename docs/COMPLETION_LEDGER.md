@@ -69,3 +69,12 @@ GitHub Actions currently reports job failure within seconds while exposing no ex
 | WP8–WP11 scientific study | Previously planned, no full verified runs | NOT EXECUTED | 100/300-run matrices, external baselines, ablation and manuscript |
 
 The previous independent optimizer and exploratory diffusion remain in place. New tests, CLI paths and runbooks have not yet been executed on a complete checkout in this session; do not infer scientific findings from them.
+
+## Source-first proposal planning and final interface (2026-11-11)
+
+- Original 200/200 one-head FC2Layers source and original Xavier initialization are now selectable and encoded in ModelConfig; source-original and modern model logits have dedicated equality tests. CODED; full repository tests not yet successfully executed.
+- Original continuous Permuted-MNIST profile functions are compared with the independently implemented reference probability table in source-derived tests. CODED; empirical historical sampler reproduction not executed.
+- Separate planner stages `proposal` (300 planned jobs for five seeds) and `proposal_pilot` (12 jobs for one specified seed): source-authoritative original backend, frozen three-signal CUSUM, four method families. CODED; jobs not launched.
+- Aggregated CSV includes backend, model source, initialization, and detector mode, preventing accidental interpretation of different implementations as one method. CODED; aggregate smoke not executed.
+- Stationary CUSUM fitter now requires completed validation-source manifests, complete summaries and complete prequential traces. CODED; no calibration was fit in this session.
+- Actual GitHub Actions runs are reported as failed without exposed executed job steps; neither success nor Python failure has been demonstrated. Manual local isolated test harness (reconstructed core, not complete repository) passed 8 optimizer parity/checkpoint tests and 4 diffusion/CUSUM checks. The entire repository's pytest and true scientific validation remain PENDING.
