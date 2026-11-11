@@ -130,3 +130,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 
 - A separate stationary holdout calibration stream can now select `cusum_kappa` and `cusum_high` against a prespecified false-alarm budget without using normalizer-fit or held-out scientific data. Detector state resets for each holdout seed. CODED; actual held-out FPR results NOT EXECUTED.
 - CUSUM calibration records whether thresholds were fitted; a calibrated threshold artifact will be required before confirmatory `proposal` plans. Pilot uses explicit exploratory settings.
+
+## Independent alarm-rate calibration
+
+- Stationary source-normalization and threshold selection now use disjoint holdout seeds 9701 and 9703, with frozen candidate grid and target false-alarm budget. CUSUM CLI imports calibrated threshold settings; confirmatory planner requires them. CODED; actual FPR results NOT EXECUTED.

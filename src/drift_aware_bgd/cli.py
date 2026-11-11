@@ -69,9 +69,23 @@ def _base_config(args) -> RunConfig:
             raise ValueError("CUSUM calibration belongs to a different code revision")
         if frozen.get("method") != "proposal_cusum":
             raise ValueError("Wrong detector calibration method")
+        signal_policy = frozen.get("signal_policy") or {}
+        for field, expected in signal_policy.items():
+            if expected is not None:
+                actual = getattr(cfg.detector, field)
+                actual = list(actual) if isinstance(actual, tuple) else actual
+                if actual != expected:
+                    raise ValueError(f"Frozen CUSUM signal policy mismatch: {field}")
+        threshold = frozen.get("threshold_calibration") or {}
+        calibrated = threshold.get("calibrated", False)
+        selected = threshold.get("selected", {}) if calibrated else {}
         cfg = replace(cfg, detector=replace(cfg.detector, mode="proposal_cusum",
                         enabled=True, calibration=frozen["calibration"],
-                        calibration_sha256=hashlib.sha256(frozen_bytes).hexdigest()))
+                        calibration_sha256=hashlib.sha256(frozen_bytes).hexdigest(),
+                        thresholds_calibrated=bool(calibrated),
+                        cusum_kappa=selected.get("cusum_kappa", cfg.detector.cusum_kappa),
+                        cusum_low=selected.get("cusum_low", cfg.detector.cusum_low),
+                        cusum_high=selected.get("cusum_high", cfg.detector.cusum_high)))
     budget_file = getattr(args, "constant_budget", None)
     if budget_file is not None:
         from .constant_budget import load_proposal_constant_budget
@@ -159,6 +173,10 @@ def main(argv=None) -> None:
         help="Fit proposal CUSUM from independent stationary validation diagnostics")
     proposal_cal.add_argument("--run-dir", action="append", required=True)
     proposal_cal.add_argument("--min-observations", type=int, default=500)
+    proposal_cal.add_argument("--threshold-run-dir", action="append",
+                              help="Independent stationary holdout for alarm thresholds")
+    proposal_cal.add_argument("--target-fpr", type=float, default=1.0,
+                              help="Maximum stationary false alarms per 1000 minibatches")
     proposal_cal.add_argument("--output", required=True)
     reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
         help="Train independent stationary-domain validation references")
@@ -220,8 +238,11 @@ def main(argv=None) -> None:
         return
     if args.command == "calibrate-cusum":
         from .proposal_calibration import fit_cusum_calibration
-        print(json.dumps(fit_cusum_calibration(args.run_dir, args.output,
-                          min_observations=args.min_observations), indent=2))
+        print(json.dumps(fit_cusum_calibration(
+            args.run_dir, args.output,
+            min_observations=args.min_observations,
+            threshold_run_dirs=args.threshold_run_dir,
+            target_fpr=args.target_fpr), indent=2))
         return
     if args.command == "calibrate-adaptation":
         from .reference_targets import run_stationary_targets

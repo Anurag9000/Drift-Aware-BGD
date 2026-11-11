@@ -35,3 +35,13 @@ def test_historical_reference_is_a_distinct_2019_protocol():
     assert cfg.stream.num_domains == 10
     assert cfg.stream.validation_size == 0
     assert cfg.seed == cfg.stream.transformation_seed == 2019
+
+
+def test_independent_stationary_threshold_holdout_config():
+    p = Path(__file__).resolve().parents[1]/"configs"/"proposal_stationary_threshold.json"
+    cfg = RunConfig.load(p)
+    assert cfg.seed == cfg.stream.training_seed == 9703
+    assert cfg.seed not in {41,42,43,44,45,901,9701,9702}
+    assert cfg.stream.scenario == "stationary"
+    assert cfg.detector.mode == "proposal_cusum" and not cfg.detector.enabled
+    assert cfg.bgd.backend == "original"

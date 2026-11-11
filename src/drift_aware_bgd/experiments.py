@@ -38,6 +38,8 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             raise ValueError("Confirmatory proposal stage needs frozen added-variance budget")
         if stage == "proposal" and not base.detector.calibration_sha256:
             raise ValueError("Confirmatory proposal stage needs frozen detector provenance")
+        if stage == "proposal" and not base.detector.thresholds_calibrated:
+            raise ValueError("Confirmatory proposal stage needs independent stationary FPR calibration")
     if stage == "baseline":
         methods = ("none",)
     if stage == "baselines":

@@ -7,6 +7,7 @@ DEVICE="${DEVICE:-auto}"
 LIMIT="${LIMIT:-1}"
 ROOT="results"
 CUSUM="$ROOT/calibration/proposal_cusum.json"
+THRESHOLD_ROOT="$ROOT/proposal_stationary_threshold_validation"
 BUDGET="$ROOT/calibration/constant_budget.json"
 
 verify() {
@@ -24,8 +25,13 @@ calibrate() {
     --config configs/proposal_stationary_calibration.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_stationary_calibration"
+  python -m drift_aware_bgd run \
+    --config configs/proposal_stationary_threshold.json \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$THRESHOLD_ROOT"
   python -m drift_aware_bgd calibrate-cusum \
     --run-dir "$ROOT/proposal_stationary_calibration" \
+    --threshold-run-dir "$THRESHOLD_ROOT" --target-fpr 1 \
     --min-observations 500 --output "$CUSUM"
   python -m drift_aware_bgd run \
     --config configs/proposal_budget_validation.json \

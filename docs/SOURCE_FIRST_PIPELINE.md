@@ -17,3 +17,7 @@ Calibration sources must be full, independent and validation-only. The detector 
 The command is provided as executable infrastructure. It has not been run on the user's GPU/server in this chat and makes no scientific performance claim.
 
 The `verify` mode stores synthetic smoke outputs under a source-fingerprint-specific directory, so repeating the stage cannot reuse pre-change results. The smoke suite also checks the saved source fingerprint and refuses stale results rather than treating them as verified.
+
+### Independent stationary false-alarm threshold calibration
+
+The calibration stage now trains a second stationary reference with seed 9703 and calls `calibrate-cusum` with `--threshold-run-dir results/proposal_stationary_threshold_validation --target-fpr 1`. Its normalization sample (seed 9701) and threshold holdout (seed 9703) are disjoint. The threshold routine replays the exact causal three-signal CUSUM and selects the least conservative prespecified candidate meeting at most one alarm per 1000 stationary minibatches. A confirmatory `proposal` plan now fails if this independent threshold-calibration evidence is absent.
