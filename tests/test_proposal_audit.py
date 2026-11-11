@@ -19,10 +19,6 @@ CAL = {k:{"median":0.0,"mad":1.0,"scale_floor":0.01}
 
 def frozen_document(root):
     cfg = RunConfig()
-    policy = {k:getattr(cfg.detector,k) for k in (
-        "cusum_weights","cusum_low","cusum_max","z_clip",
-        "cusum_fast_decay","cusum_slow_decay","kl_evidence_basis",
-        "warmup_steps")}
     from drift_aware_bgd.proposal_calibration import stationary_reference_protocol
     from dataclasses import replace
     cfg = replace(cfg,
@@ -32,6 +28,10 @@ def frozen_document(root):
         stream=replace(cfg.stream, scenario="stationary"),
         detector=replace(cfg.detector, mode="proposal_cusum",
                          enabled=False, warmup_steps=0))
+    policy = {k:getattr(cfg.detector,k) for k in (
+        "cusum_weights","cusum_low","cusum_max","z_clip",
+        "cusum_fast_decay","cusum_slow_decay","kl_evidence_basis",
+        "warmup_steps")}
     frozen = {
         "method":"proposal_cusum","code_fingerprint":source_fingerprint(),
         "stationary_reference_protocol":stationary_reference_protocol(cfg),
