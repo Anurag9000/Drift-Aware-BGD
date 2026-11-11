@@ -32,7 +32,7 @@ def main(argv=None):
         previous=json.loads(report_path.read_text())
         if previous.get("source_fingerprint") != fingerprint:
             raise RuntimeError("FOO-VB smoke directory belongs to another code revision")
-        raise FileExistsError("FOO-VB smoke report already exists; use a new directory")
+        # Re-execute every time: an existing report is not execution evidence.
 
     torch.manual_seed(451)
     model=_model()

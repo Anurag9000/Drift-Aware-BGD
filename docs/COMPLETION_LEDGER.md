@@ -189,3 +189,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Source-based matrix FOO-VB optimizer acceptance suite
 
 - Implemented standalone `MatrixFOOVB` with layerwise matrix-normal parameters, original MC contractions, source-fixed-point A/B updates, complete accumulator/posterior state, explicit random generator and checkpoint replay. Added `tests/test_foo_vb_matrix.py` to compare all gradient contractions with unchanged official FOO-VB `utils.py`, validate original mean and nonlinear factor equations, reject partial updates, and run a tiny differentiable cross-entropy training+resume. All these changes are CODED but the full repository test execution has NOT been verified. The FOO-VB optimizer remains intentionally unregistered in the scientific run matrix until source-authoritative trajectories, matched image preprocessing, compute budget and GPU validation pass.
+
+## Executable tiny matrix FOO-VB smoke in CI and source-first preflight
+
+- `scripts/smoke_foo_vb_matrix.py` runs several synthetic multiclass cross-entropy MC gradient/factor updates on a small network and checks exact uninterrupted-vs-resumed posterior tensors; it always re-executes, refusing reuse from a different source fingerprint. Integrated with `scripts/run_source_first_pipeline.sh verify` and the CI workflow. CODED, full checkout execution and real MNIST/CUDA parity still PENDING.

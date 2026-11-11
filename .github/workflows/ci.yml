@@ -25,3 +25,5 @@ jobs:
         run: python -m compileall -q src tests scripts
       - name: Full tiny synthetic smoke suite
         run: python scripts/smoke_suite.py --output results/ci_smoke
+      - name: Matrix FOO-VB toy training and deterministic resume
+        run: python scripts/smoke_foo_vb_matrix.py --output results/ci_foo_matrix_smoke
