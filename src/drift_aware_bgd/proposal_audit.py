@@ -16,6 +16,7 @@ from .config import DetectorConfig, RunConfig
 from .proposal_thresholds import replay_stationary_alarm_rate, _uncertainty_label
 from .provenance import source_fingerprint
 from .proposal_calibration import stationary_reference_protocol
+from .seed_splits import assert_reserved_seed_separation
 
 
 def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
@@ -95,6 +96,8 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
                 list(actual) if isinstance(actual, tuple) else actual
             ) != wanted:
                 raise ValueError("Audit reference changed frozen signal policy")
+        assert_reserved_seed_separation(
+            cfg.seed, cfg.stream.training_seed, role="passive_audit")
         if (cfg.seed in used_seeds or cfg.stream.training_seed in used_seeds):
             raise ValueError("Audit source shares frozen/previous experiment RNG seeds")
         used_seeds.update((cfg.seed, cfg.stream.training_seed))

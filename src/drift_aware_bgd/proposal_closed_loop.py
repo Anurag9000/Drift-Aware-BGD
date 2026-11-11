@@ -16,6 +16,7 @@ from .config import RunConfig, DetectorConfig
 from .proposal_detector import ThreeSignalCUSUM
 from .proposal_calibration import stationary_reference_protocol
 from .provenance import source_fingerprint
+from .seed_splits import assert_reserved_seed_separation
 
 
 def _verified_file(path: str | Path) -> tuple[dict, str]:
@@ -137,6 +138,8 @@ def audit_closed_loop_stationarity(
             first_diffusion_policy = diffusion_policy
         elif first_diffusion_policy != diffusion_policy:
             raise ValueError("Closed-loop sources changed diffusion hyperparameters")
+        assert_reserved_seed_separation(
+            cfg.seed, cfg.stream.training_seed, role="closed_loop")
         if cfg.seed in reserved_seeds or cfg.stream.training_seed in reserved_seeds:
             raise ValueError("Closed-loop source reused calibration/scientific RNG seed")
         reserved_seeds.update((cfg.seed,cfg.stream.training_seed))

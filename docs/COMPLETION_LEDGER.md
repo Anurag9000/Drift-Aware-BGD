@@ -292,3 +292,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Closed-loop posterior diffusion floor + source mean-gate invariant
 
 - Stationary auditor now rejects a model that reports positive detector volatility but fails to inject minimum process noise required by the configured `min_gate`; this prevents no-op adaptations passing solely through zero injected Q. In the uncapped process-noise regime it also independently recomputes the exact source identity `mean(Q)=std_init² * strength * volatility * mean_gate`, using the reported source `mean_gate` and guarding its allowable range. Synthetic fixtures emit coherent mean-gate values, and tests corrupt either Q or gate. CODED; full-checkout execution pending.
+
+## Central predeclared scientific RNG seed partitions
+
+- Added `seed_splits.py` as the common source of truth for mutually exclusive stages: confirmatory 41–45; engineering 901; normalizer 9701; threshold 9703–9705; passive audit 9706–9707; process-noise budget 9702/9710/9711; active feedback audit 9720/9721. Calibration/threshold fitting, passive and active audits, and budget fitting now fail closed on other stages' reserved model OR training-stream seeds. Additional unreserved independent replicate seeds remain allowed; this does not establish disjoint MNIST examples. Added role-partition unit tests. CODED; full repository tests not executed.

@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import statistics
+from .seed_splits import assert_reserved_seed_separation
 
 
 def stationary_reference_protocol(cfg) -> dict:
@@ -69,6 +70,8 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             raise ValueError("Stationary normalizers changed source model/stream protocol")
         source_seed = int(cfg["seed"])
         stream_seed = int(cfg["stream"]["training_seed"])
+        assert_reserved_seed_separation(
+            source_seed, stream_seed, role="detector_normalizer")
         if (source_seed in {41, 42, 43, 44, 45} or
                 stream_seed in {41, 42, 43, 44, 45}):
             raise ValueError("Calibration overlaps frozen scientific seeds")
@@ -207,6 +210,8 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                 raise ValueError("Threshold source changed the signal estimator")
             seed = int(cfg["seed"])
             train_seed = int(cfg["stream"]["training_seed"])
+            assert_reserved_seed_separation(
+                seed, train_seed, role="detector_threshold")
             if (seed in {41,42,43,44,45} or train_seed in {41,42,43,44,45} or
                     seed in normalization_seeds or train_seed in normalization_seeds or
                     seed in holdout_seeds or train_seed in holdout_seeds):

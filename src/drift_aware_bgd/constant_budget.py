@@ -13,6 +13,7 @@ from pathlib import Path
 import hashlib
 import json
 import math
+from .seed_splits import assert_reserved_seed_separation
 
 
 FORBIDDEN_CONFIRMATORY_SEEDS = frozenset((41, 42, 43, 44, 45))
@@ -85,6 +86,8 @@ def freeze_proposal_constant_budget(
             raise ValueError("Budget source detector must be enabled")
         source_seed = int(config["seed"])
         stream_seed = int(config["stream"]["training_seed"])
+        assert_reserved_seed_separation(
+            source_seed, stream_seed, role="q_budget")
         if source_seed in forbidden_seeds or stream_seed in forbidden_seeds:
             raise ValueError("Calibration overlaps frozen confirmatory seeds")
         if (source_seed in seen_random_streams or
