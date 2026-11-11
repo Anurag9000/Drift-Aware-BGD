@@ -229,3 +229,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Current verification limitation
 
 - Source-first original-BGD and FOO-VB source provenance, three-held-out threshold calibration, independent CUSUM audit, occupancy control, three-seed injected-Q matching, CLI proof binding and statistical provenance checks are CODED and pushed to main. Full-checkout pytest and end-to-end synthetic integration tests have not run here; GitHub Actions returns failure with zero exposed steps. Local isolated original-BGD 12-test CPU harness retested PASS (2026-11-11), but must not be conflated with complete suite. Real MNIST, stationary calibration/audits, historical-paper emulation, FOO-VB matrix baseline parity, CUDA runs, and 300-job confirmatory study remain UNEXECUTED.
+
+## Planned-job identity must match stored valid-run identity
+
+- Fixed a scientific result-reuse bug: the execution planner previously accepted any individually valid completed artifact in the output directory, without checking whether its manifest configuration digest matched the planned job. Aggregation likewise labeled the metrics of a valid run with planned-method metadata even when those configurations differed. Both now fail closed on planned-vs-recorded digest mismatch; added end-to-end synthetic tests for rejected mismatches and permitted exact matches. CODED; full-checkout tests pending.

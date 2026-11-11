@@ -314,6 +314,13 @@ def main(argv=None) -> None:
             jobs = jobs[:args.limit]
         for i, job in enumerate(jobs, 1):
             out = Path(job.output_dir)
+            manifest_path = out / "manifest.json"
+            if manifest_path.exists():
+                existing_manifest = json.loads(manifest_path.read_text())
+                if existing_manifest.get("config_digest") != job.digest():
+                    raise ValueError(
+                        f"Run directory {out} belongs to a DIFFERENT planned "
+                        "configuration; never reuse, resume, or overwrite it")
             if (out/"summary.json").exists():
                 audit = validate_run(out)
                 if audit["valid"]:

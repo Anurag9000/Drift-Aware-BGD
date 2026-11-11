@@ -279,6 +279,13 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
     rows, failures = [], []
     for cfg in jobs:
         audit = validate_run(cfg.output_dir)
+        if audit["valid"]:
+            recorded = json.loads(
+                (Path(cfg.output_dir)/"manifest.json").read_text())
+            if recorded.get("config_digest") != cfg.digest():
+                audit = {**audit, "valid": False, "problems": [
+                    *audit["problems"],
+                    "Valid run belongs to a different planned configuration"]}
         if not audit["valid"]:
             failures.append({"job": cfg.output_dir, "problems": audit["problems"]})
             continue
