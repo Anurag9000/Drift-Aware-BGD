@@ -181,3 +181,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## External baseline source-integrity enforcement
 
 - Original-source integrity verifier now covers official FOO-VB's five MIT-licensed tracked files. Source fingerprint includes both pinned BGD and FOO-VB Python sources (and license metadata), while explicit custom package-directory fingerprints remain path-independent. Staged verify command checks both snapshots. CODED; no FOO-VB matrix training or comparisons performed.
+
+## Matrix FOO-VB numerical foundation
+
+- Added standalone modern matrix-normal sampling, full factor covariance mean update, strict SPD matrix fixed-point solver and residual tests based on official FOO-VB; original source remains untouched. SOURCE CODED, local isolated SPD residual calculations checked, complete-repo pytest UNEXECUTED. Complete FOO-VB optimizer/experiments NOT IMPLEMENTED. Full protocol distinctions documented in docs/FOO_VB_REFERENCE_AUDIT.md.
