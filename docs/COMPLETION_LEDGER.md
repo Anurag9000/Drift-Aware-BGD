@@ -149,3 +149,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Calibration blocking bug fixed — configuration loading
 
 - Found invalid staged budget-validation JSON: diffusion `proposal_selective` with detector disabled. `RunConfig.load` validated before `--cusum-calibration` was applied, making the documented pipeline fail before training. Corrected staged JSON to `diffusion=none` and added CLI `--method proposal_selective` alongside frozen calibration, plus config regression tests. CODED, awaiting full-checkout execution.
+
+## Source-original end-to-end smoke coverage
+
+- Synthetic integration suite now includes direct original-source BGD with the original MLP and Xavier initialization, the historical paper-profile environment, and source-original proposal constant/global/selective policies using an explicitly synthetic (non-scientific) CUSUM reference. It checks completed-run validation and source/backend identity. CODED; complete repo pytest and synthetic smoke execution remain pending.
