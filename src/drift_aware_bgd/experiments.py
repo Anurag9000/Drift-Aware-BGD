@@ -190,6 +190,15 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Run summary and manifest source fingerprints disagree")
         if summary.get("optimizer") != cfg.bgd.optimizer:
             problems.append("Optimizer identity does not match run configuration")
+        if cfg.bgd.backend == "original" and cfg.bgd.optimizer == "bgd":
+            for key, required in (
+                ("bgd_backend", "original"),
+                ("model_source", cfg.model.source_architecture),
+                ("model_initialization", cfg.model.initialization),
+                ("detector_mode", cfg.detector.mode),
+            ):
+                if summary.get(key) != required:
+                    problems.append(f"Missing or conflicting source-original run identity: {key}")
         if summary["stream_examples"] != cfg.stream.batch_size * cfg.stream.total_steps:
             problems.append("Stream exposure accounting mismatch")
         if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:

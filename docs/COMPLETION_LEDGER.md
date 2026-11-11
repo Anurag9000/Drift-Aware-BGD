@@ -88,3 +88,9 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Historical permutation fidelity improvement
 
 - Original continuous Permuted-MNIST permutation sequence now uses separately seeded Python `random.Random` matching original main.py, with a 10-domain 93,800-batch reference configuration, documented modern emulation and tests. CODED; historical full run NOT EXECUTED. Original source sampler RNG/evaluation differences remain documented.
+
+## Scientific comparison stratification
+
+- Analysis design groups now include optimizer backend, source architecture, initialization, detector mode and frozen budget fingerprint; unsupported cross-backend pairing is prevented. CODED; full analytic suite execution pending.
+- Added dedicated paired proposal-selective versus original, proposal-constant and proposal-global effect/interaction tables. CODED; awaiting completed seed-level data.
+- Run validator now checks explicit source-original identity fields against its frozen config. CODED; execution pending.

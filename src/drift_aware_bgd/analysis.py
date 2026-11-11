@@ -12,7 +12,8 @@ DESIGN_KEYS = (
     "evaluation_split", "code_fingerprint", "dataset", "scenario", "ramp",
     "severity", "batch_size", "total_steps", "validation_size",
     "max_eval_examples", "mc_samples", "prediction_samples",
-    "model_hidden", "num_domains",
+    "model_hidden", "num_domains", "bgd_backend", "model_source",
+    "model_initialization", "detector_mode", "constant_budget_sha256",
 )
 DEFAULTS = {
     "evaluation_split":"test", "code_fingerprint":"unspecified",
@@ -20,6 +21,9 @@ DEFAULTS = {
     "severity":"strong", "batch_size":"128", "total_steps":"20000",
     "validation_size":"5000", "max_eval_examples":"1000", "mc_samples":"10",
     "prediction_samples":"10", "model_hidden":"200", "num_domains":"5",
+    "bgd_backend":"independent", "model_source":"modern",
+    "model_initialization":"pytorch_default", "detector_mode":"ema",
+    "constant_budget_sha256":"",
 }
 METRICS = {
     "prequential_nll", "prequential_accuracy", "final_mean_accuracy",
@@ -206,6 +210,27 @@ def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
             for method in ("constant","uniform","selective","rate_selective")
         }
     frontier=pareto_front(rows)
+    # Original-source proposal contrasts remain distinct from old exploratory
+    # selective/constant methods and from other optimizer backends.
+    proposal_controls = ("none", "proposal_constant", "proposal_global")
+    proposal_pairs = {
+        key: {control: paired_effects(
+            rows, treatment="proposal_selective", control=control, metric=key)
+            for control in proposal_controls}
+        for key in ("prequential_nll", "prequential_accuracy",
+                    "final_forgetting", "retention_auc", "wall_seconds")
+    }
+    proposal_interactions = {
+        key: {control: rate_interactions(
+            rows, treatment="proposal_selective", control=control, metric=key)
+            for control in proposal_controls}
+        for key in ("prequential_nll", "prequential_accuracy",
+                    "final_forgetting", "retention_auc")
+    }
+    (out/"proposal_paired_effects.json").write_text(
+        json.dumps(proposal_pairs,indent=2)+"\n")
+    (out/"proposal_rate_interactions.json").write_text(
+        json.dumps(proposal_interactions,indent=2)+"\n")
     (out/"paired_effects.json").write_text(json.dumps(effects,indent=2)+"\n")
     (out/"rate_interactions.json").write_text(json.dumps(interactions,indent=2)+"\n")
     (out/"pareto_front.json").write_text(json.dumps(frontier,indent=2)+"\n")
