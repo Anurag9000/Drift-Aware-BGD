@@ -280,3 +280,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Source-first calibration now runs independent-seed active stationary references 9720/9721 and requires a passed frozen closed-loop proof before fitting the three-seed constant-Q budget. Confirmatory planner and CSV/statistical design fingerprints include this proof; constant-budget calibrator binds to it.
 - An idempotent `ensure-run` CLI supports safe full-run reuse and checkpoint resume, with regression tests for configuration mismatch, split mismatch and corrupt/missing artifacts. New static tests verify shell syntax and staged calibration order.
 - **Status:** CODED and pushed to main; GitHub complete checkout/pytest, synthetic smoke suite, real MNIST and GPU validation remain UNEXECUTED here.
+
+## Active feedback audit regression isolation
+
+- `tests/test_closed_loop_audit.py` now includes a 2400-observation case with one stationary alarm: the event frequency is below 1/1000, but the false-active occupancy is 50%, so the closed-loop audit must still reject the run. Separate tests cover persistent subthreshold injected variance with zero alarms, correct frozen hashes, seed/protocol leakage, malformed traces, and immutability. Added idempotent `ensure-run` tests for reuse, resume and corruption. These remain code-complete but unexecuted in a full checkout.

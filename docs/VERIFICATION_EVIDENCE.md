@@ -47,3 +47,7 @@ On 2026-11-11, reran `PYTHONPATH=src python -m pytest -q tests` within the pre-e
 ## New unexecuted validation gates and resume checks (2026-11-12)
 
 The active VG-BGD closed-loop stationary audit (seeds 9720/9721), reachable process-variance normalization, third frozen evidence SHA, six source/trace-integrity regression categories, and idempotent `ensure-run` command have been committed to GitHub main. The full checkout is unavailable in the container due to GitHub DNS restrictions; the GitHub Actions runner still reports failure with no executed job steps. Those tests are **defined, not executed**. None of these commits proves false-alarm control, model accuracy, a FOO-VB result, or a successful multi-seed research run.
+
+## GitHub Actions runner limitation, latest observation
+
+Run https://github.com/Anurag9000/Drift-Aware-BGD/actions/runs/43085459151 (commit c228318fd9ad0376f690123f040bf2f25ceee26e) completed as failure approximately three seconds after triggering. The GitHub jobs endpoint showed an empty steps array. Attempt to retrieve job 130748531580 logs returned an upstream 404 BlobNotFound. Therefore no Python traceback or actual test assertions are available. **Do not infer failed unit tests or successful regression execution from these statuses.** A full checkout on a functioning runner remains the acceptance requirement.
