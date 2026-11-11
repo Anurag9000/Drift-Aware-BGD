@@ -161,3 +161,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Disjoint calibration-stream seed protection
 
 - CUSUM normalizer and stationary threshold holdout now check both top-level model seed and source training-stream seed for overlap, not just run seed; duplicate validation streams are refused even in distinct directories. Added end-to-end synthetic two-source fitter tests. CODED; complete checkout execution pending.
+
+## Validation class-bias correction — data split
+
+- The class-stratified train/validation splitter previously concatenated each class block, while evaluator subsampled the first 1000 items. That selected a class-biased MNIST validation prefix, invalidating representative validation accuracy/retention. Validation and training split indices now receive a deterministic post-stratification shuffle; exact per-class split counts and disjointness are retained. Historical all-training-data (validation_size=0) explicitly retains native MNIST index order. Added class-distribution, disjointness, reproducibility and eval-prefix regression tests. CODED; complete checkout and real MNIST validation execution pending.

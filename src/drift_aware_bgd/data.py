@@ -46,6 +46,11 @@ def prepare_mnist(images: torch.Tensor) -> torch.Tensor:
 def _stratified_indices(labels: torch.Tensor, val_size: int, seed: int):
     if not 0 <= val_size < len(labels):
         raise ValueError("Invalid validation split size")
+    # Zero holdout is the historical BGD reproduction protocol. Keep the
+    # entire original MNIST training pool in original dataset index order.
+    if val_size == 0:
+        return (torch.arange(len(labels), dtype=torch.long),
+                torch.empty(0, dtype=torch.long))
     gen = torch.Generator().manual_seed(seed)
     unique = labels.unique(sorted=True)
     counts = [int((labels == value).sum().item()) for value in unique]
@@ -60,7 +65,16 @@ def _stratified_indices(labels: torch.Tensor, val_size: int, seed: int):
         idx = idx[torch.randperm(len(idx), generator=gen)]
         val.extend(idx[:n].tolist())
         train.extend(idx[n:].tolist())
-    return torch.tensor(train, dtype=torch.long), torch.tensor(val, dtype=torch.long)
+    # The accumulated class lists are ordered class-by-class. build_eval_sets
+    # slices the first max_eval_examples items, so leaving validation grouped
+    # would produce a class-biased evaluation set (often only digits 0 and 1).
+    # Shuffle both lists independently with the fixed split RNG, maintaining
+    # exact stratification, disjointness and reproducibility.
+    train_idx = torch.tensor(train, dtype=torch.long)
+    val_idx = torch.tensor(val, dtype=torch.long)
+    train_idx = train_idx[torch.randperm(len(train_idx), generator=gen)]
+    val_idx = val_idx[torch.randperm(len(val_idx), generator=gen)]
+    return train_idx, val_idx
 
 
 def load_mnist(cfg: StreamConfig, root: str | Path = "data",
