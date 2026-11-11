@@ -69,6 +69,24 @@ def _base_config(args) -> RunConfig:
             raise ValueError("CUSUM calibration belongs to a different code revision")
         if frozen.get("method") != "proposal_cusum":
             raise ValueError("Wrong detector calibration method")
+        from dataclasses import asdict
+        stationary_protocol = frozen.get("stationary_reference_protocol")
+        if not isinstance(stationary_protocol, dict):
+            raise ValueError("CUSUM calibration lacks frozen source model/stream protocol")
+        if (stationary_protocol.get("model") != asdict(cfg.model) or
+                stationary_protocol.get("bgd") != asdict(cfg.bgd)):
+            raise ValueError("Frozen CUSUM source model/BGD protocol mismatch")
+        stream_protocol = stationary_protocol.get("stream")
+        if not isinstance(stream_protocol, dict):
+            raise ValueError("Frozen CUSUM source stream protocol missing")
+        # Scenario, drift severity, transition rate and RNG seeds change
+        # intentionally in proposal sweeps; do not constrain those.
+        for field in ("name", "num_domains", "batch_size",
+                      "validation_size", "max_eval_examples"):
+            if stream_protocol.get(field) != getattr(cfg.stream, field):
+                raise ValueError(f"Frozen CUSUM source stream protocol mismatch: {field}")
+        if stationary_protocol.get("prediction_interval") != cfg.prediction_interval:
+            raise ValueError("Frozen CUSUM prediction interval mismatch")
         signal_policy = frozen.get("signal_policy") or {}
         for field, expected in signal_policy.items():
             if expected is not None:

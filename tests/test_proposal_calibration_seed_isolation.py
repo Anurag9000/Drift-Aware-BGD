@@ -77,3 +77,18 @@ def test_two_normalizers_cannot_duplicate_training_seed(tmp_path):
         fit_cusum_calibration(
             [str(a), str(b)], str(tmp_path/"frozen.json"),
             min_observations=20)
+
+
+
+def test_threshold_source_cannot_change_bgd_posterior_prior(tmp_path):
+    from drift_aware_bgd.config import RunConfig
+    norm=stationary_run(tmp_path/"normalizer",seed=9701,training_seed=9701)
+    hold=stationary_run(tmp_path/"threshold",seed=9703,training_seed=9703)
+    manifest_path=hold/"manifest.json"
+    manifest=json.loads(manifest_path.read_text())
+    manifest["config"]["bgd"]["std_init"]=0.12
+    manifest["config_digest"]=RunConfig.from_dict(manifest["config"]).digest()
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError,match="source model/stream protocol"):
+        fit_cusum_calibration([str(norm)],str(tmp_path/"frozen.json"),
+            min_observations=20,threshold_run_dirs=[str(hold)])

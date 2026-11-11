@@ -21,7 +21,13 @@ def frozen_cusum(path: Path) -> Path:
         "cusum_slow_decay": 0.98,
         "kl_evidence_basis": "total",
     }
+    from drift_aware_bgd.config import RunConfig
+    from drift_aware_bgd.proposal_calibration import stationary_reference_protocol
+    source_cfg = RunConfig.load(
+        Path(__file__).resolve().parents[1]/"configs"/
+        "proposal_stationary_calibration.json")
     payload = {
+        "stationary_reference_protocol":stationary_reference_protocol(source_cfg),
         "method": "proposal_cusum",
         "calibration": CAL,
         "code_fingerprint": source_fingerprint(),
@@ -135,3 +141,18 @@ def test_failed_or_insufficient_cusum_audit_blocks_cli(tmp_path):
     with pytest.raises(ValueError,match="insufficient evidence"):
         _base_config(cli_args(cfg_path,method="proposal_selective",
                     cusum_calibration=str(frozen),cusum_audit=str(audit)))
+
+
+
+def test_frozen_cusum_refuses_changed_batch_size_or_architecture(tmp_path):
+    config = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    frozen = frozen_cusum(tmp_path/"cusum.json")
+    with pytest.raises(ValueError, match="source stream protocol mismatch: batch_size"):
+        _base_config(cli_args(config,method="proposal_selective",
+            cusum_calibration=str(frozen),batch_size=32))
+    data=json.loads(frozen.read_text())
+    data["stationary_reference_protocol"]["model"]["hidden_dim"]=128
+    frozen.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="source model/BGD protocol mismatch"):
+        _base_config(cli_args(config,method="proposal_selective",
+            cusum_calibration=str(frozen)))

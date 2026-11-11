@@ -249,3 +249,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Frozen stationary source protocol consistency
 
 - Added a frozen normalizer-side model/stream protocol record: original MLP and initialization, BGD hyperparameters, dataset/stationarity/severity, domain count, batch and split sizes, stationary domain, prediction interval and KL evidence basis. Threshold-selection streams and independently seeded no-retuning audit runs must exactly match those conditions; RNG seeds and run lengths remain independently variable. A valid SHA alone is insufficient when the source model or hyperparameters differ. Added audit rejection regression tests for a different source BGD standard-deviation parameter. CODED, full checkout tests pending.
+
+## Frozen detector model/source compatibility at CLI load time
+
+- `--cusum-calibration` now fails unless its frozen `stationary_reference_protocol` agrees with the proposed source-original architecture, BGD configuration, data source, batch size, number of domains, validation size, evaluation sample size, and prequential prediction interval. Scenario, severity, transition duration, and RNG seeds intentionally remain free for research sweeps. This closes an artifact mismatch gap between offline detector calibration and online scientific execution. Added CLI rejection tests for batch and architecture mismatches plus a threshold-fitter source hyperparameter mismatch test. CODED; full-checkout pytest and CUDA remain unexecuted.
