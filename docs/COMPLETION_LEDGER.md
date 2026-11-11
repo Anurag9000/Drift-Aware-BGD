@@ -300,3 +300,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Deterministic immutable-stage restart
 
 - Added `frozen_artifacts.write_or_revalidate` and explicit `--reuse-if-valid` to CUSUM normalizer/threshold freezing, passive stationary audit, active feedback audit, and matched-Q budget calibration. If an output already exists, a temporary document is deterministically regenerated from current source traces and settings; the original is reused *only if its bytes are identical*. Changed evidence or conditions fail closed; no artifact is overwritten. Source-first calibration script invokes safe reuse for all four stages, extending `ensure-run` resumability beyond neural-network checkpoints. Added standalone tests covering identical reuse, altered provenance rejection, explicit opt-in, corrupted destination and failed producers. CODED; full checkout pytest unexecuted.
+
+## Synthetic smoke-run artifact identity safeguard
+
+- Fixed both source-original and modern synthetic smoke-suite reuse paths to verify stored manifest config SHA256 equals the freshly planned case config SHA256, in addition to full run validation and source fingerprint. Previously a valid outcome for a different parameterization could be reused under the same smoke case label. Added real tiny synthetic completion regression and fresh-output test. CODED; full checkout pytest and synthetic integration run remain unexecuted.

@@ -50,6 +50,25 @@ def small_config(root: Path, scenario: str, method: str,
     return cfg
 
 
+
+
+def valid_existing_smoke_or_fail(cfg: RunConfig) -> bool:
+    """Reuse only an exact matching, current-source, scientifically valid run."""
+    output=Path(cfg.output_dir)
+    summary=output/"summary.json"
+    if not summary.exists():
+        return False
+    manifest=json.loads((output/"manifest.json").read_text())
+    if manifest.get("config_digest") != cfg.digest():
+        raise RuntimeError(
+            "Smoke directory contains a result for a DIFFERENT configuration; "
+            "do not silently reuse valid-but-wrong scientific outcomes")
+    verdict=validate_run(output)
+    if not verdict["valid"] or not verdict.get("source_code_matches_current",False):
+        raise RuntimeError(
+            f"Refusing stale or invalid synthetic result {output}: {verdict}")
+    return True
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="results/integration_smoke")
@@ -74,15 +93,9 @@ def main() -> None:
     for label, scenario, method, optimizer in cases:
         cfg = small_config(root/label,scenario,method,optimizer)
         path=Path(cfg.output_dir)
-        if (path/"summary.json").exists():
-            verdict = validate_run(path)
-            if verdict["valid"] and verdict.get("source_code_matches_current", False):
-                results.append({"case":label,"status":"reused"})
-                continue
-            raise RuntimeError(
-                f"Refusing stale or invalid synthetic result {path}: {verdict}. "
-                "Use a fresh output prefix for a new source revision."
-            )
+        if valid_existing_smoke_or_fail(cfg):
+            results.append({"case":label,"status":"reused"})
+            continue
         if path.exists() and (path/"training_checkpoint.pt").exists():
             summary=train_run(cfg,resume=True)
         else:
@@ -96,12 +109,9 @@ def main() -> None:
         cfg = small_config(root/label, scenario, method,
                            backend="original", proposal=is_proposal)
         path = Path(cfg.output_dir)
-        if (path/"summary.json").exists():
-            verdict = validate_run(path)
-            if verdict["valid"] and verdict.get("source_code_matches_current", False):
-                results.append({"case":label,"status":"reused"})
-                continue
-            raise RuntimeError(f"Stale/invalid source-original result {path}: {verdict}")
+        if valid_existing_smoke_or_fail(cfg):
+            results.append({"case":label,"status":"reused"})
+            continue
         if path.exists() and (path/"training_checkpoint.pt").exists():
             summary = train_run(cfg, resume=True)
         else:
