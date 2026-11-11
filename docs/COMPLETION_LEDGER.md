@@ -125,3 +125,8 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Source-original experimental model lock
 
 - Confirmatory and pilot proposal planners now require not merely original optimizer updates but also the actual original 200–200 shared-head FC2Layers architecture and legacy Xavier initialization. Generic modern architectures are disallowed in the source-first reference study. CODED, tests added.
+
+## Two-source CUSUM alarm budget calibration
+
+- A separate stationary holdout calibration stream can now select `cusum_kappa` and `cusum_high` against a prespecified false-alarm budget without using normalizer-fit or held-out scientific data. Detector state resets for each holdout seed. CODED; actual held-out FPR results NOT EXECUTED.
+- CUSUM calibration records whether thresholds were fitted; a calibrated threshold artifact will be required before confirmatory `proposal` plans. Pilot uses explicit exploratory settings.

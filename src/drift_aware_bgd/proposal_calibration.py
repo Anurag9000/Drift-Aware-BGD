@@ -8,13 +8,16 @@ import statistics
 
 
 def fit_cusum_calibration(run_dirs: list[str], output: str,
-                          *, min_observations: int = 500) -> dict:
+                          *, min_observations: int = 500,
+                          threshold_run_dirs: list[str] | None = None,
+                          target_fpr: float = 1.0) -> dict:
     if min_observations < 10 or not run_dirs:
         raise ValueError("Need run directories and >=10 observations")
     values = {"surprise": [], "kl": [], "conflict": []}
     sources = []
     fingerprints = set()
     seen = set()
+    policy = None
     for directory in run_dirs:
         run = Path(directory)
         real_path = str(run.resolve())
@@ -45,6 +48,13 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         if cfg["diffusion"]["mode"] != "none":
             raise ValueError("CUSUM calibration must not be adaptive")
         detector = cfg["detector"]
+        current_policy = {key: detector.get(key) for key in (
+            "cusum_weights", "cusum_low", "cusum_max", "z_clip",
+            "cusum_fast_decay", "cusum_slow_decay", "kl_evidence_basis")}
+        if policy is None:
+            policy = current_policy
+        elif policy != current_policy:
+            raise ValueError("Incompatible stationary signal/detector policies")
         if detector.get("mode") != "proposal_cusum" or detector["enabled"]:
             raise ValueError("Expected disabled proposal_cusum diagnostics")
         if (cfg["bgd"].get("backend") != "original" or
@@ -87,7 +97,80 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                           "scale_floor": max(1e-6, abs(center)*1e-3)}
     result = {"method": "proposal_cusum", "calibration": reference,
               "n_observations": n, "sources": sources,
-              "code_fingerprint": next(iter(fingerprints))}
+              "code_fingerprint": next(iter(fingerprints)),
+              "signal_policy": policy,
+              "threshold_calibration": {"calibrated": False}}
+    if threshold_run_dirs:
+        from .config import DetectorConfig
+        from .proposal_thresholds import select_stationary_cusum_thresholds
+        # Threshold tuning uses held-out stationary streams, never the data
+        # used to estimate normalization medians/MADs.
+        threshold_rows = []
+        holdout_sources = []
+        normalization_seeds = {
+            int(json.loads((Path(s["run_dir"]) / "manifest.json").read_text())
+                ["config"]["seed"]) for s in sources
+        }
+        holdout_seeds = set()
+        for dirname in threshold_run_dirs:
+            root = Path(dirname)
+            location = str(root.resolve())
+            if location in seen:
+                raise ValueError("Calibration/threshold source directories overlap")
+            seen.add(location)
+            manifest = json.loads((root/"manifest.json").read_text())
+            summary = json.loads((root/"summary.json").read_text())
+            cfg = manifest["config"]
+            fingerprint = manifest.get("code_fingerprint")
+            if fingerprint != result["code_fingerprint"]:
+                raise ValueError("Threshold source is from another code revision")
+            if (manifest.get("status") != "completed" or
+                    summary.get("status") != "completed" or
+                    summary.get("code_fingerprint") != fingerprint or
+                    summary.get("completed_steps") != cfg["stream"]["total_steps"] or
+                    manifest["evaluation_split"] != "validation"):
+                raise ValueError("Threshold source must be a completed validation run")
+            if (cfg["stream"]["scenario"] not in {"stationary", "stationary_chunks"} or
+                    cfg["diffusion"]["mode"] != "none" or
+                    cfg["bgd"].get("backend") != "original" or
+                    cfg["bgd"].get("optimizer") != "bgd" or
+                    cfg["detector"].get("mode") != "proposal_cusum" or
+                    cfg["detector"].get("enabled")):
+                raise ValueError("Threshold source must use disabled stationary original BGD")
+            candidate_policy = {key: cfg["detector"].get(key)
+                for key in policy}
+            if candidate_policy != policy:
+                raise ValueError("Threshold source changed the signal estimator")
+            seed = int(cfg["seed"])
+            train_seed = int(cfg["stream"]["training_seed"])
+            if (seed in {41,42,43,44,45} or train_seed in {41,42,43,44,45} or
+                    seed in normalization_seeds or seed in holdout_seeds):
+                raise ValueError("Stationary normalizer and threshold seeds must be disjoint")
+            holdout_seeds.add(seed)
+            trace_file = root/"prequential.jsonl"
+            raw = trace_file.read_bytes()
+            rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
+            if (len(rows) != cfg["stream"]["total_steps"] or
+                    any(row.get("step") != i for i,row in enumerate(rows,1))):
+                raise ValueError("Threshold trace is incomplete or out of order")
+            # Each run has its own sequential detector reset.
+            threshold_rows.append(rows)
+            holdout_sources.append({
+                "run_dir": location, "seed": seed,
+                "code_fingerprint": fingerprint,
+                "trace_sha256": hashlib.sha256(raw).hexdigest()
+            })
+        if sum(len(rows) for rows in threshold_rows) < min_observations:
+            raise ValueError("Insufficient disjoint threshold-validation observations")
+        kwargs = {key: value for key,value in policy.items() if value is not None}
+        base = DetectorConfig(**kwargs)
+        # A candidate's CUSUM state must reset on each independent run. Fit
+        # each candidate against a run-separated sequence with explicit resets.
+        # Individual runs are combined through length-weighted alarm counts.
+        from .proposal_thresholds import fit_disjoint_cusum_thresholds
+        result["threshold_calibration"] = fit_disjoint_cusum_thresholds(
+            threshold_rows, reference, base, target_false_alarms_per_1000=target_fpr)
+        result["threshold_calibration"]["sources"] = holdout_sources
     dest = Path(output)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():

@@ -91,3 +91,45 @@ def select_stationary_cusum_thresholds(
         "candidate_grid": {"kappa": list(kappas), "high": list(highs)},
         "all_candidates": tested,
     }
+
+
+
+def fit_disjoint_cusum_thresholds(
+    runs: list[list[dict]], calibration: dict, base: DetectorConfig,
+    target_false_alarms_per_1000: float = 1.0,
+    kappas: tuple[float, ...] = DEFAULT_KAPPAS,
+    highs: tuple[float, ...] = DEFAULT_HIGHS,
+) -> dict:
+    """Reset the detector on every independent validation replicate."""
+    if not runs or not all(runs):
+        raise ValueError("No disjoint stationary threshold runs")
+    if not math.isfinite(target_false_alarms_per_1000) or not (
+            0 <= target_false_alarms_per_1000 <= 1000):
+        raise ValueError("Invalid stationary false-alarm budget")
+    tested = []
+    total_steps = sum(len(run) for run in runs)
+    for kappa in sorted(set(kappas)):
+        for high in sorted(set(highs)):
+            if not (0 <= kappa < base.cusum_max and
+                    base.cusum_low < high <= base.cusum_max):
+                raise ValueError("Invalid CUSUM threshold grid")
+            candidate = replace(base, enabled=True, mode="proposal_cusum",
+                                calibration=calibration, cusum_kappa=kappa,
+                                cusum_high=high, thresholds_calibrated=False)
+            n_alarms = sum(replay_stationary_alarm_rate(run, candidate)["alarms"]
+                           for run in runs)
+            tested.append({"cusum_kappa": float(kappa), "cusum_low": base.cusum_low,
+                           "cusum_high": float(high), "alarms": n_alarms,
+                           "steps": total_steps,
+                           "false_alarms_per_1000": n_alarms*1000.0/total_steps})
+    feasible = [r for r in tested
+                if r["false_alarms_per_1000"] <= target_false_alarms_per_1000]
+    if not feasible:
+        raise ValueError("No stationary CUSUM candidate meets the declared alarm budget")
+    chosen = min(feasible, key=lambda r: (r["cusum_kappa"], r["cusum_high"]))
+    return {"calibrated": True,
+            "target_false_alarms_per_1000": target_false_alarms_per_1000,
+            "selected": chosen, "candidate_count": len(tested),
+            "candidate_grid": {"kappa": list(kappas), "high": list(highs)},
+            "selection_rule": "smallest kappa, then smallest high meeting holdout alarm constraint",
+            "all_candidates": tested}

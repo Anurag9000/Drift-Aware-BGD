@@ -70,6 +70,7 @@ class DetectorConfig:
     mode: Literal["ema", "proposal_cusum"] = "ema"
     calibration: dict[str, dict[str, float]] | None = None
     calibration_sha256: str | None = None  # Pinned validation reference document
+    thresholds_calibrated: bool = False  # Disjoint stationary alarm-budget validation
     cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
     cusum_kappa: float = 0.35
     cusum_low: float = 1.0
@@ -107,6 +108,8 @@ class DetectorConfig:
                 self.alarm_low, self.z_clip, self.gradient_decay, self.gradient_weight)
         if self.mode not in {"ema", "proposal_cusum"}:
             raise ValueError("Unknown detector implementation")
+        if not isinstance(self.thresholds_calibrated, bool):
+            raise ValueError("thresholds_calibrated must be boolean")
         if self.kl_evidence_basis not in {"total", "likelihood_only"}:
             raise ValueError("Unknown posterior-KL evidence basis")
         if self.calibration_sha256 is not None:
