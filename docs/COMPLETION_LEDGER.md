@@ -100,3 +100,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Stationary CUSUM fitter now requires independent seed IDs, contiguous full traces, matching completed summaries and exactly one code fingerprint; the frozen document records its source revision. CODED.
 - Loading a frozen CUSUM or constant-budget document now rejects a different source revision. Detector calibration content SHA256 is part of each scientific job configuration and analysis design group. CODED; passing integration tests still pending.
 - Confirmatory proposal matrix now requires both frozen detector-document and matched-injected-variance-document fingerprints. Exploratory pilots are explicitly separate.
+
+## Posterior-motion attribution
+
+- Runner now records total lagged KL and likelihood-update-only KL separately. Proposal default uses lagged **total** KL, preserving the specified method. Optional `kl_evidence_basis=likelihood_only` is a distinct diagnostic ablation that removes direct process-variance inflation from the KL evidence; it cannot be pooled with the original specified detector. CODED, not empirically validated.

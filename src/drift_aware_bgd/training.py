@@ -337,12 +337,23 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     else detection.volatility)
                 diffusion = opt.apply_diffusion(
                     config.diffusion, applied_volatility, oracle_level=oracle)
+                # Separate the original posterior -> posterior-after-update
+                # displacement from the BGD likelihood step alone. The former
+                # includes OUR injected variance and can create feedback.
+                # The default uses lagged total KL, exactly as in the proposal;
+                # the latter is a named diagnostic/ablation.
+                prior_after_diffusion = (opt.copy_posterior()
+                    if config.detector.mode == "proposal_cusum" else None)
                 bgd_train_step(model, opt, x, y, rng_train)
                 detector.update_gradient(opt.last_g)
                 kl = opt.kl_from(before) if before is not None else None
+                kl_likelihood = (opt.kl_from(prior_after_diffusion)
+                    if prior_after_diffusion is not None else None)
                 if kl is not None and hasattr(detector, "update_posterior_kl"):
-                    # Computed AFTER the update; only used at the next step.
-                    detector.update_posterior_kl(kl)
+                    detector_kl = (kl_likelihood if
+                        config.detector.kl_evidence_basis == "likelihood_only" else kl)
+                    # Completed previous update ONLY: used by the next minibatch.
+                    detector.update_posterior_kl(detector_kl)
                 row = {"step": stream.cursor, "batch_size": len(y),
                        "prequential_nll": scores["nll"],
                        "prequential_accuracy": scores["accuracy"],
@@ -358,7 +369,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                        "gradient_conflict": detector.last_conflict,
                        "lagged_gradient_conflict": lagged_conflict,
                        "lagged_posterior_kl": lagged_kl,
-                       "posterior_kl": kl, **diffusion}
+                       "posterior_kl": kl,
+                       "posterior_kl_likelihood_only": kl_likelihood,
+                       "kl_evidence_basis": config.detector.kl_evidence_basis,
+                       **diffusion}
                 if stream.cursor % config.evaluation_interval == 0:
                     row["posterior"] = opt.posterior_summary()
                 tp.write(json.dumps(row, allow_nan=False)+"\n")

@@ -78,6 +78,7 @@ class DetectorConfig:
     cusum_fast_decay: float = 0.7
     cusum_slow_decay: float = 0.98
     record_full_posterior_kl: bool = False
+    kl_evidence_basis: Literal["total", "likelihood_only"] = "total"
     warmup_steps: int = 200
     reference_rate: float = 0.003
     fast_decay: float = 0.85
@@ -106,6 +107,8 @@ class DetectorConfig:
                 self.alarm_low, self.z_clip, self.gradient_decay, self.gradient_weight)
         if self.mode not in {"ema", "proposal_cusum"}:
             raise ValueError("Unknown detector implementation")
+        if self.kl_evidence_basis not in {"total", "likelihood_only"}:
+            raise ValueError("Unknown posterior-KL evidence basis")
         if self.calibration_sha256 is not None:
             if (not isinstance(self.calibration_sha256, str) or
                     len(self.calibration_sha256) != 64 or
