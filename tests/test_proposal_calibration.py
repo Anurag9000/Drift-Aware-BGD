@@ -8,12 +8,15 @@ def make_run(root, scenario="stationary", split="validation",
              diffusion="none", backend="original"):
     path = root/"source"
     path.mkdir()
-    manifest = {"config": {"stream": {"scenario": scenario},
+    manifest = {"config": {"stream": {"scenario": scenario, "total_steps": 32},
                            "diffusion": {"mode": diffusion},
                            "bgd": {"backend": backend},
                            "detector": {"mode": "proposal_cusum", "enabled": False}},
-                "evaluation_split": split, "config_digest": "frozen"}
+                "evaluation_split": split, "config_digest": "frozen",
+                "status": "completed"}
     (path/"manifest.json").write_text(json.dumps(manifest))
+    (path/"summary.json").write_text(json.dumps(
+        {"status": "completed", "completed_steps": 32}))
     with (path/"prequential.jsonl").open("w") as f:
         for i in range(32):
             f.write(json.dumps({"prequential_nll": 1+i/100,
@@ -38,6 +41,18 @@ def test_fit_and_refuse_overwrite(tmp_path):
 ])
 def test_reject_invalid_reference(tmp_path, kwargs):
     source = make_run(tmp_path, **kwargs)
+    with pytest.raises(ValueError):
+        fit_cusum_calibration([str(source)], str(tmp_path/"cal.json"),
+                              min_observations=16)
+
+
+
+def test_partial_or_incomplete_reference_rejected(tmp_path):
+    source = make_run(tmp_path)
+    manifest_path = source / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["status"] = "partial"
+    manifest_path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError):
         fit_cusum_calibration([str(source)], str(tmp_path/"cal.json"),
                               min_observations=16)

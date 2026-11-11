@@ -17,6 +17,12 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         run = Path(directory)
         manifest = json.loads((run / "manifest.json").read_text())
         cfg = manifest["config"]
+        if manifest.get("status") != "completed":
+            raise ValueError("Refusing incomplete stationary calibration source")
+        summary = json.loads((run / "summary.json").read_text())
+        if (summary.get("status") != "completed" or
+                summary.get("completed_steps") != cfg["stream"]["total_steps"]):
+            raise ValueError("Stationary calibration reference must be complete")
         if cfg["stream"]["scenario"] not in {"stationary", "stationary_chunks"}:
             raise ValueError("CUSUM calibration requires stationary reference")
         if manifest["evaluation_split"] != "validation":
@@ -32,7 +38,10 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         if not path.is_file():
             raise FileNotFoundError(path)
         n = 0
-        for line in path.read_text().splitlines():
+        rows = [line for line in path.read_text().splitlines() if line.strip()]
+        if len(rows) != cfg["stream"]["total_steps"]:
+            raise ValueError("Stationary reference trace is incomplete")
+        for line in rows:
             if not line.strip():
                 continue
             row = json.loads(line)
@@ -47,6 +56,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             n += 1
         sources.append({"run_dir": str(run), "usable_steps": n,
                         "config_digest": manifest["config_digest"],
+                        "code_fingerprint": manifest.get("code_fingerprint"),
                         "trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     n = len(values["surprise"])
     if n < min_observations:
