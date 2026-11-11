@@ -237,3 +237,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Causal CUSUM startup warmup bug fixed
 
 - Discovered proposal_cusum ignored the configured `warmup_steps`, so initial network learning could spuriously trigger drift adaptation. `observe()` now increments the causal clock but holds CUSUM and adaptation at zero throughout its configured warmup. The warmup policy is included in frozen signal-calibration provenance and matched to threshold and audit runs. Zero warmup is explicitly allowed only in proposal CUSUM stress tests; EMA retains its prior >=2 constraint. Tests cover suppression and subsequent activation. CODED; full repository test run remains pending.
+
+## Correct post-warmup FPR denominator
+
+- Previously the 200-minibatch configured CUSUM warmup was ignored by production and by replay. With causal warmup implemented, replay now excludes its elapsed steps from the denominator for empirical alarms/1000, occupancy and illustrative IID confidence bounds. Raw exposure and eligible post-warmup exposure are reported separately; zero eligible observations fail loudly. Added regression tests including a one-alarm 800-step eligible window. CODED; complete checkout validation pending.

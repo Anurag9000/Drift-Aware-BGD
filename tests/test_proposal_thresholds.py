@@ -119,3 +119,24 @@ def test_stationary_occupancy_cap_is_predeclared_and_reported():
         kappas=(0.2,), highs=(3.0,))
     assert selected["max_stationary_active_fraction"] == 0.05
     assert selected["selected"]["active_fraction"] == 0
+
+
+
+def test_stationary_alarm_rate_uses_only_post_warmup_exposure():
+    from dataclasses import replace
+    rows = constant_trace(1000)
+    rows[250]["prequential_nll"] = 20.0
+    source = replay_stationary_alarm_rate(rows, replace(config(), warmup_steps=200))
+    assert source["steps"] == 1000
+    assert source["eligible_steps"] == 800
+    assert source["excluded_warmup_steps"] == 200
+    assert source["alarms"] == 1
+    assert source["false_alarms_per_1000"] == 1.25
+    assert source["active_fraction"] > 0.0
+
+
+def test_replay_rejects_zero_post_warmup_exposure():
+    from dataclasses import replace
+    with pytest.raises(ValueError, match="post-warmup"):
+        replay_stationary_alarm_rate(constant_trace(100),
+                                     replace(config(),warmup_steps=100))

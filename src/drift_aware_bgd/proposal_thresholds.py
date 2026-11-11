@@ -72,6 +72,9 @@ def replay_stationary_alarm_rate(rows: list[dict], cfg: DetectorConfig) -> dict:
     cfg.validate()
     if cfg.mode != "proposal_cusum" or not cfg.enabled:
         raise ValueError("Replay requires enabled proposal CUSUM and frozen normalizers")
+    eligible_steps = len(rows)-cfg.warmup_steps
+    if eligible_steps < 1:
+        raise ValueError("Stationary replay needs post-warmup observations")
     detector = ThreeSignalCUSUM(cfg)
     alarms = 0
     active_steps = 0
@@ -102,12 +105,14 @@ def replay_stationary_alarm_rate(rows: list[dict], cfg: DetectorConfig) -> dict:
         active_streak = active_streak+1 if observed.active else 0
         longest_active = max(longest_active, active_streak)
     return {"alarms": alarms, "steps": len(rows),
-            "false_alarms_per_1000": alarms * 1000.0 / len(rows),
+            "excluded_warmup_steps": cfg.warmup_steps,
+            "eligible_steps": eligible_steps,
+            "false_alarms_per_1000": alarms * 1000.0 / eligible_steps,
             "active_steps": active_steps,
-            "active_fraction": active_steps / len(rows),
-            "mean_volatility": total_volatility / len(rows),
+            "active_fraction": active_steps / eligible_steps,
+            "mean_volatility": total_volatility / eligible_steps,
             "longest_active_streak": longest_active,
-            **_uncertainty_label(alarms, len(rows))}
+            **_uncertainty_label(alarms, eligible_steps)}
 
 
 def select_stationary_cusum_thresholds(
@@ -180,6 +185,9 @@ def fit_disjoint_cusum_thresholds(
         raise ValueError("Invalid stationary false-alarm budget")
     tested = []
     total_steps = sum(len(run) for run in runs)
+    total_eligible = total_steps - len(runs)*base.warmup_steps
+    if total_eligible < 1 or any(len(run) <= base.warmup_steps for run in runs):
+        raise ValueError("Each stationary holdout needs post-warmup observations")
     for kappa in sorted(set(kappas)):
         for high in sorted(set(highs)):
             if not (0 <= kappa < base.cusum_max and
@@ -194,12 +202,12 @@ def fit_disjoint_cusum_thresholds(
             n_active = sum(row["active_steps"] for row in per_run)
             tested.append({"cusum_kappa": float(kappa), "cusum_low": base.cusum_low,
                            "cusum_high": float(high), "alarms": n_alarms,
-                           "steps": total_steps,
-                           "false_alarms_per_1000": n_alarms*1000.0/total_steps,
+                           "steps": total_steps, "eligible_steps": total_eligible,
+                           "false_alarms_per_1000": n_alarms*1000.0/total_eligible,
                            "active_steps": n_active,
-                           "active_fraction": n_active/total_steps,
+                           "active_fraction": n_active/total_eligible,
                            "per_run": per_run,
-                           **_uncertainty_label(n_alarms, total_steps)})
+                           **_uncertainty_label(n_alarms, total_eligible)})
     feasible = [r for r in tested
                 if (r["false_alarms_per_1000"] <= target_false_alarms_per_1000 and
                     r["active_fraction"] <= max_stationary_active_fraction)]
@@ -210,6 +218,7 @@ def fit_disjoint_cusum_thresholds(
             "claim_scope": "Empirical stationary holdout threshold selection only",
             "stationary_holdout_run_count": len(runs),
             "stationary_holdout_total_steps": total_steps,
+            "stationary_holdout_eligible_steps": total_eligible,
             "target_false_alarms_per_1000": target_false_alarms_per_1000,
             "max_stationary_active_fraction": max_stationary_active_fraction,
             "selected": chosen, "candidate_count": len(tested),

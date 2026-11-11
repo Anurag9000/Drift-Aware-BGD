@@ -23,7 +23,8 @@ def stationary_run(root: Path, *, seed: int, training_seed: int,
         "scenario": "stationary",
     })
     cfg["bgd"]["backend"] = "original"
-    cfg["detector"].update({"mode": "proposal_cusum", "enabled": False})
+    cfg["detector"].update({"mode": "proposal_cusum", "enabled": False,
+                            "warmup_steps": 0})
     cfg["diffusion"]["mode"] = "none"
     fingerprint = source_fingerprint()
     (root/"manifest.json").write_text(json.dumps({

@@ -58,7 +58,7 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         used_seeds.update((int(record["seed"]), int(record["training_seed"])))
     seen_paths = set()
     sources = []
-    alarm_count, exposure, active_count = 0, 0, 0
+    alarm_count, exposure, eligible_exposure, active_count = 0, 0, 0, 0
     for name in run_dirs:
         root = Path(name)
         location = str(root.resolve())
@@ -99,6 +99,7 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         measured = replay_stationary_alarm_rate(rows, detector_cfg)
         alarm_count += measured["alarms"]
         exposure += measured["steps"]
+        eligible_exposure += measured["eligible_steps"]
         active_count += measured["active_steps"]
         sources.append({
             "run_dir": location,
@@ -110,8 +111,8 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         })
     if len(sources) < min_runs or exposure < min_steps:
         raise ValueError("Independent CUSUM audit needs more full stationary runs")
-    empirical = 1000*alarm_count/exposure
-    active_fraction = active_count/exposure
+    empirical = 1000*alarm_count/eligible_exposure
+    active_fraction = active_count/eligible_exposure
     passed = (empirical <= rate_limit and active_fraction <= occupancy_limit)
     result={
         "method": "independent_cusum_stationary_audit",
@@ -122,12 +123,13 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
         "frozen_target_false_alarms_per_1000": rate_limit,
         "alarms": alarm_count,
         "steps": exposure,
+        "eligible_steps": eligible_exposure,
         "audited_run_count": len(sources),
         "empirical_false_alarms_per_1000": empirical,
         "active_steps": active_count,
         "stationary_active_fraction": active_fraction,
         "frozen_max_stationary_active_fraction": occupancy_limit,
-        **_uncertainty_label(alarm_count, exposure),
+        **_uncertainty_label(alarm_count, eligible_exposure),
         "sources": sources,
     }
     destination=Path(output)
