@@ -62,3 +62,23 @@ def test_missing_existing_file_still_fails_closed_on_producer_exception(tmp_path
         write_or_revalidate(fails,str(tmp_path/"not_created.json"),
                             reuse_if_valid=True)
     assert not (tmp_path/"not_created.json").exists()
+
+
+
+def test_first_publication_is_atomic_on_partial_producer_failure(tmp_path):
+    destination=tmp_path/"nested"/"frozen.json"
+    def writes_then_fails(path):
+        Path(path).write_text('{"incomplete":')
+        raise RuntimeError("Unexpected calibration exception")
+    with pytest.raises(RuntimeError,match="calibration exception"):
+        write_or_revalidate(writes_then_fails,str(destination))
+    assert not destination.exists()
+    assert destination.parent.exists()
+    assert not list(destination.parent.glob(".drift_bgd_atomic_freeze_*"))
+
+
+def test_first_publication_rejects_missing_producer_output(tmp_path):
+    destination=tmp_path/"new.json"
+    with pytest.raises(RuntimeError,match="did not create"):
+        write_or_revalidate(lambda _: {"x":1},str(destination))
+    assert not destination.exists()

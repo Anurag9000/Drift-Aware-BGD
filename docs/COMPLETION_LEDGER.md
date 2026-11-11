@@ -304,3 +304,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Synthetic smoke-run artifact identity safeguard
 
 - Fixed both source-original and modern synthetic smoke-suite reuse paths to verify stored manifest config SHA256 equals the freshly planned case config SHA256, in addition to full run validation and source fingerprint. Previously a valid outcome for a different parameterization could be reused under the same smoke case label. Added real tiny synthetic completion regression and fresh-output test. CODED; full checkout pytest and synthetic integration run remain unexecuted.
+
+## Crash-safe first publication of frozen evidence
+
+- `frozen_artifacts.write_or_revalidate` now writes a *new* frozen document to a target-filesystem staging directory before atomically publishing it using `os.link` (no replacement/no overwrite). A producer/JSON serialization exception cannot leave a partial permanent calibration/audit file. New tests intentionally write half a JSON document then raise, requiring no published file and no residual staging directory. Original immutable byte-for-byte recomputation and existing-document verification remain intact. CODED, full pytest unexecuted.

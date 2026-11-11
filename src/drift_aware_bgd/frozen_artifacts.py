@@ -6,6 +6,7 @@ and settings produces exactly the same bytes. No unseen change is tolerated.
 """
 from __future__ import annotations
 from pathlib import Path
+import os
 import tempfile
 from typing import Callable
 
@@ -22,7 +23,22 @@ def write_or_revalidate(
     """
     destination = Path(output)
     if not destination.exists():
-        return producer(str(destination))
+        # Serialize into a temporary file on the target filesystem, then
+        # publish with a single atomic, no-clobber hard-link creation.
+        # A failed producer or JSON serializer must not leave a partial
+        # file at the permanent artifact path.
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(
+                prefix=".drift_bgd_atomic_freeze_",
+                dir=destination.parent) as temporary:
+            candidate = Path(temporary)/"candidate.json"
+            result = producer(str(candidate))
+            if not candidate.is_file():
+                raise RuntimeError("Frozen artifact producer did not create its document")
+            # Unlike os.replace, link fails if another process already
+            # published at this path; never silently overwrite evidence.
+            os.link(candidate,destination)
+        return result
     if not destination.is_file():
         raise ValueError(f"Frozen artifact path is not a file: {destination}")
     if not reuse_if_valid:
