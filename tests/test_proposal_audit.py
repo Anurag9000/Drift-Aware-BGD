@@ -23,8 +23,18 @@ def frozen_document(root):
         "cusum_weights","cusum_low","cusum_max","z_clip",
         "cusum_fast_decay","cusum_slow_decay","kl_evidence_basis",
         "warmup_steps")}
+    from drift_aware_bgd.proposal_calibration import stationary_reference_protocol
+    from dataclasses import replace
+    cfg = replace(cfg,
+        model=replace(cfg.model, source_architecture="original",
+                      initialization="legacy_xavier"),
+        bgd=replace(cfg.bgd, backend="original"),
+        stream=replace(cfg.stream, scenario="stationary"),
+        detector=replace(cfg.detector, mode="proposal_cusum",
+                         enabled=False, warmup_steps=0))
     frozen = {
         "method":"proposal_cusum","code_fingerprint":source_fingerprint(),
+        "stationary_reference_protocol":stationary_reference_protocol(cfg),
         "signal_policy":policy,"calibration":CAL,
         "sources":[{"seed":9701,"training_seed":9701}],
         "threshold_calibration":{
@@ -44,6 +54,8 @@ def frozen_document(root):
 def make_source(root,seed,*,surprise=0.0,total_steps=25):
     cfg=RunConfig()
     cfg=replace(cfg,seed=seed,
+        model=replace(cfg.model,source_architecture="original",
+                      initialization="legacy_xavier"),
         bgd=replace(cfg.bgd,backend="original"),
         stream=replace(cfg.stream,scenario="stationary",
             total_steps=total_steps,training_seed=seed),
@@ -157,3 +169,20 @@ def test_independent_audit_rejects_saturated_false_activation(tmp_path):
     assert report["empirical_false_alarms_per_1000"] == 1.0
     assert report["stationary_active_fraction"] > 0.95
     assert not report["passed"]
+
+
+
+def test_stationary_audit_rejects_different_model_hyperparameters(tmp_path):
+    frozen=frozen_document(tmp_path)
+    source=Path(make_source(tmp_path,9706))
+    second=make_source(tmp_path,9707)
+    manifest_path=source/"manifest.json"
+    from drift_aware_bgd.config import RunConfig
+    m=json.loads(manifest_path.read_text())
+    m["config"]["bgd"]["std_init"]=0.17
+    parsed=RunConfig.from_dict(m["config"])
+    m["config_digest"]=parsed.digest()
+    manifest_path.write_text(json.dumps(m))
+    with pytest.raises(ValueError,match="source protocol"):
+        audit_frozen_cusum(str(frozen),[str(source),second],
+            str(tmp_path/"audit.json"),min_runs=2,min_steps=40)

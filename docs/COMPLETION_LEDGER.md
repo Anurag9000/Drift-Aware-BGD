@@ -245,3 +245,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Normalizer-to-detector warmup alignment and SHA guard
 
 - Frozen stationary CUSUM normalizers now exclude initial `warmup_steps` observations after checking every row's index, matching the deployed CUSUM detection population; usable sample count and excluded startup steps are logged separately. Normalizer and threshold-holdout manifests must pass full `RunConfig.from_dict().digest()` verification and original-model checks (200-width source MLP, legacy Xavier), preventing mislabeled or mutated calibration data. Tests use full manifests with matching digests and explicitly test post-warmup median and tampered SHA rejection. CODED; full-checkout integration remains unexecuted.
+
+## Frozen stationary source protocol consistency
+
+- Added a frozen normalizer-side model/stream protocol record: original MLP and initialization, BGD hyperparameters, dataset/stationarity/severity, domain count, batch and split sizes, stationary domain, prediction interval and KL evidence basis. Threshold-selection streams and independently seeded no-retuning audit runs must exactly match those conditions; RNG seeds and run lengths remain independently variable. A valid SHA alone is insufficient when the source model or hyperparameters differ. Added audit rejection regression tests for a different source BGD standard-deviation parameter. CODED, full checkout tests pending.

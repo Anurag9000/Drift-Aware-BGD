@@ -15,6 +15,7 @@ import math
 from .config import DetectorConfig, RunConfig
 from .proposal_thresholds import replay_stationary_alarm_rate, _uncertainty_label
 from .provenance import source_fingerprint
+from .proposal_calibration import stationary_reference_protocol
 
 
 def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
@@ -45,6 +46,9 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
     if not math.isfinite(occupancy_limit) or not 0 <= occupancy_limit <= 1:
         raise ValueError("Missing or invalid frozen detector occupancy budget")
     policy = frozen.get("signal_policy") or {}
+    source_protocol = frozen.get("stationary_reference_protocol")
+    if not isinstance(source_protocol, dict):
+        raise ValueError("Frozen CUSUM missing matching stationary protocol")
     base = DetectorConfig(**{k:v for k,v in policy.items() if v is not None})
     detector_cfg = replace(
         base, enabled=True, mode="proposal_cusum", calibration=normalizers,
@@ -82,6 +86,8 @@ def audit_frozen_cusum(calibration_path: str, run_dirs: list[str], output: str,
                 cfg.bgd.backend != "original" or cfg.bgd.optimizer != "bgd" or
                 cfg.detector.mode != "proposal_cusum" or cfg.detector.enabled):
             raise ValueError("Audit reference must be stationary, disabled original BGD")
+        if stationary_reference_protocol(cfg) != source_protocol:
+            raise ValueError("Independent CUSUM audit changed frozen stationary source protocol")
         for key in policy:
             actual = getattr(cfg.detector, key)
             wanted = policy[key]

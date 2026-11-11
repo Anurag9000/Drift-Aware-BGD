@@ -7,6 +7,32 @@ import math
 import statistics
 
 
+def stationary_reference_protocol(cfg) -> dict:
+    """Stationary model/stream conditions which must match across calibration runs.
+
+    Deliberately excludes run seed, source permutation RNG seed and run length:
+    those are independent validation replicates, NOT a license to change
+    optimizer/model hyperparameters or the data-generating distribution.
+    """
+    from dataclasses import asdict
+    return {
+        "model": asdict(cfg.model),
+        "bgd": asdict(cfg.bgd),
+        "stream": {
+            "name": cfg.stream.name,
+            "scenario": cfg.stream.scenario,
+            "severity": cfg.stream.severity,
+            "num_domains": cfg.stream.num_domains,
+            "batch_size": cfg.stream.batch_size,
+            "validation_size": cfg.stream.validation_size,
+            "max_eval_examples": cfg.stream.max_eval_examples,
+            "stationary_domain": cfg.stream.stationary_domain,
+        },
+        "prediction_interval": cfg.prediction_interval,
+        "kl_evidence_basis": cfg.detector.kl_evidence_basis,
+    }
+
+
 def fit_cusum_calibration(run_dirs: list[str], output: str,
                           *, min_observations: int = 500,
                           threshold_run_dirs: list[str] | None = None,
@@ -18,6 +44,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
     fingerprints = set()
     seen = set()
     policy = None
+    source_protocol = None
     normalization_seed_pairs = set()
     for directory in run_dirs:
         run = Path(directory)
@@ -35,6 +62,11 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                 parsed.model.initialization != "legacy_xavier" or
                 parsed.model.hidden_dim != 200):
             raise ValueError("Stationary normalizer requires source-original MLP")
+        run_protocol = stationary_reference_protocol(parsed)
+        if source_protocol is None:
+            source_protocol = run_protocol
+        elif run_protocol != source_protocol:
+            raise ValueError("Stationary normalizers changed source model/stream protocol")
         source_seed = int(cfg["seed"])
         stream_seed = int(cfg["stream"]["training_seed"])
         if (source_seed in {41, 42, 43, 44, 45} or
@@ -121,6 +153,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
               "n_observations": n, "sources": sources,
               "code_fingerprint": next(iter(fingerprints)),
               "signal_policy": policy,
+              "stationary_reference_protocol": source_protocol,
               "threshold_calibration": {"calibrated": False}}
     if threshold_run_dirs:
         from .config import DetectorConfig
@@ -150,6 +183,8 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                     parsed.model.initialization != "legacy_xavier" or
                     parsed.model.hidden_dim != 200):
                 raise ValueError("Threshold holdout requires source-original MLP")
+            if stationary_reference_protocol(parsed) != source_protocol:
+                raise ValueError("Threshold holdout changed source model/stream protocol")
             fingerprint = manifest.get("code_fingerprint")
             if fingerprint != result["code_fingerprint"]:
                 raise ValueError("Threshold source is from another code revision")
