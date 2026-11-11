@@ -19,20 +19,21 @@ def reference_config():
 
 
 def test_proposal_pilot_is_twelve_distinct_original_source_jobs():
-    configs = planned_configs(reference_config(), stage="proposal_pilot", seeds=(41,))
+    configs = planned_configs(reference_config(), stage="proposal_pilot", seeds=(901,))
     assert len(configs) == 12
     assert len({c.digest() for c in configs}) == 12
     assert len({c.output_dir for c in configs}) == 12
     assert {c.diffusion.mode for c in configs} == {
         "none", "proposal_constant", "proposal_global", "proposal_selective"}
     assert {c.stream.transition_steps for c in configs} == {0, 200, 3200}
+    assert all(c.seed == 901 for c in configs)
     assert all(c.bgd.backend == "original" and "-Boriginal" in c.output_dir
                for c in configs)
 
 
 def test_proposal_requires_frozen_reference_not_unrelated_ema():
     with pytest.raises(ValueError):
-        planned_configs(RunConfig(), stage="proposal_pilot", seeds=(41,))
+        planned_configs(RunConfig(), stage="proposal_pilot", seeds=(901,))
 
 
 def test_confirmatory_proposal_requires_frozen_mean_variance_budget():
@@ -57,3 +58,16 @@ def test_confirmatory_proposal_rejects_missing_detector_provenance():
                   constant_budget_sha256="a"*64))
     with pytest.raises(ValueError, match="frozen detector provenance"):
         planned_configs(cfg, stage="proposal", seeds=(41,))
+
+
+def test_engineering_pilot_cannot_spend_frozen_scientific_seeds():
+    with pytest.raises(ValueError, match="Engineering pilots"):
+        planned_configs(reference_config(), stage="proposal_pilot", seeds=(41,))
+
+
+def test_posterior_detector_incompatible_with_point_estimator():
+    cfg = reference_config()
+    cfg = replace(cfg, bgd=replace(cfg.bgd, optimizer="sgd",
+                  mc_samples=1, prediction_samples=1))
+    with pytest.raises(ValueError, match="requires Bayesian BGD"):
+        cfg.validate()

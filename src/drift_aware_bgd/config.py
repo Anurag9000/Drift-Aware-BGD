@@ -292,6 +292,8 @@ class RunConfig:
             raise ValueError("Prequential prediction must occur on every batch")
         if self.model.input_dim != 1024 or self.model.num_classes != 10:
             raise ValueError("Current MNIST/synthetic pipeline requires 1024 inputs and 10 shared classes")
+        if self.detector.mode == "proposal_cusum" and self.bgd.optimizer != "bgd":
+            raise ValueError("Three-signal posterior CUSUM requires Bayesian BGD")
         if self.diffusion.mode in {"uniform", "selective", "rate_selective",
                                  "proposal_global", "proposal_selective"} and not self.detector.enabled:
             raise ValueError("Gated adaptation requires the task-free detector")

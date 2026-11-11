@@ -104,3 +104,8 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Posterior-motion attribution
 
 - Runner now records total lagged KL and likelihood-update-only KL separately. Proposal default uses lagged **total** KL, preserving the specified method. Optional `kl_evidence_basis=likelihood_only` is a distinct diagnostic ablation that removes direct process-variance inflation from the KL evidence; it cannot be pooled with the original specified detector. CODED, not empirically validated.
+
+## Experiment-seed independence and detector-type enforcement
+
+- proposal_pilot now rejects scientific seeds 41–45; pilot runs must use separate engineering seeds (e.g. 901), and the runbook was corrected. CODED, tests added.
+- Three-signal posterior-KL detector is rejected for SGD/Adam point estimators because their posterior-KL signal is undefined. CODED, tests added.

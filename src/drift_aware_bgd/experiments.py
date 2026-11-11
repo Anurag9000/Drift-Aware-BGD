@@ -43,6 +43,8 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                       "mc_ablation", "batch_ablation", "rate_policy",
                       "proposal", "proposal_pilot"}:
         raise ValueError("Unknown stage")
+    if stage == "proposal_pilot" and any(s in {41,42,43,44,45} for s in seeds):
+        raise ValueError("Engineering pilots cannot use frozen scientific seeds 41-45")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
         "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
