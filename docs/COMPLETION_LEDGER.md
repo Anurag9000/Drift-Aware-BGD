@@ -173,3 +173,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Original sampler NumPy-fidelity option
 
 - Added StreamConfig.paper_sampler_backend with legacy_numpy option restricted to paper_profile. Original-paper reproduction config now uses per-source NumPy full-pool permutation on positive source probability, consuming draws even when sampled count is zero. RNG state is checkpointed. CODED; historical task-categorical RNG remains a documented difference and full MNIST result reproduction is unexecuted.
+
+## FOO-VB upstream baseline provenance
+
+- Pinned and vendored original MIT-licensed multivariate FOO-VB (chenzeno/FOO-VB revision 5aa9aaa4ce10705b0ef40a8e52076486c33df854), five source files unchanged. CODED for source preservation only; modern matrix optimizer adapter, exact parity, matched GPU experiments and scientific comparison remain NOT IMPLEMENTED or NOT EXECUTED.
