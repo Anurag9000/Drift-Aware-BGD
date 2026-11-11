@@ -21,6 +21,14 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
     rates = (0, 50, 200, 800, 3200) if stage == "main" else (0, 200, 3200)
     severities = ("mild", "medium", "strong") if stage == "main" else ("strong",)
     methods = ("none", "constant", "uniform", "selective")
+    if stage in {"proposal", "proposal_pilot"}:
+        if (base.bgd.optimizer != "bgd" or base.bgd.backend != "original" or
+                base.detector.mode != "proposal_cusum" or
+                not base.detector.enabled or not base.detector.calibration):
+            raise ValueError("Proposal matrix requires original BGD with frozen CUSUM")
+        rates = (0, 50, 200, 800, 3200) if stage == "proposal" else (0, 200, 3200)
+        severities = ("mild", "medium", "strong") if stage == "proposal" else ("strong",)
+        methods = ("none", "proposal_constant", "proposal_global", "proposal_selective")
     if stage == "baseline":
         methods = ("none",)
     if stage == "baselines":
@@ -28,7 +36,8 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
     if stage == "rate_policy":
         methods = ("none", "selective", "rate_selective")
     if stage not in {"main", "pilot", "baseline", "baselines", "stress",
-                      "mc_ablation", "batch_ablation", "rate_policy"}:
+                      "mc_ablation", "batch_ablation", "rate_policy",
+                      "proposal", "proposal_pilot"}:
         raise ValueError("Unknown stage")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
@@ -90,6 +99,8 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                                       checkpoint_interval=checkpoint_interval, seed=seed)
                         path_key = (f"{stage}-S{seed}-{severity}-R{duration}-{scenario}-"
                                     f"{method}-X{sweep if sweep is not None else 0}")
+                        if bgd.optimizer == "bgd" and bgd.backend == "original":
+                            path_key += "-Boriginal"
                         cfg = replace(cfg, output_dir=str(Path(base.output_dir)/path_key))
                         cfg.validate()
                         jobs.append(cfg)
@@ -239,6 +250,10 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
                        else cfg.diffusion.mode),
             "evaluation_split": run_manifest["evaluation_split"],
+            "bgd_backend": cfg.bgd.backend if cfg.bgd.optimizer == "bgd" else "point",
+            "model_source": cfg.model.source_architecture,
+            "model_initialization": cfg.model.initialization,
+            "detector_mode": cfg.detector.mode,
             "code_fingerprint": run_manifest["code_fingerprint"],
             "dataset": cfg.stream.name,
             "scenario": cfg.stream.scenario,
@@ -269,6 +284,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
     out = Path(output)
     out.mkdir(parents=True, exist_ok=True)
     keys = ("job_id", "method", "evaluation_split", "code_fingerprint",
+            "bgd_backend", "model_source", "model_initialization", "detector_mode",
             "dataset", "scenario", "ramp", "severity", "R", "batch_size",
             "total_steps", "validation_size", "max_eval_examples",
             "mc_samples", "prediction_samples", "model_hidden", "num_domains",

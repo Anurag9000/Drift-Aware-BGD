@@ -116,7 +116,7 @@ def main(argv=None) -> None:
     smoke.add_argument("--output", default="results/smoke")
     smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
     plan = sub.add_parser("plan", parents=[common], help="Write planned JSONL job manifest")
-    plan.add_argument("--stage", choices=("main","pilot","baseline","baselines","stress","mc_ablation","batch_ablation","rate_policy"), default="main")
+    plan.add_argument("--stage", choices=("main","pilot","baseline","baselines","stress","mc_ablation","batch_ablation","rate_policy","proposal","proposal_pilot"), default="main")
     plan.add_argument("--plan-path", default="results/plans/main.jsonl")
     plan.add_argument("--seeds", default="41,42,43,44,45")
     suite = sub.add_parser("run-plan", help="Execute selected planned jobs sequentially")
