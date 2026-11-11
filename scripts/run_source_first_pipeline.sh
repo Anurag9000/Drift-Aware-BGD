@@ -56,8 +56,13 @@ plan_and_run() {
     --stage "$STAGE" --seeds "$SEEDS" \
     --output "$ROOT/$STAGE" --device "$DEVICE" \
     --plan-path "$PLAN"
+  local EVAL_SPLIT="validation"
+  if [[ "$STAGE" == "proposal" ]]; then
+    # Confirmatory evaluation is kept separate from calibration/selection.
+    EVAL_SPLIT="test"
+  fi
   python -m drift_aware_bgd run-plan \
-    --plan-path "$PLAN" --limit "$LIMIT" --eval-split validation
+    --plan-path "$PLAN" --limit "$LIMIT" --eval-split "$EVAL_SPLIT"
 }
 
 case "$MODE" in

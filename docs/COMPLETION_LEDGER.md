@@ -134,3 +134,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Independent alarm-rate calibration
 
 - Stationary source-normalization and threshold selection now use disjoint holdout seeds 9701 and 9703, with frozen candidate grid and target false-alarm budget. CUSUM CLI imports calibrated threshold settings; confirmatory planner requires them. CODED; actual FPR results NOT EXECUTED.
+
+## Scientific test separation
+
+- Stage runner now uses the untouched test split for confirmatory `primary` jobs and validation for all calibration/pilot stages, with manifest-based prevention of cross-split result reuse. CODED, unexecuted on real data.
