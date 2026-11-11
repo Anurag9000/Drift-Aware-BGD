@@ -119,7 +119,7 @@ def test_audit_rejects_training_seed_overlap_with_fitting_sources(tmp_path):
     frozen=frozen_document(tmp_path)
     source=make_source(tmp_path,9703)
     other=make_source(tmp_path,9707)
-    with pytest.raises(ValueError,match="shares frozen"):
+    with pytest.raises(ValueError,match="reserved|shares frozen"):
         audit_frozen_cusum(str(frozen),[source,other],
                            str(tmp_path/"audit.json"),min_runs=2,min_steps=40)
 

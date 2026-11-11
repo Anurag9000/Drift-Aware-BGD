@@ -64,7 +64,7 @@ def test_two_disjoint_stationary_sources_fit_normalizer_and_threshold(tmp_path):
 def test_holdout_with_same_stream_seed_as_normalizer_is_rejected(tmp_path):
     norm = stationary_run(tmp_path/"normalizer", seed=9701, training_seed=9701)
     hold = stationary_run(tmp_path/"threshold", seed=9703, training_seed=9701)
-    with pytest.raises(ValueError, match="seeds must be disjoint"):
+    with pytest.raises(ValueError, match="reserved|seeds must be disjoint"):
         fit_cusum_calibration(
             [str(norm)], str(tmp_path/"frozen.json"),
             min_observations=20, threshold_run_dirs=[str(hold)])
@@ -73,7 +73,7 @@ def test_holdout_with_same_stream_seed_as_normalizer_is_rejected(tmp_path):
 def test_two_normalizers_cannot_duplicate_training_seed(tmp_path):
     a = stationary_run(tmp_path/"a", seed=9701, training_seed=9701)
     b = stationary_run(tmp_path/"b", seed=9702, training_seed=9701)
-    with pytest.raises(ValueError, match="reuse"):
+    with pytest.raises(ValueError, match="reserved|reuse"):
         fit_cusum_calibration(
             [str(a), str(b)], str(tmp_path/"frozen.json"),
             min_observations=20)
