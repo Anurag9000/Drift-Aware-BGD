@@ -10,6 +10,7 @@ CUSUM="$ROOT/calibration/proposal_cusum.json"
 BUDGET="$ROOT/calibration/constant_budget.json"
 
 verify() {
+  python scripts/verify_upstream_integrity.py
   python -m compileall -q src tests scripts
   python -m pytest -q
   local SOURCE_HASH

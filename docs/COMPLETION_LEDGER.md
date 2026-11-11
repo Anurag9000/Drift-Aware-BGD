@@ -117,3 +117,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Fail-closed synthetic source reuse
 
 - `scripts/smoke_suite.py` no longer treats an old source revision's valid-looking result as an executed test of new source. The staged pipeline uses a source-fingerprint-qualified smoke directory. CODED, execution pending.
+
+## Original source integrity guard
+
+- Added standalone Python verifier for all 23 pinned non-metadata original blobs using their Git object hashes and preflight in staged runner. The source-original optimizer/MLP/initialization loader now fails closed when any of those three originals is modified. CODED; full project test execution pending.

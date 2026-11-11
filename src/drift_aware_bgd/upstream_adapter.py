@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 import importlib.util
+import hashlib
 from pathlib import Path
 import torch
 from torch import nn
@@ -10,6 +11,16 @@ from .config import BGDConfig
 from .optim import DiagonalBGD
 
 UPSTREAM_COMMIT = "275cab5dfd653d45863ba86fd547dec8d3e4f272"
+
+
+def _assert_original_sha(source: Path, expected_sha: str) -> None:
+    """Fail closed if code called 'original' no longer matches original Git blob."""
+    data = source.read_bytes()
+    actual = hashlib.sha1(
+        b"blob " + str(len(data)).encode("ascii") + b"\x00" + data
+    ).hexdigest()
+    if actual != expected_sha:
+        raise RuntimeError(f"Original BGD source integrity mismatch: {source}")
 
 
 @lru_cache(maxsize=1)
@@ -20,6 +31,7 @@ def original_bgd_class():
         raise FileNotFoundError(
             f"Pinned BGD source unavailable at {source}; use a complete source checkout"
         )
+    _assert_original_sha(source, "35c83810d6a29abd9cf987e387ead5920981ef98")
     spec = importlib.util.spec_from_file_location("_pinned_original_bgd_optimizer", source)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load original BGD optimizer: {source}")
@@ -105,6 +117,7 @@ def original_mlp_class():
               "bgd_original" / "models" / "mnist_simple.py")
     if not source.is_file():
         raise FileNotFoundError(f"Pinned original MNIST MLP missing: {source}")
+    _assert_original_sha(source, "4c2ab2b53825b4dfa803fcbd45f0b572c26bc47b")
     spec = importlib.util.spec_from_file_location("_pinned_original_bgd_mlp", source)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load original MLP: {source}")
@@ -120,6 +133,7 @@ def original_initializer():
               "bgd_original" / "nn_utils" / "init_utils.py")
     if not source.is_file():
         raise FileNotFoundError(f"Pinned original initializer missing: {source}")
+    _assert_original_sha(source, "e00d6e1f8720ea66cc34f6092f3820b5bfe9ca1b")
     spec = importlib.util.spec_from_file_location("_pinned_original_bgd_init", source)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load original initializer: {source}")
