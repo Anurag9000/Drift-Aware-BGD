@@ -46,6 +46,12 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             raise ValueError(
                 "Confirmatory proposal needs >=3 independent stationary "
                 "threshold holdouts totaling >=3000 minibatches")
+        if stage == "proposal" and not (
+                base.detector.audit_empirically_passed and
+                base.detector.audit_sha256):
+            raise ValueError(
+                "Confirmatory proposal requires a frozen, independently "
+                "passed stationary CUSUM audit")
     if stage == "baseline":
         methods = ("none",)
     if stage == "baselines":

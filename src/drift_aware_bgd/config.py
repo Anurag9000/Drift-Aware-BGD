@@ -73,6 +73,8 @@ class DetectorConfig:
     thresholds_calibrated: bool = False  # Disjoint stationary alarm-budget validation
     threshold_holdout_runs: int = 0       # Independent stationary validation replicates
     threshold_holdout_steps: int = 0      # Combined source minibatches
+    audit_sha256: str | None = None
+    audit_empirically_passed: bool = False
     cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
     cusum_kappa: float = 0.35
     cusum_low: float = 1.0
@@ -114,6 +116,13 @@ class DetectorConfig:
             raise ValueError("thresholds_calibrated must be boolean")
         for field in ("threshold_holdout_runs", "threshold_holdout_steps"):
             _positive_int(field, getattr(self, field), minimum=0)
+        if not isinstance(self.audit_empirically_passed, bool):
+            raise ValueError("audit_empirically_passed must be boolean")
+        if self.audit_sha256 is not None and (
+                not isinstance(self.audit_sha256, str) or
+                len(self.audit_sha256) != 64 or
+                any(x not in "0123456789abcdef" for x in self.audit_sha256)):
+            raise ValueError("Invalid frozen CUSUM audit SHA256")
         if self.kl_evidence_basis not in {"total", "likelihood_only"}:
             raise ValueError("Unknown posterior-KL evidence basis")
         if self.calibration_sha256 is not None:

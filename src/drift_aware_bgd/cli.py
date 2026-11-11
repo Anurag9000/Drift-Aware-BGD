@@ -90,6 +90,28 @@ def _base_config(args) -> RunConfig:
                         cusum_kappa=selected.get("cusum_kappa", cfg.detector.cusum_kappa),
                         cusum_low=selected.get("cusum_low", cfg.detector.cusum_low),
                         cusum_high=selected.get("cusum_high", cfg.detector.cusum_high)))
+    audit_path = getattr(args, "cusum_audit", None)
+    if audit_path is not None:
+        if cusum_path is None:
+            raise ValueError("Independent CUSUM audit requires frozen calibration")
+        import hashlib
+        from .provenance import source_fingerprint
+        raw_audit = Path(audit_path).read_bytes()
+        audit = json.loads(raw_audit)
+        if audit.get("method") != "independent_cusum_stationary_audit":
+            raise ValueError("Wrong independent CUSUM audit type")
+        if (audit.get("code_fingerprint") != source_fingerprint() or
+                audit.get("frozen_calibration_sha256") !=
+                    cfg.detector.calibration_sha256):
+            raise ValueError("Independent CUSUM audit does not match calibration")
+        if not audit.get("passed", False):
+            raise ValueError("Independent stationary CUSUM audit failed")
+        if (audit.get("audited_run_count", 0) < 2 or
+                audit.get("steps", 0) < 2000):
+            raise ValueError("Independent CUSUM audit has insufficient evidence")
+        cfg = replace(cfg, detector=replace(cfg.detector,
+                audit_sha256=hashlib.sha256(raw_audit).hexdigest(),
+                audit_empirically_passed=True))
     budget_file = getattr(args, "constant_budget", None)
     if budget_file is not None:
         from .constant_budget import load_proposal_constant_budget
@@ -108,6 +130,7 @@ def main(argv=None) -> None:
     common.add_argument("--config", help="Run configuration JSON")
     common.add_argument("--bgd-backend", choices=("independent", "original"))
     common.add_argument("--cusum-calibration", help="Frozen proposal CUSUM calibration file")
+    common.add_argument("--cusum-audit", help="Frozen independent no-retuning CUSUM audit")
     common.add_argument("--constant-budget", help="Frozen injected-variance budget document")
     common.add_argument("--detector-calibration",
                         help="Independent stationary validation-derived detector settings")
@@ -182,6 +205,13 @@ def main(argv=None) -> None:
     proposal_cal.add_argument("--target-fpr", type=float, default=1.0,
                               help="Maximum stationary false alarms per 1000 minibatches")
     proposal_cal.add_argument("--output", required=True)
+    detector_audit = sub.add_parser("audit-cusum",
+        help="Audit frozen CUSUM on new stationary streams without retuning")
+    detector_audit.add_argument("--calibration", required=True)
+    detector_audit.add_argument("--run-dir", action="append", required=True)
+    detector_audit.add_argument("--min-runs", type=int, default=2)
+    detector_audit.add_argument("--min-steps", type=int, default=2000)
+    detector_audit.add_argument("--output", required=True)
     reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
         help="Train independent stationary-domain validation references")
     reference_targets.add_argument("--reference-steps", type=int, default=4000)
@@ -247,6 +277,15 @@ def main(argv=None) -> None:
             min_observations=args.min_observations,
             threshold_run_dirs=args.threshold_run_dir,
             target_fpr=args.target_fpr), indent=2))
+        return
+    if args.command == "audit-cusum":
+        from .proposal_audit import audit_frozen_cusum
+        report = audit_frozen_cusum(
+            args.calibration, args.run_dir, args.output,
+            min_runs=args.min_runs, min_steps=args.min_steps)
+        print(json.dumps(report, indent=2))
+        if not report["passed"]:
+            raise SystemExit(2)
         return
     if args.command == "calibrate-adaptation":
         from .reference_targets import run_stationary_targets
