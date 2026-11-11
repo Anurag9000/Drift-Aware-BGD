@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Usage: bash scripts/run_source_first_pipeline.sh verify|calibrate|pilot|primary|paper
+# Environment options: DEVICE=auto|cpu|cuda, LIMIT=1 (pilot), LIMIT=0 for all.
+MODE="${1:-verify}"
+DEVICE="${DEVICE:-auto}"
+LIMIT="${LIMIT:-1}"
+ROOT="results"
+CUSUM="$ROOT/calibration/proposal_cusum.json"
+BUDGET="$ROOT/calibration/constant_budget.json"
+
+verify() {
+  python -m compileall -q src tests scripts
+  python -m pytest -q
+  python scripts/smoke_suite.py --output "$ROOT/source_first_smoke"
+}
+
+calibrate() {
+  verify
+  python -m drift_aware_bgd run \
+    --config configs/proposal_stationary_calibration.json \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_stationary_calibration"
+  python -m drift_aware_bgd calibrate-cusum \
+    --run-dir "$ROOT/proposal_stationary_calibration" \
+    --min-observations 500 --output "$CUSUM"
+  python -m drift_aware_bgd run \
+    --config configs/proposal_budget_validation.json \
+    --cusum-calibration "$CUSUM" \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation"
+  python -m drift_aware_bgd calibrate-proposal-constant \
+    --run-dir "$ROOT/proposal_budget_validation" --min-steps 1000 \
+    --output "$BUDGET"
+}
+
+plan_and_run() {
+  local STAGE="$1"
+  local SEEDS="$2"
+  local PLAN="$ROOT/plans/${STAGE}.jsonl"
+  verify
+  test -s "$CUSUM" || { echo "Missing frozen CUSUM: run calibrate"; exit 2; }
+  test -s "$BUDGET" || { echo "Missing frozen injected-Q budget: run calibrate"; exit 2; }
+  python -m drift_aware_bgd plan \
+    --config configs/original_bgd_balanced_reference.json \
+    --cusum-calibration "$CUSUM" --constant-budget "$BUDGET" \
+    --stage "$STAGE" --seeds "$SEEDS" \
+    --output "$ROOT/$STAGE" --device "$DEVICE" \
+    --plan-path "$PLAN"
+  python -m drift_aware_bgd run-plan \
+    --plan-path "$PLAN" --limit "$LIMIT" --eval-split validation
+}
+
+case "$MODE" in
+  verify) verify ;;
+  calibrate) calibrate ;;
+  pilot) plan_and_run proposal_pilot "901" ;;
+  primary) plan_and_run proposal "41,42,43,44,45" ;;
+  paper)
+    verify
+    python -m drift_aware_bgd run \
+      --config configs/original_paper_continuous_10domain.json \
+      --device "$DEVICE" --eval-split test
+    python -m drift_aware_bgd validate "$ROOT/historical_original_10domain_2019"
+    ;;
+  *) echo "Unsupported mode: $MODE"; exit 2 ;;
+esac

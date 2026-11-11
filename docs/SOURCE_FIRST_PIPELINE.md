@@ -1,0 +1,17 @@
+# Source-first scientific execution pipeline
+
+Use `bash scripts/run_source_first_pipeline.sh <mode>` from a clean, fully installed repository checkout. Set `DEVICE=cuda` to require GPU execution. No external service is required except downloading the public benchmark datasets. Outputs are always written into `results/` and must not be manually edited.
+
+| Mode | Actual action |
+|---|---|
+| verify | Compile source, execute the complete pytest suite, run the synthetic integration smoke suite; stop on first failure |
+| calibrate | Verify, train a 9701-seed stationary diagnostic reference, freeze CUSUM calibration, train independent 9702-seed selective validation reference, freeze actual injected-Q budget |
+| pilot | Verify, require both frozen calibrations, plan 12 engineering jobs using seed 901, execute `LIMIT` jobs |
+| primary | Verify, require both calibrations, plan 300 paired confirmatory jobs using frozen scientific seeds 41–45, execute `LIMIT` jobs |
+| paper | Verify, run the modern source-original ten-domain historical emulation; this is not a bitwise 2019 reproduction |
+
+Default `LIMIT=1` is an explicit safety guard for the pilot and primary modes. To execute all 300 after the validation stages pass, use `LIMIT=0 DEVICE=cuda bash scripts/run_source_first_pipeline.sh primary`. Failures keep their seed and configuration identity; they must not be replaced based on accuracy. The runner refuses inconsistent completed manifests and hash mismatches.
+
+Calibration sources must be full, independent and validation-only. The detector source comes from stationary seed 9701; the injected process-noise budget comes from a separate 9702-seed validation stream. Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
+
+The command is provided as executable infrastructure. It has not been run on the user's GPU/server in this chat and makes no scientific performance claim.

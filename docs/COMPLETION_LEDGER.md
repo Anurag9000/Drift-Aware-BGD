@@ -109,3 +109,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 
 - proposal_pilot now rejects scientific seeds 41–45; pilot runs must use separate engineering seeds (e.g. 901), and the runbook was corrected. CODED, tests added.
 - Three-signal posterior-KL detector is rejected for SGD/Adam point estimators because their posterior-KL signal is undefined. CODED, tests added.
+
+## Source-first staged runner
+
+- `scripts/run_source_first_pipeline.sh` implements a fail-fast mode-driven path: compile+pytest+synthetic smoke, independent stationary CUSUM calibration, independent selective Q-budget calibration, original-BGD pilot seed 901, confirmatory seeds 41–45, and separate 2019 original-paper emulation. CODED, with frozen configs and protocol tests. The user's CUDA/server execution remains NOT EXECUTED.
