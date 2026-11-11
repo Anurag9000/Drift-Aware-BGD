@@ -217,3 +217,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Stationary false-active occupancy is now a selection and audit gate
 
 - Counting only CUSUM threshold-crossing events misses a detector that fires once and stays active throughout a stationary stream. Selection now requires both the predeclared event rate <=1/1000 minibatches and stationary active-time fraction <=5%, with longest continuous false-activation run and per-run metrics recorded. Independent no-retuning audit enforces both frozen criteria. Added saturated-detector regression tests. CODED; population FPR is not guaranteed and real validation is pending.
+
+## Process-variance budget provenance hardening
+
+- The constant-diffusion budget fitter now validates each original-source BGD run's complete RunConfig SHA256, rejects recycled model/training seeds, requires original architecture and provenance-matched frozen detector and passed audit, reports per-run injected-Q estimates and between-run variability, and records source-run count and total calibration steps in DiffusionConfig. Added budget estimator regression tests including multi-run matching. CODED; real-data execution pending.

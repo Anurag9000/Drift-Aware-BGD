@@ -49,6 +49,9 @@ def freeze_proposal_constant_budget(
     q_total = 0.0
     observations = 0
     seen_runs = set()
+    seen_random_streams = set()
+    frozen_detector_identity = None
+    per_run_mean_q = []
     for dirname in run_dirs:
         root = Path(dirname)
         resolved = str(root.resolve())
@@ -60,7 +63,11 @@ def freeze_proposal_constant_budget(
         trace_path = root / "prequential.jsonl"
         manifest = json.loads(manifest_path.read_text())
         summary = json.loads(summary_path.read_text())
+        from .config import RunConfig
         config = manifest["config"]
+        cfg = RunConfig.from_dict(config)
+        if manifest.get("config_digest") != cfg.digest():
+            raise ValueError("Budget validation source config digest mismatch")
         steps = int(config["stream"]["total_steps"])
         if (manifest.get("status") != "completed" or
                 summary.get("status") != "completed" or
@@ -76,9 +83,25 @@ def freeze_proposal_constant_budget(
             raise ValueError("Budget source must use proposal detector")
         if not config["detector"].get("enabled"):
             raise ValueError("Budget source detector must be enabled")
-        if (int(config["seed"]) in forbidden_seeds or
-                int(config["stream"]["training_seed"]) in forbidden_seeds):
+        source_seed = int(config["seed"])
+        stream_seed = int(config["stream"]["training_seed"])
+        if source_seed in forbidden_seeds or stream_seed in forbidden_seeds:
             raise ValueError("Calibration overlaps frozen confirmatory seeds")
+        if (source_seed in seen_random_streams or
+                stream_seed in seen_random_streams):
+            raise ValueError("Budget validation reused a model/training seed")
+        seen_random_streams.update((source_seed, stream_seed))
+        if (cfg.model.source_architecture != "original" or
+                cfg.model.initialization != "legacy_xavier"):
+            raise ValueError("Budget validation requires original-source MLP")
+        identity = (cfg.detector.calibration_sha256, cfg.detector.audit_sha256)
+        if (not cfg.detector.audit_empirically_passed or
+                any(not isinstance(x,str) or len(x)!=64 for x in identity)):
+            raise ValueError("Budget validation needs frozen CUSUM and passed audit")
+        if frozen_detector_identity is None:
+            frozen_detector_identity = identity
+        elif identity != frozen_detector_identity:
+            raise ValueError("Budget sources have incompatible detector provenance")
         std = _finite_float(config["bgd"]["std_init"], "std_init")
         alpha = _finite_float(config["diffusion"]["strength"], "strength")
         cap = _finite_float(config["diffusion"]["max_added_variance_ratio"], "q_max")
@@ -100,6 +123,7 @@ def freeze_proposal_constant_budget(
         if len(rows) != steps:
             raise ValueError("Incomplete process-noise trace")
         bound = std * std * min(alpha, cap)
+        run_q_total = 0.0
         for expected_step, line in enumerate(rows, start=1):
             row = json.loads(line)
             if row.get("step") != expected_step:
@@ -108,11 +132,15 @@ def freeze_proposal_constant_budget(
             if q < 0 or q > bound + max(1e-12, bound*1e-5):
                 raise ValueError("Observed process variance violates proposal bounds")
             q_total += q
+            run_q_total += q
             observations += 1
+        per_run_mean_q.append(run_q_total/steps)
         sources.append({
             "run_dir": resolved,
             "steps": steps,
-            "seed": config["seed"],
+            "seed": source_seed,
+            "training_seed": stream_seed,
+            "mean_added_variance": run_q_total/steps,
             "config_digest": manifest["config_digest"],
             "trace_sha256": hashlib.sha256(trace).hexdigest(),
             "code_fingerprint": fingerprint,
@@ -137,6 +165,12 @@ def freeze_proposal_constant_budget(
         "target_mean_added_variance": mean_q,
         "predicted_constant_added_variance": predicted_q,
         "num_validation_steps": observations,
+        "source_run_count": len(sources),
+        "per_source_mean_added_variance": per_run_mean_q,
+        "between_run_mean_variance_range": (
+            max(per_run_mean_q)-min(per_run_mean_q)),
+        "detector_calibration_sha256": frozen_detector_identity[0],
+        "detector_audit_sha256": frozen_detector_identity[1],
         "std_init": std,
         "strength": alpha,
         "max_added_variance_ratio": cap,
@@ -172,10 +206,17 @@ def load_proposal_constant_budget(path: str, cfg):
         if not math.isclose(_finite_float(payload.get(field), field), value,
                             rel_tol=0, abs_tol=1e-12):
             raise ValueError(f"Incompatible frozen process-noise setting: {field}")
+    if (payload.get("detector_calibration_sha256") !=
+            cfg.detector.calibration_sha256 or
+            payload.get("detector_audit_sha256") != cfg.detector.audit_sha256):
+        raise ValueError("Frozen process-noise budget references a different detector")
     level = _finite_float(payload["constant_level"], "constant_level")
     if not 0 <= level <= 1:
         raise ValueError("Frozen constant level out of range")
     if not payload.get("sources") or payload.get("num_validation_steps", 0) < 1:
         raise ValueError("Missing validation provenance")
     return replace(cfg.diffusion, constant_level=level,
-                   constant_budget_sha256=hashlib.sha256(blob).hexdigest())
+                   constant_budget_sha256=hashlib.sha256(blob).hexdigest(),
+                   constant_budget_source_runs=int(payload.get(
+                       "source_run_count", len(payload["sources"]))),
+                   constant_budget_source_steps=int(payload["num_validation_steps"]))
