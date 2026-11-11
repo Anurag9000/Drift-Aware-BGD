@@ -43,7 +43,17 @@ def test_confirmatory_proposal_requires_frozen_mean_variance_budget():
 def test_confirmatory_proposal_has_60_jobs_per_seed_when_calibrated():
     cfg = reference_config()
     cfg = replace(cfg, diffusion=replace(cfg.diffusion,
-                  constant_budget_sha256="a"*64))
+                  constant_budget_sha256="a"*64),
+                  detector=replace(cfg.detector,
+                  calibration_sha256="b"*64))
     jobs = planned_configs(cfg, stage="proposal", seeds=(41,))
     assert len(jobs) == 60
     assert all(j.diffusion.constant_budget_sha256 == "a"*64 for j in jobs)
+
+
+def test_confirmatory_proposal_rejects_missing_detector_provenance():
+    cfg = reference_config()
+    cfg = replace(cfg, diffusion=replace(cfg.diffusion,
+                  constant_budget_sha256="a"*64))
+    with pytest.raises(ValueError, match="frozen detector provenance"):
+        planned_configs(cfg, stage="proposal", seeds=(41,))

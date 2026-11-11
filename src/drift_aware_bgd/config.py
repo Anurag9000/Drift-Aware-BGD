@@ -69,6 +69,7 @@ class DetectorConfig:
     enabled: bool = True
     mode: Literal["ema", "proposal_cusum"] = "ema"
     calibration: dict[str, dict[str, float]] | None = None
+    calibration_sha256: str | None = None  # Pinned validation reference document
     cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
     cusum_kappa: float = 0.35
     cusum_low: float = 1.0
@@ -105,6 +106,11 @@ class DetectorConfig:
                 self.alarm_low, self.z_clip, self.gradient_decay, self.gradient_weight)
         if self.mode not in {"ema", "proposal_cusum"}:
             raise ValueError("Unknown detector implementation")
+        if self.calibration_sha256 is not None:
+            if (not isinstance(self.calibration_sha256, str) or
+                    len(self.calibration_sha256) != 64 or
+                    any(c not in "0123456789abcdef" for c in self.calibration_sha256)):
+                raise ValueError("Invalid frozen detector calibration SHA256")
         if not isinstance(self.record_full_posterior_kl, bool):
             raise ValueError("record_full_posterior_kl must be bool")
         _finite(self.cusum_kappa, self.cusum_low, self.cusum_high,

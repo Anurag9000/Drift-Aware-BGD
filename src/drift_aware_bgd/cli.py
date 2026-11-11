@@ -61,11 +61,17 @@ def _base_config(args) -> RunConfig:
     if cusum_path is not None:
         if calibration_file is not None:
             raise ValueError("Cannot combine EMA and proposal CUSUM calibrations")
-        frozen = json.loads(Path(cusum_path).read_text())
+        import hashlib
+        from .provenance import source_fingerprint
+        frozen_bytes = Path(cusum_path).read_bytes()
+        frozen = json.loads(frozen_bytes)
+        if frozen.get("code_fingerprint") != source_fingerprint():
+            raise ValueError("CUSUM calibration belongs to a different code revision")
         if frozen.get("method") != "proposal_cusum":
             raise ValueError("Wrong detector calibration method")
         cfg = replace(cfg, detector=replace(cfg.detector, mode="proposal_cusum",
-                        enabled=True, calibration=frozen["calibration"]))
+                        enabled=True, calibration=frozen["calibration"],
+                        calibration_sha256=hashlib.sha256(frozen_bytes).hexdigest()))
     budget_file = getattr(args, "constant_budget", None)
     if budget_file is not None:
         from .constant_budget import load_proposal_constant_budget

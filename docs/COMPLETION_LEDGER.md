@@ -94,3 +94,9 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Analysis design groups now include optimizer backend, source architecture, initialization, detector mode and frozen budget fingerprint; unsupported cross-backend pairing is prevented. CODED; full analytic suite execution pending.
 - Added dedicated paired proposal-selective versus original, proposal-constant and proposal-global effect/interaction tables. CODED; awaiting completed seed-level data.
 - Run validator now checks explicit source-original identity fields against its frozen config. CODED; execution pending.
+
+## Calibration provenance hardening
+
+- Stationary CUSUM fitter now requires independent seed IDs, contiguous full traces, matching completed summaries and exactly one code fingerprint; the frozen document records its source revision. CODED.
+- Loading a frozen CUSUM or constant-budget document now rejects a different source revision. Detector calibration content SHA256 is part of each scientific job configuration and analysis design group. CODED; passing integration tests still pending.
+- Confirmatory proposal matrix now requires both frozen detector-document and matched-injected-variance-document fingerprints. Exploratory pilots are explicitly separate.
