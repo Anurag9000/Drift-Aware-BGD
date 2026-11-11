@@ -241,3 +241,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Correct post-warmup FPR denominator
 
 - Previously the 200-minibatch configured CUSUM warmup was ignored by production and by replay. With causal warmup implemented, replay now excludes its elapsed steps from the denominator for empirical alarms/1000, occupancy and illustrative IID confidence bounds. Raw exposure and eligible post-warmup exposure are reported separately; zero eligible observations fail loudly. Added regression tests including a one-alarm 800-step eligible window. CODED; complete checkout validation pending.
+
+## Normalizer-to-detector warmup alignment and SHA guard
+
+- Frozen stationary CUSUM normalizers now exclude initial `warmup_steps` observations after checking every row's index, matching the deployed CUSUM detection population; usable sample count and excluded startup steps are logged separately. Normalizer and threshold-holdout manifests must pass full `RunConfig.from_dict().digest()` verification and original-model checks (200-width source MLP, legacy Xavier), preventing mislabeled or mutated calibration data. Tests use full manifests with matching digests and explicitly test post-warmup median and tampered SHA rejection. CODED; full-checkout integration remains unexecuted.

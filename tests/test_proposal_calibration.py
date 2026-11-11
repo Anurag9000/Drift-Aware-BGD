@@ -5,18 +5,28 @@ from drift_aware_bgd.proposal_calibration import fit_cusum_calibration
 
 
 def make_run(root, scenario="stationary", split="validation",
-             diffusion="none", backend="original"):
+             diffusion="none", backend="original", warmup_steps=0):
     path = root/"source"
     path.mkdir()
     from drift_aware_bgd.provenance import source_fingerprint
     fingerprint = source_fingerprint()
-    manifest = {"config": {"seed": 9701,
-                           "stream": {"scenario": scenario, "total_steps": 32,
-                                      "training_seed": 9701},
-                           "diffusion": {"mode": diffusion},
-                           "bgd": {"backend": backend, "optimizer": "bgd"},
-                           "detector": {"mode": "proposal_cusum", "enabled": False}},
-                "evaluation_split": split, "config_digest": "frozen",
+    from drift_aware_bgd.config import RunConfig
+    import hashlib
+    cfg = RunConfig().as_dict()
+    cfg["seed"] = 9701
+    cfg["stream"].update({
+        "scenario": scenario, "total_steps": 32, "training_seed": 9701,
+    })
+    cfg["diffusion"]["mode"] = diffusion
+    cfg["bgd"].update({"backend": backend, "optimizer": "bgd"})
+    cfg["model"].update({"source_architecture": "original",
+                         "initialization": "legacy_xavier"})
+    cfg["detector"].update({"mode": "proposal_cusum", "enabled": False,
+                            "warmup_steps": warmup_steps})
+    digest = hashlib.sha256(json.dumps(
+        cfg, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    manifest = {"config": cfg, "evaluation_split": split,
+                "config_digest": digest,
                 "status": "completed", "code_fingerprint": fingerprint}
     (path/"manifest.json").write_text(json.dumps(manifest))
     (path/"summary.json").write_text(json.dumps(
@@ -61,4 +71,26 @@ def test_partial_or_incomplete_reference_rejected(tmp_path):
     manifest_path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError):
         fit_cusum_calibration([str(source)], str(tmp_path/"cal.json"),
+                              min_observations=16)
+
+
+
+def test_stationary_normalizer_uses_only_post_warmup_evidence(tmp_path):
+    run=make_run(tmp_path,warmup_steps=10)
+    frozen=fit_cusum_calibration([str(run)],str(tmp_path/"postwarmup.json"),
+                                  min_observations=20)
+    assert frozen["n_observations"] == 22
+    assert frozen["sources"][0]["excluded_warmup_steps"] == 10
+    # Source NLL values 1.10 ... 1.31. Median is 1.205.
+    assert frozen["calibration"]["surprise"]["median"] == pytest.approx(1.205)
+
+
+def test_stationary_normalizer_rejects_manifest_config_tampering(tmp_path):
+    run=make_run(tmp_path)
+    manifest=run/"manifest.json"
+    obj=json.loads(manifest.read_text())
+    obj["config"]["seed"]=999
+    manifest.write_text(json.dumps(obj))
+    with pytest.raises(ValueError,match="digest mismatch"):
+        fit_cusum_calibration([str(run)],str(tmp_path/"frozen.json"),
                               min_observations=16)

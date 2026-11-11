@@ -23,13 +23,16 @@ def stationary_run(root: Path, *, seed: int, training_seed: int,
         "scenario": "stationary",
     })
     cfg["bgd"]["backend"] = "original"
+    cfg["model"].update({"source_architecture": "original",
+                         "initialization": "legacy_xavier"})
     cfg["detector"].update({"mode": "proposal_cusum", "enabled": False,
                             "warmup_steps": 0})
     cfg["diffusion"]["mode"] = "none"
     fingerprint = source_fingerprint()
     (root/"manifest.json").write_text(json.dumps({
         "status": "completed", "config": cfg,
-        "config_digest": "toy", "evaluation_split": "validation",
+        "config_digest": RunConfig.from_dict(cfg).digest(),
+        "evaluation_split": "validation",
         "code_fingerprint": fingerprint,
     }))
     (root/"summary.json").write_text(json.dumps({

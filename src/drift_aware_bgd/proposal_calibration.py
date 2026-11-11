@@ -26,7 +26,15 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             raise ValueError("Duplicate stationary calibration source")
         seen.add(real_path)
         manifest = json.loads((run / "manifest.json").read_text())
+        from .config import RunConfig
         cfg = manifest["config"]
+        parsed = RunConfig.from_dict(cfg)
+        if manifest.get("config_digest") != parsed.digest():
+            raise ValueError("Stationary normalizer config digest mismatch")
+        if (parsed.model.source_architecture != "original" or
+                parsed.model.initialization != "legacy_xavier" or
+                parsed.model.hidden_dim != 200):
+            raise ValueError("Stationary normalizer requires source-original MLP")
         source_seed = int(cfg["seed"])
         stream_seed = int(cfg["stream"]["training_seed"])
         if (source_seed in {41, 42, 43, 44, 45} or
@@ -78,6 +86,11 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             row = json.loads(line)
             if row.get("step") != expected_step:
                 raise ValueError("Non-contiguous stationary reference steps")
+            # CUSUM does not emit alarms or accumulate evidence during
+            # startup. Fit normalizers to the same post-warmup population,
+            # not transient initial supervised optimization gradients.
+            if expected_step <= parsed.detector.warmup_steps:
+                continue
             observed = (row.get("prequential_nll"), row.get("lagged_posterior_kl"),
                         row.get("lagged_gradient_conflict"))
             if any(x is None for x in observed):
@@ -88,6 +101,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                 values[key].append(float(value))
             n += 1
         sources.append({"run_dir": real_path, "usable_steps": n,
+                        "excluded_warmup_steps": parsed.detector.warmup_steps,
                         "seed": source_seed, "training_seed": stream_seed,
                         "config_digest": manifest["config_digest"],
                         "code_fingerprint": fingerprint,
@@ -128,6 +142,14 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             manifest = json.loads((root/"manifest.json").read_text())
             summary = json.loads((root/"summary.json").read_text())
             cfg = manifest["config"]
+            from .config import RunConfig
+            parsed = RunConfig.from_dict(cfg)
+            if manifest.get("config_digest") != parsed.digest():
+                raise ValueError("Threshold holdout config digest mismatch")
+            if (parsed.model.source_architecture != "original" or
+                    parsed.model.initialization != "legacy_xavier" or
+                    parsed.model.hidden_dim != 200):
+                raise ValueError("Threshold holdout requires source-original MLP")
             fingerprint = manifest.get("code_fingerprint")
             if fingerprint != result["code_fingerprint"]:
                 raise ValueError("Threshold source is from another code revision")
