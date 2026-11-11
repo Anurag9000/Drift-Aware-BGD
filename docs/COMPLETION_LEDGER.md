@@ -221,3 +221,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Process-variance budget provenance hardening
 
 - The constant-diffusion budget fitter now validates each original-source BGD run's complete RunConfig SHA256, rejects recycled model/training seeds, requires original architecture and provenance-matched frozen detector and passed audit, reports per-run injected-Q estimates and between-run variability, and records source-run count and total calibration steps in DiffusionConfig. Added budget estimator regression tests including multi-run matching. CODED; real-data execution pending.
+
+## Replicated injected-Q matching controls
+
+- Added selective VG-BGD validation seeds 9710/9711 in addition to 9702, to freeze a mean injected process-noise budget pooled over >=6000 steps from >=3 unique seeded runs. Source-first calibration now runs and checks all three with identical frozen detector/audit provenance. Confirmatory proposal planning refuses one-seed budget documents. Added CLI/config/planner integrity tests. CODED; complete checkout and GPU data execution remain pending.

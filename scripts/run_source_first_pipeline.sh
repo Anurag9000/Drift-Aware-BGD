@@ -66,9 +66,21 @@ calibrate() {
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation"
+  python -m drift_aware_bgd run \
+    --config configs/proposal_budget_validation_9710.json \
+    --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation_9710"
+  python -m drift_aware_bgd run \
+    --config configs/proposal_budget_validation_9711.json \
+    --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation_9711"
   python -m drift_aware_bgd calibrate-proposal-constant \
-    --run-dir "$ROOT/proposal_budget_validation" --min-steps 1000 \
-    --output "$BUDGET"
+    --run-dir "$ROOT/proposal_budget_validation" \
+    --run-dir "$ROOT/proposal_budget_validation_9710" \
+    --run-dir "$ROOT/proposal_budget_validation_9711" \
+    --min-steps 6000 --output "$BUDGET"
 }
 
 plan_and_run() {

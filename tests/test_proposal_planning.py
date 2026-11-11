@@ -44,7 +44,9 @@ def test_confirmatory_proposal_requires_frozen_mean_variance_budget():
 def test_confirmatory_proposal_has_60_jobs_per_seed_when_calibrated():
     cfg = reference_config()
     cfg = replace(cfg, diffusion=replace(cfg.diffusion,
-                  constant_budget_sha256="a"*64),
+                  constant_budget_sha256="a"*64,
+                  constant_budget_source_runs=3,
+                  constant_budget_source_steps=6000),
                   detector=replace(cfg.detector,
                   calibration_sha256="b"*64,
                   thresholds_calibrated=True,
@@ -134,4 +136,23 @@ def test_confirmatory_requires_no_retuning_audit():
             thresholds_calibrated=True,threshold_holdout_runs=3,
             threshold_holdout_steps=3000))
     with pytest.raises(ValueError,match="independently passed stationary"):
+        planned_configs(cfg,stage="proposal",seeds=(41,))
+
+
+
+def test_confirmatory_rejects_one_seed_process_variance_budget():
+    cfg = reference_config()
+    cfg = replace(cfg,
+        diffusion=replace(cfg.diffusion,
+            constant_budget_sha256="a"*64,
+            constant_budget_source_runs=1,
+            constant_budget_source_steps=2000),
+        detector=replace(cfg.detector,
+            calibration_sha256="b"*64,
+            thresholds_calibrated=True,
+            threshold_holdout_runs=3,
+            threshold_holdout_steps=3000,
+            audit_sha256="c"*64,
+            audit_empirically_passed=True))
+    with pytest.raises(ValueError,match=">=3 independent injected-Q"):
         planned_configs(cfg,stage="proposal",seeds=(41,))

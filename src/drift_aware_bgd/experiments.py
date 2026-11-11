@@ -52,6 +52,12 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             raise ValueError(
                 "Confirmatory proposal requires a frozen, independently "
                 "passed stationary CUSUM audit")
+        if stage == "proposal" and (
+                base.diffusion.constant_budget_source_runs < 3 or
+                base.diffusion.constant_budget_source_steps < 6000):
+            raise ValueError(
+                "Confirmatory proposal needs >=3 independent injected-Q "
+                "budget validation runs totaling >=6000 minibatches")
     if stage == "baseline":
         methods = ("none",)
     if stage == "baselines":

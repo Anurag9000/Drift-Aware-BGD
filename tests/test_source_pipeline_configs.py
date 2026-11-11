@@ -91,3 +91,17 @@ def test_independent_audit_staging_seeds():
         assert not cfg.detector.enabled
         assert cfg.diffusion.mode == "none"
         assert cfg.bgd.backend == "original"
+
+
+
+def test_multiseed_budget_staging_configs():
+    root=Path(__file__).resolve().parents[1]
+    for seed in (9710,9711):
+        cfg=RunConfig.load(root/"configs"/f"proposal_budget_validation_{seed}.json")
+        assert cfg.seed == cfg.stream.training_seed == seed
+        assert cfg.stream.transformation_seed == 100000+seed
+        assert cfg.diffusion.mode=="none"
+        assert not cfg.detector.enabled
+        assert cfg.bgd.backend=="original"
+        assert cfg.stream.scenario=="balanced"
+        assert cfg.stream.total_steps==2000
