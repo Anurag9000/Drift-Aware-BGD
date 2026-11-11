@@ -20,6 +20,7 @@ from .metrics import (detection_metrics, evaluate_retention, prequential_metrics
                       rate_tracking_metrics, stable_false_alarm_rate)
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
+from .upstream_adapter import OriginalBGDAdapter
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
 from .provenance import source_fingerprint
@@ -204,8 +205,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     eval_sets = build_eval_sets(config.stream,
                                 val_data if eval_split == "validation" else test_data)
     model = MNISTMLP(config.model).to(device)
-    opt = (DiagonalBGD(model, config.bgd) if config.bgd.optimizer == "bgd"
-           else PointOptimizer(model, config.bgd))
+    if config.bgd.optimizer == "bgd":
+        optimizer_class = (OriginalBGDAdapter if config.bgd.backend == "original"
+                           else DiagonalBGD)
+        opt = optimizer_class(model, config.bgd)
+    else:
+        opt = PointOptimizer(model, config.bgd)
     detector = VolatilityDetector(config.detector)
     rng_train = _make_generator(device, config.seed + 11003)
     rng_predict = _make_generator(device, config.seed + 22009)

@@ -41,6 +41,7 @@ class BGDConfig:
     prediction_samples: int = 10
     min_std: float = 1e-8
     optimizer: Literal["bgd", "sgd", "adam"] = "bgd"
+    backend: Literal["independent", "original"] = "independent"
     point_lr: float = 0.03
 
     def validate(self) -> None:
@@ -51,6 +52,8 @@ class BGDConfig:
             raise ValueError("Invalid BGD Gaussian/mean-eta initialization")
         if self.mc_samples < 1 or self.prediction_samples < 1 or self.min_std <= 0:
             raise ValueError("MC sample counts and min_std must be positive")
+        if self.backend not in {"independent", "original"}:
+            raise ValueError("Unknown BGD backend")
         if self.optimizer not in {"bgd", "sgd", "adam"} or self.point_lr <= 0:
             raise ValueError("Unknown optimizer or nonpositive point learning rate")
 

@@ -1,0 +1,97 @@
+"""Run the unchanged original authors' BGD update through modern research API."""
+from __future__ import annotations
+
+from functools import lru_cache
+import importlib.util
+from pathlib import Path
+import torch
+from torch import nn
+from .config import BGDConfig
+from .optim import DiagonalBGD
+
+UPSTREAM_COMMIT = "275cab5dfd653d45863ba86fd547dec8d3e4f272"
+
+
+@lru_cache(maxsize=1)
+def original_bgd_class():
+    source = (Path(__file__).resolve().parents[2] / "upstream" /
+              "bgd_original" / "optimizers_lib" / "bgd_optimizer.py")
+    if not source.is_file():
+        raise FileNotFoundError(
+            f"Pinned BGD source unavailable at {source}; use a complete source checkout"
+        )
+    spec = importlib.util.spec_from_file_location("_pinned_original_bgd_optimizer", source)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load original BGD optimizer: {source}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.BGD
+
+
+class OriginalBGDAdapter(DiagonalBGD):
+    """Uses original aggregate_grads and step; separately seeded MC sampling.
+
+    Original optimizer state references the same checkpointable mean/std and
+    accumulator tensors maintained by the research framework. The upstream
+    source file is never modified. The legacy optimizer's force_std=0
+    restoration consumes global RNG draws, but the learned posterior does not
+    depend on those redundant draws; training/prediction have separate RNGs.
+    """
+
+    def __init__(self, model: nn.Module, cfg: BGDConfig):
+        if cfg.optimizer != "bgd":
+            raise ValueError("OriginalBGDAdapter requires optimizer='bgd'")
+        super().__init__(model, cfg)
+        groups = [{"params": [p]} for _, p in self.parameters]
+        self._upstream = original_bgd_class()(
+            groups, std_init=cfg.std_init,
+            mean_eta=cfg.mean_eta, mc_iters=cfg.mc_samples,
+        )
+        self._bind_storage()
+
+    def _bind_storage(self) -> None:
+        for (name, _), group in zip(self.parameters, self._upstream.param_groups):
+            group["mean_param"] = self.mean[name]
+            group["std_param"] = self.std[name]
+            group["grad_sum"] = self.acc_g[name]
+            group["grad_mul_eps_sum"] = self.acc_h[name]
+            group["eps"] = None
+
+    @torch.no_grad()
+    def accumulate(self, eps: dict[str, torch.Tensor], batch_size: int,
+                   *, gradients_are_means: bool = True) -> None:
+        if batch_size < 1:
+            raise ValueError("Cannot aggregate zero-sized batch")
+        if set(eps) != set(self.mean):
+            raise ValueError("Missing/unexpected Monte Carlo perturbation keys")
+        for (name, _), group in zip(self.parameters, self._upstream.param_groups):
+            if eps[name].shape != self.mean[name].shape:
+                raise ValueError(f"Perturbation shape mismatch for {name}")
+            group["eps"] = eps[name]
+        self._upstream.aggregate_grads(
+            batch_size=batch_size if gradients_are_means else 1
+        )
+        self.mc_taken += 1
+
+    @torch.no_grad()
+    def step(self) -> None:
+        if self.mc_taken != self.cfg.mc_samples:
+            raise RuntimeError(
+                f"Expected {self.cfg.mc_samples} MC gradients, got {self.mc_taken}"
+            )
+        for name, _ in self.parameters:
+            self.last_g[name].copy_(self.acc_g[name] / self.mc_taken)
+        self._upstream.step()
+        # The original code replaces accumulator objects after each update.
+        for name, _ in self.parameters:
+            self.acc_g[name].zero_()
+            self.acc_h[name].zero_()
+        self.mc_taken = 0
+        self._bind_storage()
+        self.assert_finite()
+        self.set_to_mean()
+
+    def load_state_dict(self, state: dict) -> None:
+        super().load_state_dict(state)
+        self._bind_storage()
+        self._upstream.mc_iters_taken = self.mc_taken
