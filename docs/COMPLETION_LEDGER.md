@@ -84,3 +84,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Implemented original-BGD selective validation-trace collector, analytic constant process-noise matching, source/seed/step/fingerprint validation, frozen SHA256 provenance, `calibrate-proposal-constant` CLI, `--constant-budget` planning and original-BGD proposal-stage acceptance guard: CODED.
 - Confirmatory `proposal` stage now requires a real frozen budget reference; exploratory `proposal_pilot` remains accessible without one.
 - Budget-target collection and matched-control real-data execution: NOT EXECUTED. The resulting control matches **mean added Q**, not all downstream uncertainty or compute.
+
+## Historical permutation fidelity improvement
+
+- Original continuous Permuted-MNIST permutation sequence now uses separately seeded Python `random.Random` matching original main.py, with a 10-domain 93,800-batch reference configuration, documented modern emulation and tests. CODED; historical full run NOT EXECUTED. Original source sampler RNG/evaluation differences remain documented.

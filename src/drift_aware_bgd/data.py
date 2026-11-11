@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import math
+import random
 import torch
 import torch.nn.functional as F
 from .config import StreamConfig
@@ -100,14 +101,25 @@ class DomainTransformer:
         gen = torch.Generator().manual_seed(cfg.transformation_seed)
         severity = {"mild": 0.1, "medium": 0.4, "strong": 1.0}[cfg.severity]
         self.permutations = []
-        for domain in range(cfg.num_domains):
-            perm = torch.arange(1024)
-            if domain > 0:
-                subset_count = max(2, int(1024*severity))
-                subset = torch.randperm(1024, generator=gen)[:subset_count]
-                reordered = subset[torch.randperm(subset_count, generator=gen)]
-                perm[subset] = reordered
-            self.permutations.append(perm)
+        if cfg.scenario == "paper_profile":
+            # Official main.py: random.seed(permute_seed) then repeat
+            # permutation=list(range(1024)); random.shuffle(permutation).
+            # Use a private Python RNG to leave all training RNG streams alone.
+            source_rng = random.Random(cfg.transformation_seed)
+            self.permutations.append(torch.arange(1024))
+            for _ in range(1, cfg.num_domains):
+                permutation = list(range(1024))
+                source_rng.shuffle(permutation)
+                self.permutations.append(torch.tensor(permutation, dtype=torch.long))
+        else:
+            for domain in range(cfg.num_domains):
+                perm = torch.arange(1024)
+                if domain > 0:
+                    subset_count = max(2, int(1024*severity))
+                    subset = torch.randperm(1024, generator=gen)[:subset_count]
+                    reordered = subset[torch.randperm(subset_count, generator=gen)]
+                    perm[subset] = reordered
+                self.permutations.append(perm)
         max_angle = {"mild": 15.0, "medium": 45.0, "strong": 90.0}[cfg.severity]
         self.angles = [max_angle*d/(cfg.num_domains-1)
                        for d in range(cfg.num_domains)]
