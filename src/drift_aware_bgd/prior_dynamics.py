@@ -18,6 +18,10 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
     if not math.isfinite(float(volatility)) or not 0 <= volatility <= 1:
         raise ValueError("Volatility must be finite and within [0,1]")
     level = cfg.constant_level if cfg.mode == "proposal_constant" else volatility
+    if level == 0 or cfg.strength == 0:
+        optimizer.last_diffusion = 0.0
+        return {"added_variance_mean": 0.0, "cap_fraction": 0.0,
+                "active_fraction": 0.0, "mean_gate": 0.0}
     cap = cfg.max_added_variance_ratio
     total, capped, active, sum_gate, sum_q = 0, 0, 0, 0.0, 0.0
     for name, _ in optimizer.parameters:

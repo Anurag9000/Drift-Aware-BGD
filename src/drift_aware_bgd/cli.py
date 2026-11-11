@@ -21,6 +21,8 @@ def _base_config(args) -> RunConfig:
         bgd = replace(bgd, optimizer=kind,
                       mc_samples=1 if kind != "bgd" else cfg.bgd.mc_samples,
                       prediction_samples=1 if kind != "bgd" else cfg.bgd.prediction_samples)
+    if getattr(args, "bgd_backend", None) is not None:
+        bgd = replace(bgd, backend=args.bgd_backend)
     if getattr(args, "point_lr", None) is not None:
         bgd = replace(bgd, point_lr=args.point_lr)
     for key, attr in (("steps", "total_steps"), ("transition", "transition_steps"),
@@ -55,6 +57,15 @@ def _base_config(args) -> RunConfig:
     if calibration_file is not None:
         from .detector_calibration import load_detector_calibration
         cfg = replace(cfg, detector=load_detector_calibration(calibration_file,cfg))
+    cusum_path = getattr(args, "cusum_calibration", None)
+    if cusum_path is not None:
+        if calibration_file is not None:
+            raise ValueError("Cannot combine EMA and proposal CUSUM calibrations")
+        frozen = json.loads(Path(cusum_path).read_text())
+        if frozen.get("method") != "proposal_cusum":
+            raise ValueError("Wrong detector calibration method")
+        cfg = replace(cfg, detector=replace(cfg.detector, mode="proposal_cusum",
+                        enabled=True, calibration=frozen["calibration"]))
     cfg.validate()
     return cfg
 
@@ -67,12 +78,15 @@ def main(argv=None) -> None:
     sub.add_parser("defaults", help="Print default validated configuration")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--config", help="Run configuration JSON")
+    common.add_argument("--bgd-backend", choices=("independent", "original"))
+    common.add_argument("--cusum-calibration", help="Frozen proposal CUSUM calibration file")
     common.add_argument("--detector-calibration",
                         help="Independent stationary validation-derived detector settings")
     common.add_argument("--output")
     common.add_argument("--seed", type=int)
     common.add_argument("--device", choices=("auto", "cpu", "cuda"))
-    common.add_argument("--method", choices=("none","constant","uniform","selective","rate_selective","oracle"))
+    common.add_argument("--method", choices=("none","constant","uniform","selective","rate_selective","oracle",
+                        "proposal_constant","proposal_global","proposal_selective"))
     common.add_argument("--optimizer", choices=("bgd","sgd","adam"))
     common.add_argument("--point-lr", type=float)
     common.add_argument("--steps", type=int)
@@ -130,6 +144,11 @@ def main(argv=None) -> None:
     detector_calibration.add_argument("--target-fpr", type=float, default=1.0)
     detector_calibration.add_argument("--min-observations", type=int, default=1000)
     detector_calibration.add_argument("--output", required=True)
+    proposal_cal = sub.add_parser("calibrate-cusum",
+        help="Fit proposal CUSUM from independent stationary validation diagnostics")
+    proposal_cal.add_argument("--run-dir", action="append", required=True)
+    proposal_cal.add_argument("--min-observations", type=int, default=500)
+    proposal_cal.add_argument("--output", required=True)
     reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
         help="Train independent stationary-domain validation references")
     reference_targets.add_argument("--reference-steps", type=int, default=4000)
@@ -182,6 +201,11 @@ def main(argv=None) -> None:
             args.run_dir, output=args.output,
             target_false_alarms_per_1000=args.target_fpr,
             min_observations=args.min_observations), indent=2))
+        return
+    if args.command == "calibrate-cusum":
+        from .proposal_calibration import fit_cusum_calibration
+        print(json.dumps(fit_cusum_calibration(args.run_dir, args.output,
+                          min_observations=args.min_observations), indent=2))
         return
     if args.command == "calibrate-adaptation":
         from .reference_targets import run_stationary_targets
