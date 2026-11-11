@@ -18,6 +18,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
     fingerprints = set()
     seen = set()
     policy = None
+    normalization_seed_pairs = set()
     for directory in run_dirs:
         run = Path(directory)
         real_path = str(run.resolve())
@@ -26,9 +27,14 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         seen.add(real_path)
         manifest = json.loads((run / "manifest.json").read_text())
         cfg = manifest["config"]
-        if (int(cfg["seed"]) in {41, 42, 43, 44, 45} or
-                int(cfg["stream"]["training_seed"]) in {41, 42, 43, 44, 45}):
+        source_seed = int(cfg["seed"])
+        stream_seed = int(cfg["stream"]["training_seed"])
+        if (source_seed in {41, 42, 43, 44, 45} or
+                stream_seed in {41, 42, 43, 44, 45}):
             raise ValueError("Calibration overlaps frozen scientific seeds")
+        if source_seed in normalization_seed_pairs or stream_seed in normalization_seed_pairs:
+            raise ValueError("Normalizer streams reuse an earlier initialization/training seed")
+        normalization_seed_pairs.update((source_seed, stream_seed))
         fingerprint = manifest.get("code_fingerprint")
         if (not isinstance(fingerprint, str) or len(fingerprint) != 64 or
                 any(ch not in "0123456789abcdef" for ch in fingerprint)):
@@ -107,10 +113,9 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         # used to estimate normalization medians/MADs.
         threshold_rows = []
         holdout_sources = []
-        normalization_seeds = {
-            int(json.loads((Path(s["run_dir"]) / "manifest.json").read_text())
-                ["config"]["seed"]) for s in sources
-        }
+        # Both the top-level model seed and the training-stream seed
+        # carry causal randomness. Neither may overlap a normalization run.
+        normalization_seeds = normalization_seed_pairs
         holdout_seeds = set()
         for dirname in threshold_run_dirs:
             root = Path(dirname)
@@ -144,9 +149,10 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             seed = int(cfg["seed"])
             train_seed = int(cfg["stream"]["training_seed"])
             if (seed in {41,42,43,44,45} or train_seed in {41,42,43,44,45} or
-                    seed in normalization_seeds or seed in holdout_seeds):
+                    seed in normalization_seeds or train_seed in normalization_seeds or
+                    seed in holdout_seeds or train_seed in holdout_seeds):
                 raise ValueError("Stationary normalizer and threshold seeds must be disjoint")
-            holdout_seeds.add(seed)
+            holdout_seeds.update((seed, train_seed))
             trace_file = root/"prequential.jsonl"
             raw = trace_file.read_bytes()
             rows = [json.loads(line) for line in raw.splitlines() if line.strip()]

@@ -157,3 +157,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## CLI staging regression tests
 
 - Added CLI _base_config integration tests for budget staging, frozen CUSUM activation, source fingerprint rejection and selective diffusion without an enabled detector. Synthetic calibration fixtures only; complete checkout execution still pending.
+
+## Disjoint calibration-stream seed protection
+
+- CUSUM normalizer and stationary threshold holdout now check both top-level model seed and source training-stream seed for overlap, not just run seed; duplicate validation streams are refused even in distinct directories. Added end-to-end synthetic two-source fitter tests. CODED; complete checkout execution pending.
