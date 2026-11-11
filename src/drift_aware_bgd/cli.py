@@ -209,6 +209,13 @@ def main(argv=None) -> None:
     run.add_argument("--eval-split", choices=("validation","test"), default="test")
     run.add_argument("--resume", action="store_true")
     run.add_argument("--stop-after", type=int, help="Explicitly partial test run")
+    ensured = sub.add_parser("ensure-run", parents=[common],
+        help="Reuse valid same-source results or resume matching checkpoints")
+    ensured.add_argument("--data-root", default="data")
+    ensured.add_argument("--adaptation-targets", default=None)
+    ensured.add_argument("--no-download", action="store_true")
+    ensured.add_argument("--eval-split", choices=("validation","test"), default="test")
+    ensured.add_argument("--resume", action="store_true")
     smoke = sub.add_parser("smoke", help="Synthetic 10-update local end-to-end test")
     smoke.add_argument("--output", default="results/smoke")
     smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
@@ -442,11 +449,61 @@ def main(argv=None) -> None:
         write_plan(jobs, args.plan_path)
         print(json.dumps({"planned": len(jobs), "manifest": args.plan_path}, indent=2))
         return
-    if args.command == "run":
+    if args.command in {"run", "ensure-run"}:
         targets = None
         if args.adaptation_targets is not None:
             from .reference_targets import load_adaptation_targets
             targets = load_adaptation_targets(args.adaptation_targets, cfg)
+        if args.command == "ensure-run":
+            from .provenance import source_fingerprint
+            out = Path(cfg.output_dir)
+            manifest_path = out/"manifest.json"
+            summary_path = out/"summary.json"
+            checkpoint_path = out/"training_checkpoint.pt"
+            has_manifest = manifest_path.exists()
+            has_summary = summary_path.exists()
+            has_checkpoint = checkpoint_path.exists()
+            if has_manifest:
+                manifest = json.loads(manifest_path.read_text())
+                if (manifest.get("config_digest") != cfg.digest() or
+                        manifest.get("evaluation_split") != args.eval_split):
+                    raise ValueError(
+                        "ensure-run found existing output with a different "
+                        "configuration or evaluation split")
+                if manifest.get("code_fingerprint") != source_fingerprint():
+                    raise ValueError("ensure-run source code revision mismatch")
+            elif has_summary or has_checkpoint:
+                raise RuntimeError("ensure-run found artifacts without a manifest")
+            if has_summary:
+                summary = json.loads(summary_path.read_text())
+                if summary.get("status") == "completed":
+                    verdict = validate_run(out)
+                    if not verdict["valid"] or not verdict["source_code_matches_current"]:
+                        raise ValueError(
+                            f"ensure-run completed artifact is invalid: {verdict['problems']}")
+                    print(json.dumps({"status":"reused_valid_completed",
+                                      "config_digest":cfg.digest(),
+                                      "output":str(out)}))
+                    return
+                if summary.get("status") != "partial":
+                    raise ValueError("ensure-run refuses unknown or failed summary status")
+            if has_manifest and not has_checkpoint:
+                raise RuntimeError("ensure-run cannot recover without a matching checkpoint")
+            auto_resume = has_manifest and has_checkpoint
+            result = train_run(
+                cfg, data_root=args.data_root, download=not args.no_download,
+                eval_split=args.eval_split, resume=args.resume or auto_resume,
+                adaptation_targets=targets)
+            if result["status"] != "completed":
+                raise RuntimeError("ensure-run did not complete all planned stream steps")
+            verdict = validate_run(out)
+            if not verdict["valid"] or not verdict["source_code_matches_current"]:
+                raise RuntimeError(
+                    f"ensure-run completed but fails scientific validation: {verdict['problems']}")
+            print(json.dumps({"status":"completed_validated",
+                              "config_digest":cfg.digest(),
+                              "output":str(out)}))
+            return
         print(json.dumps(train_run(cfg, data_root=args.data_root,
                       download=not args.no_download, eval_split=args.eval_split,
                       resume=args.resume, stop_after=args.stop_after,

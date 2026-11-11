@@ -27,19 +27,19 @@ verify() {
 
 calibrate() {
   verify
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_calibration.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_stationary_calibration"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_threshold.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$THRESHOLD_ROOT"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_threshold_9704.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$THRESHOLD_ROOT_2"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_threshold_9705.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$THRESHOLD_ROOT_3"
@@ -49,11 +49,11 @@ calibrate() {
     --threshold-run-dir "$THRESHOLD_ROOT_2" \
     --threshold-run-dir "$THRESHOLD_ROOT_3" --target-fpr 1 \
     --min-observations 500 --output "$CUSUM"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_audit_9706.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_stationary_audit_9706"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_audit_9707.json \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_stationary_audit_9707"
@@ -62,12 +62,12 @@ calibrate() {
     --run-dir "$ROOT/proposal_stationary_audit_9706" \
     --run-dir "$ROOT/proposal_stationary_audit_9707" \
     --min-runs 2 --min-steps 2000 --output "$AUDIT"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_closed_loop_9720.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_stationary_closed_loop_9720"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_stationary_closed_loop_9721.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --device "$DEVICE" --eval-split validation
@@ -78,19 +78,19 @@ calibrate() {
     --run-dir "$ROOT/proposal_stationary_closed_loop_9721" \
     --min-runs 2 --min-steps 2000 --max-normalized-q 0.05 \
     --output "$CLOSED_LOOP"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_budget_validation.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --closed-loop-audit "$CLOSED_LOOP" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_budget_validation_9710.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --closed-loop-audit "$CLOSED_LOOP" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation_9710"
-  python -m drift_aware_bgd run \
+  python -m drift_aware_bgd ensure-run \
     --config configs/proposal_budget_validation_9711.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
     --closed-loop-audit "$CLOSED_LOOP" \
@@ -135,7 +135,7 @@ case "$MODE" in
   primary) plan_and_run proposal "41,42,43,44,45" ;;
   paper)
     verify
-    python -m drift_aware_bgd run \
+    python -m drift_aware_bgd ensure-run \
       --config configs/original_paper_continuous_10domain.json \
       --device "$DEVICE" --eval-split test
     python -m drift_aware_bgd validate "$ROOT/historical_original_10domain_2019"

@@ -269,3 +269,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Closed-loop proof regression compatibility
 
 - Updated budget test fixtures to carry the distinct, passed closed-loop verification SHA256 and confirm rejection of budgets paired with a different closed-loop audit. Updated the fully verified confirmatory planning fixture and the one-seed Q budget rejection test so new closed-loop gating cannot mask older safeguards. Added explicit absence-of-feedback-proof and CLI frozen-document binding/tampering tests. CODED, full checkout unexecuted.
+
+## Idempotent source-first training stages
+
+- Added `ensure-run`, a single-run command that validates the existing output directory against the exact config SHA, source-code fingerprint and requested validation/test split before reuse, resumes only a partial/incomplete job with a matching full checkpoint, rejects incomplete/no-checkpoint runs, and validates all completed traces before declaring success. The long-running staged pipeline now invokes `ensure-run` for calibration, closed-loop feedback, variance-budget references and historical paper reproduction. Interrupted calibration can resume safely from existing checkpoints without silently overwriting scientific results. CODED; complete checkout execution is pending.
