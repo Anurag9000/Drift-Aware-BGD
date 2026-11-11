@@ -168,8 +168,8 @@ def validate_run(path: str | Path) -> dict:
     try:
         manifest = json.loads((path/"manifest.json").read_text())
         cfg = RunConfig.from_dict(manifest["config"])
-        expected = cfg.digest()
-        if manifest["config_digest"] != expected:
+        expected_digest = cfg.digest()
+        if manifest["config_digest"] != expected_digest:
             problems.append("Configuration SHA256 mismatch")
         code_hash = manifest.get("code_fingerprint")
         if not isinstance(code_hash, str) or len(code_hash) != 64:
@@ -246,21 +246,21 @@ def validate_run(path: str | Path) -> dict:
             # the overall number of examples. This catches mislabeled streams
             # with otherwise plausible total sample accounting.
             for step_index, (record, plan) in enumerate(zip(environment, schedule.steps), 1):
-                expected = [0] * cfg.stream.num_domains
-                expected[plan.from_domain] += plan.from_count
-                expected[plan.to_domain] += plan.to_count
+                expected_counts = [0] * cfg.stream.num_domains
+                expected_counts[plan.from_domain] += plan.from_count
+                expected_counts[plan.to_domain] += plan.to_count
                 if cfg.stream.scenario == "trajectory" and plan.phase == "transition":
-                    expected = [0] * cfg.stream.num_domains
+                    expected_counts = [0] * cfg.stream.num_domains
                     expected_continuous = cfg.stream.batch_size
                 else:
                     expected_continuous = 0
-                if (record["source_domain_counts"] != expected or
+                if (record["source_domain_counts"] != expected_counts or
                         int(record.get("continuous_transform_count", 0)) != expected_continuous or
                         record["step"] != step_index):
                     problems.append(f"Source composition differs from schedule at step {step_index}")
                     break
         return {"valid": not problems, "problems": problems,
-                "config_digest": expected,
+                "config_digest": expected_digest,
                 "source_code_matches_current": code_hash == source_fingerprint(),
                 "source_fingerprint": code_hash,
                 "steps": len(rows), "evaluations": len(evaluations)}
@@ -290,6 +290,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "detector_mode": cfg.detector.mode,
             "constant_budget_sha256": cfg.diffusion.constant_budget_sha256,
             "detector_calibration_sha256": cfg.detector.calibration_sha256,
+            "detector_audit_sha256": cfg.detector.audit_sha256,
             "code_fingerprint": run_manifest["code_fingerprint"],
             "dataset": cfg.stream.name,
             "scenario": cfg.stream.scenario,
@@ -322,6 +323,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
     keys = ("job_id", "method", "evaluation_split", "code_fingerprint",
             "bgd_backend", "model_source", "model_initialization", "detector_mode",
             "constant_budget_sha256", "detector_calibration_sha256",
+            "detector_audit_sha256",
             "dataset", "scenario", "ramp", "severity", "R", "batch_size",
             "total_steps", "validation_size", "max_eval_examples",
             "mc_samples", "prediction_samples", "model_hidden", "num_domains",

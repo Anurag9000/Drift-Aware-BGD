@@ -209,3 +209,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## CUSUM audit regression coverage
 
 - Added synthetic integrity tests for no-retuning stationary audit PASS/FAIL outcomes, reused calibration/test seeds, trace/config digest tampering, audit immutability, frozen calibration SHA binding and insufficient audit evidence. Added configuration checks for independent audit seeds 9706/9707. CODED; these tests still require execution from a full source checkout.
+
+## Fix scientific integrity digest shadowing and audit stratification
+
+- Corrected `validate_run`: an in-loop source-count variable no longer overwrites the expected config SHA256 returned in audit metadata. This was a latent result-integrity reporting error for non-paper runs. Aggregation and statistical/plot design stratification now carry the frozen detector audit SHA256, preventing mixing conditions bound to different independent detector-audit documents. Added CPU synthetic SHA reporting and design-isolation tests. CODED; full checkout not run.
