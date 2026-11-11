@@ -177,3 +177,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## FOO-VB upstream baseline provenance
 
 - Pinned and vendored original MIT-licensed multivariate FOO-VB (chenzeno/FOO-VB revision 5aa9aaa4ce10705b0ef40a8e52076486c33df854), five source files unchanged. CODED for source preservation only; modern matrix optimizer adapter, exact parity, matched GPU experiments and scientific comparison remain NOT IMPLEMENTED or NOT EXECUTED.
+
+## External baseline source-integrity enforcement
+
+- Original-source integrity verifier now covers official FOO-VB's five MIT-licensed tracked files. Source fingerprint includes both pinned BGD and FOO-VB Python sources (and license metadata), while explicit custom package-directory fingerprints remain path-independent. Staged verify command checks both snapshots. CODED; no FOO-VB matrix training or comparisons performed.
