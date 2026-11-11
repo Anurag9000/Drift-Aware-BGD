@@ -1,0 +1,37 @@
+# Verification evidence: original-source BGD, 2026-11-11
+
+## Exact original-source identity
+
+- Authors' pinned original optimizer: `igolan/bgd` commit `275cab5dfd653d45863ba86fd547dec8d3e4f272`.
+- Original `optimizers_lib/bgd_optimizer.py` Git blob SHA: `35c83810d6a29abd9cf987e387ead5920981ef98`.
+- The complete vendored snapshot includes 23 non-metadata blobs with matching source Git IDs; four `.DS_Store` Finder metadata files are excluded.
+- Original optimizer used for the isolated CPU numerical tests was checked to have precisely the same Git blob SHA before test execution.
+
+## Actually executed local verification
+
+- Execution context: standalone local reconstruction of the relevant source adapters, config, models and training-step helper, **not** a full clone of the GitHub research repository.
+- CPU software: Python 3.13.5, PyTorch 2.10.0+cpu, pytest 9.0.2.
+- Command: `PYTHONPATH=/mnt/data/bgd_validation/src python -m pytest -q /mnt/data/bgd_validation/tests`.
+- Result: **12 passed in 2.01 seconds**.
+- Scope: fixed-perturbation optimizer mean/STD parity across multiple steps/batch sizes, paired training-step parity, optimizer checkpoint/resume and selected diffusion/detector numerical tests.
+- The local independently implemented optimizer and testing environment are reconstructed comparison components; their tests do not establish compatibility for the complete updated GitHub checkout.
+
+## Explicitly not verified
+
+- GitHub repository complete pytest and synthetic integration smoke suites.
+- The newly added threshold fitter, variance-budget calibration and source-first shell pipeline on a fully checked-out repository.
+- CUDA computation, real-MNIST execution, historical 2019 result reproduction, the planned 300-job study, and FOO-VB / irregular-shift baselines.
+- Published scientific performance advantage, rate interaction or uncertainty-calibration improvements.
+
+## CI status
+
+- GitHub Actions latest source commit reported a failed `tests` job, but the available GitHub app response exposed no executed job steps or test logs. Failure cause is undetermined, **not** evidence of a passing or failing Python assertion.
+- The repository's `scripts/run_source_first_pipeline.sh verify` is the acceptance gate to run on a real checkout. Do not advance to scientific reports until it executes successfully.
+
+## Required next acceptance checks
+
+1. Run all source-integrity tests and full pytest from the same source checkout.
+2. Run synthetic integration and source-original versus independent BGD paired trajectories.
+3. Run stationary calibrations on independent validation seeds and certify the frozen source fingerprint.
+4. Run an original-source held-out pilot, diagnose posterior/detector traces stage by stage.
+5. Run historical reference and only then scientific 41–45 multi-seed matrix when acceptance criteria pass.

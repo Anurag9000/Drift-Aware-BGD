@@ -138,3 +138,10 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Scientific test separation
 
 - Stage runner now uses the untouched test split for confirmatory `primary` jobs and validation for all calibration/pilot stages, with manifest-based prevention of cross-split result reuse. CODED, unexecuted on real data.
+
+## Executed evidence in current implementation pass
+
+- Isolated local CPU core with the exact pinned original optimizer Git blob SHA: **12/12 pytest tests PASSED** on Python 3.13.5 / torch 2.10.0 CPU. This does NOT mean the entire GitHub project passed.
+- Latest GitHub Actions job on main reports failure with no exposed test steps or logs; cause unverified.
+- Complete checkout pytest, smoke, calibration, historical 2019 reproduction, GPU and 300-job scientific matrix: still NOT EXECUTED / NOT VERIFIED.
+- Detailed evidence and boundaries: `docs/VERIFICATION_EVIDENCE.md`.
