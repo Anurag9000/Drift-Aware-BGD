@@ -33,6 +33,8 @@ def frozen_cusum(path: Path) -> Path:
                 "cusum_low": 1.0,
                 "cusum_high": 5.0,
             },
+            "stationary_holdout_run_count": 3,
+            "stationary_holdout_total_steps": 3000,
         },
     }
     path.write_text(json.dumps(payload))
@@ -56,6 +58,8 @@ def test_staged_budget_run_parses_then_activates_proposal(tmp_path):
     assert cfg.detector.mode == "proposal_cusum"
     assert cfg.detector.enabled
     assert cfg.detector.thresholds_calibrated
+    assert cfg.detector.threshold_holdout_runs == 3
+    assert cfg.detector.threshold_holdout_steps == 3000
     assert cfg.detector.calibration_sha256 == hashlib.sha256(frozen.read_bytes()).hexdigest()
     assert cfg.diffusion.mode == "proposal_selective"
     cfg.validate()

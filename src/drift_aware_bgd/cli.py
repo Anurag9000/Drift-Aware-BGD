@@ -83,6 +83,10 @@ def _base_config(args) -> RunConfig:
                         enabled=True, calibration=frozen["calibration"],
                         calibration_sha256=hashlib.sha256(frozen_bytes).hexdigest(),
                         thresholds_calibrated=bool(calibrated),
+                        threshold_holdout_runs=int(threshold.get(
+                            "stationary_holdout_run_count", 0)) if calibrated else 0,
+                        threshold_holdout_steps=int(threshold.get(
+                            "stationary_holdout_total_steps", 0)) if calibrated else 0,
                         cusum_kappa=selected.get("cusum_kappa", cfg.detector.cusum_kappa),
                         cusum_low=selected.get("cusum_low", cfg.detector.cusum_low),
                         cusum_high=selected.get("cusum_high", cfg.detector.cusum_high)))

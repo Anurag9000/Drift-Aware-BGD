@@ -47,7 +47,9 @@ def test_confirmatory_proposal_has_60_jobs_per_seed_when_calibrated():
                   constant_budget_sha256="a"*64),
                   detector=replace(cfg.detector,
                   calibration_sha256="b"*64,
-                  thresholds_calibrated=True))
+                  thresholds_calibrated=True,
+                  threshold_holdout_runs=3,
+                  threshold_holdout_steps=3000))
     jobs = planned_configs(cfg, stage="proposal", seeds=(41,))
     assert len(jobs) == 60
     assert all(j.diffusion.constant_budget_sha256 == "a"*64 for j in jobs)
@@ -95,4 +97,27 @@ def test_confirmatory_proposal_rejects_uncalibrated_stationary_alarm_thresholds(
         detector=replace(cfg.detector, calibration_sha256="b"*64,
                          thresholds_calibrated=False))
     with pytest.raises(ValueError, match="stationary FPR calibration"):
+        planned_configs(cfg, stage="proposal", seeds=(41,))
+
+
+
+def test_confirmatory_proposal_rejects_single_stationary_holdout():
+    cfg = reference_config()
+    cfg = replace(cfg,
+        diffusion=replace(cfg.diffusion, constant_budget_sha256="a"*64),
+        detector=replace(cfg.detector, calibration_sha256="b"*64,
+            thresholds_calibrated=True, threshold_holdout_runs=1,
+            threshold_holdout_steps=1000))
+    with pytest.raises(ValueError, match=">=3 independent"):
+        planned_configs(cfg, stage="proposal", seeds=(41,))
+
+
+def test_confirmatory_proposal_rejects_three_incomplete_holdouts():
+    cfg = reference_config()
+    cfg = replace(cfg,
+        diffusion=replace(cfg.diffusion, constant_budget_sha256="a"*64),
+        detector=replace(cfg.detector, calibration_sha256="b"*64,
+            thresholds_calibrated=True, threshold_holdout_runs=3,
+            threshold_holdout_steps=2999))
+    with pytest.raises(ValueError, match=">=3000"):
         planned_configs(cfg, stage="proposal", seeds=(41,))

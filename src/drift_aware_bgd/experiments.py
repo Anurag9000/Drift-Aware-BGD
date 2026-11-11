@@ -40,6 +40,12 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             raise ValueError("Confirmatory proposal stage needs frozen detector provenance")
         if stage == "proposal" and not base.detector.thresholds_calibrated:
             raise ValueError("Confirmatory proposal stage needs independent stationary FPR calibration")
+        if stage == "proposal" and (
+                base.detector.threshold_holdout_runs < 3 or
+                base.detector.threshold_holdout_steps < 3000):
+            raise ValueError(
+                "Confirmatory proposal needs >=3 independent stationary "
+                "threshold holdouts totaling >=3000 minibatches")
     if stage == "baseline":
         methods = ("none",)
     if stage == "baselines":

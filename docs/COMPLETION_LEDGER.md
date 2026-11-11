@@ -197,3 +197,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Stationary detector FPR uncertainty reporting
 
 - Original fitter selected CUSUM thresholds on observed alarms/1000 steps without quantifying finite-holdout uncertainty; a zero-event 1000-step holdout can still have an illustrative IID 95% upper bound around 2.99 alarms/1000. Added exact one-sided binomial diagnostic, per-run alarm counts and explicit warnings that CUSUM dependence invalidates IID confidence guarantees. Threshold acceptance remains prespecified empirical validation, not a claimed population false-alarm guarantee. CODED, full checkout not yet executed.
+
+## Multi-seed stationary FPR confirmation gate
+
+- Added separate source-original stationary holdout configs for seeds 9704 and 9705, alongside 9703. Source-first calibration runs and validates all three before freezing detector thresholds. Detector config records independent holdout count/steps; proposal confirmatory plan refuses fewer than three distinct runs or fewer than 3000 stationary minibatches. Added planner, CLI, and config tests. CODED, all real-data runs pending.

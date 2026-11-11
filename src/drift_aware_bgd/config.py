@@ -71,6 +71,8 @@ class DetectorConfig:
     calibration: dict[str, dict[str, float]] | None = None
     calibration_sha256: str | None = None  # Pinned validation reference document
     thresholds_calibrated: bool = False  # Disjoint stationary alarm-budget validation
+    threshold_holdout_runs: int = 0       # Independent stationary validation replicates
+    threshold_holdout_steps: int = 0      # Combined source minibatches
     cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
     cusum_kappa: float = 0.35
     cusum_low: float = 1.0
@@ -110,6 +112,8 @@ class DetectorConfig:
             raise ValueError("Unknown detector implementation")
         if not isinstance(self.thresholds_calibrated, bool):
             raise ValueError("thresholds_calibrated must be boolean")
+        for field in ("threshold_holdout_runs", "threshold_holdout_steps"):
+            _positive_int(field, getattr(self, field), minimum=0)
         if self.kl_evidence_basis not in {"total", "likelihood_only"}:
             raise ValueError("Unknown posterior-KL evidence basis")
         if self.calibration_sha256 is not None:

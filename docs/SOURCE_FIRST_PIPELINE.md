@@ -27,3 +27,7 @@ The calibration stage now trains a second stationary reference with seed 9703 an
 ### Calibration staging configuration (corrected)
 
 The budget validation JSON deliberately stores `diffusion.mode=none` and an uncalibrated, disabled detector so `RunConfig.load` can validate it before any CLI overrides. The `calibrate` script activates `--method proposal_selective` **together with** the frozen `--cusum-calibration` on the actual validation run. This is a configuration-loading requirement, not an ablation of the proposed diffusion method. Regression tests cover both the staging and combined activated configuration.
+
+### Three disjoint stationary threshold holdouts
+
+The source-first calibration now runs three independent stationary validation streams with seeds **9703, 9704, and 9705**, each 1000 updates. It fits normalizers only on seed 9701, then selects a CUSUM threshold using all three held-out runs. Confirmatory planning fails unless the frozen detector document records at least three distinct holdouts totaling at least 3000 observations. This improves replication, but empirical threshold selection still does not guarantee a population false-alarm rate under temporal dependence.

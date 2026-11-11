@@ -62,3 +62,19 @@ def test_budget_staging_config_is_valid_before_cusum_cli_override():
                          for k in ("surprise","kl","conflict")}),
             diffusion=replace(cfg.diffusion, mode="proposal_selective"))
     calibrated.validate()
+
+
+
+def test_additional_stationary_holdout_seeds_are_independent():
+    root = Path(__file__).resolve().parents[1]
+    seen = {41,42,43,44,45,901,9701,9702,9703}
+    for seed in (9704,9705):
+        cfg=RunConfig.load(root/"configs"/f"proposal_stationary_threshold_{seed}.json")
+        assert cfg.seed == cfg.stream.training_seed == seed
+        assert cfg.stream.transformation_seed == 100000+seed
+        assert cfg.stream.scenario == "stationary"
+        assert not cfg.detector.enabled
+        assert cfg.bgd.backend == "original"
+        assert cfg.diffusion.mode == "none"
+        assert seed not in seen
+        seen.add(seed)
