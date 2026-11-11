@@ -1,0 +1,86 @@
+"""Regression tests for real CLI staging and frozen proposal activation."""
+from argparse import Namespace
+from pathlib import Path
+import hashlib
+import json
+import pytest
+from drift_aware_bgd.cli import _base_config
+from drift_aware_bgd.provenance import source_fingerprint
+
+CAL = {signal: {"median": 0.0, "mad": 1.0, "scale_floor": 0.01}
+       for signal in ("surprise", "kl", "conflict")}
+
+
+def frozen_cusum(path: Path) -> Path:
+    policy = {
+        "cusum_weights": [0.5, 0.25, 0.25],
+        "cusum_low": 1.0,
+        "cusum_max": 100.0,
+        "z_clip": 10.0,
+        "cusum_fast_decay": 0.7,
+        "cusum_slow_decay": 0.98,
+        "kl_evidence_basis": "total",
+    }
+    payload = {
+        "method": "proposal_cusum",
+        "calibration": CAL,
+        "code_fingerprint": source_fingerprint(),
+        "signal_policy": policy,
+        "threshold_calibration": {
+            "calibrated": True,
+            "selected": {
+                "cusum_kappa": 0.35,
+                "cusum_low": 1.0,
+                "cusum_high": 5.0,
+            },
+        },
+    }
+    path.write_text(json.dumps(payload))
+    return path
+
+
+def cli_args(config: Path, **kwargs) -> Namespace:
+    return Namespace(config=str(config), **kwargs)
+
+
+def test_staged_budget_run_parses_then_activates_proposal(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    config = root/"configs"/"proposal_budget_validation.json"
+    frozen = frozen_cusum(tmp_path/"cusum.json")
+    cfg = _base_config(cli_args(
+        config, method="proposal_selective",
+        cusum_calibration=str(frozen), device="cpu",
+        output=str(tmp_path/"validation_run"),
+    ))
+    assert cfg.bgd.backend == "original"
+    assert cfg.detector.mode == "proposal_cusum"
+    assert cfg.detector.enabled
+    assert cfg.detector.thresholds_calibrated
+    assert cfg.detector.calibration_sha256 == hashlib.sha256(frozen.read_bytes()).hexdigest()
+    assert cfg.diffusion.mode == "proposal_selective"
+    cfg.validate()
+
+
+def test_staging_config_by_itself_is_valid():
+    config = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    cfg = _base_config(cli_args(config))
+    assert not cfg.detector.enabled
+    assert cfg.diffusion.mode == "none"
+
+
+def test_cusum_rejects_mismatched_source_revision(tmp_path):
+    config = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    frozen = frozen_cusum(tmp_path/"cusum.json")
+    data = json.loads(frozen.read_text())
+    data["code_fingerprint"] = "0"*64
+    frozen.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="different code revision"):
+        _base_config(cli_args(
+            config, method="proposal_selective",
+            cusum_calibration=str(frozen)))
+
+
+def test_selective_diffusion_without_calibration_fails():
+    config = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    with pytest.raises(ValueError, match="Gated adaptation"):
+        _base_config(cli_args(config, method="proposal_selective"))

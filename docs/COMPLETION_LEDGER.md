@@ -153,3 +153,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Source-original end-to-end smoke coverage
 
 - Synthetic integration suite now includes direct original-source BGD with the original MLP and Xavier initialization, the historical paper-profile environment, and source-original proposal constant/global/selective policies using an explicitly synthetic (non-scientific) CUSUM reference. It checks completed-run validation and source/backend identity. CODED; complete repo pytest and synthetic smoke execution remain pending.
+
+## CLI staging regression tests
+
+- Added CLI _base_config integration tests for budget staging, frozen CUSUM activation, source fingerprint rejection and selective diffusion without an enabled detector. Synthetic calibration fixtures only; complete checkout execution still pending.
