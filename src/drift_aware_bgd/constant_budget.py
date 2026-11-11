@@ -94,10 +94,15 @@ def freeze_proposal_constant_budget(
         if (cfg.model.source_architecture != "original" or
                 cfg.model.initialization != "legacy_xavier"):
             raise ValueError("Budget validation requires original-source MLP")
-        identity = (cfg.detector.calibration_sha256, cfg.detector.audit_sha256)
+        identity = (cfg.detector.calibration_sha256,
+                    cfg.detector.audit_sha256,
+                    cfg.detector.closed_loop_audit_sha256)
         if (not cfg.detector.audit_empirically_passed or
+                not cfg.detector.closed_loop_empirically_passed or
                 any(not isinstance(x,str) or len(x)!=64 for x in identity)):
-            raise ValueError("Budget validation needs frozen CUSUM and passed audit")
+            raise ValueError(
+                "Budget validation needs frozen CUSUM, passive and "
+                "closed-loop passed audits")
         if frozen_detector_identity is None:
             frozen_detector_identity = identity
         elif identity != frozen_detector_identity:
@@ -171,6 +176,7 @@ def freeze_proposal_constant_budget(
             max(per_run_mean_q)-min(per_run_mean_q)),
         "detector_calibration_sha256": frozen_detector_identity[0],
         "detector_audit_sha256": frozen_detector_identity[1],
+        "closed_loop_audit_sha256": frozen_detector_identity[2],
         "std_init": std,
         "strength": alpha,
         "max_added_variance_ratio": cap,
@@ -208,8 +214,12 @@ def load_proposal_constant_budget(path: str, cfg):
             raise ValueError(f"Incompatible frozen process-noise setting: {field}")
     if (payload.get("detector_calibration_sha256") !=
             cfg.detector.calibration_sha256 or
-            payload.get("detector_audit_sha256") != cfg.detector.audit_sha256):
-        raise ValueError("Frozen process-noise budget references a different detector")
+            payload.get("detector_audit_sha256") != cfg.detector.audit_sha256 or
+            payload.get("closed_loop_audit_sha256") !=
+                cfg.detector.closed_loop_audit_sha256):
+        raise ValueError(
+            "Frozen process-noise budget references different detector "
+            "or closed-loop verification evidence")
     level = _finite_float(payload["constant_level"], "constant_level")
     if not 0 <= level <= 1:
         raise ValueError("Frozen constant level out of range")

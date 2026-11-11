@@ -33,7 +33,7 @@ def audit_closed_loop_stationarity(
     stationary safety criteria are:
       (1) alarm events / eligible minibatches <= frozen FPR budget,
       (2) detector active-time fraction <= frozen occupancy budget,
-      (3) mean injected Q / (sigma0^2 * qmax) <= max_normalized_q.
+      (3) mean injected Q / (sigma0^2 * min(alpha,qmax)) <= max_normalized_q.
     (3) catches sub-alarm diffusion even if detector.active remains false.
     """
     if (not run_dirs or min_runs < 2 or min_steps < 1 or
@@ -137,7 +137,12 @@ def audit_closed_loop_stationarity(
         n_alarm = 0
         n_active = 0
         q_sum = 0.0
-        max_q = cfg.bgd.std_init**2 * cfg.diffusion.max_added_variance_ratio
+        # G_i <= 1, V_t <= 1, so the *reachable* maximum selective Q
+        # per parameter is sigma0² * min(alpha, qmax), NOT sigma0²*qmax.
+        # For default alpha=.001, qmax=.5 those differ by 500x.
+        max_q = (cfg.bgd.std_init**2 *
+                 min(cfg.diffusion.strength,
+                     cfg.diffusion.max_added_variance_ratio))
         if max_q <= 0:
             raise ValueError("Closed-loop process-variance cap is not positive")
         prior_active = False

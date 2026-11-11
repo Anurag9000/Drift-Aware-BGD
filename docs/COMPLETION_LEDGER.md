@@ -261,3 +261,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Closed-loop pipeline integration
 
 - Pipeline now runs two separate active stationary proposal-selective reference jobs (9720, 9721), executes immutable `audit-closed-loop`, and refuses confirmatory planning unless its passed SHA-bound artifact is provided. Budget-calibration runs subsequently carry the same proof. Aggregate and statistical-design keys include the closed-loop proof identity. CODED; actual GPU and real-data closed-loop experiments have not been run.
+
+## Correct stationary closed-loop variance normalization and Q provenance
+
+- Corrected closed-loop stationary mean-Q denominator to source-VG-BGD's reachable maximum `std_init² * min(diffusion.strength, max_added_variance_ratio)` rather than `std_init² * max_added_variance_ratio` (500x discrepancy at proposal defaults). Budget fitter and loader now bind to frozen passed closed-loop proof SHA256 as well as CUSUM calibration and passive audit SHA256, so a process-variance control from an unverified detector cannot silently join confirmatory results. CODED; source-first experiments not executed.
