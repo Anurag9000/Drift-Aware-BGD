@@ -277,7 +277,14 @@ def build_eval_sets(cfg: StreamConfig, data: tuple,
     n = min(len(images), cfg.max_eval_examples if max_items is None else max_items)
     if n < 1:
         raise ValueError("No evaluation examples")
-    # This fixed subset is identical across domains.
-    images, labels = images[:n], labels[:n]
+    # An evaluator-only stratified subset removes the underlying dataset
+    # order as a source of metric bias. Its fixed seed is independent of
+    # training, environment and MC RNGs. Historical full-set evaluation
+    # keeps the original ordering unchanged.
+    if n < len(labels):
+        _, chosen = _stratified_indices(labels, n, seed=131071)
+        images, labels = images[chosen], labels[chosen]
+    else:
+        images, labels = images[:n], labels[:n]
     transform = DomainTransformer(cfg)
     return [(transform(images, j), labels.clone()) for j in range(cfg.num_domains)]

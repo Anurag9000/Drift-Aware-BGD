@@ -165,3 +165,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Validation class-bias correction — data split
 
 - The class-stratified train/validation splitter previously concatenated each class block, while evaluator subsampled the first 1000 items. That selected a class-biased MNIST validation prefix, invalidating representative validation accuracy/retention. Validation and training split indices now receive a deterministic post-stratification shuffle; exact per-class split counts and disjointness are retained. Historical all-training-data (validation_size=0) explicitly retains native MNIST index order. Added class-distribution, disjointness, reproducibility and eval-prefix regression tests. CODED; complete checkout and real MNIST validation execution pending.
+
+## Evaluator-only stratified subset safeguard
+
+- build_eval_sets now selects deterministic class-stratified evaluator subsets (fixed seed 131071, independent of training seeds and task metadata) whenever fewer than all examples are evaluated. All domains share identical base examples. Full historical test evaluation keeps native order. Tests cover class counts, determinism and full-order fidelity. CODED; complete repository execution pending.

@@ -24,7 +24,7 @@ def test_stratification_still_exact_and_disjoint():
 def test_first_validation_prefix_contains_every_digit_class():
     y = synthetic_mnist_labels()
     _, val_idx = _stratified_indices(y, val_size=1200, seed=514)
-    # This is the same prefix-selection mechanism used by build_eval_sets.
+    # The validation pool should remain representative before evaluator re-sampling.
     prefix = y[val_idx[:300]]
     counts = torch.bincount(prefix, minlength=10)
     assert int((counts > 0).sum()) == 10
@@ -48,12 +48,33 @@ def test_zero_validation_preserves_original_dataset_order():
     assert val_idx.numel() == 0
 
 
-def test_build_eval_sets_keeps_seeded_validation_prefix():
+def test_build_eval_sets_restratifies_with_fixed_evaluator_seed():
     y = synthetic_mnist_labels(n_per_class=50)
     images = torch.zeros(len(y), 28, 28, dtype=torch.uint8)
     _, val_idx = _stratified_indices(y, val_size=200, seed=51)
     cfg = StreamConfig(max_eval_examples=120, num_domains=2)
     sets = build_eval_sets(cfg, (images[val_idx], y[val_idx]))
+    _, chosen = _stratified_indices(y[val_idx], val_size=120, seed=131071)
     for _, labels in sets:
-        assert torch.equal(labels, y[val_idx[:120]])
-        assert int(torch.bincount(labels, minlength=10).min()) > 0
+        assert torch.equal(labels, y[val_idx][chosen])
+        assert (torch.bincount(labels, minlength=10) == 12).all()
+
+
+def test_full_historical_evaluation_retains_native_example_order():
+    y = synthetic_mnist_labels(n_per_class=8)
+    images = torch.zeros(len(y), 28, 28, dtype=torch.uint8)
+    cfg = StreamConfig(num_domains=2, scenario="paper_profile",
+                       max_eval_examples=len(y))
+    sets = build_eval_sets(cfg, (images, y))
+    for _, labels in sets:
+        assert torch.equal(labels, y)
+
+
+def test_evaluator_subset_is_training_seed_independent():
+    from dataclasses import replace
+    y = synthetic_mnist_labels(n_per_class=50)
+    images = torch.zeros(len(y), 28, 28, dtype=torch.uint8)
+    cfg = StreamConfig(max_eval_examples=120, num_domains=2)
+    a = build_eval_sets(cfg, (images, y))
+    b = build_eval_sets(replace(cfg, training_seed=9001), (images, y))
+    assert torch.equal(a[0][1], b[0][1])
