@@ -35,7 +35,7 @@ calibrate() {
     --min-observations 500 --output "$CUSUM"
   python -m drift_aware_bgd run \
     --config configs/proposal_budget_validation.json \
-    --cusum-calibration "$CUSUM" \
+    --method proposal_selective --cusum-calibration "$CUSUM" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation"
   python -m drift_aware_bgd calibrate-proposal-constant \

@@ -23,3 +23,7 @@ The `verify` mode stores synthetic smoke outputs under a source-fingerprint-spec
 The calibration stage now trains a second stationary reference with seed 9703 and calls `calibrate-cusum` with `--threshold-run-dir results/proposal_stationary_threshold_validation --target-fpr 1`. Its normalization sample (seed 9701) and threshold holdout (seed 9703) are disjoint. The threshold routine replays the exact causal three-signal CUSUM and selects the least conservative prespecified candidate meeting at most one alarm per 1000 stationary minibatches. A confirmatory `proposal` plan now fails if this independent threshold-calibration evidence is absent.
 
 **Evaluation isolation:** engineering `pilot` jobs run with `--eval-split validation`. The final `primary` scientific matrix runs with `--eval-split test`, which is never used to fit the CUSUM normalizer, alarm thresholds, or constant process-noise budget. The run-plan interface checks evaluation-split identity before reusing previously validated results.
+
+### Calibration staging configuration (corrected)
+
+The budget validation JSON deliberately stores `diffusion.mode=none` and an uncalibrated, disabled detector so `RunConfig.load` can validate it before any CLI overrides. The `calibrate` script activates `--method proposal_selective` **together with** the frozen `--cusum-calibration` on the actual validation run. This is a configuration-loading requirement, not an ablation of the proposed diffusion method. Regression tests cover both the staging and combined activated configuration.

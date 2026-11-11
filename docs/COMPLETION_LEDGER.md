@@ -145,3 +145,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Latest GitHub Actions job on main reports failure with no exposed test steps or logs; cause unverified.
 - Complete checkout pytest, smoke, calibration, historical 2019 reproduction, GPU and 300-job scientific matrix: still NOT EXECUTED / NOT VERIFIED.
 - Detailed evidence and boundaries: `docs/VERIFICATION_EVIDENCE.md`.
+
+## Calibration blocking bug fixed — configuration loading
+
+- Found invalid staged budget-validation JSON: diffusion `proposal_selective` with detector disabled. `RunConfig.load` validated before `--cusum-calibration` was applied, making the documented pipeline fail before training. Corrected staged JSON to `diffusion=none` and added CLI `--method proposal_selective` alongside frozen calibration, plus config regression tests. CODED, awaiting full-checkout execution.

@@ -21,7 +21,9 @@ def test_budget_calibration_source_is_distinct_and_valid():
     assert cfg.seed == cfg.stream.training_seed == 9702
     assert cfg.seed not in {41,42,43,44,45,901,9701}
     assert cfg.stream.scenario == "balanced"
-    assert cfg.diffusion.mode == "proposal_selective"
+    # Staging config must parse before --cusum-calibration is supplied.
+    assert cfg.diffusion.mode == "none"
+    assert not cfg.detector.enabled
     assert cfg.bgd.backend == "original"
     assert cfg.model.source_architecture == "original"
     assert cfg.stream.total_steps == 2000
@@ -45,3 +47,18 @@ def test_independent_stationary_threshold_holdout_config():
     assert cfg.stream.scenario == "stationary"
     assert cfg.detector.mode == "proposal_cusum" and not cfg.detector.enabled
     assert cfg.bgd.backend == "original"
+
+
+def test_budget_staging_config_is_valid_before_cusum_cli_override():
+    """Regression: parsing --config must not reject a disabled detector."""
+    from dataclasses import replace
+    p = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    cfg = RunConfig.load(p)
+    assert cfg.detector.mode == "ema" and not cfg.detector.enabled
+    # CLI replaces BOTH method and detector with independently calibrated values.
+    calibrated = replace(cfg, detector=replace(cfg.detector,
+            mode="proposal_cusum", enabled=True,
+            calibration={k: {"median":0.0,"mad":1.0,"scale_floor":0.01}
+                         for k in ("surprise","kl","conflict")}),
+            diffusion=replace(cfg.diffusion, mode="proposal_selective"))
+    calibrated.validate()
