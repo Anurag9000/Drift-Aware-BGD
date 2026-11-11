@@ -13,15 +13,30 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         raise ValueError("Need run directories and >=10 observations")
     values = {"surprise": [], "kl": [], "conflict": []}
     sources = []
+    fingerprints = set()
+    seen = set()
     for directory in run_dirs:
         run = Path(directory)
+        real_path = str(run.resolve())
+        if real_path in seen:
+            raise ValueError("Duplicate stationary calibration source")
+        seen.add(real_path)
         manifest = json.loads((run / "manifest.json").read_text())
         cfg = manifest["config"]
+        if (int(cfg["seed"]) in {41, 42, 43, 44, 45} or
+                int(cfg["stream"]["training_seed"]) in {41, 42, 43, 44, 45}):
+            raise ValueError("Calibration overlaps frozen scientific seeds")
+        fingerprint = manifest.get("code_fingerprint")
+        if (not isinstance(fingerprint, str) or len(fingerprint) != 64 or
+                any(ch not in "0123456789abcdef" for ch in fingerprint)):
+            raise ValueError("Missing reliable stationary source fingerprint")
+        fingerprints.add(fingerprint)
         if manifest.get("status") != "completed":
             raise ValueError("Refusing incomplete stationary calibration source")
         summary = json.loads((run / "summary.json").read_text())
         if (summary.get("status") != "completed" or
-                summary.get("completed_steps") != cfg["stream"]["total_steps"]):
+                summary.get("completed_steps") != cfg["stream"]["total_steps"] or
+                summary.get("code_fingerprint") != fingerprint):
             raise ValueError("Stationary calibration reference must be complete")
         if cfg["stream"]["scenario"] not in {"stationary", "stationary_chunks"}:
             raise ValueError("CUSUM calibration requires stationary reference")
@@ -32,7 +47,8 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         detector = cfg["detector"]
         if detector.get("mode") != "proposal_cusum" or detector["enabled"]:
             raise ValueError("Expected disabled proposal_cusum diagnostics")
-        if cfg["bgd"].get("backend") != "original":
+        if (cfg["bgd"].get("backend") != "original" or
+                cfg["bgd"].get("optimizer") != "bgd"):
             raise ValueError("Expected original-source BGD reference")
         path = run/"prequential.jsonl"
         if not path.is_file():
@@ -41,10 +57,10 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         rows = [line for line in path.read_text().splitlines() if line.strip()]
         if len(rows) != cfg["stream"]["total_steps"]:
             raise ValueError("Stationary reference trace is incomplete")
-        for line in rows:
-            if not line.strip():
-                continue
+        for expected_step, line in enumerate(rows, start=1):
             row = json.loads(line)
+            if row.get("step") != expected_step:
+                raise ValueError("Non-contiguous stationary reference steps")
             observed = (row.get("prequential_nll"), row.get("lagged_posterior_kl"),
                         row.get("lagged_gradient_conflict"))
             if any(x is None for x in observed):
@@ -54,13 +70,15 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             for key, value in zip(values, observed):
                 values[key].append(float(value))
             n += 1
-        sources.append({"run_dir": str(run), "usable_steps": n,
+        sources.append({"run_dir": real_path, "usable_steps": n,
                         "config_digest": manifest["config_digest"],
-                        "code_fingerprint": manifest.get("code_fingerprint"),
+                        "code_fingerprint": fingerprint,
                         "trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     n = len(values["surprise"])
     if n < min_observations:
         raise ValueError(f"Insufficient observations: {n}; need {min_observations}")
+    if len(fingerprints) != 1:
+        raise ValueError("Calibration mixes incompatible source revisions")
     reference = {}
     for key, data in values.items():
         center = statistics.median(data)
@@ -68,11 +86,13 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         reference[key] = {"median": center, "mad": mad,
                           "scale_floor": max(1e-6, abs(center)*1e-3)}
     result = {"method": "proposal_cusum", "calibration": reference,
-              "n_observations": n, "sources": sources}
+              "n_observations": n, "sources": sources,
+              "code_fingerprint": next(iter(fingerprints))}
     dest = Path(output)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
         raise FileExistsError(f"Frozen calibration exists: {dest}")
-    dest.write_text(json.dumps(result, sort_keys=True, indent=2,
-                               allow_nan=False)+"\n")
+    with dest.open("x") as handle:
+        handle.write(json.dumps(result, sort_keys=True, indent=2,
+                                allow_nan=False)+"\n")
     return result

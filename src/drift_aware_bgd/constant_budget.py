@@ -158,6 +158,11 @@ def load_proposal_constant_budget(path: str, cfg):
     payload = json.loads(blob)
     if payload.get("method") != "proposal_constant_variance_budget":
         raise ValueError("Wrong constant-diffusion calibration format")
+    from .provenance import source_fingerprint
+    if payload.get("code_fingerprint") != source_fingerprint():
+        raise ValueError("Frozen process-noise budget belongs to another source revision")
+    if cfg.bgd.optimizer != "bgd" or cfg.bgd.backend != "original":
+        raise ValueError("Budget requires original-source BGD")
     expected = {
         "std_init": cfg.bgd.std_init,
         "strength": cfg.diffusion.strength,
