@@ -43,3 +43,7 @@ The FOO-VB matrix numerical primitives, standalone optimizer, author-contraction
 ## Isolated CPU BGD retest and latest scientific checks
 
 On 2026-11-11, reran `PYTHONPATH=src python -m pytest -q tests` within the pre-existing isolated `/mnt/data/bgd_validation` harness (partial reconstruction, not the full GitHub checkout). Result: 12 passed in 1.84s (torch 2.10.0+cpu, Python 3.13.5). This verifies only its original-BGD/core numerical tests. The new three-holdout CUSUM fitter, independent audit, occupancy criterion, three-seed Q-budget fitter and full GitHub checkout have not been executed in this environment. Recent GitHub Actions jobs have failed after about three seconds with no executed job steps or downloadable test logs; their failure cause is not established by test evidence.
+
+## New unexecuted validation gates and resume checks (2026-11-12)
+
+The active VG-BGD closed-loop stationary audit (seeds 9720/9721), reachable process-variance normalization, third frozen evidence SHA, six source/trace-integrity regression categories, and idempotent `ensure-run` command have been committed to GitHub main. The full checkout is unavailable in the container due to GitHub DNS restrictions; the GitHub Actions runner still reports failure with no executed job steps. Those tests are **defined, not executed**. None of these commits proves false-alarm control, model accuracy, a FOO-VB result, or a successful multi-seed research run.

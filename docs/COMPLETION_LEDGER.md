@@ -273,3 +273,10 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Idempotent source-first training stages
 
 - Added `ensure-run`, a single-run command that validates the existing output directory against the exact config SHA, source-code fingerprint and requested validation/test split before reuse, resumes only a partial/incomplete job with a matching full checkpoint, rejects incomplete/no-checkpoint runs, and validates all completed traces before declaring success. The long-running staged pipeline now invokes `ensure-run` for calibration, closed-loop feedback, variance-budget references and historical paper reproduction. Interrupted calibration can resume safely from existing checkpoints without silently overwriting scientific results. CODED; complete checkout execution is pending.
+
+## New closed-loop audit + restart safety validation ledger
+
+- Closed-loop stationary VG-BGD feedback evaluator verifies event/occupancy, sub-alarm injected-Q leakage normalized to the reachable limit, frozen thresholds and passive audit, distinct RNG seeds, and full source fingerprints. Synthetic regression tests exercise quiet, permanently active, subthreshold diffusion, reused seeds, changed source hyperparameters, failed passive attestation, trace corruption and artifact immutability.
+- Source-first calibration now runs independent-seed active stationary references 9720/9721 and requires a passed frozen closed-loop proof before fitting the three-seed constant-Q budget. Confirmatory planner and CSV/statistical design fingerprints include this proof; constant-budget calibrator binds to it.
+- An idempotent `ensure-run` CLI supports safe full-run reuse and checkpoint resume, with regression tests for configuration mismatch, split mismatch and corrupt/missing artifacts. New static tests verify shell syntax and staged calibration order.
+- **Status:** CODED and pushed to main; GitHub complete checkout/pytest, synthetic smoke suite, real MNIST and GPU validation remain UNEXECUTED here.

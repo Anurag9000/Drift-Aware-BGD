@@ -105,3 +105,35 @@ def test_multiseed_budget_staging_configs():
         assert cfg.bgd.backend=="original"
         assert cfg.stream.scenario=="balanced"
         assert cfg.stream.total_steps==2000
+
+
+
+def test_closed_loop_held_out_configs_are_distinct_and_loadable():
+    root=Path(__file__).resolve().parents[1]
+    for seed in (9720,9721):
+        cfg=RunConfig.load(root/"configs"/f"proposal_stationary_closed_loop_{seed}.json")
+        assert cfg.seed==seed==cfg.stream.training_seed
+        assert cfg.stream.transformation_seed==100000+seed
+        assert cfg.stream.scenario=="stationary"
+        assert cfg.stream.total_steps==1000
+        assert not cfg.detector.enabled
+        assert cfg.detector.mode=="proposal_cusum"
+        assert cfg.diffusion.mode=="none"  # Enabled later with frozen CLI evidence.
+        assert cfg.bgd.backend=="original"
+        assert cfg.model.source_architecture=="original"
+        assert cfg.model.initialization=="legacy_xavier"
+
+
+def test_source_first_audit_order_and_exact_resume_command():
+    import subprocess
+    root=Path(__file__).resolve().parents[1]
+    script=root/"scripts"/"run_source_first_pipeline.sh"
+    shell=script.read_text()
+    subprocess.run(["bash","-n",str(script)],check=True)
+    assert shell.index("audit-cusum") < shell.index("audit-closed-loop")
+    assert shell.index("audit-closed-loop") < shell.index("calibrate-proposal-constant")
+    assert '--closed-loop-audit "$CLOSED_LOOP"' in shell
+    assert 'test -s "$CLOSED_LOOP"' in shell
+    # Every staged single experiment must be safely resumable.
+    assert "python -m drift_aware_bgd run \\" not in shell
+    assert shell.count("python -m drift_aware_bgd ensure-run") >= 10
