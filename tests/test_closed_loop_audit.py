@@ -6,12 +6,14 @@ accuracy or real MNIST stationary feedback has been measured.
 from dataclasses import replace
 from pathlib import Path
 import hashlib
+import math
 import json
 import pytest
 
 from drift_aware_bgd.config import RunConfig
 from drift_aware_bgd.proposal_calibration import stationary_reference_protocol
 from drift_aware_bgd.proposal_closed_loop import audit_closed_loop_stationarity
+from drift_aware_bgd.proposal_detector import ThreeSignalCUSUM
 from drift_aware_bgd.provenance import source_fingerprint
 
 CAL={k:{"median":0.0,"mad":1.0,"scale_floor":0.01}
@@ -92,16 +94,36 @@ def source_dir(tmp_path,seed,calibration_path,passive_path,
         "code_fingerprint":fingerprint}))
     maximum_q=cfg.bgd.std_init**2*min(
         cfg.diffusion.strength,cfg.diffusion.max_added_variance_ratio)
+    detector=ThreeSignalCUSUM(cfg.detector)
+    # This synthetic fixture emits ACTUAL causal CUSUM values, rather than
+    # inventing self-consistent looking alarm/volatility pairs.
+    stationary_nll = 0.0
+    # CUSUM target S=1.8 -> volatility=(1.8-1.0)/4=0.2.
+    # For a one-step entry, evidence must be S+kappa=2.15, followed by
+    # constant evidence=kappa=.35 to maintain S without crossing an alarm.
+    robust_scale=1.4826*CAL["surprise"]["mad"]
+    z_entry=(1.8+cfg.detector.cusum_kappa)/cfg.detector.cusum_weights[0]
+    z_maintain=cfg.detector.cusum_kappa/cfg.detector.cusum_weights[0]
     with (root/"prequential.jsonl").open("w") as file:
         for step in range(1,total_steps+1):
-            active=alarm_permanent
-            volatility=(1.0 if active else
-                        0.2 if subthreshold_diffusion else 0.0)
-            q=maximum_q*(0.5 if active else
-                         0.2 if subthreshold_diffusion else 0.0)
+            if alarm_permanent:
+                surprise=100.0
+            elif subthreshold_diffusion:
+                surprise=robust_scale*(z_entry if step == 1 else z_maintain)
+            else:
+                surprise=stationary_nll
+            observed=detector.observe(surprise)
+            fraction=(0.5 if alarm_permanent else
+                      0.2 if subthreshold_diffusion else 0.0)
+            q=maximum_q*min(fraction,observed.volatility)
             file.write(json.dumps({
-                "step":step,"alarm":active and step==1,
-                "alarm_active":active,"volatility":volatility,
+                "step":step,"prequential_nll":surprise,
+                "lagged_posterior_kl":None,
+                "lagged_gradient_conflict":None,
+                "alarm":observed.alarm,
+                "alarm_active":observed.active,
+                "volatility":observed.volatility,
+                "applied_volatility":observed.volatility,
                 "added_variance_mean":q})+"\n")
     return str(root)
 
@@ -212,3 +234,36 @@ def test_trace_corruption_is_rejected(tmp_path):
         audit_closed_loop_stationarity(
             str(frozen),str(passive),[str(a),b],str(tmp_path/"result.json"),
             min_runs=2,min_steps=50)
+
+
+
+def test_independent_replay_rejects_self_consistent_fake_alarm_trace(tmp_path):
+    frozen,passive=frozen_inputs(tmp_path)
+    a=Path(source_dir(tmp_path,9720,frozen,passive))
+    b=source_dir(tmp_path,9721,frozen,passive)
+    path=a/"prequential.jsonl"
+    rows=[json.loads(line) for line in path.read_text().splitlines()]
+    # Event and active flags are still plausible, but the CUSUM score is
+    # not the one implied by the source's actual causal evidence.
+    rows[8]["volatility"]=0.3
+    rows[8]["applied_volatility"]=0.3
+    path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
+    with pytest.raises(ValueError,match="detector replay"):
+        audit_closed_loop_stationarity(
+            str(frozen),str(passive),[str(a),b],
+            str(tmp_path/"result.json"),min_runs=2,min_steps=50)
+
+
+def test_zero_volatility_cannot_inject_process_variance(tmp_path):
+    frozen,passive=frozen_inputs(tmp_path)
+    a=Path(source_dir(tmp_path,9720,frozen,passive))
+    b=source_dir(tmp_path,9721,frozen,passive)
+    path=a/"prequential.jsonl"
+    rows=[json.loads(line) for line in path.read_text().splitlines()]
+    # Small enough to fit global Q cap, but impossible with V_t=0.
+    rows[12]["added_variance_mean"]=1e-9
+    path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
+    with pytest.raises(ValueError,match="causal volatility-scaled bound"):
+        audit_closed_loop_stationarity(
+            str(frozen),str(passive),[str(a),b],
+            str(tmp_path/"result.json"),min_runs=2,min_steps=50)
