@@ -12,6 +12,7 @@ THRESHOLD_ROOT_2="$ROOT/proposal_stationary_threshold_9704"
 THRESHOLD_ROOT_3="$ROOT/proposal_stationary_threshold_9705"
 BUDGET="$ROOT/calibration/constant_budget.json"
 AUDIT="$ROOT/calibration/proposal_cusum_independent_audit.json"
+CLOSED_LOOP="$ROOT/calibration/proposal_closed_loop_audit.json"
 
 verify() {
   python scripts/verify_upstream_integrity.py
@@ -62,18 +63,37 @@ calibrate() {
     --run-dir "$ROOT/proposal_stationary_audit_9707" \
     --min-runs 2 --min-steps 2000 --output "$AUDIT"
   python -m drift_aware_bgd run \
+    --config configs/proposal_stationary_closed_loop_9720.json \
+    --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_stationary_closed_loop_9720"
+  python -m drift_aware_bgd run \
+    --config configs/proposal_stationary_closed_loop_9721.json \
+    --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --device "$DEVICE" --eval-split validation
+  python -m drift_aware_bgd validate "$ROOT/proposal_stationary_closed_loop_9721"
+  python -m drift_aware_bgd audit-closed-loop \
+    --calibration "$CUSUM" --passive-audit "$AUDIT" \
+    --run-dir "$ROOT/proposal_stationary_closed_loop_9720" \
+    --run-dir "$ROOT/proposal_stationary_closed_loop_9721" \
+    --min-runs 2 --min-steps 2000 --max-normalized-q 0.05 \
+    --output "$CLOSED_LOOP"
+  python -m drift_aware_bgd run \
     --config configs/proposal_budget_validation.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --closed-loop-audit "$CLOSED_LOOP" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation"
   python -m drift_aware_bgd run \
     --config configs/proposal_budget_validation_9710.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --closed-loop-audit "$CLOSED_LOOP" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation_9710"
   python -m drift_aware_bgd run \
     --config configs/proposal_budget_validation_9711.json \
     --method proposal_selective --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
+    --closed-loop-audit "$CLOSED_LOOP" \
     --device "$DEVICE" --eval-split validation
   python -m drift_aware_bgd validate "$ROOT/proposal_budget_validation_9711"
   python -m drift_aware_bgd calibrate-proposal-constant \
@@ -91,10 +111,11 @@ plan_and_run() {
   test -s "$CUSUM" || { echo "Missing frozen CUSUM: run calibrate"; exit 2; }
   test -s "$BUDGET" || { echo "Missing frozen injected-Q budget: run calibrate"; exit 2; }
   test -s "$AUDIT" || { echo "Missing independently passed CUSUM audit: run calibrate"; exit 2; }
+  test -s "$CLOSED_LOOP" || { echo "Missing passed VG-BGD feedback audit: run calibrate"; exit 2; }
   python -m drift_aware_bgd plan \
     --config configs/original_bgd_balanced_reference.json \
     --cusum-calibration "$CUSUM" --cusum-audit "$AUDIT" \
-    --constant-budget "$BUDGET" \
+    --closed-loop-audit "$CLOSED_LOOP" --constant-budget "$BUDGET" \
     --stage "$STAGE" --seeds "$SEEDS" \
     --output "$ROOT/$STAGE" --device "$DEVICE" \
     --plan-path "$PLAN"

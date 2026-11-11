@@ -58,3 +58,7 @@ Frozen-source research runs now use distinct RNG-seeded validation replicates: 9
 ### CUSUM post-warmup stationary exposure convention
 
 The configured `warmup_steps=200` is now enforced by the learner and replay; no CUSUM evidence or adaptation is accumulated until step 201. Stationary empirical alarm frequencies and false-active fractions use **only post-warmup eligible minibatches** as their denominators. Raw processed steps remain reported separately for reproducibility, and calibration requires each source stream to have strictly positive post-warmup exposure. No hidden task metadata enters this calculation. Source revision changes require refitting all frozen calibrations.
+
+### Closed-loop feedback control
+
+Independent stationary evaluation of the fully adaptive system is separate from passive CUSUM replay because learned posterior variance changes both the prediction distribution and lagged posterior-KL detector input. Source-original VG-BGD is therefore evaluated without changing detector thresholds on seeds 9720 and 9721, after passive detector calibration. The prespecified stationary requirements are alarm frequency <=1 per 1000 eligible minibatches, active occupancy <=0.05, and normalized injected process-variance exposure <=0.05. All rates exclude detector startup warmup. A failed audit must be reported and stops confirmatory study execution; do not alter thresholds based on audit results. This is an empirical short-run safety gate, not a distribution-free false-alarm guarantee.

@@ -257,3 +257,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Active posterior-feedback stationary audit
 
 - Added a separate active-proposal-selective VG-BGD stationary audit that checks actual closed-loop prequential alarm transitions, eligible post-warmup false-activation occupancy, and mean injected-Q exposure normalized by the configured maximum process-variance cap. It consumes immutable frozen normalizer/threshold and passed passive-audit documents; it cannot retune thresholds. The CLI now supports `audit-closed-loop` and an independently pinned `--closed-loop-audit`; confirmatory proposal plans require the passed closed-loop artifact and aggregation keys carry its SHA256. CODED, no real-data closed-loop validation executed.
+
+## Closed-loop pipeline integration
+
+- Pipeline now runs two separate active stationary proposal-selective reference jobs (9720, 9721), executes immutable `audit-closed-loop`, and refuses confirmatory planning unless its passed SHA-bound artifact is provided. Budget-calibration runs subsequently carry the same proof. Aggregate and statistical-design keys include the closed-loop proof identity. CODED; actual GPU and real-data closed-loop experiments have not been run.
