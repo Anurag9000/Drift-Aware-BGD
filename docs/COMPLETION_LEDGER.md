@@ -253,3 +253,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Frozen detector model/source compatibility at CLI load time
 
 - `--cusum-calibration` now fails unless its frozen `stationary_reference_protocol` agrees with the proposed source-original architecture, BGD configuration, data source, batch size, number of domains, validation size, evaluation sample size, and prequential prediction interval. Scenario, severity, transition duration, and RNG seeds intentionally remain free for research sweeps. This closes an artifact mismatch gap between offline detector calibration and online scientific execution. Added CLI rejection tests for batch and architecture mismatches plus a threshold-fitter source hyperparameter mismatch test. CODED; full-checkout pytest and CUDA remain unexecuted.
+
+## Active posterior-feedback stationary audit
+
+- Added a separate active-proposal-selective VG-BGD stationary audit that checks actual closed-loop prequential alarm transitions, eligible post-warmup false-activation occupancy, and mean injected-Q exposure normalized by the configured maximum process-variance cap. It consumes immutable frozen normalizer/threshold and passed passive-audit documents; it cannot retune thresholds. The CLI now supports `audit-closed-loop` and an independently pinned `--closed-loop-audit`; confirmatory proposal plans require the passed closed-loop artifact and aggregation keys carry its SHA256. CODED, no real-data closed-loop validation executed.

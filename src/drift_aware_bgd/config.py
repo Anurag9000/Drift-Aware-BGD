@@ -75,6 +75,8 @@ class DetectorConfig:
     threshold_holdout_steps: int = 0      # Combined source minibatches
     audit_sha256: str | None = None
     audit_empirically_passed: bool = False
+    closed_loop_audit_sha256: str | None = None
+    closed_loop_empirically_passed: bool = False
     cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
     cusum_kappa: float = 0.35
     cusum_low: float = 1.0
@@ -118,6 +120,13 @@ class DetectorConfig:
             _positive_int(field, getattr(self, field), minimum=0)
         if not isinstance(self.audit_empirically_passed, bool):
             raise ValueError("audit_empirically_passed must be boolean")
+        if not isinstance(self.closed_loop_empirically_passed, bool):
+            raise ValueError("closed_loop_empirically_passed must be boolean")
+        if self.closed_loop_audit_sha256 is not None and (
+                not isinstance(self.closed_loop_audit_sha256, str) or
+                len(self.closed_loop_audit_sha256) != 64 or
+                any(x not in "0123456789abcdef" for x in self.closed_loop_audit_sha256)):
+            raise ValueError("Invalid closed-loop audit SHA256")
         if self.audit_sha256 is not None and (
                 not isinstance(self.audit_sha256, str) or
                 len(self.audit_sha256) != 64 or

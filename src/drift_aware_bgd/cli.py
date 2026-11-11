@@ -130,6 +130,31 @@ def _base_config(args) -> RunConfig:
         cfg = replace(cfg, detector=replace(cfg.detector,
                 audit_sha256=hashlib.sha256(raw_audit).hexdigest(),
                 audit_empirically_passed=True))
+    closed_loop_path = getattr(args, "closed_loop_audit", None)
+    if closed_loop_path is not None:
+        if cusum_path is None or audit_path is None:
+            raise ValueError("Closed-loop proof needs frozen CUSUM and passive audit")
+        import hashlib
+        from .provenance import source_fingerprint
+        loop_bytes = Path(closed_loop_path).read_bytes()
+        loop = json.loads(loop_bytes)
+        if loop.get("method") != "closed_loop_stationary_vg_bgd_audit":
+            raise ValueError("Wrong VG-BGD closed-loop audit document")
+        if (loop.get("code_fingerprint") != source_fingerprint() or
+                loop.get("frozen_calibration_sha256") !=
+                    cfg.detector.calibration_sha256 or
+                loop.get("passive_audit_sha256") != cfg.detector.audit_sha256):
+            raise ValueError("Closed-loop audit does not match frozen detector evidence")
+        if loop.get("passed") is not True:
+            raise ValueError("Closed-loop stationary feedback audit failed")
+        if (loop.get("audited_run_count",0) < 2 or
+                loop.get("total_steps",0) < 2000 or
+                loop.get("eligible_steps",0) < 1):
+            raise ValueError("Closed-loop stationary audit has insufficient evidence")
+        cfg = replace(cfg, detector=replace(
+            cfg.detector,
+            closed_loop_audit_sha256=hashlib.sha256(loop_bytes).hexdigest(),
+            closed_loop_empirically_passed=True))
     budget_file = getattr(args, "constant_budget", None)
     if budget_file is not None:
         from .constant_budget import load_proposal_constant_budget
@@ -149,6 +174,8 @@ def main(argv=None) -> None:
     common.add_argument("--bgd-backend", choices=("independent", "original"))
     common.add_argument("--cusum-calibration", help="Frozen proposal CUSUM calibration file")
     common.add_argument("--cusum-audit", help="Frozen independent no-retuning CUSUM audit")
+    common.add_argument("--closed-loop-audit",
+                        help="Frozen active VG-BGD stationary feedback audit")
     common.add_argument("--constant-budget", help="Frozen injected-variance budget document")
     common.add_argument("--detector-calibration",
                         help="Independent stationary validation-derived detector settings")
@@ -230,6 +257,15 @@ def main(argv=None) -> None:
     detector_audit.add_argument("--min-runs", type=int, default=2)
     detector_audit.add_argument("--min-steps", type=int, default=2000)
     detector_audit.add_argument("--output", required=True)
+    closed_loop = sub.add_parser("audit-closed-loop",
+        help="Audit no-retuning CUSUM under active posterior variance feedback")
+    closed_loop.add_argument("--calibration", required=True)
+    closed_loop.add_argument("--passive-audit", required=True)
+    closed_loop.add_argument("--run-dir", action="append", required=True)
+    closed_loop.add_argument("--min-runs", type=int, default=2)
+    closed_loop.add_argument("--min-steps", type=int, default=2000)
+    closed_loop.add_argument("--max-normalized-q", type=float, default=0.05)
+    closed_loop.add_argument("--output", required=True)
     reference_targets = sub.add_parser("calibrate-adaptation", parents=[common],
         help="Train independent stationary-domain validation references")
     reference_targets.add_argument("--reference-steps", type=int, default=4000)
@@ -303,6 +339,16 @@ def main(argv=None) -> None:
             min_runs=args.min_runs, min_steps=args.min_steps)
         print(json.dumps(report, indent=2))
         if not report["passed"]:
+            raise SystemExit(2)
+        return
+    if args.command == "audit-closed-loop":
+        from .proposal_closed_loop import audit_closed_loop_stationarity
+        result = audit_closed_loop_stationarity(
+            args.calibration, args.passive_audit, args.run_dir, args.output,
+            min_runs=args.min_runs, min_steps=args.min_steps,
+            max_normalized_q=args.max_normalized_q)
+        print(json.dumps(result, indent=2))
+        if not result["passed"]:
             raise SystemExit(2)
         return
     if args.command == "calibrate-adaptation":

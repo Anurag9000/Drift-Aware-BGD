@@ -52,6 +52,12 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             raise ValueError(
                 "Confirmatory proposal requires a frozen, independently "
                 "passed stationary CUSUM audit")
+        if stage == "proposal" and not (
+                base.detector.closed_loop_empirically_passed and
+                base.detector.closed_loop_audit_sha256):
+            raise ValueError(
+                "Confirmatory proposal requires passed closed-loop "
+                "stationary feedback audit")
         if stage == "proposal" and (
                 base.diffusion.constant_budget_source_runs < 3 or
                 base.diffusion.constant_budget_source_steps < 6000):
@@ -304,6 +310,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "constant_budget_sha256": cfg.diffusion.constant_budget_sha256,
             "detector_calibration_sha256": cfg.detector.calibration_sha256,
             "detector_audit_sha256": cfg.detector.audit_sha256,
+            "closed_loop_audit_sha256": cfg.detector.closed_loop_audit_sha256,
             "code_fingerprint": run_manifest["code_fingerprint"],
             "dataset": cfg.stream.name,
             "scenario": cfg.stream.scenario,
@@ -336,7 +343,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
     keys = ("job_id", "method", "evaluation_split", "code_fingerprint",
             "bgd_backend", "model_source", "model_initialization", "detector_mode",
             "constant_budget_sha256", "detector_calibration_sha256",
-            "detector_audit_sha256",
+            "detector_audit_sha256", "closed_loop_audit_sha256",
             "dataset", "scenario", "ramp", "severity", "R", "batch_size",
             "total_steps", "validation_size", "max_eval_examples",
             "mc_samples", "prediction_samples", "model_hidden", "num_domains",
