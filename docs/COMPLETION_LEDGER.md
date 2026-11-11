@@ -284,3 +284,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Active feedback audit regression isolation
 
 - `tests/test_closed_loop_audit.py` now includes a 2400-observation case with one stationary alarm: the event frequency is below 1/1000, but the false-active occupancy is 50%, so the closed-loop audit must still reject the run. Separate tests cover persistent subthreshold injected variance with zero alarms, correct frozen hashes, seed/protocol leakage, malformed traces, and immutability. Added idempotent `ensure-run` tests for reuse, resume and corruption. These remain code-complete but unexecuted in a full checkout.
+
+## Independently replayed CUSUM causal state in closed-loop audit
+
+- Closed-loop validation now independently reconstructs frozen `ThreeSignalCUSUM.observe()` at every minibatch using only logged prequential surprise plus previous-step KL and gradient-conflict evidence. The audit compares recomputed alarm, active-time and volatility with trainer-recorded values, checks `applied_volatility` for proposal-selective adaptation, and bounds actual injected Q by the *current step's* detected volatility and gate<=1 (not merely the global variance cap). This catches self-reported or mislabeled detector traces and injection when current drift evidence is zero. Synthetic trace fixtures/regression coverage will be updated to match the causal equations. CODED; complete checkout tests not executed.

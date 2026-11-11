@@ -6,13 +6,14 @@ claim that a short stationary audit proves population-level calibration.
 """
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 import hashlib
 import json
 import math
 
-from .config import RunConfig
+from .config import RunConfig, DetectorConfig
+from .proposal_detector import ThreeSignalCUSUM
 from .proposal_calibration import stationary_reference_protocol
 from .provenance import source_fingerprint
 
@@ -66,6 +67,16 @@ def audit_closed_loop_stationarity(
     source_protocol = frozen.get("stationary_reference_protocol")
     if not isinstance(source_protocol, dict):
         raise ValueError("Missing stationary source protocol provenance")
+    signal_policy = frozen.get("signal_policy")
+    if not isinstance(signal_policy, dict):
+        raise ValueError("Missing frozen CUSUM signal policy")
+    detector_cfg = replace(
+        DetectorConfig(**{k: v for k,v in signal_policy.items() if v is not None}),
+        enabled=True, mode="proposal_cusum", calibration=frozen["calibration"],
+        cusum_kappa=threshold["cusum_kappa"],
+        cusum_low=threshold["cusum_low"],
+        cusum_high=threshold["cusum_high"])
+    detector_cfg.validate()
 
     reserved_seeds = {41,42,43,44,45,901,9702,9710,9711}
     for proof in (frozen.get("sources",[]),
@@ -146,6 +157,7 @@ def audit_closed_loop_stationarity(
         if max_q <= 0:
             raise ValueError("Closed-loop process-variance cap is not positive")
         prior_active = False
+        replay_detector = ThreeSignalCUSUM(detector_cfg)
         for index,row in enumerate(rows,1):
             if row.get("step") != index:
                 raise ValueError("Noncontiguous closed-loop prequential steps")
@@ -162,6 +174,41 @@ def audit_closed_loop_stationarity(
             if alarm != (active and not prior_active):
                 raise ValueError("Inconsistent CUSUM event versus active-state transition")
             prior_active=active
+            # Independently reconstruct the *causal* detector output, rather
+            # than trusting alarm/volatility fields copied from the learner.
+            # Training logs diagnostics from the completed previous update
+            # before calling observe() on the current minibatch surprise.
+            lag_kl = row.get("lagged_posterior_kl")
+            lag_conflict = row.get("lagged_gradient_conflict")
+            if lag_kl is not None and (
+                    not math.isfinite(float(lag_kl)) or float(lag_kl) < -1e-7):
+                raise ValueError("Invalid closed-loop lagged posterior KL")
+            if lag_conflict is not None and not math.isfinite(float(lag_conflict)):
+                raise ValueError("Invalid closed-loop lagged gradient conflict")
+            replay_detector.last_kl = (
+                None if lag_kl is None else float(lag_kl))
+            replay_detector.last_conflict = (
+                None if lag_conflict is None else float(lag_conflict))
+            observed = replay_detector.observe(float(row["prequential_nll"]))
+            if (alarm != observed.alarm or active != observed.active or
+                    not math.isclose(v, observed.volatility,
+                                     rel_tol=1e-7, abs_tol=1e-9)):
+                raise ValueError(
+                    "Closed-loop detector replay disagrees with reported "
+                    "causal alarm/active/volatility")
+            applied = float(row.get("applied_volatility", v))
+            if (not math.isfinite(applied) or
+                    not math.isclose(applied, observed.volatility,
+                                     rel_tol=1e-7, abs_tol=1e-9)):
+                raise ValueError("Selective VG-BGD applied volatility differs from detector")
+            # Per-parameter G_i <= 1. Injection therefore cannot exceed the
+            # active volatility-scaled process variance on this very step.
+            per_step_bound = cfg.bgd.std_init**2 * min(
+                cfg.diffusion.max_added_variance_ratio,
+                cfg.diffusion.strength*observed.volatility)
+            if q > per_step_bound + max(1e-15, per_step_bound*1e-6):
+                raise ValueError(
+                    "Injected process variance exceeds causal volatility-scaled bound")
             if index <= cfg.detector.warmup_steps:
                 if alarm or active or v != 0 or q != 0:
                     raise ValueError("Closed-loop source adapted inside detector warmup")
