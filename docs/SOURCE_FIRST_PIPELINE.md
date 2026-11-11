@@ -15,3 +15,5 @@ Default `LIMIT=1` is an explicit safety guard for the pilot and primary modes. T
 Calibration sources must be full, independent and validation-only. The detector source comes from stationary seed 9701; the injected process-noise budget comes from a separate 9702-seed validation stream. Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
 
 The command is provided as executable infrastructure. It has not been run on the user's GPU/server in this chat and makes no scientific performance claim.
+
+The `verify` mode stores synthetic smoke outputs under a source-fingerprint-specific directory, so repeating the stage cannot reuse pre-change results. The smoke suite also checks the saved source fingerprint and refuses stale results rather than treating them as verified.

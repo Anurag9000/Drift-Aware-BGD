@@ -113,3 +113,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Source-first staged runner
 
 - `scripts/run_source_first_pipeline.sh` implements a fail-fast mode-driven path: compile+pytest+synthetic smoke, independent stationary CUSUM calibration, independent selective Q-budget calibration, original-BGD pilot seed 901, confirmatory seeds 41–45, and separate 2019 original-paper emulation. CODED, with frozen configs and protocol tests. The user's CUDA/server execution remains NOT EXECUTED.
+
+## Fail-closed synthetic source reuse
+
+- `scripts/smoke_suite.py` no longer treats an old source revision's valid-looking result as an executed test of new source. The staged pipeline uses a source-fingerprint-qualified smoke directory. CODED, execution pending.

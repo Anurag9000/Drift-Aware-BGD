@@ -51,9 +51,15 @@ def main() -> None:
     for label, scenario, method, optimizer in cases:
         cfg = small_config(root/label,scenario,method,optimizer)
         path=Path(cfg.output_dir)
-        if (path/"summary.json").exists() and validate_run(path)["valid"]:
-            results.append({"case":label,"status":"reused"})
-            continue
+        if (path/"summary.json").exists():
+            verdict = validate_run(path)
+            if verdict["valid"] and verdict.get("source_code_matches_current", False):
+                results.append({"case":label,"status":"reused"})
+                continue
+            raise RuntimeError(
+                f"Refusing stale or invalid synthetic result {path}: {verdict}. "
+                "Use a fresh output prefix for a new source revision."
+            )
         if path.exists() and (path/"training_checkpoint.pt").exists():
             summary=train_run(cfg,resume=True)
         else:
