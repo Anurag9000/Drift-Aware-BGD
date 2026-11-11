@@ -87,6 +87,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                 values[key].append(float(value))
             n += 1
         sources.append({"run_dir": real_path, "usable_steps": n,
+                        "seed": source_seed, "training_seed": stream_seed,
                         "config_digest": manifest["config_digest"],
                         "code_fingerprint": fingerprint,
                         "trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
@@ -162,7 +163,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             # Each run has its own sequential detector reset.
             threshold_rows.append(rows)
             holdout_sources.append({
-                "run_dir": location, "seed": seed,
+                "run_dir": location, "seed": seed, "training_seed": train_seed,
                 "code_fingerprint": fingerprint,
                 "trace_sha256": hashlib.sha256(raw).hexdigest()
             })
