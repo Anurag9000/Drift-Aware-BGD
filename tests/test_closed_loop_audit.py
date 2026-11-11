@@ -132,14 +132,17 @@ def test_fully_quiet_closed_loop_audit_passes(tmp_path):
             min_runs=2,min_steps=50)
 
 
-def test_one_alarm_but_persistent_false_activity_fails(tmp_path):
+def test_single_rare_alarm_fails_occupancy_even_if_event_rate_passes(tmp_path):
     frozen,passive=frozen_inputs(tmp_path)
-    a=source_dir(tmp_path,9720,frozen,passive,alarm_permanent=True)
-    b=source_dir(tmp_path,9721,frozen,passive)
+    a=source_dir(tmp_path,9720,frozen,passive,
+                 alarm_permanent=True,total_steps=1200)
+    b=source_dir(tmp_path,9721,frozen,passive,total_steps=1200)
     result=audit_closed_loop_stationarity(
         str(frozen),str(passive),[a,b],str(tmp_path/"result.json"),
-        min_runs=2,min_steps=50)
+        min_runs=2,min_steps=2000)
     assert result["alarms"]==1
+    assert result["empirical_alarms_per_1000"]==pytest.approx(1000/2400)
+    assert result["empirical_alarms_per_1000"]<=result["target_alarms_per_1000"]
     assert result["stationary_active_fraction"]==0.5
     assert not result["passed"]
 
