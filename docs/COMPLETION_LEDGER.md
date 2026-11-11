@@ -205,3 +205,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## No-retuning stationary CUSUM audit stage
 
 - Added stationary audit configurations seeds 9706 and 9707, each with 1000 validation minibatches. The source-first pipeline runs both, checks completed traces, audits the previously selected CUSUM without retuning, and aborts before process-noise validation if independent pooled empirical alarm rate exceeds the frozen budget. The confirmatory planner requires the matching passed-audit SHA256 provenance. CODED; GPU/real-data execution remains pending.
+
+## CUSUM audit regression coverage
+
+- Added synthetic integrity tests for no-retuning stationary audit PASS/FAIL outcomes, reused calibration/test seeds, trace/config digest tampering, audit immutability, frozen calibration SHA binding and insufficient audit evidence. Added configuration checks for independent audit seeds 9706/9707. CODED; these tests still require execution from a full source checkout.

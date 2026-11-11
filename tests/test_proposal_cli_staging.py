@@ -88,3 +88,50 @@ def test_selective_diffusion_without_calibration_fails():
     config = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
     with pytest.raises(ValueError, match="Gated adaptation"):
         _base_config(cli_args(config, method="proposal_selective"))
+
+
+
+def test_audit_binding_requires_matching_frozen_calibration(tmp_path):
+    cfg_path=Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    frozen=frozen_cusum(tmp_path/"frozen.json")
+    audit=tmp_path/"audit.json"
+    proof={
+        "method":"independent_cusum_stationary_audit",
+        "passed":True,
+        "code_fingerprint":source_fingerprint(),
+        "frozen_calibration_sha256":hashlib.sha256(frozen.read_bytes()).hexdigest(),
+        "audited_run_count":2,"steps":2000,
+    }
+    audit.write_text(json.dumps(proof))
+    job=_base_config(cli_args(cfg_path,method="proposal_selective",
+                cusum_calibration=str(frozen),cusum_audit=str(audit)))
+    assert job.detector.audit_empirically_passed
+    assert job.detector.audit_sha256==hashlib.sha256(audit.read_bytes()).hexdigest()
+    proof["frozen_calibration_sha256"]="f"*64
+    audit.write_text(json.dumps(proof))
+    with pytest.raises(ValueError,match="does not match calibration"):
+        _base_config(cli_args(cfg_path,method="proposal_selective",
+                    cusum_calibration=str(frozen),cusum_audit=str(audit)))
+
+
+def test_failed_or_insufficient_cusum_audit_blocks_cli(tmp_path):
+    cfg_path=Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    frozen=frozen_cusum(tmp_path/"frozen.json")
+    audit=tmp_path/"audit.json"
+    proof={
+        "method":"independent_cusum_stationary_audit",
+        "passed":False,
+        "code_fingerprint":source_fingerprint(),
+        "frozen_calibration_sha256":hashlib.sha256(frozen.read_bytes()).hexdigest(),
+        "audited_run_count":2,"steps":2000,
+    }
+    audit.write_text(json.dumps(proof))
+    with pytest.raises(ValueError,match="audit failed"):
+        _base_config(cli_args(cfg_path,method="proposal_selective",
+                    cusum_calibration=str(frozen),cusum_audit=str(audit)))
+    proof["passed"]=True
+    proof["steps"]=1000
+    audit.write_text(json.dumps(proof))
+    with pytest.raises(ValueError,match="insufficient evidence"):
+        _base_config(cli_args(cfg_path,method="proposal_selective",
+                    cusum_calibration=str(frozen),cusum_audit=str(audit)))

@@ -78,3 +78,16 @@ def test_additional_stationary_holdout_seeds_are_independent():
         assert cfg.diffusion.mode == "none"
         assert seed not in seen
         seen.add(seed)
+
+
+
+def test_independent_audit_staging_seeds():
+    root = Path(__file__).resolve().parents[1]
+    for seed in (9706,9707):
+        cfg=RunConfig.load(root/"configs"/f"proposal_stationary_audit_{seed}.json")
+        assert cfg.seed == cfg.stream.training_seed == seed
+        assert cfg.stream.transformation_seed == 100000+seed
+        assert cfg.stream.scenario == "stationary"
+        assert not cfg.detector.enabled
+        assert cfg.diffusion.mode == "none"
+        assert cfg.bgd.backend == "original"
