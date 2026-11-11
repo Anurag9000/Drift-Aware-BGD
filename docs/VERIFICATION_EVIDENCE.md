@@ -39,3 +39,7 @@
 ## Additional code-only work after original optimizer CPU parity
 
 The FOO-VB matrix numerical primitives, standalone optimizer, author-contraction parity tests, fixed-point residual tests and resume tests were added **after** the earlier 12/12 isolated BGD CPU pass. That earlier test pass gives no execution evidence about FOO-VB. The full GitHub repository's Actions runs continue to report failure without accessible executed steps/logs. Do not interpret these new test definitions as executed, nor treat preserved FOO-VB source as benchmark parity.
+
+## Isolated CPU BGD retest and latest scientific checks
+
+On 2026-11-11, reran `PYTHONPATH=src python -m pytest -q tests` within the pre-existing isolated `/mnt/data/bgd_validation` harness (partial reconstruction, not the full GitHub checkout). Result: 12 passed in 1.84s (torch 2.10.0+cpu, Python 3.13.5). This verifies only its original-BGD/core numerical tests. The new three-holdout CUSUM fitter, independent audit, occupancy criterion, three-seed Q-budget fitter and full GitHub checkout have not been executed in this environment. Recent GitHub Actions jobs have failed after about three seconds with no executed job steps or downloadable test logs; their failure cause is not established by test evidence.

@@ -50,3 +50,7 @@ official ContinuousMultinomialSampler. The experimental framework instead
 uses its own seeded torch generators and the 55k/5k validation split, so
 distributional behavior is substantially aligned but *exact source RNG
 and published outcome reproduction* are not established.
+
+## Confirmatory empirical control: detector and process-noise calibration
+
+Frozen-source research runs now use distinct RNG-seeded validation replicates: 9701 for robust normalizers; 9703–9705 for empirical stationary CUSUM threshold fitting (alarm frequency <=1/1000 minibatches and active-time occupancy <=5%); 9706–9707 for an out-of-selection CUSUM replay audit with no retuning; 9702/9710/9711 for matched mean injected-Q budget estimation. Engineering seed 901 and scientific seeds 41–45 are excluded from these calibrations. Every confirmatory proposal job requires the selected detector, passed no-retuning audit, and pooled variance-budget documents, all pinned by SHA256 and source fingerprints. Distinct RNG seeds do not make the benchmark examples physically disjoint; nor do finite stationary audits prove out-of-sample false-alarm guarantees, especially under CUSUM temporal dependence and adaptive posterior feedback. A fully coupled stationary VG-BGD feedback audit remains an additional recommended stress test.

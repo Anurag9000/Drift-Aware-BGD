@@ -225,3 +225,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Replicated injected-Q matching controls
 
 - Added selective VG-BGD validation seeds 9710/9711 in addition to 9702, to freeze a mean injected process-noise budget pooled over >=6000 steps from >=3 unique seeded runs. Source-first calibration now runs and checks all three with identical frozen detector/audit provenance. Confirmatory proposal planning refuses one-seed budget documents. Added CLI/config/planner integrity tests. CODED; complete checkout and GPU data execution remain pending.
+
+## Current verification limitation
+
+- Source-first original-BGD and FOO-VB source provenance, three-held-out threshold calibration, independent CUSUM audit, occupancy control, three-seed injected-Q matching, CLI proof binding and statistical provenance checks are CODED and pushed to main. Full-checkout pytest and end-to-end synthetic integration tests have not run here; GitHub Actions returns failure with zero exposed steps. Local isolated original-BGD 12-test CPU harness retested PASS (2026-11-11), but must not be conflated with complete suite. Real MNIST, stationary calibration/audits, historical-paper emulation, FOO-VB matrix baseline parity, CUDA runs, and 300-job confirmatory study remain UNEXECUTED.

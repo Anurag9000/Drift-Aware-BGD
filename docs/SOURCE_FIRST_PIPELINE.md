@@ -5,14 +5,14 @@ Use `bash scripts/run_source_first_pipeline.sh <mode>` from a clean, fully insta
 | Mode | Actual action |
 |---|---|
 | verify | Compile source, execute the complete pytest suite, run the synthetic integration smoke suite; stop on first failure |
-| calibrate | Verify, train a 9701-seed stationary diagnostic reference, freeze CUSUM calibration, train independent 9702-seed selective validation reference, freeze actual injected-Q budget |
+| calibrate | Verify, fit CUSUM normalizers (9701), select CUSUM thresholds (9703–9705), run a no-retuning stationary audit (9706–9707), then fit matched injected-Q budget (9702, 9710, 9711); stop on any failed gate |
 | pilot | Verify, require both frozen calibrations, plan 12 engineering jobs using seed 901, execute `LIMIT` jobs |
 | primary | Verify, require both calibrations, plan 300 paired confirmatory jobs using frozen scientific seeds 41–45, execute `LIMIT` jobs |
 | paper | Verify, run the modern source-original ten-domain historical emulation; this is not a bitwise 2019 reproduction |
 
 Default `LIMIT=1` is an explicit safety guard for the pilot and primary modes. To execute all 300 after the validation stages pass, use `LIMIT=0 DEVICE=cuda bash scripts/run_source_first_pipeline.sh primary`. Failures keep their seed and configuration identity; they must not be replaced based on accuracy. The runner refuses inconsistent completed manifests and hash mismatches.
 
-Calibration sources must be full, independent and validation-only. The detector source comes from stationary seed 9701; the injected process-noise budget comes from a separate 9702-seed validation stream. Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
+Calibration sources must be complete, distinct-seed, validation-only streaming runs. These are independent random-seed replicates; they are NOT guaranteed to use disjoint underlying MNIST examples. The detector source comes from stationary seed 9701; the injected process-noise budget comes from a separate 9702-seed validation stream. Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
 
 The command is provided as executable infrastructure. It has not been run on the user's GPU/server in this chat and makes no scientific performance claim.
 
@@ -20,7 +20,7 @@ The `verify` mode stores synthetic smoke outputs under a source-fingerprint-spec
 
 ### Independent stationary false-alarm threshold calibration
 
-The calibration stage now trains a second stationary reference with seed 9703 and calls `calibrate-cusum` with `--threshold-run-dir results/proposal_stationary_threshold_validation --target-fpr 1`. Its normalization sample (seed 9701) and threshold holdout (seed 9703) are disjoint. The threshold routine replays the exact causal three-signal CUSUM and selects the least conservative prespecified candidate meeting at most one alarm per 1000 stationary minibatches. A confirmatory `proposal` plan now fails if this independent threshold-calibration evidence is absent.
+The calibration stage trains stationary threshold references with seeds 9703, 9704 and 9705 and calls the detector fitter with each directory. Its normalizer-fit stream (9701) and threshold-fit streams have disjoint RNG seed identities, not disjoint benchmark image pools. The fitter replays the causal three-signal CUSUM and selects the least conservative prespecified candidate meeting both at most one alarm event per 1000 stationary minibatches and at most 5% false active-time occupancy. A confirmatory `proposal` plan now fails if this independent threshold-calibration evidence is absent.
 
 **Evaluation isolation:** engineering `pilot` jobs run with `--eval-split validation`. The final `primary` scientific matrix runs with `--eval-split test`, which is never used to fit the CUSUM normalizer, alarm thresholds, or constant process-noise budget. The run-plan interface checks evaluation-split identity before reusing previously validated results.
 
