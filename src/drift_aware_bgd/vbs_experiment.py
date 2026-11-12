@@ -26,6 +26,7 @@ from .training import (
     _atomic_torch_save, _read_jsonl,
 )
 from .vbs_neural import NeuralVBS
+from .vbs_result_audit import audit_final_vbs_artifacts
 from .vbs_artifact_integrity import (
     checkpointed_trace_prefix, restore_attested_vbs_trace_prefix,
     dataset_content_fingerprint,
@@ -530,6 +531,7 @@ def validate_vbs_experiment(path: str|Path) -> dict:
         if (summary.get("training_forwards",0) !=
                 summary.get("training_backwards",0)*cfg.vbs.train_mc):
             problems.append("VBS Monte Carlo forward/backward accounting mismatch")
+        problems.extend(audit_final_vbs_artifacts(summary, rows, ckpt, cfg, manifest))
         return {"valid":not problems,"problems":problems,
                 "config_digest":cfg.digest(),"completed_steps":summary["completed_steps"]}
     except Exception as exc:

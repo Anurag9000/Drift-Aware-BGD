@@ -75,3 +75,7 @@ Isolated execution PASSED: (i) neural posterior MC updating, hypothesis branchin
 ## Isolated neural VBS artifact-integrity tests (2026-11-12)
 
 The standalone `vbs_artifact_integrity.py` module and corresponding tests were authored locally under `/mnt/data/vbs_checkout` in Python 3.13, PyTorch 2.10 CPU and pytest 9.0.2. **10 passed in 1.25 seconds**, plus `py_compile` success. Tests cover exact dataset content/split/dtype fingerprints, global RNG invariance, committed JSONL order and byte attestation, corrupted records, half-written uncommitted crash suffix, and atomic temporary-file cleanup. These results apply only to this standalone module, not the complete disk-backed neural VBS runner or MNIST experiments.
+
+## Independent VBS final-artifact consistency audit (2026-11-12)
+
+Added `vbs_result_audit.py`, tested in an isolated Python 3.13/pytest 9.0.2 environment: **9/9 tests passed**, before direct source commit. The module cross-checks final checkpoint hypothesis scores and decision histories against the last prequential record, summary beam/cursor, Bayesian change probability, trace-average NLL, domain-ordered finite held-out metrics, equal evaluation-domain sample counts, and the exact held-out MC forward count derived from beam size, examples, predict-MC and 128-sample evaluator batch. These do not independently reproduce predictive accuracy against the original images; source data replay and whole-checkout integration remain outstanding.

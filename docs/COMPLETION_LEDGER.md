@@ -433,3 +433,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Standalone VBS preflight includes executed integrity tests
 
 - Both synthetic smoke and real-MNIST pilot entrypoints now run the source-identical, locally passing `tests/test_vbs_artifact_integrity.py` before starting training. Reverified on current main that its source and test Git blob SHAs match the locally executed files (10/10 tests passed). GitHub CI still allocates zero runner milliseconds and no test steps; it is not an executable full-suite result.
+
+## Final VBS posterior/heldout summary audit
+
+- Implemented independent `audit_final_vbs_artifacts` and wired it into `validate_vbs_experiment`: saved final hypotheses, evidence scores/decision paths, last-row mixture change probability, summary beam identity and mean prequential loss must agree; held-out domain order, metric domains, example counts, split identity and per-domain Monte Carlo evaluation costs must be plausible and consistent with saved compute. Nine isolated tests passed; full end-to-end run and independent held-out re-evaluation remain unverified.
