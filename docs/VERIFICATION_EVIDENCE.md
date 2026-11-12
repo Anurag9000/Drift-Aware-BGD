@@ -79,3 +79,7 @@ The standalone `vbs_artifact_integrity.py` module and corresponding tests were a
 ## Independent VBS final-artifact consistency audit (2026-11-12)
 
 Added `vbs_result_audit.py`, tested in an isolated Python 3.13/pytest 9.0.2 environment: **9/9 tests passed**, before direct source commit. The module cross-checks final checkpoint hypothesis scores and decision histories against the last prequential record, summary beam/cursor, Bayesian change probability, trace-average NLL, domain-ordered finite held-out metrics, equal evaluation-domain sample counts, and the exact held-out MC forward count derived from beam size, examples, predict-MC and 128-sample evaluator batch. These do not independently reproduce predictive accuracy against the original images; source data replay and whole-checkout integration remain outstanding.
+
+## Replayed final heldout predictions (new, unverified integration)
+
+Added an opt-in `--replay-heldout` validation path requiring exact original dataset content, original resolved CPU/CUDA device, saved pre-evaluation MC RNG and final variational beam. Recomputed domain accuracy/NLL must match saved reported metrics; final evaluation RNG must match the post-evaluation checkpoint. This check avoids trusting plausible-looking, self-consistent JSON alone. `compare_replayed_heldout_metrics` also passed one additional isolated numerical regression (10/10 total standalone audit tests), but the full disk-backed predictor-replay integration and real MNIST/CUDA re-evaluation are **not yet executed**.

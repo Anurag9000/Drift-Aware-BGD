@@ -105,3 +105,22 @@ def audit_final_vbs_artifacts(summary: dict, rows: list[dict], checkpoint: dict,
                 counters.get("evaluation_forwards") != expected_eval_forwards):
             problems.append("VBS heldout evaluation MC-forward count cannot produce reported domain metrics")
     return problems
+
+
+
+def compare_replayed_heldout_metrics(saved: list[dict], replayed: list[dict]) -> list[str]:
+    """Reject even plausible but unreproducible recorded predictive metrics."""
+    if not isinstance(saved, list) or not isinstance(replayed, list) or len(saved) != len(replayed):
+        return ["VBS heldout replay domain count mismatch"]
+    problems = []
+    for index, (original, rerun) in enumerate(zip(saved, replayed)):
+        if not isinstance(original, dict) or not isinstance(rerun, dict):
+            problems.append(f"VBS heldout replay malformed domain {index}")
+            continue
+        if original.get("domain") != rerun.get("domain") or original.get("examples") != rerun.get("examples"):
+            problems.append(f"VBS heldout replay sample/domain identity mismatch at {index}")
+        if not _same(original.get("accuracy"), rerun.get("accuracy"), rtol=0, atol=1e-12):
+            problems.append(f"VBS heldout replay accuracy mismatch at {index}")
+        if not _same(original.get("nll"), rerun.get("nll"), rtol=2e-6, atol=1e-7):
+            problems.append(f"VBS heldout replay negative-log-likelihood mismatch at {index}")
+    return problems

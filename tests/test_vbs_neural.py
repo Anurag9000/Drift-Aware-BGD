@@ -533,3 +533,28 @@ def test_vbs_model_identity_must_describe_actual_instantiated_mlp(tmp_path):
     with pytest.raises(ValueError,match="only modern MNISTMLP"):
         replace(cfg,model=replace(
             cfg.model,initialization="legacy_xavier")).validate()
+
+
+
+def test_vbs_original_heldout_metrics_replay_from_saved_rng(tmp_path):
+    cfg=tiny_cfg(tmp_path/"run")
+    complete=run_vbs_experiment(cfg,eval_split="validation")
+    assert complete["status"]=="completed"
+    audit=validate_vbs_experiment(cfg.output_dir,replay_heldout=True)
+    assert audit["valid"],audit
+
+
+def test_vbs_replay_detects_forged_plausible_accuracy(tmp_path):
+    cfg=tiny_cfg(tmp_path/"run")
+    run_vbs_experiment(cfg,eval_split="validation")
+    path=Path(cfg.output_dir)/"vbs_summary.json"
+    summary=json.loads(path.read_text())
+    reported=summary["heldout"][0]["accuracy"]
+    summary["heldout"][0]["accuracy"]=(
+        0.0 if reported>0.5 else 1.0)
+    path.write_text(json.dumps(summary))
+    assert validate_vbs_experiment(cfg.output_dir)["valid"]
+    replay=validate_vbs_experiment(cfg.output_dir,replay_heldout=True)
+    assert not replay["valid"]
+    assert any("heldout replay accuracy mismatch" in p
+               for p in replay["problems"])

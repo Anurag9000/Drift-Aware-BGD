@@ -72,3 +72,20 @@ def test_heldout_compute_budget_must_match():
 def test_checkpoint_eval_split_and_oracle_flag():
     assert any("split" in x for x in reasons(lambda v: v[2].update(eval_split='test')))
     assert any("oracle" in x for x in reasons(lambda v: v[0].update(known_task_oracle=True)))
+
+
+
+def test_exact_replay_comparison_and_plausible_metric_tampering():
+    from drift_aware_bgd.vbs_result_audit import compare_replayed_heldout_metrics
+    original=[{"domain":0,"accuracy":0.8,"nll":0.534,"examples":5},
+              {"domain":1,"accuracy":0.5,"nll":1.35,"examples":5}]
+    assert compare_replayed_heldout_metrics(original,deepcopy(original))==[]
+    rerun=deepcopy(original)
+    rerun[0]["accuracy"]=0.6
+    assert any("accuracy" in p for p in compare_replayed_heldout_metrics(original,rerun))
+    rerun=deepcopy(original)
+    rerun[1]["nll"]=1.34
+    assert any("negative-log" in p for p in compare_replayed_heldout_metrics(original,rerun))
+    rerun=deepcopy(original)
+    rerun[1]["examples"]=4
+    assert any("identity" in p for p in compare_replayed_heldout_metrics(original,rerun))

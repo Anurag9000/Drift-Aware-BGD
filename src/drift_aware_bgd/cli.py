@@ -223,6 +223,9 @@ def main(argv=None) -> None:
     vbs_verify=sub.add_parser("vbs-validate",
         help="Independently audit a completed experimental neural VBS run")
     vbs_verify.add_argument("output")
+    vbs_verify.add_argument("--replay-heldout",action="store_true",
+        help="Reload dataset without downloading and independently reproduce saved heldout predictions")
+    vbs_verify.add_argument("--data-root",default="data")
     sub.add_parser("download", parents=[common], help="Download and prepare official MNIST")
     run = sub.add_parser("run", parents=[common], help="Train and evaluate a single full job")
     run.add_argument("--data-root", default="data")
@@ -380,7 +383,9 @@ def main(argv=None) -> None:
         return
     if args.command == "vbs-validate":
         from .vbs_experiment import validate_vbs_experiment
-        result=validate_vbs_experiment(args.output)
+        result=validate_vbs_experiment(
+            args.output,replay_heldout=args.replay_heldout,
+            data_root=args.data_root)
         print(json.dumps(result,indent=2))
         if not result["valid"]:
             raise SystemExit(2)

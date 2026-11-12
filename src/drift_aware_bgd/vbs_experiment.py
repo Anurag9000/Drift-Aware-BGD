@@ -26,7 +26,9 @@ from .training import (
     _atomic_torch_save, _read_jsonl,
 )
 from .vbs_neural import NeuralVBS
-from .vbs_result_audit import audit_final_vbs_artifacts
+from .vbs_result_audit import (
+    audit_final_vbs_artifacts, compare_replayed_heldout_metrics,
+)
 from .vbs_artifact_integrity import (
     checkpointed_trace_prefix, restore_attested_vbs_trace_prefix,
     dataset_content_fingerprint,
@@ -183,8 +185,9 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         old=json.loads(manifest.read_text())
         if (old.get("config_digest")!=cfg.digest() or
                 old.get("code_fingerprint")!=source or
-                old.get("eval_split")!=eval_split):
-            raise ValueError("Neural VBS run manifest/config/source mismatch")
+                old.get("eval_split")!=eval_split or
+                old.get("resolved_device")!=str(device)):
+            raise ValueError("Neural VBS run manifest/config/source/device mismatch")
         if not resume:
             raise FileExistsError("Neural VBS run exists: use --resume after partial work")
         if summary.exists() and json.loads(summary.read_text()).get("status")=="completed":
@@ -208,6 +211,7 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
             "schema":2,"method":"vbs_neural_experimental",
             "config":cfg.as_dict(),"config_digest":cfg.digest(),
             "code_fingerprint":source,"eval_split":eval_split,
+            "resolved_device":str(device),
             "dataset_sha256":dataset_sha256})
     stream=TaskFreeStream(cfg.stream,*train)
     eval_data=build_eval_sets(cfg.stream, val if eval_split=="validation" else test)
@@ -220,6 +224,7 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         if (payload.get("config_digest")!=cfg.digest() or
                 payload.get("code_fingerprint")!=source or
                 payload.get("eval_split")!=eval_split or
+                payload.get("resolved_device")!=str(device) or
                 payload.get("dataset_sha256")!=dataset_sha256 or
                 payload.get("schema")!=2):
             raise ValueError("Neural VBS checkpoint provenance mismatch")
@@ -265,6 +270,7 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
                     checkpointed_trace_prefix(evaluator,stream.cursor)).hexdigest(),
                 "schema":2,"config_digest":cfg.digest(),
                 "code_fingerprint":source,"eval_split":eval_split,
+                "resolved_device":str(device),
                 "dataset_sha256":dataset_sha256,
                 "neural_vbs":learner.state_dict(),
                 "stream":stream.state_dict(),
@@ -299,6 +305,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
                 "cursor":stream.cursor})
             raise
     complete=(stream.cursor==len(stream.schedule))
+    pre_evaluation_rng=(learner.eval_rng.get_state().clone()
+                        if complete else None)
     heldout=evaluate_vbs(learner,eval_data,device) if complete else None
     if complete:
         # Evaluation has its OWN generator; persist it as well.
@@ -309,6 +317,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
                 checkpointed_trace_prefix(evaluator,stream.cursor)).hexdigest(),
             "schema":2,"config_digest":cfg.digest(),
             "code_fingerprint":source,"eval_split":eval_split,
+            "resolved_device":str(device),
+            "evaluation_rng_before_heldout":pre_evaluation_rng,
             "dataset_sha256":dataset_sha256,
             "neural_vbs":learner.state_dict(),"stream":stream.state_dict(),
             "torch_cpu_rng":torch.get_rng_state(),
@@ -327,6 +337,7 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         "status":"completed" if complete else "partial",
         "method":"vbs_neural_experimental",
         "code_fingerprint":source,"config_digest":cfg.digest(),
+        "resolved_device":str(device),
         "dataset_sha256":dataset_sha256,
         "completed_steps":stream.cursor,"total_steps":len(stream.schedule),
         "num_hypotheses":len(learner.hypotheses),
@@ -348,7 +359,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
     return report
 
 
-def validate_vbs_experiment(path: str|Path) -> dict:
+def validate_vbs_experiment(path: str|Path, *, replay_heldout: bool=False,
+                            data_root: str="data") -> dict:
     root=Path(path)
     problems=[]
     try:
@@ -357,6 +369,9 @@ def validate_vbs_experiment(path: str|Path) -> dict:
         cfg=VBSRunConfig.from_dict(manifest["config"])
         if manifest.get("schema")!=2 or manifest.get("config_digest")!=cfg.digest():
             problems.append("VBS schema/config SHA mismatch")
+        if (manifest.get("resolved_device") not in {"cpu","cuda","cuda:0"} or
+                summary.get("resolved_device")!=manifest.get("resolved_device")):
+            problems.append("VBS execution device provenance mismatch")
         if (not isinstance(manifest.get("dataset_sha256"),str) or
                 len(manifest.get("dataset_sha256"))!=64 or
                 summary.get("dataset_sha256")!=manifest.get("dataset_sha256")):
@@ -490,6 +505,7 @@ def validate_vbs_experiment(path: str|Path) -> dict:
                         map_location="cpu",weights_only=False)
         if (ckpt.get("code_fingerprint")!=source or
                 ckpt.get("config_digest")!=cfg.digest() or
+                ckpt.get("resolved_device")!=manifest.get("resolved_device") or
                 ckpt.get("dataset_sha256")!=manifest.get("dataset_sha256") or
                 ckpt.get("schema")!=2 or
                 ckpt.get("neural_vbs",{}).get("steps")!=cfg.stream.total_steps):
@@ -532,6 +548,49 @@ def validate_vbs_experiment(path: str|Path) -> dict:
                 summary.get("training_backwards",0)*cfg.vbs.train_mc):
             problems.append("VBS Monte Carlo forward/backward accounting mismatch")
         problems.extend(audit_final_vbs_artifacts(summary, rows, ckpt, cfg, manifest))
+        if replay_heldout and not problems:
+            if "evaluation_rng_before_heldout" not in ckpt:
+                problems.append("VBS missing frozen pre-evaluation random state")
+            elif not isinstance(ckpt["evaluation_rng_before_heldout"],torch.Tensor):
+                problems.append("VBS invalid frozen pre-evaluation random state")
+            else:
+                run_device=resolve_device(cfg.device)
+                if str(run_device)!=manifest["resolved_device"]:
+                    problems.append(
+                        "VBS replay device differs from original training device")
+                else:
+                    seed_everything(cfg.seed)
+                    dataset=(make_synthetic(cfg.stream) if cfg.stream.name in {
+                                "synthetic","synthetic_rotation"}
+                             else load_mnist(cfg.stream,data_root,download=False))
+                    train,val,test=dataset
+                    if dataset_content_fingerprint(train,val,test)!=manifest["dataset_sha256"]:
+                        problems.append("VBS heldout replay dataset bytes changed")
+                    else:
+                        source_eval=build_eval_sets(
+                            cfg.stream,val if manifest["eval_split"]=="validation"
+                            else test)
+                        # Evaluation is isolated from learner training streams.
+                        # The saved pre-evaluation generator reproduces the
+                        # exact MC draws used to produce original heldout rows.
+                        with torch.random.fork_rng(
+                                devices=([torch.cuda.current_device()]
+                                         if run_device.type=="cuda" else [])):
+                            classifier=MNISTMLP(cfg.model).to(run_device)
+                            predictor=NeuralVBS(
+                                classifier,seed=cfg.seed,**asdict(cfg.vbs))
+                            predictor.load_state_dict(ckpt["neural_vbs"])
+                            predictor.eval_rng.set_state(
+                                ckpt["evaluation_rng_before_heldout"])
+                            reproduced=evaluate_vbs(
+                                predictor,source_eval,run_device)
+                            problems.extend(compare_replayed_heldout_metrics(
+                                summary["heldout"],reproduced))
+                            if not torch.equal(
+                                    predictor.eval_rng.get_state(),
+                                    ckpt["neural_vbs"]["rng_eval"]):
+                                problems.append(
+                                    "VBS heldout replay MC generator state mismatch")
         return {"valid":not problems,"problems":problems,
                 "config_digest":cfg.digest(),"completed_steps":summary["completed_steps"]}
     except Exception as exc:
