@@ -421,3 +421,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Crash-incomplete JSONL suffix recovery
 
 - Fixed the prior VBS resume trap where `_truncate_trace` attempted to decode entire JSONL files, including a crash-incomplete uncommitted suffix. After checkpointed step-ordered prefixes are independently SHA256-verified, new `restore_attested_vbs_trace_prefix` atomically rewrites exactly those original bytes and discards all trailing uncommitted bytes *without parsing* them. Recovery still rejects any committed-prefix change. Added malformed half-written learner and evaluator suffix regression. CODED; whole-checkout integration tests pending.
+
+## Neural VBS model identity honesty gate
+
+- Config validation now refuses original-author BGD architectures and legacy-Xavier initialization identities for the isolated PyTorch VBS runner, because it actually constructs only `MNISTMLP` with PyTorch default initialization. This prevents experimental output/metadata from falsely claiming a historical architecture or initialization it did not execute. Added explicit negative regression tests. CODED; full checkout execution pending.

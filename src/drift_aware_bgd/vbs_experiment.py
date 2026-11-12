@@ -83,6 +83,12 @@ class VBSRunConfig:
         self.vbs.validate()
         if (self.model.input_dim!=1024 or self.model.num_classes!=10):
             raise ValueError("Current neural VBS shared classifier requires 1024 inputs/10 classes")
+        if (self.model.source_architecture!="modern" or
+                self.model.initialization!="pytorch_default"):
+            raise ValueError(
+                "Neural VBS runner actually implements only modern MNISTMLP "
+                "with PyTorch default initialization; original-BGD model "
+                "identity is not supported")
         if self.stream.scenario=="paper_profile":
             raise ValueError("BGD original-paper sampler is not a VBS neural benchmark")
         if self.device not in {"auto","cpu","cuda"}:

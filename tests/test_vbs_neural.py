@@ -522,3 +522,14 @@ def test_vbs_resume_recovers_incomplete_uncommitted_jsonl_line(tmp_path):
                trace.read_text().splitlines())
     assert all("partial" not in x for x in
                truth.read_text().splitlines())
+
+
+
+def test_vbs_model_identity_must_describe_actual_instantiated_mlp(tmp_path):
+    cfg=tiny_cfg(tmp_path/"run")
+    with pytest.raises(ValueError,match="only modern MNISTMLP"):
+        replace(cfg,model=replace(
+            cfg.model,source_architecture="original")).validate()
+    with pytest.raises(ValueError,match="only modern MNISTMLP"):
+        replace(cfg,model=replace(
+            cfg.model,initialization="legacy_xavier")).validate()
