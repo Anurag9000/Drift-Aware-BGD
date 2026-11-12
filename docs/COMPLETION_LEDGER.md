@@ -392,3 +392,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## VBS real predictor compute decomposition
 
 - Neural VBS now logs separate online-prequential and evaluator-only posterior-predictive forward counts in addition to total predictive calls. Checkpoint state and standalone completed-run validation enforce `prediction_forwards = online_prediction_forwards + evaluation_forwards`; model-ELBO evidence MC calls remain separate. This prevents incorrectly attributing held-out domain testing to a task-free learner's adaptation budget. Added regression exercising held-out calls without additional online predictions. CODED, whole-checkout execution pending.
+
+## VBS failure-atomic checkpoint loading safeguards
+
+- VBS neural load now validates saved posterior parameter floating dtypes against the source model and verifies both prediction sub-budget sums and training MC-forward/backward accounting **before mutating any live posterior or RNG state**. Added regression asserting corrupted cost counters cannot alter RNGs, hypotheses or replay state, and dtype-conflict rejection. CODED; full checkout tests pending.

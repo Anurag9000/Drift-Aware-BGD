@@ -336,3 +336,37 @@ def test_online_and_heldout_predictive_mc_budgets_are_disjoint():
     assert (payload["compute"]["prediction_forwards"] ==
             payload["compute"]["online_prediction_forwards"]+
             payload["compute"]["evaluation_forwards"])
+
+
+
+def test_invalid_checkpoint_compute_accounting_fails_without_mutating_beam():
+    a,_=pair()
+    model=learner(a,seed=205,beam=2)
+    x,y=samples()
+    model.observe(x,y)
+    original=copy.deepcopy(model.state_dict())
+    damaged=copy.deepcopy(original)
+    damaged["compute"]["evaluation_forwards"]+=1
+    with pytest.raises(ValueError,match="prediction-cost split mismatch"):
+        model.load_state_dict(damaged)
+    assert original["steps"]==model.steps
+    assert model.train_rng.get_state().equal(original["rng_train"])
+    assert model.pred_rng.get_state().equal(original["rng_predict"])
+    assert model.eval_rng.get_state().equal(original["rng_eval"])
+    assert model.prediction_forwards==original["compute"]["prediction_forwards"]
+    for left,right in zip(model.hypotheses,original["hypotheses"]):
+        for name in left.mean:
+            torch.testing.assert_close(left.mean[name],right["mean"][name])
+
+
+def test_checkpoint_parameter_dtype_mismatch_is_rejected():
+    a,_=pair()
+    model=learner(a,seed=206,beam=2)
+    x,y=samples()
+    model.observe(x,y)
+    damaged=copy.deepcopy(model.state_dict())
+    key=next(iter(damaged["hypotheses"][0]["mean"]))
+    damaged["hypotheses"][0]["mean"][key]=(
+        damaged["hypotheses"][0]["mean"][key].double())
+    with pytest.raises(ValueError,match="tensor dtype mismatch"):
+        model.load_state_dict(damaged)

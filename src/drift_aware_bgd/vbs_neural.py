@@ -341,6 +341,8 @@ class NeuralVBS:
                     raise ValueError("Neural VBS checkpoint tensor shape mismatch")
                 if not bool(torch.isfinite(v).all()):
                     raise ValueError("Neural VBS checkpoint nonfinite tensor")
+                if v.dtype!=self._initial[n].dtype:
+                    raise ValueError("Neural VBS checkpoint tensor dtype mismatch")
                 result[n]=v.detach().clone().to(self.device)
             return result
         initial=verify_tensors(state["initial"])
@@ -361,6 +363,12 @@ class NeuralVBS:
                     "online_prediction_forwards","evaluation_forwards"):
             if not isinstance(compute.get(key),int) or compute[key]<0:
                 raise ValueError("Neural VBS checkpoint invalid compute accounting")
+        if (compute["prediction_forwards"] !=
+                compute["online_prediction_forwards"]+compute["evaluation_forwards"]):
+            raise ValueError("Neural VBS checkpoint prediction-cost split mismatch")
+        if (compute["training_forwards"] !=
+                compute["training_backwards"]*self.train_mc):
+            raise ValueError("Neural VBS checkpoint training MC/backward mismatch")
         train_rng=self.train_rng.get_state()
         pred_rng=self.pred_rng.get_state()
         eval_rng=self.eval_rng.get_state()
@@ -380,9 +388,6 @@ class NeuralVBS:
         self.training_backwards=compute["training_backwards"]
         self.training_forwards=compute["training_forwards"]
         self.evidence_forwards=compute["evidence_forwards"]
-        if (compute["prediction_forwards"] !=
-                compute["online_prediction_forwards"]+compute["evaluation_forwards"]):
-            raise ValueError("Neural VBS checkpoint prediction-cost split mismatch")
         self.prediction_forwards=compute["prediction_forwards"]
         self.online_prediction_forwards=compute["online_prediction_forwards"]
         self.evaluation_forwards=compute["evaluation_forwards"]
