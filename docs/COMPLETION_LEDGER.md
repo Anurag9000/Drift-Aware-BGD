@@ -312,3 +312,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Verified isolated immutable-artifact helper
 
 - Independently exercised the isolated frozen-artifact module with pytest after adding no-clobber atomic publication: 7/7 local temporary-environment tests PASS and py_compile PASS (2026-11-12). The repository's complete test suite and actual MNIST/closed-loop research stages still have no execution evidence. No model performance claim is made.
+
+## Primary matrix execution completeness and post-training acceptance
+
+- Fixed source-first bash runner's silent `LIMIT=1` default: `pilot` still executes one job by default, but `primary` now executes the full planned 5-rate x 3-severity x 5-seed x 4-method confirmatory matrix by default (`LIMIT=0`), with explicit nonnegative `LIMIT` override. `run-plan` now refuses to advance after training unless the result reports completed, passes the full current-code `validate_run` scientific audit, and matches the exact planned SHA256. Added source-level regression assertions and shell syntax verification; full GPU training remains unexecuted.

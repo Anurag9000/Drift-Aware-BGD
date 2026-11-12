@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Usage: bash scripts/run_source_first_pipeline.sh verify|calibrate|pilot|primary|paper
-# Environment options: DEVICE=auto|cpu|cuda, LIMIT=1 (pilot), LIMIT=0 for all.
+# Environment: DEVICE=auto|cpu|cuda; default pilot LIMIT=1, primary LIMIT=0 (all jobs).
 MODE="${1:-verify}"
 DEVICE="${DEVICE:-auto}"
-LIMIT="${LIMIT:-1}"
+LIMIT="${LIMIT:-}"
 ROOT="results"
 CUSUM="$ROOT/calibration/proposal_cusum.json"
 THRESHOLD_ROOT="$ROOT/proposal_stationary_threshold_validation"
@@ -107,6 +107,18 @@ plan_and_run() {
   local STAGE="$1"
   local SEEDS="$2"
   local PLAN="$ROOT/plans/${STAGE}.jsonl"
+  local STAGE_LIMIT="${LIMIT:-}"
+  if [[ -z "$STAGE_LIMIT" ]]; then
+    if [[ "$STAGE" == "proposal" ]]; then
+      STAGE_LIMIT=0
+    else
+      STAGE_LIMIT=1
+    fi
+  fi
+  if [[ ! "$STAGE_LIMIT" =~ ^[0-9]+$ ]]; then
+    echo "LIMIT must be a nonnegative integer (0 means all planned jobs)" >&2
+    exit 2
+  fi
   verify
   test -s "$CUSUM" || { echo "Missing frozen CUSUM: run calibrate"; exit 2; }
   test -s "$BUDGET" || { echo "Missing frozen injected-Q budget: run calibrate"; exit 2; }
@@ -125,7 +137,7 @@ plan_and_run() {
     EVAL_SPLIT="test"
   fi
   python -m drift_aware_bgd run-plan \
-    --plan-path "$PLAN" --limit "$LIMIT" --eval-split "$EVAL_SPLIT"
+    --plan-path "$PLAN" --limit "$STAGE_LIMIT" --eval-split "$EVAL_SPLIT"
 }
 
 case "$MODE" in

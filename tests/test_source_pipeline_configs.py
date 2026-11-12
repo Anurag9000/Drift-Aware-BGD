@@ -137,3 +137,27 @@ def test_source_first_audit_order_and_exact_resume_command():
     # Every staged single experiment must be safely resumable.
     assert "python -m drift_aware_bgd run \\" not in shell
     assert shell.count("python -m drift_aware_bgd ensure-run") >= 10
+
+
+
+def test_primary_runs_all_planned_jobs_unless_explicitly_limited():
+    import re
+    from pathlib import Path
+    script=(Path(__file__).resolve().parents[1]/
+            "scripts"/"run_source_first_pipeline.sh").read_text()
+    assert 'if [[ "$STAGE" == "proposal" ]]; then' in script
+    assert re.search(r'if \[\[ "\$STAGE" == "proposal" \]\]; then\s*STAGE_LIMIT=0',
+                     script)
+    assert re.search(r'else\s*STAGE_LIMIT=1',script)
+    assert '--limit "$STAGE_LIMIT"' in script
+
+
+def test_run_plan_enforces_validation_after_every_newly_trained_job():
+    from pathlib import Path
+    cli=(Path(__file__).resolve().parents[1]/
+         "src"/"drift_aware_bgd"/"cli.py").read_text()
+    block=cli.split('if args.command == "run-plan":',1)[1].split(
+        'if args.command == "smoke":',1)[0]
+    assert 'verified = validate_run(out)' in block
+    assert 'verified["config_digest"] != job.digest()' in block
+    assert 'status": "completed_validated"' in block

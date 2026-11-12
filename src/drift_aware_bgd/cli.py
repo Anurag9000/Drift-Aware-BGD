@@ -442,7 +442,20 @@ def main(argv=None) -> None:
                                eval_split=args.eval_split,
                                resume=args.resume or auto_resume,
                                adaptation_targets=targets)
-            print(json.dumps({"job": str(out), "status": result["status"]}))
+            if result.get("status") != "completed":
+                raise RuntimeError(
+                    f"Planned job did not complete all stream steps: {out}, "
+                    f"status={result.get('status')!r}")
+            verified = validate_run(out)
+            if not verified["valid"] or not verified["source_code_matches_current"]:
+                raise RuntimeError(
+                    f"Planned job completed but FAILED source-matched scientific "
+                    f"validation: {out}, problems={verified['problems']}")
+            if verified["config_digest"] != job.digest():
+                raise RuntimeError(
+                    f"Planned job has a different configuration SHA256: {out}")
+            print(json.dumps({"job": str(out), "status": "completed_validated",
+                              "config_digest": job.digest()}))
         return
     if args.command == "smoke":
         cfg = RunConfig()
