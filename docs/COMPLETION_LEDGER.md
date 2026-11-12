@@ -348,3 +348,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Executable VBS toy Gaussian beam search port
 
 - Implemented a source-oriented, checkpointable conjugate Gaussian 1D VBS with independently maintained hypotheses, source-equivalent change/stay conditional updates and ELBO scores, beam pruning, predictive mixture and saved branching history. Added exact original-author toy parity tests for beam sizes 1/2/3/4 and checkpoint replay. Independently exercised an equivalent isolated Python/NumPy comparison locally on seven observations: all final beam scores, means and variances matched to within printed 1e-10 resolution, and checkpoint resume matched. Full checkout source-import parity tests have NOT executed. Neural PyTorch VBS, complex ELBO evidence and GPU/multi-seed benchmark integration remain NOT IMPLEMENTED.
+
+## Neural VBS evidence-scoring and source-diversified beam component
+
+- Added source-form ELBO-conditioned stay/jump log Bernoulli scoring, stable log-sigmoid, normalized beam-mixture weights and the original authors' combination-search parent-diversity pruning. Added regression tests comparing beam indices with the pinned 2021 authors' `real_data/vbs.py` across five candidate configurations. **CODED, not yet integrated with an end-to-end neural variational candidate trainer.**
