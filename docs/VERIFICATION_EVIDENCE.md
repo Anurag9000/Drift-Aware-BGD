@@ -59,3 +59,7 @@ On 2026-11-12, the current `frozen_artifacts.py` implementation was copied verba
 ## Isolated crash-safe evidence publication execution (2026-11-12)
 
 After the atomic `os.link` publication improvement, the self-contained `frozen_artifacts.py` implementation was separately copied into the local Python 3.13 runtime and exercised using pytest 9.0.2. Results: **7 passed in 0.05 s**, with py_compile successful. The cases tested creation, byte-identical reuse, changed-provenance refusal, refusal without opt-in, missing temporary document, interrupted producer leaving NO partial permanent artifact, and missing initial candidate. This is isolated code-level evidence only; full GitHub checkout and all other experiment tests remain unexecuted here.
+
+## Li et al. (2021) VBS original blob identity — Git tree verification
+
+Selected VBS source archive: pinned `mandt-lab/variational-beam-search` main commit `e48456d852b51594a053ae5d7ed59684cb0f8eaf`. The 17 selected source files were copied into `upstream/vbs_original`. After committing, compared every resulting Git tree blob SHA with the corresponding original pinned upstream tree: **17/17 Git blob identities matched** (GitHub connector source inspection, not local pytest). Added the VBS integrity verifier to source-first preflight and GitHub CI. This does not imply any PyTorch VBS model runs or success of CI test steps.

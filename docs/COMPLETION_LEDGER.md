@@ -340,3 +340,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Li et al. VBS original-source preservation
 
 - Selected and preserved 17 unchanged, MIT-licensed Li et al. (2021) VBS reference source files (toy, real-data and deep-learning drivers/utilities) pinned to `e48456d852b51594a053ae5d7ed59684cb0f8eaf`. Added Git blob SHA verifier, integrity tests, methods-specific reference audit and common scientific source fingerprint inclusion. **Source preservation CODED; true PyTorch VBS branching, Bayesian evidence, hypothesis posterior state, beam pruning, prediction and experimental integration remain NOT IMPLEMENTED.** Full checkout VBS integrity verification pending.
+
+## Source-first VBS provenance verification gate
+
+- Source-first verify mode and CI now call `scripts/verify_vbs_integrity.py` alongside the original BGD and FOO-VB blob verifiers. The 17 copied Git tree blobs matched original upstream SHA identifiers at commit `fd691dcfa89b5769c61efa3c5ee5377d3a4a3506`. Whole-checkout Python verifier/CI execution is pending; future PyTorch VBS model integration remains separate work.

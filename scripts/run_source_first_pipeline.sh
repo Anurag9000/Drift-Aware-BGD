@@ -17,6 +17,7 @@ CLOSED_LOOP="$ROOT/calibration/proposal_closed_loop_audit.json"
 verify() {
   python scripts/verify_upstream_integrity.py
   python scripts/verify_foo_vb_integrity.py
+  python scripts/verify_vbs_integrity.py
   python -m compileall -q src tests scripts
   python -m pytest -q
   local SOURCE_HASH
