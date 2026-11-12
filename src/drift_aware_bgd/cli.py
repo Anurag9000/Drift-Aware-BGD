@@ -208,6 +208,19 @@ def main(argv=None) -> None:
     common.add_argument("--switch-count", type=int)
     common.add_argument("--eval-every", type=int)
     common.add_argument("--checkpoint-every", type=int)
+    vbs_neural=sub.add_parser("vbs-neural",
+        help="Independent experimental PyTorch online neural VBS run (not BGD)")
+    vbs_neural.add_argument("--config",required=True)
+    vbs_neural.add_argument("--device",choices=("auto","cpu","cuda"))
+    vbs_neural.add_argument("--eval-split",
+                            choices=("validation","test"),default="validation")
+    vbs_neural.add_argument("--data-root",default="data")
+    vbs_neural.add_argument("--no-download",action="store_true")
+    vbs_neural.add_argument("--resume",action="store_true")
+    vbs_neural.add_argument("--stop-after",type=int)
+    vbs_verify=sub.add_parser("vbs-validate",
+        help="Independently audit a completed experimental neural VBS run")
+    vbs_verify.add_argument("output")
     sub.add_parser("download", parents=[common], help="Download and prepare official MNIST")
     run = sub.add_parser("run", parents=[common], help="Train and evaluate a single full job")
     run.add_argument("--data-root", default="data")
@@ -313,6 +326,24 @@ def main(argv=None) -> None:
 
     if args.command == "defaults":
         print(json.dumps(RunConfig().as_dict(), indent=2))
+        return
+    if args.command == "vbs-neural":
+        from .vbs_experiment import VBSRunConfig,run_vbs_experiment
+        cfg=VBSRunConfig.load(args.config)
+        if args.device is not None:
+            cfg=replace(cfg,device=args.device)
+        result=run_vbs_experiment(
+            cfg,data_root=args.data_root,download=not args.no_download,
+            eval_split=args.eval_split,resume=args.resume,
+            stop_after=args.stop_after)
+        print(json.dumps(result,indent=2))
+        return
+    if args.command == "vbs-validate":
+        from .vbs_experiment import validate_vbs_experiment
+        result=validate_vbs_experiment(args.output)
+        print(json.dumps(result,indent=2))
+        if not result["valid"]:
+            raise SystemExit(2)
         return
     if args.command == "validate":
         verdict = validate_run(args.output)
