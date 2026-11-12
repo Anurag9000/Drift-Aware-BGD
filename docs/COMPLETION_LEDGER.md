@@ -429,3 +429,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Independently verified data and crash-recovery integrity module
 
 - Extracted VBS dataset byte fingerprinting, JSONL committed-prefix checks, and crash suffix atomic recovery to standalone `vbs_artifact_integrity.py`. The VBS runner imports this exact helper rather than embedding duplicate logic. Added ten deterministic CPU pytest assertions on data split/dtype changes, global RNG preservation, corrupted/incomplete committed JSONL, hash failures and safe atomic cleanup. All ten tests passed locally before the GitHub push. Full VBS experiment integration remains unverified.
+
+## Standalone VBS preflight includes executed integrity tests
+
+- Both synthetic smoke and real-MNIST pilot entrypoints now run the source-identical, locally passing `tests/test_vbs_artifact_integrity.py` before starting training. Reverified on current main that its source and test Git blob SHAs match the locally executed files (10/10 tests passed). GitHub CI still allocates zero runner milliseconds and no test steps; it is not an executable full-suite result.
