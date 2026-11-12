@@ -364,3 +364,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Neural VBS synthetic and real-data pilot entrypoints
 
 - Added separate four-update synthetic smoke and 40-update permuted-MNIST exploratory validation config, plus fail-fast script `scripts/run_vbs_neural.sh` with source-integrity preflight. Added CLI `vbs-neural` and `vbs-validate`. VBS outputs are namespaced separately, and never enter BGD's confirmatory plans. Full neural VBS execution, source neural paper replication and comparison remain unverified.
+
+## Neural VBS full CPU smoke and replay regression coverage
+
+- Added isolated tiny network tests for actual variational jump/stay branching, bounded beam sizes, conditional scores, training/evidence count, eval-RNG isolation (held-out predictions do not change subsequent learning), bitwise posterior replay after checkpoint, architecture mismatch/NaN rejection. Added four-step synthetic end-to-end tests for separate VBS manifest, prequential/evaluator truth isolation, validation and truncated-then-resumed checkpoint exact trajectory, and deliberate hidden-domain trace corruption. **Tests written and pushed; whole checkout execution not verified.**

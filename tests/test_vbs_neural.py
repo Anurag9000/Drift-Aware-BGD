@@ -1,0 +1,227 @@
+"""Neural VBS: posterior branching, independent evaluation RNG and full replay.
+
+Small synthetic CPU jobs; no training task IDs or hidden change indicators.
+These tests are NOT evidence of original NeurIPS neural VBS reproduction.
+"""
+from dataclasses import replace
+import copy
+import json
+from pathlib import Path
+
+import pytest
+import torch
+from torch import nn
+
+from drift_aware_bgd.vbs_neural import NeuralVBS
+from drift_aware_bgd.vbs_experiment import (
+    VBSRunConfig, VBSParameters, run_vbs_experiment,
+    validate_vbs_experiment,
+)
+
+
+def pair():
+    torch.manual_seed(17)
+    net=nn.Sequential(nn.Linear(4,5),nn.ReLU(),nn.Linear(5,3))
+    return copy.deepcopy(net),copy.deepcopy(net)
+
+
+def learner(net,*,seed=91,beam=2):
+    return NeuralVBS(
+        net,beam_size=beam,seed=seed,broaden_factor=1.5,
+        learning_rate=0.001,beta=0.1,train_steps=1,train_mc=1,
+        predict_mc=2,evidence_mc=1)
+
+
+def samples():
+    g=torch.Generator().manual_seed(900)
+    x=torch.randn(5,4,generator=g)
+    y=torch.tensor([0,1,2,1,0],dtype=torch.long)
+    return x,y
+
+
+def same_hypotheses(a,b):
+    assert len(a.hypotheses)==len(b.hypotheses)
+    for left,right in zip(a.hypotheses,b.hypotheses):
+        assert left.decisions==right.decisions
+        assert left.log_score==right.log_score
+        for name in left.mean:
+            torch.testing.assert_close(
+                left.mean[name],right.mean[name],rtol=0,atol=0)
+            torch.testing.assert_close(
+                left.log_std[name],right.log_std[name],rtol=0,atol=0)
+
+
+def test_online_neural_hypotheses_branch_and_remain_bounded():
+    a,_=pair()
+    v=learner(a,beam=2)
+    x,y=samples()
+    one=v.observe(x,y)
+    assert one["step"]==1
+    assert one["beam_size"]==1
+    assert one["top_decisions"]==[0]
+    two=v.observe(x,y)
+    assert two["step"]==2
+    assert two["beam_size"]==2
+    assert 0<=two["change_probability"]<=1
+    assert v.training_backwards==3  # first child + two later children
+    assert v.evidence_forwards==3
+    assert len(v.hypotheses)==2
+    assert all(len(h.decisions)==2 for h in v.hypotheses)
+    assert all(torch.isfinite(p).all()
+               for h in v.hypotheses for p in h.mean.values())
+
+
+def test_evaluation_rng_does_not_change_future_learning():
+    a,b=pair()
+    left,right=learner(a),learner(b)
+    x,y=samples()
+    left.observe(x,y)
+    right.observe(x,y)
+    same_hypotheses(left,right)
+    for _ in range(3):
+        probs=left.predict_probs(x,evaluation=True)
+        assert probs.shape==(5,3)
+    l=left.observe(x,y)
+    r=right.observe(x,y)
+    assert l["prequential_nll"]==r["prequential_nll"]
+    assert l["prequential_accuracy"]==r["prequential_accuracy"]
+    same_hypotheses(left,right)
+    assert left.pred_rng.get_state().equal(right.pred_rng.get_state())
+    assert not left.eval_rng.get_state().equal(right.eval_rng.get_state())
+
+
+def test_neural_full_beam_checkpoint_matches_uninterrupted():
+    a,b=pair()
+    left=learner(a,seed=105)
+    right=learner(b,seed=105)
+    x,y=samples()
+    for _ in range(2):
+        left.observe(x,y)
+    saved=copy.deepcopy(left.state_dict())
+    right.load_state_dict(saved)
+    same_hypotheses(left,right)
+    for _ in range(2):
+        l=left.observe(x,y)
+        r=right.observe(x,y)
+        assert l==r
+    same_hypotheses(left,right)
+    assert left.train_rng.get_state().equal(right.train_rng.get_state())
+    assert left.pred_rng.get_state().equal(right.pred_rng.get_state())
+
+
+def test_wrong_neural_architecture_and_corruption_are_rejected():
+    a,_=pair()
+    base=learner(a)
+    x,y=samples()
+    base.observe(x,y)
+    ck=copy.deepcopy(base.state_dict())
+    different=learner(nn.Linear(4,3))
+    with pytest.raises(ValueError,match="architecture mismatch"):
+        different.load_state_dict(ck)
+    tampered=copy.deepcopy(ck)
+    name=next(iter(tampered["hypotheses"][0]["mean"]))
+    tampered["hypotheses"][0]["mean"][name][0,0]=float("nan")
+    before=base.state_dict()
+    with pytest.raises(ValueError,match="nonfinite"):
+        base.load_state_dict(tampered)
+    assert before["steps"]==base.steps
+    same_hypotheses(base,base)
+
+
+def tiny_cfg(path):
+    base=VBSRunConfig()
+    return replace(base,
+        model=replace(base.model,hidden_dim=4),
+        stream=replace(base.stream,name="synthetic",scenario="balanced",
+                       num_domains=2,total_steps=4,batch_size=4,
+                       transition_steps=0,validation_size=0,
+                       max_eval_examples=8),
+        vbs=replace(base.vbs,beam_size=2,train_mc=1,predict_mc=1,
+                    evidence_mc=1,train_steps=1),
+        device="cpu",output_dir=str(path),checkpoint_interval=2)
+
+
+def test_neural_vbs_end_to_end_synthetic_and_validator(tmp_path):
+    old_threads=torch.get_num_threads()
+    torch.set_num_threads(min(2,old_threads))
+    try:
+        cfg=tiny_cfg(tmp_path/"full")
+        cfg.validate()
+        report=run_vbs_experiment(cfg,eval_split="validation")
+        assert report["status"]=="completed"
+        assert report["method"]=="vbs_neural_experimental"
+        assert report["source_author_neural_reproduction"] is False
+        assert report["known_task_oracle"] is False
+        assert report["completed_steps"]==4
+        assert report["training_backwards"]>=4
+        assert len(report["heldout"])==2
+        verdict=validate_vbs_experiment(cfg.output_dir)
+        assert verdict["valid"],verdict
+        records=[json.loads(line) for line in (
+            Path(cfg.output_dir)/"vbs_prequential.jsonl").read_text().splitlines()]
+        assert len(records)==4
+        assert all("source_domain" not in r and "task_id" not in r for r in records)
+        assert all(len(r["top_decisions"])==r["step"] for r in records)
+    finally:
+        torch.set_num_threads(old_threads)
+
+
+def test_neural_vbs_interrupted_run_replays_identically(tmp_path):
+    old_threads=torch.get_num_threads()
+    torch.set_num_threads(min(2,old_threads))
+    try:
+        resumed=tiny_cfg(tmp_path/"resumed")
+        control=replace(resumed,output_dir=str(tmp_path/"control"))
+        first=run_vbs_experiment(resumed,stop_after=2)
+        assert first["status"]=="partial"
+        assert not validate_vbs_experiment(resumed.output_dir)["valid"]
+        after=run_vbs_experiment(resumed,resume=True)
+        full=run_vbs_experiment(control)
+        assert after["status"]==full["status"]=="completed"
+        assert validate_vbs_experiment(resumed.output_dir)["valid"]
+        assert validate_vbs_experiment(control.output_dir)["valid"]
+        for path in ("vbs_prequential.jsonl","vbs_environment_truth.jsonl"):
+            assert ((Path(resumed.output_dir)/path).read_bytes() ==
+                    (Path(control.output_dir)/path).read_bytes())
+        a=torch.load(Path(resumed.output_dir)/"vbs_checkpoint.pt",
+                     map_location="cpu",weights_only=False)["neural_vbs"]
+        b=torch.load(Path(control.output_dir)/"vbs_checkpoint.pt",
+                     map_location="cpu",weights_only=False)["neural_vbs"]
+        for left,right in zip(a["hypotheses"],b["hypotheses"]):
+            assert left["decisions"]==right["decisions"]
+            assert left["log_score"]==right["log_score"]
+            for name in left["mean"]:
+                torch.testing.assert_close(
+                    left["mean"][name],right["mean"][name],rtol=0,atol=0)
+                torch.testing.assert_close(
+                    left["log_std"][name],right["log_std"][name],
+                    rtol=0,atol=0)
+    finally:
+        torch.set_num_threads(old_threads)
+
+
+def test_validator_rejects_hidden_truth_leak_in_prequential_trace(tmp_path):
+    old_threads=torch.get_num_threads()
+    torch.set_num_threads(min(2,old_threads))
+    try:
+        cfg=tiny_cfg(tmp_path/"run")
+        run_vbs_experiment(cfg)
+        file=Path(cfg.output_dir)/"vbs_prequential.jsonl"
+        rows=[json.loads(x) for x in file.read_text().splitlines()]
+        rows[1]["source_domain"]=3
+        file.write_text("\n".join(json.dumps(x) for x in rows)+"\n")
+        verdict=validate_vbs_experiment(cfg.output_dir)
+        assert not verdict["valid"]
+        assert any("hidden environment" in x for x in verdict["problems"])
+    finally:
+        torch.set_num_threads(old_threads)
+
+
+def test_vbs_config_rejects_wrong_scientific_identity(tmp_path):
+    cfg=tiny_cfg(tmp_path/"run")
+    with pytest.raises(ValueError,match="Unknown neural VBS config keys"):
+        VBSRunConfig.from_dict({"unrecognized":True})
+    with pytest.raises(ValueError,match="BGD original-paper sampler"):
+        replace(cfg,stream=replace(cfg.stream,scenario="paper_profile")).validate()
+    with pytest.raises(ValueError,match="beam exceeds"):
+        replace(cfg,vbs=replace(cfg.vbs,beam_size=9)).validate()
