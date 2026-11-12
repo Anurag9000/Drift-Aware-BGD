@@ -238,18 +238,26 @@ class NeuralVBS:
             probs=self.predict_probs(x)
             nll=float(-probs.gather(1,y[:,None]).clamp_min(1e-12).log().mean())
             accuracy=float((probs.argmax(1)==y).float().mean())
+        parent_scores=[h.log_score for h in self.hypotheses]
         if not self.hypotheses:
-            first, _ = self._candidate(None,0,x,y)
+            first, evidence = self._candidate(None,0,x,y)
+            elbos=[evidence]
+            cumulative=[0.0]
+            keep=[0]
             self.hypotheses=[first]
         elif self.broaden_factor == 1.0:
             # Authors' neural VBS: diffusion==1 is the VCL-style
             # no-branching control. A jump with identical prior is not
             # an independent change hypothesis and must not be scored.
             updates=[]
+            elbos=[]
             for parent in self.hypotheses:
-                child,_=self._candidate(parent,0,x,y)
+                child,evidence=self._candidate(parent,0,x,y)
                 child.log_score=parent.log_score
+                elbos.append(evidence)
                 updates.append(child)
+            cumulative=parent_scores[:]
+            keep=list(range(len(updates)))
             self.hypotheses=updates
         else:
             candidates=[]
@@ -260,8 +268,7 @@ class NeuralVBS:
                     candidates.append(child)
                     elbos.append(evidence)
             cumulative=branch_log_scores(
-                [h.log_score for h in self.hypotheses],elbos,
-                jump_bias=self.jump_bias)
+                parent_scores,elbos,jump_bias=self.jump_bias)
             keep=diverse_beam_indices(
                 cumulative,beam_size=self.beam_size,
                 discard_fraction=self.discard_fraction)
@@ -279,6 +286,12 @@ class NeuralVBS:
             "beam_size":len(self.hypotheses),
             "change_probability":change_p,
             "top_decisions":list(self.hypotheses[0].decisions),
+            "parent_log_scores":parent_scores,
+            "candidate_elbos":elbos,
+            "candidate_log_scores":cumulative,
+            "selected_candidate_indices":keep,
+            "beam_log_scores":[h.log_score for h in self.hypotheses],
+            "beam_last_jump":[int(h.decisions[-1]) for h in self.hypotheses],
             "candidate_training_backwards":self.training_backwards,
             "candidate_training_forwards":self.training_forwards,
             "candidate_evidence_forwards":self.evidence_forwards,
