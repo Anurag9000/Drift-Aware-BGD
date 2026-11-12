@@ -23,7 +23,7 @@ from .models import MNISTMLP
 from .provenance import source_fingerprint
 from .training import (
     resolve_device, seed_everything, _atomic_json,
-    _atomic_torch_save, _truncate_trace, _read_jsonl,
+    _atomic_torch_save, _read_jsonl,
 )
 from .vbs_neural import NeuralVBS
 from .vbs_beam import (
@@ -152,6 +152,18 @@ def checkpointed_trace_prefix(path: Path, committed: int) -> bytes:
     return b"".join(selected)
 
 
+def restore_attested_vbs_trace_prefix(path: Path, prefix: bytes) -> None:
+    """Discard uncheckpointed crash bytes without parsing their contents."""
+    if path.read_bytes()==prefix:
+        return
+    temporary=path.with_suffix(path.suffix+".recovery.tmp")
+    with temporary.open("wb") as out:
+        out.write(prefix)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(temporary,path)
+
+
 def dataset_content_fingerprint(train, validation, test) -> str:
     """Bind experiments to exact base image/label data, not filenames or URLs.
 
@@ -266,12 +278,14 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         if (not isinstance(committed,int) or isinstance(committed,bool)
                 or committed<1):
             raise ValueError("Neural VBS checkpoint has invalid committed cursor")
+        verified_prefixes={}
         for file,key in ((trace,"trace_prefix_sha256"),
                          (evaluator,"truth_prefix_sha256")):
             prefix=checkpointed_trace_prefix(file,committed)
             if hashlib.sha256(prefix).hexdigest()!=payload.get(key):
                 raise ValueError(
                     f"Neural VBS committed trace prefix integrity mismatch: {file}")
+            verified_prefixes[file]=prefix
         stream.load_state_dict(payload["stream"])
         learner.load_state_dict(payload["neural_vbs"])
         if learner.steps!=stream.cursor:
@@ -281,8 +295,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         np.random.set_state(payload["numpy_rng"])
         if device.type=="cuda":
             torch.cuda.set_rng_state_all(payload["torch_cuda_rng"])
-        _truncate_trace(trace,stream.cursor)
-        _truncate_trace(evaluator,stream.cursor)
+        for file,prefix in verified_prefixes.items():
+            restore_attested_vbs_trace_prefix(file,prefix)
     max_step=len(stream.schedule) if stop_after is None else min(
         stop_after,len(stream.schedule))
     if max_step<stream.cursor:

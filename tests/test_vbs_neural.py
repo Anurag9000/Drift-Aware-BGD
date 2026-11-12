@@ -503,3 +503,22 @@ def test_vbs_resume_discards_only_uncheckpointed_suffix(tmp_path):
     rows=[json.loads(x) for x in path.read_text().splitlines()]
     assert len(rows)==4
     assert all("uncommitted" not in row for row in rows)
+
+
+
+def test_vbs_resume_recovers_incomplete_uncommitted_jsonl_line(tmp_path):
+    cfg=tiny_cfg(tmp_path/"partial")
+    run_vbs_experiment(cfg,stop_after=2)
+    trace=Path(cfg.output_dir)/"vbs_prequential.jsonl"
+    truth=Path(cfg.output_dir)/"vbs_environment_truth.jsonl"
+    with trace.open("ab") as file:
+        file.write(b'{"step":3, "partial":')
+    with truth.open("ab") as file:
+        file.write(b'{"step":3, "partial":')
+    report=run_vbs_experiment(cfg,resume=True)
+    assert report["status"]=="completed"
+    assert validate_vbs_experiment(cfg.output_dir)["valid"]
+    assert all("partial" not in x for x in
+               trace.read_text().splitlines())
+    assert all("partial" not in x for x in
+               truth.read_text().splitlines())
