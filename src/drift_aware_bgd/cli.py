@@ -402,6 +402,8 @@ def main(argv=None) -> None:
         print(json.dumps(create_plots(args.csv, args.output), indent=2))
         return
     if args.command == "run-plan":
+        if args.limit < 0:
+            raise ValueError("--limit must be nonnegative (0 means all jobs)")
         jobs = read_plan(args.plan_path)
         if args.limit > 0:
             jobs = jobs[:args.limit]
@@ -415,8 +417,14 @@ def main(argv=None) -> None:
                         f"Run directory {out} belongs to a DIFFERENT planned "
                         "configuration; never reuse, resume, or overwrite it")
             if (out/"summary.json").exists():
+                recorded_summary = json.loads((out/"summary.json").read_text())
                 audit = validate_run(out)
-                if audit["valid"]:
+                if recorded_summary.get("status") == "completed":
+                    if not audit["valid"]:
+                        raise ValueError(
+                            f"Completed planned result {out} fails scientific "
+                            f"validation; never resume or overwrite it: "
+                            f"{audit['problems']}")
                     existing = json.loads((out/"manifest.json").read_text())
                     if existing["evaluation_split"] != args.eval_split:
                         raise ValueError(
@@ -428,6 +436,10 @@ def main(argv=None) -> None:
                             "do not silently reuse historical results")
                     print(f"[{i}/{len(jobs)}] Reusing valid {out}")
                     continue
+                if recorded_summary.get("status") != "partial":
+                    raise ValueError(
+                        f"Planned result {out} has invalid summary status; "
+                        "only incomplete partial jobs may be resumed")
             print(f"[{i}/{len(jobs)}] {out}", flush=True)
             checkpoint_exists = (out/"training_checkpoint.pt").exists()
             manifest_exists = (out/"manifest.json").exists()

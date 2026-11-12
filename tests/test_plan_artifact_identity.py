@@ -58,3 +58,27 @@ def test_valid_matching_config_is_accepted_by_plan_and_aggregate(tmp_path):
     result=aggregate(plan, tmp_path/"aggregate")
     assert result["validated"]==1
     assert result["invalid"]==0
+
+
+
+def test_run_plan_refuses_corrupt_completed_result_even_with_checkpoint(tmp_path):
+    actual=_tiny(tmp_path)
+    train_run(actual,eval_split="test")
+    plan=tmp_path/"plan.jsonl"
+    write_plan([actual],plan)
+    output=Path(actual.output_dir)
+    assert (output/"training_checkpoint.pt").exists()
+    trace=output/"prequential.jsonl"
+    original=trace.read_bytes()
+    trace.write_text(trace.read_text().splitlines()[0]+"\n")
+    with pytest.raises(ValueError,match="Completed planned result"):
+        main(["run-plan","--plan-path",str(plan),
+              "--eval-split","test","--limit","1"])
+    assert trace.read_bytes()!=original
+    assert len(trace.read_text().splitlines())==1
+
+
+def test_run_plan_rejects_negative_job_limit(tmp_path):
+    with pytest.raises(ValueError,match="--limit must be nonnegative"):
+        main(["run-plan","--plan-path",str(tmp_path/"unused.jsonl"),
+              "--limit","-1"])

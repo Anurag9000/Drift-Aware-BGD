@@ -320,3 +320,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Confirmatory and engineering seed role enforcement at planner
 
 - The proposal planner now rejects empty/duplicate seed lists, refuses engineering pilots with normalizer/threshold/passive-audit/closed-loop/budget/confirmatory reserved seeds, and permits confirmatory `proposal` jobs only with the predeclared scientific seeds 41–45. Subsets of those five seeds remain usable for isolated test planning; the staged primary runner requests all five. Added negative regression tests for cross-role leakage. CODED; full checkout not run.
+
+## Do not silently resume corrupted completed planned jobs
+
+- `run-plan` now refuses negative job limits, rejects a previously completed run if its full scientific validation fails even when its final checkpoint is present, and only resumes explicitly partial/incomplete work. It still reuses previously complete results only with matching planned SHA, evaluation split and current source fingerprint. Added tiny synthetic regression that deliberately truncates a completed run's trace while leaving the checkpoint and requires a hard failure without repair. CODED; full checkout pytest pending.
