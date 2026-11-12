@@ -276,3 +276,20 @@ def test_validator_detects_altered_checkpoint_file_bytes(tmp_path):
         assert any("vbs_checkpoint.pt" in p for p in verdict["problems"])
     finally:
         torch.set_num_threads(old_threads)
+
+
+
+def test_vcl_style_no_jump_control_when_broadening_is_one():
+    a,_=pair()
+    model=NeuralVBS(a,beam_size=4,seed=83,broaden_factor=1.0,
+                    learning_rate=0.001,beta=0.1,train_steps=1,
+                    train_mc=1,predict_mc=1,evidence_mc=1)
+    x,y=samples()
+    for step in range(1,5):
+        record=model.observe(x,y)
+        assert record["step"]==step
+        assert record["beam_size"]==1
+        assert record["change_probability"]==0
+        assert record["top_decisions"]==[0]*step
+    assert model.training_backwards==4
+    assert model.evidence_forwards==4

@@ -380,3 +380,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## VBS cryptographic trace/checkpoint integrity gate
 
 - Completed neural VBS summaries now record SHA256 of actual prequential traces, evaluator-private hidden-truth trace and full checkpoint bytes. Standalone VBS validator recomputes and compares those hashes independently of numeric/structural checks, including plausible in-range trace changes and append-only checkpoint tampering. Added explicit tampering regression tests. Historical results that lack these new attestation fields deliberately fail validation rather than being silently relabeled. **CODED, full checkout not yet run.**
+
+## VBS no-broadening ablation fidelity
+
+- Added source-consistent `broaden_factor==1.0` no-jump branch path (VCL-style sequential variational updating) rather than mistakenly creating two statistically identical change/stay branches. Added 4-update regression checking single hypothesis, zero change probability, no jump decisions and source-consistent compute budget. CODED, full pytest pending.

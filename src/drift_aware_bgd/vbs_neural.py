@@ -229,6 +229,16 @@ class NeuralVBS:
         if not self.hypotheses:
             first, _ = self._candidate(None,0,x,y)
             self.hypotheses=[first]
+        elif self.broaden_factor == 1.0:
+            # Authors' neural VBS: diffusion==1 is the VCL-style
+            # no-branching control. A jump with identical prior is not
+            # an independent change hypothesis and must not be scored.
+            updates=[]
+            for parent in self.hypotheses:
+                child,_=self._candidate(parent,0,x,y)
+                child.log_score=parent.log_score
+                updates.append(child)
+            self.hypotheses=updates
         else:
             candidates=[]
             elbos=[]
