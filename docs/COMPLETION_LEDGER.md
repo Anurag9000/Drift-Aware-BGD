@@ -425,3 +425,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Neural VBS model identity honesty gate
 
 - Config validation now refuses original-author BGD architectures and legacy-Xavier initialization identities for the isolated PyTorch VBS runner, because it actually constructs only `MNISTMLP` with PyTorch default initialization. This prevents experimental output/metadata from falsely claiming a historical architecture or initialization it did not execute. Added explicit negative regression tests. CODED; full checkout execution pending.
+
+## Independently verified data and crash-recovery integrity module
+
+- Extracted VBS dataset byte fingerprinting, JSONL committed-prefix checks, and crash suffix atomic recovery to standalone `vbs_artifact_integrity.py`. The VBS runner imports this exact helper rather than embedding duplicate logic. Added ten deterministic CPU pytest assertions on data split/dtype changes, global RNG preservation, corrupted/incomplete committed JSONL, hash failures and safe atomic cleanup. All ten tests passed locally before the GitHub push. Full VBS experiment integration remains unverified.

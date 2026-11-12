@@ -26,6 +26,10 @@ from .training import (
     _atomic_torch_save, _read_jsonl,
 )
 from .vbs_neural import NeuralVBS
+from .vbs_artifact_integrity import (
+    checkpointed_trace_prefix, restore_attested_vbs_trace_prefix,
+    dataset_content_fingerprint,
+)
 from .vbs_beam import (
     branch_log_scores, diverse_beam_indices, normalized_beam_weights,
 )
@@ -132,68 +136,6 @@ class VBSRunConfig:
         file=Path(path)
         file.parent.mkdir(parents=True,exist_ok=True)
         file.write_text(json.dumps(self.as_dict(),sort_keys=True,indent=2)+"\n")
-
-
-def checkpointed_trace_prefix(path: Path, committed: int) -> bytes:
-    """Validate 1..N complete JSONL rows and return the original byte prefix.
-
-    A crash-created suffix newer than N may be discarded only AFTER the
-    checkpoint-attested prefix matches. Never silently repair old rows.
-    """
-    if not path.is_file():
-        raise FileNotFoundError(f"Missing checkpointed VBS trace: {path}")
-    lines=path.read_bytes().splitlines(keepends=True)
-    if len(lines)<committed:
-        raise ValueError(f"VBS checkpoint claims more trace rows than exist: {path}")
-    selected=lines[:committed]
-    for i,line in enumerate(selected,1):
-        if not line.endswith(b"\n"):
-            raise ValueError("VBS checkpoint trace contains incomplete JSONL row")
-        try:
-            row=json.loads(line)
-        except (UnicodeDecodeError,json.JSONDecodeError) as exc:
-            raise ValueError("VBS checkpoint trace has corrupt JSONL prefix") from exc
-        if not isinstance(row,dict) or row.get("step")!=i:
-            raise ValueError("VBS checkpoint trace prefix has missing/duplicate step")
-    return b"".join(selected)
-
-
-def restore_attested_vbs_trace_prefix(path: Path, prefix: bytes) -> None:
-    """Discard uncheckpointed crash bytes without parsing their contents."""
-    if path.read_bytes()==prefix:
-        return
-    temporary=path.with_suffix(path.suffix+".recovery.tmp")
-    with temporary.open("wb") as out:
-        out.write(prefix)
-        out.flush()
-        os.fsync(out.fileno())
-    os.replace(temporary,path)
-
-
-def dataset_content_fingerprint(train, validation, test) -> str:
-    """Bind experiments to exact base image/label data, not filenames or URLs.
-
-    Includes split names, tensor shapes, dtypes, and raw byte order. Hashing
-    changes neither PyTorch RNG state nor any sample/order in the data stream.
-    """
-    digest=hashlib.sha256()
-    for split,dataset in (("train",train),("validation",validation),("test",test)):
-        if not isinstance(dataset,(tuple,list)) or len(dataset)!=2:
-            raise ValueError("VBS dataset must provide an image/label pair per split")
-        digest.update(split.encode("utf-8")+b"\x00")
-        for field,tensor in zip(("images","labels"),dataset):
-            if not isinstance(tensor,torch.Tensor):
-                raise ValueError("VBS dataset content hashing requires torch tensors")
-            raw=tensor.detach().cpu().contiguous().numpy()
-            meta=json.dumps({
-                "field":field,"shape":list(raw.shape),"dtype":str(raw.dtype),
-            },sort_keys=True).encode("utf-8")
-            digest.update(len(meta).to_bytes(8,"little"))
-            digest.update(meta)
-            view=memoryview(raw).cast("B")
-            digest.update(len(view).to_bytes(8,"little"))
-            digest.update(view)
-    return digest.hexdigest()
 
 
 @torch.no_grad()
