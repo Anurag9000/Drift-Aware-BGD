@@ -128,6 +128,30 @@ class VBSRunConfig:
         file.write_text(json.dumps(self.as_dict(),sort_keys=True,indent=2)+"\n")
 
 
+def checkpointed_trace_prefix(path: Path, committed: int) -> bytes:
+    """Validate 1..N complete JSONL rows and return the original byte prefix.
+
+    A crash-created suffix newer than N may be discarded only AFTER the
+    checkpoint-attested prefix matches. Never silently repair old rows.
+    """
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing checkpointed VBS trace: {path}")
+    lines=path.read_bytes().splitlines(keepends=True)
+    if len(lines)<committed:
+        raise ValueError(f"VBS checkpoint claims more trace rows than exist: {path}")
+    selected=lines[:committed]
+    for i,line in enumerate(selected,1):
+        if not line.endswith(b"\n"):
+            raise ValueError("VBS checkpoint trace contains incomplete JSONL row")
+        try:
+            row=json.loads(line)
+        except (UnicodeDecodeError,json.JSONDecodeError) as exc:
+            raise ValueError("VBS checkpoint trace has corrupt JSONL prefix") from exc
+        if not isinstance(row,dict) or row.get("step")!=i:
+            raise ValueError("VBS checkpoint trace prefix has missing/duplicate step")
+    return b"".join(selected)
+
+
 def dataset_content_fingerprint(train, validation, test) -> str:
     """Bind experiments to exact base image/label data, not filenames or URLs.
 
@@ -235,8 +259,19 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         if (payload.get("config_digest")!=cfg.digest() or
                 payload.get("code_fingerprint")!=source or
                 payload.get("eval_split")!=eval_split or
-                payload.get("dataset_sha256")!=dataset_sha256):
+                payload.get("dataset_sha256")!=dataset_sha256 or
+                payload.get("schema")!=2):
             raise ValueError("Neural VBS checkpoint provenance mismatch")
+        committed=payload.get("stream",{}).get("cursor")
+        if (not isinstance(committed,int) or isinstance(committed,bool)
+                or committed<1):
+            raise ValueError("Neural VBS checkpoint has invalid committed cursor")
+        for file,key in ((trace,"trace_prefix_sha256"),
+                         (evaluator,"truth_prefix_sha256")):
+            prefix=checkpointed_trace_prefix(file,committed)
+            if hashlib.sha256(prefix).hexdigest()!=payload.get(key):
+                raise ValueError(
+                    f"Neural VBS committed trace prefix integrity mismatch: {file}")
         stream.load_state_dict(payload["stream"])
         learner.load_state_dict(payload["neural_vbs"])
         if learner.steps!=stream.cursor:
@@ -258,7 +293,13 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         def save():
             tfile.flush()
             efile.flush()
+            os.fsync(tfile.fileno())
+            os.fsync(efile.fileno())
             _atomic_torch_save(checkpoint,{
+                "trace_prefix_sha256":hashlib.sha256(
+                    checkpointed_trace_prefix(trace,stream.cursor)).hexdigest(),
+                "truth_prefix_sha256":hashlib.sha256(
+                    checkpointed_trace_prefix(evaluator,stream.cursor)).hexdigest(),
                 "schema":2,"config_digest":cfg.digest(),
                 "code_fingerprint":source,"eval_split":eval_split,
                 "dataset_sha256":dataset_sha256,
@@ -299,6 +340,10 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
     if complete:
         # Evaluation has its OWN generator; persist it as well.
         _atomic_torch_save(checkpoint,{
+            "trace_prefix_sha256":hashlib.sha256(
+                checkpointed_trace_prefix(trace,stream.cursor)).hexdigest(),
+            "truth_prefix_sha256":hashlib.sha256(
+                checkpointed_trace_prefix(evaluator,stream.cursor)).hexdigest(),
             "schema":2,"config_digest":cfg.digest(),
             "code_fingerprint":source,"eval_split":eval_split,
             "dataset_sha256":dataset_sha256,
@@ -486,6 +531,17 @@ def validate_vbs_experiment(path: str|Path) -> dict:
                 ckpt.get("schema")!=2 or
                 ckpt.get("neural_vbs",{}).get("steps")!=cfg.stream.total_steps):
             problems.append("VBS saved posterior checkpoint mismatch")
+        if (ckpt.get("trace_prefix_sha256") !=
+                hashlib.sha256(
+                    checkpointed_trace_prefix(
+                        root/"vbs_prequential.jsonl",
+                        cfg.stream.total_steps)).hexdigest() or
+                ckpt.get("truth_prefix_sha256") !=
+                hashlib.sha256(
+                    checkpointed_trace_prefix(
+                        root/"vbs_environment_truth.jsonl",
+                        cfg.stream.total_steps)).hexdigest()):
+            problems.append("VBS checkpoint committed trace prefix SHA256 mismatch")
         counts=ckpt.get("neural_vbs",{}).get("compute",{})
         for label,key in [
             ("training_backwards","training_backwards"),
