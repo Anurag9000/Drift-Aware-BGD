@@ -13,6 +13,7 @@ import json
 import math
 import os
 import random
+import re
 import time
 import numpy as np
 import torch
@@ -369,7 +370,9 @@ def validate_vbs_experiment(path: str|Path, *, replay_heldout: bool=False,
         cfg=VBSRunConfig.from_dict(manifest["config"])
         if manifest.get("schema")!=2 or manifest.get("config_digest")!=cfg.digest():
             problems.append("VBS schema/config SHA mismatch")
-        if (manifest.get("resolved_device") not in {"cpu","cuda","cuda:0"} or
+        if (not isinstance(manifest.get("resolved_device"),str) or
+                re.fullmatch(r"cpu|cuda(?::[0-9]+)?",
+                             manifest["resolved_device"]) is None or
                 summary.get("resolved_device")!=manifest.get("resolved_device")):
             problems.append("VBS execution device provenance mismatch")
         if (not isinstance(manifest.get("dataset_sha256"),str) or
@@ -559,7 +562,9 @@ def validate_vbs_experiment(path: str|Path, *, replay_heldout: bool=False,
                     problems.append(
                         "VBS replay device differs from original training device")
                 else:
-                    seed_everything(cfg.seed)
+                    # Do not perturb the caller's global RNG during an audit.
+                    # The model's learned posterior and MC generator are
+                    # restored explicitly from the frozen checkpoint.
                     dataset=(make_synthetic(cfg.stream) if cfg.stream.name in {
                                 "synthetic","synthetic_rotation"}
                              else load_mnist(cfg.stream,data_root,download=False))

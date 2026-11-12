@@ -83,3 +83,7 @@ Added `vbs_result_audit.py`, tested in an isolated Python 3.13/pytest 9.0.2 envi
 ## Replayed final heldout predictions (new, unverified integration)
 
 Added an opt-in `--replay-heldout` validation path requiring exact original dataset content, original resolved CPU/CUDA device, saved pre-evaluation MC RNG and final variational beam. Recomputed domain accuracy/NLL must match saved reported metrics; final evaluation RNG must match the post-evaluation checkpoint. This check avoids trusting plausible-looking, self-consistent JSON alone. `compare_replayed_heldout_metrics` also passed one additional isolated numerical regression (10/10 total standalone audit tests), but the full disk-backed predictor-replay integration and real MNIST/CUDA re-evaluation are **not yet executed**.
+
+## Source-exact final-state audit re-verification
+
+The GitHub blobs `ef77bfe3df0c945419ccd72965980be7674d2e2d` (`vbs_result_audit.py`) and `186227cfcfae1e49e0cdfec5bb041bb83de1e542` (`tests/test_vbs_result_audit.py`) were matched against local `git hash-object` output and run through isolated Python 3.13 pytest 9.0.2: **10 passed in 0.04 s**. The additional tenth test independently verifies that a plausible heldout accuracy/NLL mutation is detected when compared with replayed predictions. The optional full predictor replay mode is coded and the run scripts call it, but it has not been executed in a complete checkout.
