@@ -1,0 +1,38 @@
+{
+  "model": {
+    "input_dim": 1024,
+    "hidden_dim": 32,
+    "num_classes": 10,
+    "source_architecture": "modern",
+    "initialization": "pytorch_default"
+  },
+  "stream": {
+    "name": "permuted",
+    "scenario": "balanced",
+    "num_domains": 5,
+    "total_steps": 40,
+    "batch_size": 16,
+    "transition_steps": 0,
+    "validation_size": 5000,
+    "max_eval_examples": 64,
+    "training_seed": 9812,
+    "transformation_seed": 9813
+  },
+  "vbs": {
+    "beam_size": 2,
+    "broaden_factor": 1.5,
+    "jump_bias": 0,
+    "prior_std": 1,
+    "initial_std": 0.05,
+    "learning_rate": 0.001,
+    "beta": 0.1,
+    "train_steps": 2,
+    "train_mc": 2,
+    "predict_mc": 2,
+    "evidence_mc": 2
+  },
+  "seed": 9811,
+  "device": "auto",
+  "output_dir": "results/vbs_neural_mnist_pilot",
+  "checkpoint_interval": 10
+}

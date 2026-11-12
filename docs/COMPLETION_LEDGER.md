@@ -360,3 +360,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Isolated online neural VBS experiment runner
 
 - Implemented `vbs_experiment.py`: separate VBS-only typed settings, SHA256-protected manifests, hidden task metadata separation, independent train/predict/eval RNGs, prequential learner trace, evaluator-only source truth, complete hypothesis/pseudo-posterior/RNG/stream checkpoint, partial recovery and independent final held-out domains. Method identity is strictly `vbs_neural_experimental`, explicitly rejects claims of original-author reproduction. Added separate `validate_vbs_experiment` to check completion, trace ordering, implementation fingerprint, oracle-label leakage, saved branch states and compute counters. **Whole checkout and real-data runner execution remain unverified.**
+
+## Neural VBS synthetic and real-data pilot entrypoints
+
+- Added separate four-update synthetic smoke and 40-update permuted-MNIST exploratory validation config, plus fail-fast script `scripts/run_vbs_neural.sh` with source-integrity preflight. Added CLI `vbs-neural` and `vbs-validate`. VBS outputs are namespaced separately, and never enter BGD's confirmatory plans. Full neural VBS execution, source neural paper replication and comparison remain unverified.

@@ -1,0 +1,38 @@
+{
+  "model": {
+    "input_dim": 1024,
+    "hidden_dim": 6,
+    "num_classes": 10,
+    "source_architecture": "modern",
+    "initialization": "pytorch_default"
+  },
+  "stream": {
+    "name": "synthetic",
+    "scenario": "balanced",
+    "num_domains": 2,
+    "total_steps": 4,
+    "batch_size": 4,
+    "transition_steps": 0,
+    "validation_size": 0,
+    "max_eval_examples": 8,
+    "training_seed": 9802,
+    "transformation_seed": 9803
+  },
+  "vbs": {
+    "beam_size": 2,
+    "broaden_factor": 1.5,
+    "jump_bias": 0,
+    "prior_std": 1,
+    "initial_std": 0.05,
+    "learning_rate": 0.001,
+    "beta": 0.1,
+    "train_steps": 1,
+    "train_mc": 1,
+    "predict_mc": 1,
+    "evidence_mc": 1
+  },
+  "seed": 9801,
+  "device": "cpu",
+  "output_dir": "results/vbs_neural_synthetic_smoke",
+  "checkpoint_interval": 2
+}
