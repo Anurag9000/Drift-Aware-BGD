@@ -293,3 +293,28 @@ def test_vcl_style_no_jump_control_when_broadening_is_one():
         assert record["top_decisions"]==[0]*step
     assert model.training_backwards==4
     assert model.evidence_forwards==4
+
+
+
+def test_neural_vbs_decisions_are_bounded_and_checkpoint_replays_suffix():
+    a,b=pair()
+    left=NeuralVBS(a,seed=61,beam_size=2,broaden_factor=1.5,
+                   decision_history_limit=3,train_steps=1,train_mc=1,
+                   predict_mc=1,evidence_mc=1,beta=0.1)
+    right=NeuralVBS(b,seed=61,beam_size=2,broaden_factor=1.5,
+                    decision_history_limit=3,train_steps=1,train_mc=1,
+                    predict_mc=1,evidence_mc=1,beta=0.1)
+    x,y=samples()
+    for step in range(1,6):
+        rec=left.observe(x,y)
+        assert len(rec["top_decisions"])==min(step,3)
+        assert all(len(h.decisions)<=3 for h in left.hypotheses)
+    right.load_state_dict(left.state_dict())
+    assert right.steps==5
+    same_hypotheses(left,right)
+    for step in (6,7):
+        a=left.observe(x,y)
+        b=right.observe(x,y)
+        assert a==b
+        assert len(a["top_decisions"])==3
+    same_hypotheses(left,right)

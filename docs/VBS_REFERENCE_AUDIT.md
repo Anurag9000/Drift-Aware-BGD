@@ -33,3 +33,7 @@ Implemented `vbs_neural.NeuralVBS` for an **explicitly new, task-free per-miniba
 ## Source-consistent no-jump VCL control
 
 In the original neural VBS helper, `diffusion == 1.0` generates only the `s_t=0` (stay) candidate. The PyTorch online adaptation now follows that rule: `broaden_factor=1.0` disables change branching and retains one continually updated posterior (VCL-style control). This avoids treating identical prior distributions as distinct change hypotheses. This is a mechanistic control, **not yet paper-faithful VCL benchmark reproduction**.
+
+## Bounded VBS change-history state
+
+The authors' neural helper truncates old change-point decisions after a configured `max_decision_length` (default 2000). The online PyTorch adaptation now likewise keeps a bounded suffix of the last `decision_history_limit=2000` decisions per hypothesis, without dropping the underlying posterior or accumulated evidence score. Prequential logs and resume-checkpoint validation enforce the suffix length `min(completed_steps, limit)`. This limits historical path storage independent of stream length; per-step trace size remains O(limit), so extremely long streams may additionally require periodic/sampled diagnostics.

@@ -51,6 +51,7 @@ class NeuralVBS:
         train_steps: int=1, train_mc: int=1, predict_mc: int=2,
         evidence_mc: int=1, seed: int=1234,
         discard_fraction: float=1.0/3.0,
+        decision_history_limit: int=2000,
     ):
         if (not isinstance(beam_size,int) or isinstance(beam_size,bool)
                 or not 1<=beam_size<=8):
@@ -71,6 +72,10 @@ class NeuralVBS:
         }.items():
             if isinstance(val,bool) or not isinstance(val,int) or val < (0 if key=="seed" else 1):
                 raise ValueError(f"Invalid neural VBS integer {key}")
+        if (isinstance(decision_history_limit,bool) or
+                not isinstance(decision_history_limit,int) or
+                decision_history_limit<1):
+            raise ValueError("VBS decision history limit must be positive")
         if not 0 < discard_fraction < 0.5:
             raise ValueError("Invalid VBS diversity discard fraction")
         if any(isinstance(layer,(nn.Dropout,nn.modules.batchnorm._BatchNorm))
@@ -97,6 +102,7 @@ class NeuralVBS:
         self.predict_mc=predict_mc
         self.evidence_mc=evidence_mc
         self.discard_fraction=float(discard_fraction)
+        self.decision_history_limit=decision_history_limit
         self._initial={n:p.detach().clone() for n,p in model.named_parameters()}
         self.hypotheses: list[NeuralHypothesis]=[]
         self.steps=0
@@ -145,7 +151,7 @@ class NeuralVBS:
             prior_log_std={n:v+scale for n,v in parent.log_std.items()}
             init_mean=parent.mean
             init_log_std=parent.log_std
-            decisions=parent.decisions+(int(jump),)
+            decisions=(parent.decisions+(int(jump),))[-self.decision_history_limit:]
         mean={n:nn.Parameter(v.detach().clone()) for n,v in init_mean.items()}
         log_std={n:nn.Parameter(v.detach().clone()) for n,v in init_log_std.items()}
         optimizer=torch.optim.Adam(
@@ -284,6 +290,7 @@ class NeuralVBS:
                 "train_steps":self.train_steps,"train_mc":self.train_mc,
                 "predict_mc":self.predict_mc,"evidence_mc":self.evidence_mc,
                 "discard_fraction":self.discard_fraction,
+                "decision_history_limit":self.decision_history_limit,
             },
             "shapes":dict(self.shapes),
             "initial":{n:p.clone() for n,p in self._initial.items()},
@@ -336,7 +343,7 @@ class NeuralVBS:
             score=float(row["log_score"])
             decisions=tuple(row["decisions"])
             if (not math.isfinite(score) or
-                    len(decisions)!=state["steps"] or
+                    len(decisions)!=min(state["steps"],self.decision_history_limit) or
                     any(i not in (0,1) for i in decisions)):
                 raise ValueError("Neural VBS checkpoint invalid evidence/decisions")
             restored.append(NeuralHypothesis(mu,log_std,score,decisions))

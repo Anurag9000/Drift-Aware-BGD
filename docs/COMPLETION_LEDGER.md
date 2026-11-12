@@ -384,3 +384,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## VBS no-broadening ablation fidelity
 
 - Added source-consistent `broaden_factor==1.0` no-jump branch path (VCL-style sequential variational updating) rather than mistakenly creating two statistically identical change/stay branches. Added 4-update regression checking single hypothesis, zero change probability, no jump decisions and source-consistent compute budget. CODED, full pytest pending.
+
+## VBS bounded hypothesis history
+
+- Added source-aligned `decision_history_limit=2000`, with tail truncation on every neural VBS candidate, full configuration fingerprinting, bounds-aware checkpoint loading and evaluator validation, plus 7-step suffix/history/bitwise-resume regression. The learned posterior/evidence are unchanged; only old, no-longer-used decision strings are truncated. CODED; local core acceptance pending for this patch.

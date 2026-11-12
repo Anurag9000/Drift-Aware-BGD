@@ -41,9 +41,11 @@ class VBSParameters:
     train_mc: int=1
     predict_mc: int=2
     evidence_mc: int=1
+    decision_history_limit: int=2000
 
     def validate(self) -> None:
-        for name in ("beam_size","train_steps","train_mc","predict_mc","evidence_mc"):
+        for name in ("beam_size","train_steps","train_mc","predict_mc",
+                     "evidence_mc","decision_history_limit"):
             x=getattr(self,name)
             if isinstance(x,bool) or not isinstance(x,int) or x<1:
                 raise ValueError(f"Invalid neural VBS integer: {name}")
@@ -323,7 +325,8 @@ def validate_vbs_experiment(path: str|Path) -> dict:
             for step,row in enumerate(rows,1):
                 if (row.get("beam_size",0)<1 or
                         row.get("beam_size",0)>cfg.vbs.beam_size or
-                        len(row.get("top_decisions",[]))!=step or
+                        len(row.get("top_decisions",[]))!=
+                            min(step,cfg.vbs.decision_history_limit) or
                         not 0<=row.get("prequential_accuracy",-1)<=1 or
                         not math.isfinite(row.get("prequential_nll",float("nan"))) or
                         not 0<=row.get("change_probability",-1)<=1):
