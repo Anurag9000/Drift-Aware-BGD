@@ -110,6 +110,8 @@ class NeuralVBS:
         self.training_forwards=0
         self.evidence_forwards=0
         self.prediction_forwards=0
+        self.online_prediction_forwards=0
+        self.evaluation_forwards=0
         self.train_rng=torch.Generator(device=self.device).manual_seed(seed+11003)
         self.pred_rng=torch.Generator(device=self.device).manual_seed(seed+22009)
         self.eval_rng=torch.Generator(device=self.device).manual_seed(seed+33013)
@@ -221,6 +223,10 @@ class NeuralVBS:
                 output=(probs*(w/self.predict_mc) if output is None
                         else output+probs*(w/self.predict_mc))
                 self.prediction_forwards+=1
+                if evaluation:
+                    self.evaluation_forwards+=1
+                else:
+                    self.online_prediction_forwards+=1
         return output
 
     def observe(self,x:torch.Tensor,y:torch.Tensor) -> dict:
@@ -308,6 +314,8 @@ class NeuralVBS:
                 "training_forwards":self.training_forwards,
                 "evidence_forwards":self.evidence_forwards,
                 "prediction_forwards":self.prediction_forwards,
+                "online_prediction_forwards":self.online_prediction_forwards,
+                "evaluation_forwards":self.evaluation_forwards,
             },
         }
 
@@ -349,7 +357,8 @@ class NeuralVBS:
             restored.append(NeuralHypothesis(mu,log_std,score,decisions))
         compute=state["compute"]
         for key in ("training_backwards","training_forwards",
-                    "evidence_forwards","prediction_forwards"):
+                    "evidence_forwards","prediction_forwards",
+                    "online_prediction_forwards","evaluation_forwards"):
             if not isinstance(compute.get(key),int) or compute[key]<0:
                 raise ValueError("Neural VBS checkpoint invalid compute accounting")
         train_rng=self.train_rng.get_state()
@@ -371,4 +380,9 @@ class NeuralVBS:
         self.training_backwards=compute["training_backwards"]
         self.training_forwards=compute["training_forwards"]
         self.evidence_forwards=compute["evidence_forwards"]
+        if (compute["prediction_forwards"] !=
+                compute["online_prediction_forwards"]+compute["evaluation_forwards"]):
+            raise ValueError("Neural VBS checkpoint prediction-cost split mismatch")
         self.prediction_forwards=compute["prediction_forwards"]
+        self.online_prediction_forwards=compute["online_prediction_forwards"]
+        self.evaluation_forwards=compute["evaluation_forwards"]

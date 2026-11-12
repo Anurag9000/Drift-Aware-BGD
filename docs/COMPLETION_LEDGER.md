@@ -388,3 +388,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## VBS bounded hypothesis history
 
 - Added source-aligned `decision_history_limit=2000`, with tail truncation on every neural VBS candidate, full configuration fingerprinting, bounds-aware checkpoint loading and evaluator validation, plus 7-step suffix/history/bitwise-resume regression. The learned posterior/evidence are unchanged; only old, no-longer-used decision strings are truncated. CODED; local core acceptance pending for this patch.
+
+## VBS real predictor compute decomposition
+
+- Neural VBS now logs separate online-prequential and evaluator-only posterior-predictive forward counts in addition to total predictive calls. Checkpoint state and standalone completed-run validation enforce `prediction_forwards = online_prediction_forwards + evaluation_forwards`; model-ELBO evidence MC calls remain separate. This prevents incorrectly attributing held-out domain testing to a task-free learner's adaptation budget. Added regression exercising held-out calls without additional online predictions. CODED, whole-checkout execution pending.

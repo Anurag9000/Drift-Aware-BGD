@@ -287,6 +287,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         "training_forwards":learner.training_forwards,
         "evidence_forwards":learner.evidence_forwards,
         "prediction_forwards":learner.prediction_forwards,
+        "online_prediction_forwards":learner.online_prediction_forwards,
+        "evaluation_forwards":learner.evaluation_forwards,
         "mean_prequential_nll":(
             sum(row["prequential_nll"] for row in entries)/len(entries)
             if entries else None),
@@ -358,9 +360,15 @@ def validate_vbs_experiment(path: str|Path) -> dict:
             ("training_backwards","training_backwards"),
             ("training_forwards","training_forwards"),
             ("evidence_forwards","evidence_forwards"),
-            ("prediction_forwards","prediction_forwards")]:
+            ("prediction_forwards","prediction_forwards"),
+            ("online_prediction_forwards","online_prediction_forwards"),
+            ("evaluation_forwards","evaluation_forwards")]:
             if summary.get(label)!=counts.get(key):
                 problems.append(f"VBS computation count differs from checkpoint: {label}")
+        if (summary.get("prediction_forwards") !=
+                summary.get("online_prediction_forwards",0)+
+                summary.get("evaluation_forwards",0)):
+            problems.append("VBS predictive versus heldout computation accounting mismatch")
         if summary.get("training_backwards",0)<cfg.stream.total_steps*cfg.vbs.train_steps:
             problems.append("VBS backward count below one-candidate minimum")
         if (summary.get("training_forwards",0) !=

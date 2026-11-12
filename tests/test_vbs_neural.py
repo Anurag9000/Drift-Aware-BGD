@@ -318,3 +318,21 @@ def test_neural_vbs_decisions_are_bounded_and_checkpoint_replays_suffix():
         assert a==b
         assert len(a["top_decisions"])==3
     same_hypotheses(left,right)
+
+
+
+def test_online_and_heldout_predictive_mc_budgets_are_disjoint():
+    a,_=pair()
+    model=learner(a,seed=194,beam=2)
+    x,y=samples()
+    model.observe(x,y)
+    assert model.online_prediction_forwards==2
+    assert model.evaluation_forwards==0
+    model.predict_probs(x,evaluation=True)
+    assert model.online_prediction_forwards==2
+    assert model.evaluation_forwards==2
+    assert model.prediction_forwards==4
+    payload=model.state_dict()
+    assert (payload["compute"]["prediction_forwards"] ==
+            payload["compute"]["online_prediction_forwards"]+
+            payload["compute"]["evaluation_forwards"])
