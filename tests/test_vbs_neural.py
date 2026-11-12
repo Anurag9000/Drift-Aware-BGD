@@ -370,3 +370,31 @@ def test_checkpoint_parameter_dtype_mismatch_is_rejected():
         damaged["hypotheses"][0]["mean"][key].double())
     with pytest.raises(ValueError,match="tensor dtype mismatch"):
         model.load_state_dict(damaged)
+
+
+
+def test_beam_auditor_detects_wrong_selection_even_with_rewritten_sha256(tmp_path):
+    import hashlib
+    old_threads=torch.get_num_threads()
+    torch.set_num_threads(min(2,old_threads))
+    try:
+        cfg=tiny_cfg(tmp_path/"run")
+        run_vbs_experiment(cfg)
+        assert validate_vbs_experiment(cfg.output_dir)["valid"]
+        path=Path(cfg.output_dir)/"vbs_prequential.jsonl"
+        rows=[json.loads(line) for line in path.read_text().splitlines()]
+        assert len(rows[1]["selected_candidate_indices"])==2
+        rows[1]["selected_candidate_indices"].reverse()
+        path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
+        # Make the document hash self-consistent, so the scientific selection
+        # audit cannot rely on a simple stale-checksum rejection.
+        summary_path=Path(cfg.output_dir)/"vbs_summary.json"
+        summary=json.loads(summary_path.read_text())
+        summary["vbs_prequential_sha256"]=hashlib.sha256(
+            path.read_bytes()).hexdigest()
+        summary_path.write_text(json.dumps(summary))
+        verdict=validate_vbs_experiment(cfg.output_dir)
+        assert not verdict["valid"]
+        assert any("causal beam replay" in p for p in verdict["problems"])
+    finally:
+        torch.set_num_threads(old_threads)

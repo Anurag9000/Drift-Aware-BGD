@@ -396,3 +396,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## VBS failure-atomic checkpoint loading safeguards
 
 - VBS neural load now validates saved posterior parameter floating dtypes against the source model and verifies both prediction sub-budget sums and training MC-forward/backward accounting **before mutating any live posterior or RNG state**. Added regression asserting corrupted cost counters cannot alter RNGs, hypotheses or replay state, and dtype-conflict rejection. CODED; full checkout tests pending.
+
+## Independent neural VBS candidate selection and change-probability replay
+
+- Expanded the learner's trace to retain candidate ELBOs, previously selected hypothesis scores, all candidate conditional scores, source-pruner selected candidate indices, final beam scores and last jump indicators. The standalone validator independently reconstructs EVERY source stay/jump Bernoulli score and diversified beam selection, including first-step and no-branch VCL controls, and recomputes normalized mixture change probability plus the selected path history. A deliberate test rewrites a valid-looking selected index and even updates the file's reported SHA256; scientific replay still must fail. This tests the branching/selection pipeline stage, not the neural parameter ELBO derivation itself. **CODED, full checkout pytest still pending.**

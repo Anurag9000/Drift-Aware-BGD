@@ -26,6 +26,9 @@ from .training import (
     _atomic_torch_save, _truncate_trace, _read_jsonl,
 )
 from .vbs_neural import NeuralVBS
+from .vbs_beam import (
+    branch_log_scores, diverse_beam_indices, normalized_beam_weights,
+)
 
 
 @dataclass(frozen=True)
@@ -324,7 +327,73 @@ def validate_vbs_experiment(path: str|Path) -> dict:
         if [r.get("step") for r in rows]!=expected or [e.get("step") for e in truth]!=expected:
             problems.append("VBS prequential/evaluator trace length or sequence mismatch")
         if len(rows)==len(expected):
+            previous_scores=[]
+            previous_decisions=[]
+            def matching_numbers(actual,reference):
+                return (isinstance(actual,list) and len(actual)==len(reference)
+                        and all(isinstance(x,(int,float)) and
+                            math.isfinite(x) and math.isclose(
+                            x,y,rel_tol=1e-9,abs_tol=1e-10)
+                            for x,y in zip(actual,reference)))
             for step,row in enumerate(rows,1):
+                try:
+                    elbos=row["candidate_elbos"]
+                    prior=row["parent_log_scores"]
+                    if not (isinstance(elbos,list) and
+                            all(isinstance(x,(int,float)) and
+                                math.isfinite(x) for x in elbos)):
+                        raise ValueError("Invalid neural VBS candidate ELBO array")
+                    if not matching_numbers(prior,previous_scores):
+                        raise ValueError("VBS parent posterior hypothesis scores changed")
+                    if step==1:
+                        if len(elbos)!=1:
+                            raise ValueError("Initial VBS needs one candidate")
+                        scores=[0.0]
+                        indices=[0]
+                        candidate_decisions=[(0,)]
+                    elif cfg.vbs.broaden_factor==1.0:
+                        if len(elbos)!=len(previous_scores):
+                            raise ValueError("VCL no-branch candidate count mismatch")
+                        scores=previous_scores[:]
+                        indices=list(range(len(scores)))
+                        candidate_decisions=[
+                            (history+(0,))[-cfg.vbs.decision_history_limit:]
+                            for history in previous_decisions]
+                    else:
+                        if len(elbos)!=2*len(previous_scores):
+                            raise ValueError("Neural VBS change/stay candidate count mismatch")
+                        scores=branch_log_scores(
+                            previous_scores,elbos,jump_bias=cfg.vbs.jump_bias)
+                        indices=diverse_beam_indices(
+                            scores,beam_size=cfg.vbs.beam_size)
+                        candidate_decisions=[
+                            (previous_decisions[i//2]+(i%2,))[
+                                -cfg.vbs.decision_history_limit:]
+                            for i in range(len(scores))]
+                    if (not matching_numbers(row.get("candidate_log_scores"),scores) or
+                            row.get("selected_candidate_indices")!=indices):
+                        raise ValueError("Neural VBS source beam scoring/pruning replay mismatch")
+                    selected_scores=[scores[i] for i in indices]
+                    selected_decisions=[candidate_decisions[i] for i in indices]
+                    if (not matching_numbers(row.get("beam_log_scores"),selected_scores)
+                            or row.get("beam_last_jump")!=
+                                [path[-1] for path in selected_decisions]
+                            or row.get("top_decisions")!=
+                                list(selected_decisions[0])
+                            or row.get("beam_size")!=len(indices)):
+                        raise ValueError("Neural VBS selected posterior trace mismatch")
+                    weights=normalized_beam_weights(selected_scores)
+                    change=sum(
+                        w for w,path in zip(weights,selected_decisions)
+                        if path[-1]==1)
+                    if not math.isclose(row.get("change_probability",float("nan")),
+                                        change,rel_tol=1e-8,abs_tol=1e-10):
+                        raise ValueError("Neural VBS change probability replay mismatch")
+                    previous_scores=selected_scores
+                    previous_decisions=selected_decisions
+                except (ValueError,KeyError,TypeError,IndexError) as exc:
+                    problems.append(f"Neural VBS causal beam replay failure at step {step}: {exc}")
+                    break
                 if (row.get("beam_size",0)<1 or
                         row.get("beam_size",0)>cfg.vbs.beam_size or
                         len(row.get("top_decisions",[]))!=
