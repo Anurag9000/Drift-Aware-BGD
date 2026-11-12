@@ -329,6 +329,10 @@ def validate_vbs_experiment(path: str|Path) -> dict:
         if len(rows)==len(expected):
             previous_scores=[]
             previous_decisions=[]
+            expected_backwards=0
+            expected_training_forwards=0
+            expected_evidence_forwards=0
+            expected_online_predictions=0
             def matching_numbers(actual,reference):
                 return (isinstance(actual,list) and len(actual)==len(reference)
                         and all(isinstance(x,(int,float)) and
@@ -337,6 +341,22 @@ def validate_vbs_experiment(path: str|Path) -> dict:
                             for x,y in zip(actual,reference)))
             for step,row in enumerate(rows,1):
                 try:
+                    prior_count=1 if step==1 else len(previous_scores)
+                    candidate_count=(1 if step==1 else
+                        prior_count*(1 if cfg.vbs.broaden_factor==1 else 2))
+                    expected_backwards+=candidate_count*cfg.vbs.train_steps
+                    expected_training_forwards+=(
+                        candidate_count*cfg.vbs.train_steps*cfg.vbs.train_mc)
+                    expected_evidence_forwards+=candidate_count*cfg.vbs.evidence_mc
+                    expected_online_predictions+=prior_count*cfg.vbs.predict_mc
+                    if (row.get("candidate_training_backwards")!=expected_backwards
+                            or row.get("candidate_training_forwards")!=
+                                expected_training_forwards
+                            or row.get("candidate_evidence_forwards")!=
+                                expected_evidence_forwards
+                            or row.get("predictive_forwards")!=
+                                expected_online_predictions):
+                        raise ValueError("VBS stagewise candidate/MC compute audit mismatch")
                     elbos=row["candidate_elbos"]
                     prior=row["parent_log_scores"]
                     if not (isinstance(elbos,list) and
@@ -434,6 +454,13 @@ def validate_vbs_experiment(path: str|Path) -> dict:
             ("evaluation_forwards","evaluation_forwards")]:
             if summary.get(label)!=counts.get(key):
                 problems.append(f"VBS computation count differs from checkpoint: {label}")
+        if len(rows)==len(expected) and not any(
+                "causal beam replay failure" in p for p in problems):
+            if (summary.get("training_backwards")!=expected_backwards or
+                    summary.get("training_forwards")!=expected_training_forwards or
+                    summary.get("evidence_forwards")!=expected_evidence_forwards or
+                    summary.get("online_prediction_forwards")!=expected_online_predictions):
+                problems.append("VBS final compute totals conflict with stagewise replay")
         if (summary.get("prediction_forwards") !=
                 summary.get("online_prediction_forwards",0)+
                 summary.get("evaluation_forwards",0)):
