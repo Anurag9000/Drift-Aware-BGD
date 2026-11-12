@@ -316,3 +316,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Primary matrix execution completeness and post-training acceptance
 
 - Fixed source-first bash runner's silent `LIMIT=1` default: `pilot` still executes one job by default, but `primary` now executes the full planned 5-rate x 3-severity x 5-seed x 4-method confirmatory matrix by default (`LIMIT=0`), with explicit nonnegative `LIMIT` override. `run-plan` now refuses to advance after training unless the result reports completed, passes the full current-code `validate_run` scientific audit, and matches the exact planned SHA256. Added source-level regression assertions and shell syntax verification; full GPU training remains unexecuted.
+
+## Confirmatory and engineering seed role enforcement at planner
+
+- The proposal planner now rejects empty/duplicate seed lists, refuses engineering pilots with normalizer/threshold/passive-audit/closed-loop/budget/confirmatory reserved seeds, and permits confirmatory `proposal` jobs only with the predeclared scientific seeds 41–45. Subsets of those five seeds remain usable for isolated test planning; the staged primary runner requests all five. Added negative regression tests for cross-role leakage. CODED; full checkout not run.

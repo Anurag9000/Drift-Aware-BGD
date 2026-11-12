@@ -18,6 +18,10 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
     5 seeds x 4 implemented BGD variants = 300 physical jobs.
     FOO-VB/external Bayesian methods require separately verified adapters.
     """
+    from .seed_splits import SEED_ROLES, assert_reserved_seed_separation
+    seeds = tuple(seeds)
+    if not seeds or len(set(seeds)) != len(seeds):
+        raise ValueError("Experiment seeds must be nonempty and unique")
     rates = (0, 50, 200, 800, 3200) if stage == "main" else (0, 200, 3200)
     severities = ("mild", "medium", "strong") if stage == "main" else ("strong",)
     methods = ("none", "constant", "uniform", "selective")
@@ -74,8 +78,18 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                       "mc_ablation", "batch_ablation", "rate_policy",
                       "proposal", "proposal_pilot"}:
         raise ValueError("Unknown stage")
-    if stage == "proposal_pilot" and any(s in {41,42,43,44,45} for s in seeds):
-        raise ValueError("Engineering pilots cannot use frozen scientific seeds 41-45")
+    if stage == "proposal_pilot":
+        for seed in seeds:
+            if seed in SEED_ROLES["confirmatory"]:
+                raise ValueError("Engineering pilots cannot use frozen scientific seeds 41-45")
+            assert_reserved_seed_separation(seed, seed, role="engineering")
+    if stage == "proposal":
+        for seed in seeds:
+            assert_reserved_seed_separation(seed, seed, role="confirmatory")
+            if seed not in SEED_ROLES["confirmatory"]:
+                raise ValueError(
+                    "Confirmatory proposal must use predeclared scientific seeds 41-45; "
+                    "use proposal_pilot for engineering or exploratory seeds")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
         "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")

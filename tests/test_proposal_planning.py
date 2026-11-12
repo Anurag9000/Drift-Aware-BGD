@@ -177,3 +177,25 @@ def test_confirmatory_requires_closed_loop_feedback_audit():
             audit_sha256="c"*64,audit_empirically_passed=True))
     with pytest.raises(ValueError,match="closed-loop stationary feedback audit"):
         planned_configs(cfg,stage="proposal",seeds=(41,))
+
+
+
+def test_proposal_scientific_seed_partition_rejects_wrong_role():
+    cfg=reference_config()
+    with pytest.raises(ValueError,match="predeclared scientific seeds|reserved"):
+        planned_configs(cfg,stage="proposal",seeds=(901,))
+
+
+def test_proposal_pilot_rejects_reuse_of_calibration_or_audit_seeds():
+    cfg=reference_config()
+    for seed in (9701,9703,9705,9706,9707,9702,9710,9720,9721):
+        with pytest.raises(ValueError,match="reserved"):
+            planned_configs(cfg,stage="proposal_pilot",seeds=(seed,))
+
+
+def test_planner_rejects_duplicate_and_empty_seed_lists():
+    cfg=reference_config()
+    with pytest.raises(ValueError,match="nonempty and unique"):
+        planned_configs(cfg,stage="proposal_pilot",seeds=(901,901))
+    with pytest.raises(ValueError,match="nonempty and unique"):
+        planned_configs(cfg,stage="proposal_pilot",seeds=())
