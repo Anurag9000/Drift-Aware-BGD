@@ -376,3 +376,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Idempotent neural VBS experiment CLI
 
 - Added explicit `--ensure` for `vbs-neural`: completed artifacts are reused only after independent VBS trace/checkpoint validation and exact configuration/source/split proof; partial artifacts resume from their checkpoint; mismatched source revision, invalid completed traces and orphaned artifacts fail closed. Both separate VBS validation scripts invoke `--ensure`, making exploratory CPU and MNIST stages safely restartable without altering the primary BGD framework.
+
+## VBS cryptographic trace/checkpoint integrity gate
+
+- Completed neural VBS summaries now record SHA256 of actual prequential traces, evaluator-private hidden-truth trace and full checkpoint bytes. Standalone VBS validator recomputes and compares those hashes independently of numeric/structural checks, including plausible in-range trace changes and append-only checkpoint tampering. Added explicit tampering regression tests. Historical results that lack these new attestation fields deliberately fail validation rather than being silently relabeled. **CODED, full checkout not yet run.**

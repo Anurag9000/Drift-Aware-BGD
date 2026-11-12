@@ -241,3 +241,38 @@ def test_training_backwards_count_real_autograd_calls_not_mc_samples():
     # Two children for each of one prior hypothesis; 2 more updates per child.
     assert model.training_backwards==6
     assert model.training_forwards==18
+
+
+
+def test_validator_detects_plausible_numeric_trace_tampering(tmp_path):
+    old_threads=torch.get_num_threads()
+    torch.set_num_threads(min(2,old_threads))
+    try:
+        cfg=tiny_cfg(tmp_path/"valid")
+        run_vbs_experiment(cfg)
+        assert validate_vbs_experiment(cfg.output_dir)["valid"]
+        path=Path(cfg.output_dir)/"vbs_prequential.jsonl"
+        rows=[json.loads(x) for x in path.read_text().splitlines()]
+        rows[0]["prequential_nll"]+=0.001  # still finite/positive; no schema error
+        path.write_text("\n".join(json.dumps(row) for row in rows)+"\n")
+        verdict=validate_vbs_experiment(cfg.output_dir)
+        assert not verdict["valid"]
+        assert any("SHA256 mismatch" in p for p in verdict["problems"])
+    finally:
+        torch.set_num_threads(old_threads)
+
+
+def test_validator_detects_altered_checkpoint_file_bytes(tmp_path):
+    old_threads=torch.get_num_threads()
+    torch.set_num_threads(min(2,old_threads))
+    try:
+        cfg=tiny_cfg(tmp_path/"valid")
+        run_vbs_experiment(cfg)
+        checkpoint=Path(cfg.output_dir)/"vbs_checkpoint.pt"
+        with checkpoint.open("ab") as handle:
+            handle.write(b"tampered")
+        verdict=validate_vbs_experiment(cfg.output_dir)
+        assert not verdict["valid"]
+        assert any("vbs_checkpoint.pt" in p for p in verdict["problems"])
+    finally:
+        torch.set_num_threads(old_threads)

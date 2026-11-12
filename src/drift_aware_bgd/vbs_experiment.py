@@ -269,7 +269,13 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
             "python_rng":random.getstate(),
             "numpy_rng":np.random.get_state()})
     entries=_read_jsonl(trace)
+    file_hashes=({
+        "vbs_prequential_sha256":hashlib.sha256(trace.read_bytes()).hexdigest(),
+        "vbs_environment_sha256":hashlib.sha256(evaluator.read_bytes()).hexdigest(),
+        "vbs_checkpoint_sha256":hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+    } if complete else {})
     report={
+        **file_hashes,
         "status":"completed" if complete else "partial",
         "method":"vbs_neural_experimental",
         "code_fingerprint":source,"config_digest":cfg.digest(),
@@ -330,6 +336,14 @@ def validate_vbs_experiment(path: str|Path) -> dict:
         if (summary.get("completed_steps")!=cfg.stream.total_steps or
                 len(summary.get("heldout") or [])!=cfg.stream.num_domains):
             problems.append("VBS missing completed domain evaluation")
+        for key,name in (
+                ("vbs_prequential_sha256","vbs_prequential.jsonl"),
+                ("vbs_environment_sha256","vbs_environment_truth.jsonl"),
+                ("vbs_checkpoint_sha256","vbs_checkpoint.pt")):
+            file=root/name
+            actual=hashlib.sha256(file.read_bytes()).hexdigest()
+            if summary.get(key)!=actual:
+                problems.append(f"Frozen VBS artifact SHA256 mismatch: {name}")
         ckpt=torch.load(root/"vbs_checkpoint.pt",
                         map_location="cpu",weights_only=False)
         if (ckpt.get("code_fingerprint")!=source or
