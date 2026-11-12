@@ -43,8 +43,11 @@ def test_foo_vb_rejects_incompatible_diagonal_bgd_rules():
         replace(cfg,diffusion=replace(cfg.diffusion,mode="constant")).validate()
     with pytest.raises(ValueError,match="separate experimental Bayesian baseline"):
         replace(cfg,bgd=replace(cfg.bgd,backend="original")).validate()
+    frozen={signal:{"median":0.0,"mad":1.0,"scale_floor":0.01}
+            for signal in ("surprise","kl","conflict")}
     with pytest.raises(ValueError,match="Three-signal posterior CUSUM"):
-        replace(cfg,detector=replace(cfg.detector,mode="proposal_cusum")).validate()
+        replace(cfg,detector=replace(cfg.detector,
+            mode="proposal_cusum",calibration=frozen)).validate()
     with pytest.raises(ValueError,match="Invalid matrix FOO-VB"):
         replace(cfg,bgd=replace(cfg.bgd,foo_alpha=1.0)).validate()
 
