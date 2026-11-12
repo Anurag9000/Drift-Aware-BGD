@@ -239,6 +239,10 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Run summary and manifest source fingerprints disagree")
         if summary.get("optimizer") != cfg.bgd.optimizer:
             problems.append("Optimizer identity does not match run configuration")
+        if cfg.bgd.optimizer == "foo_vb":
+            if (summary.get("bgd_backend") != "matrix_foo_vb" or
+                    summary.get("posterior",{}).get("kind") != "foo_vb_matrix"):
+                problems.append("FOO-VB matrix-normal optimizer identity mismatch")
         if cfg.bgd.backend == "original" and cfg.bgd.optimizer == "bgd":
             for key, required in (
                 ("bgd_backend", "original"),
@@ -317,7 +321,8 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
                        else cfg.diffusion.mode),
             "evaluation_split": run_manifest["evaluation_split"],
-            "bgd_backend": cfg.bgd.backend if cfg.bgd.optimizer == "bgd" else "point",
+            "bgd_backend": (cfg.bgd.backend if cfg.bgd.optimizer == "bgd" else
+                            "matrix_foo_vb" if cfg.bgd.optimizer == "foo_vb" else "point"),
             "model_source": cfg.model.source_architecture,
             "model_initialization": cfg.model.initialization,
             "detector_mode": cfg.detector.mode,
@@ -337,6 +342,8 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "max_eval_examples": cfg.stream.max_eval_examples,
             "mc_samples": cfg.bgd.mc_samples,
             "prediction_samples": cfg.bgd.prediction_samples,
+            "foo_alpha": cfg.bgd.foo_alpha if cfg.bgd.optimizer == "foo_vb" else None,
+            "foo_eta": cfg.bgd.foo_eta if cfg.bgd.optimizer == "foo_vb" else None,
             "model_hidden": cfg.model.hidden_dim,
             "num_domains": cfg.stream.num_domains,
             "seed": cfg.seed,
@@ -360,7 +367,8 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "detector_audit_sha256", "closed_loop_audit_sha256",
             "dataset", "scenario", "ramp", "severity", "R", "batch_size",
             "total_steps", "validation_size", "max_eval_examples",
-            "mc_samples", "prediction_samples", "model_hidden", "num_domains",
+            "mc_samples", "prediction_samples", "foo_alpha", "foo_eta",
+            "model_hidden", "num_domains",
             "seed", "training_seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "false_alarms_per_1000", "detection_delay", "wall_seconds")

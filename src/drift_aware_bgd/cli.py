@@ -19,12 +19,16 @@ def _base_config(args) -> RunConfig:
     if getattr(args, "optimizer", None) is not None:
         kind = args.optimizer
         bgd = replace(bgd, optimizer=kind,
-                      mc_samples=1 if kind != "bgd" else cfg.bgd.mc_samples,
-                      prediction_samples=1 if kind != "bgd" else cfg.bgd.prediction_samples)
+                      mc_samples=1 if kind in {"sgd","adam"} else cfg.bgd.mc_samples,
+                      prediction_samples=1 if kind in {"sgd","adam"} else cfg.bgd.prediction_samples)
     if getattr(args, "bgd_backend", None) is not None:
         bgd = replace(bgd, backend=args.bgd_backend)
     if getattr(args, "point_lr", None) is not None:
         bgd = replace(bgd, point_lr=args.point_lr)
+    for name in ("foo_alpha","foo_eta","mc_samples","prediction_samples"):
+        val=getattr(args,name,None)
+        if val is not None:
+            bgd=replace(bgd,**{name:val})
     for key, attr in (("steps", "total_steps"), ("transition", "transition_steps"),
                       ("batch_size", "batch_size"), ("severity", "severity"),
                       ("ramp", "ramp"), ("dataset", "name"),
@@ -184,7 +188,11 @@ def main(argv=None) -> None:
     common.add_argument("--device", choices=("auto", "cpu", "cuda"))
     common.add_argument("--method", choices=("none","constant","uniform","selective","rate_selective","oracle",
                         "proposal_constant","proposal_global","proposal_selective"))
-    common.add_argument("--optimizer", choices=("bgd","sgd","adam"))
+    common.add_argument("--optimizer", choices=("bgd","sgd","adam","foo_vb"))
+    common.add_argument("--foo-alpha", type=float, help="FOO-VB matrix-normal init alpha (0,1)")
+    common.add_argument("--foo-eta", type=float, help="FOO-VB matrix-normal mean update eta")
+    common.add_argument("--mc-samples", type=int, help="Training posterior MC draws")
+    common.add_argument("--prediction-samples", type=int, help="Prequential/evaluation MC draws")
     common.add_argument("--point-lr", type=float)
     common.add_argument("--steps", type=int)
     common.add_argument("--transition", type=int)

@@ -21,6 +21,7 @@ from .metrics import (detection_metrics, evaluate_retention, prequential_metrics
                       rate_tracking_metrics, stable_false_alarm_rate)
 from .models import MNISTMLP, count_parameters
 from .optim import DiagonalBGD
+from .foo_vb_matrix import MatrixFOOVB
 from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
@@ -52,7 +53,7 @@ def _make_generator(device: torch.device, seed: int) -> torch.Generator:
 
 
 @torch.no_grad()
-def posterior_predict(model: torch.nn.Module, optimizer: DiagonalBGD,
+def posterior_predict(model: torch.nn.Module, optimizer,
                       x: torch.Tensor, rng: torch.Generator, samples: int) -> torch.Tensor:
     if samples < 1:
         raise ValueError("Prediction MC count must be >=1")
@@ -67,11 +68,18 @@ def posterior_predict(model: torch.nn.Module, optimizer: DiagonalBGD,
     return probabilities / samples
 
 
-def bgd_train_step(model: torch.nn.Module, optimizer: DiagonalBGD,
+def bgd_train_step(model: torch.nn.Module, optimizer,
                    x: torch.Tensor, labels: torch.Tensor,
                    rng: torch.Generator) -> None:
-    """One optimizer update, K MC backpropagations, original summed-loss scaling."""
-    for _ in range(optimizer.cfg.mc_samples):
+    """One Gaussian-posterior update with K summed-loss MC backpropagations.
+
+    Diagonal BGD and FOO-VB share sampling/accumulation contracts but retain
+    their independent posterior and optimizer equations. Never substitute
+    FOO-VB factors for diagonal BGD variances.
+    """
+    n_samples=(optimizer.mc_samples if isinstance(optimizer, MatrixFOOVB)
+               else optimizer.cfg.mc_samples)
+    for _ in range(n_samples):
         eps = optimizer.sample_into_model(rng)
         model.zero_grad(set_to_none=True)
         outputs = model(x)
@@ -218,6 +226,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         optimizer_class = (OriginalBGDAdapter if config.bgd.backend == "original"
                            else DiagonalBGD)
         opt = optimizer_class(model, config.bgd)
+    elif config.bgd.optimizer == "foo_vb":
+        opt = MatrixFOOVB(
+            model, mc_samples=config.bgd.mc_samples,
+            alpha=config.bgd.foo_alpha, eta=config.bgd.foo_eta)
     else:
         opt = PointOptimizer(model, config.bgd)
     detector = (ThreeSignalCUSUM(config.detector)
@@ -421,7 +433,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "total_steps": len(stream.schedule), "device": str(device),
             "parameters": count_parameters(model),
             "optimizer": config.bgd.optimizer,
-            "bgd_backend": (config.bgd.backend if config.bgd.optimizer == "bgd" else "point"),
+            "bgd_backend": (
+                config.bgd.backend if config.bgd.optimizer == "bgd" else
+                "matrix_foo_vb" if config.bgd.optimizer == "foo_vb" else "point"),
             "model_source": config.model.source_architecture,
             "model_initialization": config.model.initialization,
             "detector_mode": config.detector.mode,

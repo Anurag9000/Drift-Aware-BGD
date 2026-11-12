@@ -31,3 +31,7 @@ Run `python scripts/smoke_foo_vb_matrix.py --output results/foo_vb_matrix_smoke`
 ## Exact matrix-normal posterior KL (new implementation)
 
 The matrix optimizer now computes the forward-in-time posterior movement KL(q_previous || q_updated) using separable matrix-normal covariance factors. It uses double-precision linear solves and log-determinants, not a dense Kronecker covariance. For each p×n layer, covariance is (AAᵀ)⊗(BBᵀ) and the log-determinant is 2p log|A| + 2n log|B|. Added self-KL, mean displacement, dense Kronecker agreement and singular-factor tests. This provides a correct Bayesian posterior-motion diagnostic for an independent FOO-VB baseline; it does **not** validate an original-author training trajectory or allow BGD diffusion in FOO-VB.
+
+## Integration into the common learning pipeline
+
+FOO-VB is now selectable as `--optimizer foo_vb --method none` for independent exploratory runs. `BGDConfig.foo_alpha` and `foo_eta` define its source-matrix initialization and posterior-mean update. The training loop uses its own Monte Carlo count and maintains frozen metadata identifying `matrix_foo_vb`, not original BGD or point SGD. Shared streams, evaluation, checkpoints, KL and run validator are wired. **This is not a reproduced author benchmark nor a validated compute-matched comparator**: original FOO-VB 28×28 inputs, large source training-MC budget, and matrix-factor costs differ. Scientific confirmatory VG-BGD comparisons remain unchanged.

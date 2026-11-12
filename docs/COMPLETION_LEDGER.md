@@ -328,3 +328,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Matrix FOO-VB KL gap closed at source level
 
 - Implemented exact layerwise matrix-normal KL for q(previous)||q(updated) via small factor solves and determinant identities, preserving the common trainer's KL direction without assembling covariance over all network parameters. Added numerical tests against an explicit toy Kronecker Gaussian. This is CODED; whole-checkout execution and author-trajectory parity still outstanding.
+
+## Standalone FOO-VB promoted to explicitly experimental trainer backend
+
+- Added `optimizer=foo_vb` to the normal RunConfig/CLI as an **experimental, unvalidated** Bayesian baseline with its own alpha/eta, matrix-normal posterior and full saved factors. The shared online pipeline now supports FOO-VB MC predictions and summed-minibatch MC gradients, original matrix fixed-point updates, independent evaluators, optimizer-state checkpoint/resume, per-step posterior KL, trace validation, and method-specific backend identity in aggregation. Its `diffusion` must remain `none`; `proposal_cusum` is not authorized for this comparator; no 300-job VG-BGD stage includes it automatically. Source-level integration CODED, full-stack CPU/GPU execution and author end-to-end parity remain pending.

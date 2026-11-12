@@ -46,12 +46,15 @@ class BGDConfig:
     mc_samples: int = 10
     prediction_samples: int = 10
     min_std: float = 1e-8
-    optimizer: Literal["bgd", "sgd", "adam"] = "bgd"
+    optimizer: Literal["bgd", "sgd", "adam", "foo_vb"] = "bgd"
+    foo_alpha: float = 0.5
+    foo_eta: float = 1.0
     backend: Literal["independent", "original"] = "independent"
     point_lr: float = 0.03
 
     def validate(self) -> None:
-        _finite(self.std_init, self.mean_eta, self.min_std, self.point_lr)
+        _finite(self.std_init, self.mean_eta, self.min_std, self.point_lr,
+                self.foo_alpha, self.foo_eta)
         _positive_int("mc_samples", self.mc_samples)
         _positive_int("prediction_samples", self.prediction_samples)
         if not (0 < self.std_init < 10 and 0 < self.mean_eta <= 100):
@@ -60,8 +63,10 @@ class BGDConfig:
             raise ValueError("MC sample counts and min_std must be positive")
         if self.backend not in {"independent", "original"}:
             raise ValueError("Unknown BGD backend")
-        if self.optimizer not in {"bgd", "sgd", "adam"} or self.point_lr <= 0:
+        if self.optimizer not in {"bgd", "sgd", "adam", "foo_vb"} or self.point_lr <= 0:
             raise ValueError("Unknown optimizer or nonpositive point learning rate")
+        if not (0 < self.foo_alpha < 1 and self.foo_eta > 0):
+            raise ValueError("Invalid matrix FOO-VB initialization or mean-step parameter")
 
 
 @dataclass(frozen=True)
@@ -336,9 +341,16 @@ class RunConfig:
         if self.diffusion.mode in {"uniform", "selective", "rate_selective",
                                  "proposal_global", "proposal_selective"} and not self.detector.enabled:
             raise ValueError("Gated adaptation requires the task-free detector")
-        if self.bgd.optimizer != "bgd" and (self.bgd.mc_samples != 1 or
-                self.bgd.prediction_samples != 1 or self.diffusion.mode != "none"):
+        if self.bgd.optimizer in {"sgd","adam"} and (
+                self.bgd.mc_samples != 1 or self.bgd.prediction_samples != 1 or
+                self.diffusion.mode != "none"):
             raise ValueError("Point-estimate baselines require K=1 and no posterior diffusion")
+        if self.bgd.optimizer == "foo_vb" and (
+                self.bgd.backend != "independent" or
+                self.diffusion.mode != "none"):
+            raise ValueError(
+                "Matrix FOO-VB is a separate experimental Bayesian baseline: "
+                "it cannot use original diagonal BGD backend or process-noise diffusion")
         if self.device not in {"auto", "cpu", "cuda"}:
             raise ValueError("device must be auto, cpu, or cuda")
 
