@@ -424,3 +424,42 @@ def test_vbs_stagewise_compute_audit_rejects_plausible_false_counts(tmp_path):
                    for p in verdict["problems"])
     finally:
         torch.set_num_threads(old_threads)
+
+
+
+def test_neural_vbs_dataset_fingerprint_detects_modified_training_examples(
+        tmp_path,monkeypatch):
+    import drift_aware_bgd.vbs_experiment as experiment
+    from drift_aware_bgd.data import make_synthetic as original
+    cfg=tiny_cfg(tmp_path/"partial")
+    partial=experiment.run_vbs_experiment(cfg,stop_after=2)
+    assert partial["status"]=="partial"
+
+    def altered(config):
+        train,val,test=original(config)
+        images,labels=train
+        images=images.clone()
+        images[0,0,0]=images[0,0,0]^1
+        return (images,labels),val,test
+
+    monkeypatch.setattr(experiment,"make_synthetic",altered)
+    with pytest.raises(ValueError,match="dataset bytes changed"):
+        experiment.run_vbs_experiment(cfg,resume=True)
+
+
+def test_vbs_dataset_hash_includes_split_order_and_labels():
+    from drift_aware_bgd.vbs_experiment import dataset_content_fingerprint
+    xs=torch.arange(20,dtype=torch.uint8).reshape(5,2,2)
+    ys=torch.arange(5,dtype=torch.long)
+    train=(xs,ys)
+    valid=(xs[:2].clone(),ys[:2].clone())
+    test=(xs[2:].clone(),ys[2:].clone())
+    baseline=dataset_content_fingerprint(train,valid,test)
+    assert baseline==dataset_content_fingerprint(train,valid,test)
+    assert baseline!=dataset_content_fingerprint(train,test,valid)
+    changed_labels=ys.clone()
+    changed_labels[0]=99
+    assert baseline!=dataset_content_fingerprint(
+        (xs,changed_labels),valid,test)
+    assert baseline!=dataset_content_fingerprint(
+        (xs.long(),ys),valid,test)

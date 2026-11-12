@@ -128,6 +128,32 @@ class VBSRunConfig:
         file.write_text(json.dumps(self.as_dict(),sort_keys=True,indent=2)+"\n")
 
 
+def dataset_content_fingerprint(train, validation, test) -> str:
+    """Bind experiments to exact base image/label data, not filenames or URLs.
+
+    Includes split names, tensor shapes, dtypes, and raw byte order. Hashing
+    changes neither PyTorch RNG state nor any sample/order in the data stream.
+    """
+    digest=hashlib.sha256()
+    for split,dataset in (("train",train),("validation",validation),("test",test)):
+        if not isinstance(dataset,(tuple,list)) or len(dataset)!=2:
+            raise ValueError("VBS dataset must provide an image/label pair per split")
+        digest.update(split.encode("utf-8")+b"\x00")
+        for field,tensor in zip(("images","labels"),dataset):
+            if not isinstance(tensor,torch.Tensor):
+                raise ValueError("VBS dataset content hashing requires torch tensors")
+            raw=tensor.detach().cpu().contiguous().numpy()
+            meta=json.dumps({
+                "field":field,"shape":list(raw.shape),"dtype":str(raw.dtype),
+            },sort_keys=True).encode("utf-8")
+            digest.update(len(meta).to_bytes(8,"little"))
+            digest.update(meta)
+            view=memoryview(raw).cast("B")
+            digest.update(len(view).to_bytes(8,"little"))
+            digest.update(view)
+    return digest.hexdigest()
+
+
 @torch.no_grad()
 def evaluate_vbs(model:NeuralVBS,sets:list,device:torch.device):
     outcomes=[]
@@ -182,16 +208,22 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         raise FileNotFoundError("Cannot resume neural VBS without manifest")
     elif any(p.exists() for p in (checkpoint,trace,evaluator,summary)):
         raise FileExistsError("Neural VBS output has traces without manifest")
-    else:
-        _atomic_json(manifest,{
-            "schema":1,"method":"vbs_neural_experimental",
-            "config":cfg.as_dict(),"config_digest":cfg.digest(),
-            "code_fingerprint":source,"eval_split":eval_split})
     seed_everything(cfg.seed)
     dataset=(make_synthetic(cfg.stream) if cfg.stream.name in {
                 "synthetic","synthetic_rotation"}
              else load_mnist(cfg.stream,data_root,download=download))
     train,val,test=dataset
+    dataset_sha256=dataset_content_fingerprint(train,val,test)
+    if manifest.exists():
+        if old.get("dataset_sha256")!=dataset_sha256:
+            raise ValueError(
+                "Neural VBS dataset bytes changed under the same run identity")
+    else:
+        _atomic_json(manifest,{
+            "schema":2,"method":"vbs_neural_experimental",
+            "config":cfg.as_dict(),"config_digest":cfg.digest(),
+            "code_fingerprint":source,"eval_split":eval_split,
+            "dataset_sha256":dataset_sha256})
     stream=TaskFreeStream(cfg.stream,*train)
     eval_data=build_eval_sets(cfg.stream, val if eval_split=="validation" else test)
     classifier=MNISTMLP(cfg.model).to(device)
@@ -202,7 +234,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         payload=torch.load(checkpoint,map_location=device,weights_only=False)
         if (payload.get("config_digest")!=cfg.digest() or
                 payload.get("code_fingerprint")!=source or
-                payload.get("eval_split")!=eval_split):
+                payload.get("eval_split")!=eval_split or
+                payload.get("dataset_sha256")!=dataset_sha256):
             raise ValueError("Neural VBS checkpoint provenance mismatch")
         stream.load_state_dict(payload["stream"])
         learner.load_state_dict(payload["neural_vbs"])
@@ -226,8 +259,9 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
             tfile.flush()
             efile.flush()
             _atomic_torch_save(checkpoint,{
-                "schema":1,"config_digest":cfg.digest(),
+                "schema":2,"config_digest":cfg.digest(),
                 "code_fingerprint":source,"eval_split":eval_split,
+                "dataset_sha256":dataset_sha256,
                 "neural_vbs":learner.state_dict(),
                 "stream":stream.state_dict(),
                 "torch_cpu_rng":torch.get_rng_state(),
@@ -265,8 +299,9 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
     if complete:
         # Evaluation has its OWN generator; persist it as well.
         _atomic_torch_save(checkpoint,{
-            "schema":1,"config_digest":cfg.digest(),
+            "schema":2,"config_digest":cfg.digest(),
             "code_fingerprint":source,"eval_split":eval_split,
+            "dataset_sha256":dataset_sha256,
             "neural_vbs":learner.state_dict(),"stream":stream.state_dict(),
             "torch_cpu_rng":torch.get_rng_state(),
             "torch_cuda_rng":(torch.cuda.get_rng_state_all()
@@ -284,6 +319,7 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         "status":"completed" if complete else "partial",
         "method":"vbs_neural_experimental",
         "code_fingerprint":source,"config_digest":cfg.digest(),
+        "dataset_sha256":dataset_sha256,
         "completed_steps":stream.cursor,"total_steps":len(stream.schedule),
         "num_hypotheses":len(learner.hypotheses),
         "training_backwards":learner.training_backwards,
@@ -311,8 +347,12 @@ def validate_vbs_experiment(path: str|Path) -> dict:
         manifest=json.loads((root/"vbs_manifest.json").read_text())
         summary=json.loads((root/"vbs_summary.json").read_text())
         cfg=VBSRunConfig.from_dict(manifest["config"])
-        if manifest.get("config_digest")!=cfg.digest():
-            problems.append("VBS config SHA mismatch")
+        if manifest.get("schema")!=2 or manifest.get("config_digest")!=cfg.digest():
+            problems.append("VBS schema/config SHA mismatch")
+        if (not isinstance(manifest.get("dataset_sha256"),str) or
+                len(manifest.get("dataset_sha256"))!=64 or
+                summary.get("dataset_sha256")!=manifest.get("dataset_sha256")):
+            problems.append("VBS train/validation/test dataset fingerprint mismatch")
         source=source_fingerprint()
         if manifest.get("code_fingerprint")!=source or summary.get("code_fingerprint")!=source:
             problems.append("VBS source fingerprint mismatch")
@@ -442,6 +482,8 @@ def validate_vbs_experiment(path: str|Path) -> dict:
                         map_location="cpu",weights_only=False)
         if (ckpt.get("code_fingerprint")!=source or
                 ckpt.get("config_digest")!=cfg.digest() or
+                ckpt.get("dataset_sha256")!=manifest.get("dataset_sha256") or
+                ckpt.get("schema")!=2 or
                 ckpt.get("neural_vbs",{}).get("steps")!=cfg.stream.total_steps):
             problems.append("VBS saved posterior checkpoint mismatch")
         counts=ckpt.get("neural_vbs",{}).get("compute",{})
