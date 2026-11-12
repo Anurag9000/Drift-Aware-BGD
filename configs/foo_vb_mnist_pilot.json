@@ -1,0 +1,42 @@
+{
+  "model": {
+    "input_dim": 1024,
+    "hidden_dim": 200,
+    "num_classes": 10,
+    "source_architecture": "modern",
+    "initialization": "pytorch_default"
+  },
+  "bgd": {
+    "optimizer": "foo_vb",
+    "backend": "independent",
+    "mc_samples": 2,
+    "prediction_samples": 2,
+    "foo_alpha": 0.5,
+    "foo_eta": 1
+  },
+  "detector": {
+    "enabled": false,
+    "mode": "ema"
+  },
+  "diffusion": {
+    "mode": "none"
+  },
+  "stream": {
+    "name": "permuted",
+    "scenario": "balanced",
+    "num_domains": 5,
+    "total_steps": 200,
+    "batch_size": 32,
+    "transition_steps": 0,
+    "validation_size": 5000,
+    "max_eval_examples": 200,
+    "training_seed": 913,
+    "transformation_seed": 914
+  },
+  "seed": 912,
+  "device": "auto",
+  "output_dir": "results/foo_vb_mnist_pilot",
+  "evaluation_interval": 100,
+  "checkpoint_interval": 100,
+  "prediction_interval": 1
+}

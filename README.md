@@ -128,3 +128,9 @@ All 23 non-metadata original files are preserved with identical Git blob SHAs un
 ### Frozen process-variance budget for confirmatory comparisons
 
 The proposal-exact constant-diffusion control is now calibrated against **actual mean injected process variance** from independent validation runs, not merely mean CUSUM volatility. Use `calibrate-proposal-constant` to obtain a frozen artifact, then supply `--constant-budget` to the `plan` or `run` command. The `proposal` stage refuses uncalibrated budgets; `proposal_pilot` remains exploratory. See `docs/CONSTANT_PROCESS_NOISE_BUDGET.md`.
+
+## Experimental full-matrix FOO-VB training baseline
+
+The authors' matrix-normal FOO-VB equations and modern fixed-point solver are available through `--optimizer foo_vb` with configurable `--foo-alpha`, `--foo-eta`, `--mc-samples`, and `--prediction-samples`. FOO-VB uses the same supervised task-agnostic data streams, prequential evaluation, checkpoint/resume and scientific validator, but **retains a separate full matrix-normal posterior** and does not use BGD/VG-BGD uncertainty diffusion or the proposal CUSUM calibration. Its identity is recorded as `matrix_foo_vb`.
+
+Run a small CPU integration smoke via `bash scripts/run_foo_vb_validation.sh smoke`. An intentionally limited 200-step validation-only MNIST pilot is available via `DEVICE=cuda bash scripts/run_foo_vb_validation.sh pilot`. The 1025×1025 first-layer matrix factor requires costly dense linear algebra and substantial compute. The pilot is **not the published 28×28 FOO-VB reference, not a compute-matched BGD comparison, and not a validated baseline until actual tests and source-author trajectory parity pass**. It does not join the original 300-job VG-BGD confirmatory matrix automatically.

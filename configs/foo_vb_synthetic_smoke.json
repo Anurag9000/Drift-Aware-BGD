@@ -1,0 +1,42 @@
+{
+  "model": {
+    "input_dim": 1024,
+    "hidden_dim": 3,
+    "num_classes": 10,
+    "source_architecture": "modern",
+    "initialization": "pytorch_default"
+  },
+  "bgd": {
+    "optimizer": "foo_vb",
+    "backend": "independent",
+    "mc_samples": 1,
+    "prediction_samples": 1,
+    "foo_alpha": 0.5,
+    "foo_eta": 0.2
+  },
+  "detector": {
+    "enabled": false,
+    "mode": "ema"
+  },
+  "diffusion": {
+    "mode": "none"
+  },
+  "stream": {
+    "name": "synthetic",
+    "scenario": "balanced",
+    "num_domains": 2,
+    "total_steps": 4,
+    "batch_size": 4,
+    "transition_steps": 0,
+    "validation_size": 0,
+    "max_eval_examples": 6,
+    "training_seed": 9012,
+    "transformation_seed": 9013
+  },
+  "seed": 9011,
+  "device": "cpu",
+  "output_dir": "results/foo_vb_integration_smoke",
+  "evaluation_interval": 2,
+  "checkpoint_interval": 2,
+  "prediction_interval": 1
+}
