@@ -336,3 +336,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## FOO-VB trainer acceptance tests and separate pilot
 
 - Added real four-update CPU task-free training/validation tests for `optimizer=foo_vb` on the shared stream, independently seeded interrupted/resumed versus uninterrupted posterior/trace assertions, config/CLI incompatibility tests and explicit matrix backend identity. Added four-step synthetic smoke JSON, exploratory 200-step MNIST validation pilot JSON and `scripts/run_foo_vb_validation.sh`. This raises FOO-VB from a standalone optimizer to a CODED experimental whole-trainer backend. **Tests are written; full checkout and real CUDA/MNIST executions pending.** These experimental runs cannot be presented as source-author FOO-VB reproduction or compute-matched Bayesian comparisons.
+
+## Li et al. VBS original-source preservation
+
+- Selected and preserved 17 unchanged, MIT-licensed Li et al. (2021) VBS reference source files (toy, real-data and deep-learning drivers/utilities) pinned to `e48456d852b51594a053ae5d7ed59684cb0f8eaf`. Added Git blob SHA verifier, integrity tests, methods-specific reference audit and common scientific source fingerprint inclusion. **Source preservation CODED; true PyTorch VBS branching, Bayesian evidence, hypothesis posterior state, beam pruning, prediction and experimental integration remain NOT IMPLEMENTED.** Full checkout VBS integrity verification pending.

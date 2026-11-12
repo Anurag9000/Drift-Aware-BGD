@@ -2,7 +2,7 @@
 
 With an explicit package_dir argument, fingerprint only that directory, so
 content/path invariance tests are unaffected. Normal experimental fingerprints
-also cover both vendored official BGD and official FOO-VB source snapshots.
+also cover vendored BGD, FOO-VB and VBS source snapshots.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def source_fingerprint(package_dir: str | Path | None = None) -> str:
     ]
     if package_dir is None:
         root = base.parents[1] / "upstream"
-        for name in ("bgd_original", "foo_vb_original"):
+        for name in ("bgd_original", "foo_vb_original", "vbs_original"):
             upstream = root / name
             if not upstream.is_dir():
                 # A complete source-first clone must contain both snapshots.
