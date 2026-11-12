@@ -344,3 +344,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Source-first VBS provenance verification gate
 
 - Source-first verify mode and CI now call `scripts/verify_vbs_integrity.py` alongside the original BGD and FOO-VB blob verifiers. The 17 copied Git tree blobs matched original upstream SHA identifiers at commit `fd691dcfa89b5769c61efa3c5ee5377d3a4a3506`. Whole-checkout Python verifier/CI execution is pending; future PyTorch VBS model integration remains separate work.
+
+## Executable VBS toy Gaussian beam search port
+
+- Implemented a source-oriented, checkpointable conjugate Gaussian 1D VBS with independently maintained hypotheses, source-equivalent change/stay conditional updates and ELBO scores, beam pruning, predictive mixture and saved branching history. Added exact original-author toy parity tests for beam sizes 1/2/3/4 and checkpoint replay. Independently exercised an equivalent isolated Python/NumPy comparison locally on seven observations: all final beam scores, means and variances matched to within printed 1e-10 resolution, and checkpoint resume matched. Full checkout source-import parity tests have NOT executed. Neural PyTorch VBS, complex ELBO evidence and GPU/multi-seed benchmark integration remain NOT IMPLEMENTED.
