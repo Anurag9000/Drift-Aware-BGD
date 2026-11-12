@@ -217,6 +217,8 @@ def main(argv=None) -> None:
     vbs_neural.add_argument("--data-root",default="data")
     vbs_neural.add_argument("--no-download",action="store_true")
     vbs_neural.add_argument("--resume",action="store_true")
+    vbs_neural.add_argument("--ensure",action="store_true",
+        help="Reuse fully validated completed result or resume matching checkpoint")
     vbs_neural.add_argument("--stop-after",type=int)
     vbs_verify=sub.add_parser("vbs-validate",
         help="Independently audit a completed experimental neural VBS run")
@@ -328,14 +330,52 @@ def main(argv=None) -> None:
         print(json.dumps(RunConfig().as_dict(), indent=2))
         return
     if args.command == "vbs-neural":
-        from .vbs_experiment import VBSRunConfig,run_vbs_experiment
+        from .vbs_experiment import (
+            VBSRunConfig,run_vbs_experiment,validate_vbs_experiment)
+        from .provenance import source_fingerprint
         cfg=VBSRunConfig.load(args.config)
         if args.device is not None:
             cfg=replace(cfg,device=args.device)
+        resume=args.resume
+        if args.ensure:
+            out=Path(cfg.output_dir)
+            manifest_file=out/"vbs_manifest.json"
+            summary_file=out/"vbs_summary.json"
+            checkpoint_file=out/"vbs_checkpoint.pt"
+            if manifest_file.is_file():
+                manifest=json.loads(manifest_file.read_text())
+                if (manifest.get("config_digest")!=cfg.digest() or
+                        manifest.get("eval_split")!=args.eval_split or
+                        manifest.get("code_fingerprint")!=source_fingerprint()):
+                    raise ValueError("Existing neural VBS artifact has different configuration/split/source")
+                if summary_file.is_file():
+                    existing=json.loads(summary_file.read_text())
+                    if existing.get("status")=="completed":
+                        audit=validate_vbs_experiment(out)
+                        if not audit["valid"]:
+                            raise ValueError(
+                                f"Completed neural VBS artifact fails validation: {audit['problems']}")
+                        print(json.dumps({"status":"reused_valid_completed",
+                                          "output":str(out),"config_digest":cfg.digest()}))
+                        return
+                    if existing.get("status")!="partial":
+                        raise ValueError("Invalid neural VBS existing summary status")
+                if not checkpoint_file.is_file():
+                    raise RuntimeError("Neural VBS cannot resume without full checkpoint")
+                resume=True
+            elif any(p.exists() for p in (
+                    summary_file,checkpoint_file,
+                    out/"vbs_prequential.jsonl",out/"vbs_environment_truth.jsonl")):
+                raise RuntimeError("Unverifiable neural VBS artifacts without manifest")
         result=run_vbs_experiment(
             cfg,data_root=args.data_root,download=not args.no_download,
-            eval_split=args.eval_split,resume=args.resume,
+            eval_split=args.eval_split,resume=resume,
             stop_after=args.stop_after)
+        if result.get("status")=="completed":
+            audit=validate_vbs_experiment(cfg.output_dir)
+            if not audit["valid"]:
+                raise RuntimeError(
+                    f"Completed neural VBS result failed validation: {audit['problems']}")
         print(json.dumps(result,indent=2))
         return
     if args.command == "vbs-validate":

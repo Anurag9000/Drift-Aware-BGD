@@ -372,3 +372,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Exact VBS training-MC forward versus backward accounting
 
 - Corrected neural VBS training compute metric: implementation averages `train_mc` sampled likelihood graphs and calls PyTorch autograd `.backward()` once, so `training_backwards` counts optimizer steps while `training_forwards` counts stochastic MC forward graphs. Added invariant `training_forwards == training_backwards * train_mc`, fixed validator's lower bound for first-hypothesis training and added explicit 3-MC/2-step regression. Previous counts had incorrectly presented every MC forward as an independent backward operation. **Tests written, not executed in full checkout.**
+
+## Idempotent neural VBS experiment CLI
+
+- Added explicit `--ensure` for `vbs-neural`: completed artifacts are reused only after independent VBS trace/checkpoint validation and exact configuration/source/split proof; partial artifacts resume from their checkpoint; mismatched source revision, invalid completed traces and orphaned artifacts fail closed. Both separate VBS validation scripts invoke `--ensure`, making exploratory CPU and MNIST stages safely restartable without altering the primary BGD framework.
