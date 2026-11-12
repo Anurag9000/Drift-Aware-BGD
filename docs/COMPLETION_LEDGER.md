@@ -352,3 +352,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Neural VBS evidence-scoring and source-diversified beam component
 
 - Added source-form ELBO-conditioned stay/jump log Bernoulli scoring, stable log-sigmoid, normalized beam-mixture weights and the original authors' combination-search parent-diversity pruning. Added regression tests comparing beam indices with the pinned 2021 authors' `real_data/vbs.py` across five candidate configurations. **CODED, not yet integrated with an end-to-end neural variational candidate trainer.**
+
+## Neural VBS posterior and candidate-learning core
+
+- Added separately configured online neural VBS with independently updated Gaussian variational posteriors, original-paper jump/stay prior factor broadening, child-specific Monte Carlo ELBO optimization, source-style Bayesian change scores, diverse beam pruning, predictive mixture, independent train/pred RNGs, and full posterior/branch/checkpoint state. This is a **new source-aligned minibatch adaptation**, not a reproduction of TF1 VBS neural CNN/ELBO experiments; the shared runner, synthetic end-to-end tests, original neural benchmarks and compute-matched fairness are still outstanding.
