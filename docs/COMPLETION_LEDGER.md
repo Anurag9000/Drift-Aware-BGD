@@ -413,3 +413,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Actual data-content provenance for neural VBS
 
 - Added `dataset_content_fingerprint`, a deterministic SHA256 over train/validation/test tensor shapes, dtypes, byte contents and split identities. Frozen manifest, both partial/final training checkpoints and completion summary must agree on this digest; replay must rehash the actually loaded dataset and refuses resume if any source image or label changed under the same name/configuration. New scientific schema version 2 deliberately rejects old unattested runs. Added synthetic mutation/resume and split/dtype/label hash regressions. CODED; full repository tests remain unexecuted.
+
+## VBS checkpoint-attested trace-prefix recovery
+
+- Checkpoint schema 2 now includes SHA256 of the exact committed JSONL prefix for learner evidence and evaluator-only hidden-truth traces after fsync. Resume validates each complete step-ordered prefix against both stored hashes *before* discarding any uncommitted crash suffix. Final validator independently verifies the checkpoint's own prefix hashes in addition to final-summary trace hashes. Added regression scenarios for tampered committed learner/evaluator prefixes and harmless uncommitted suffix truncation. CODED; whole-checkout integration tests remain pending.

@@ -463,3 +463,43 @@ def test_vbs_dataset_hash_includes_split_order_and_labels():
         (xs,changed_labels),valid,test)
     assert baseline!=dataset_content_fingerprint(
         (xs.long(),ys),valid,test)
+
+
+
+def test_vbs_partial_resume_refuses_modified_committed_trace_prefix(tmp_path):
+    cfg=tiny_cfg(tmp_path/"partial")
+    partial=run_vbs_experiment(cfg,stop_after=2)
+    assert partial["status"]=="partial"
+    path=Path(cfg.output_dir)/"vbs_prequential.jsonl"
+    rows=[json.loads(x) for x in path.read_text().splitlines()]
+    rows[0]["prequential_nll"]+=0.0001
+    path.write_text("\n".join(json.dumps(r) for r in rows)+"\n")
+    with pytest.raises(ValueError,match="committed trace prefix integrity mismatch"):
+        run_vbs_experiment(cfg,resume=True)
+
+
+def test_vbs_partial_resume_refuses_modified_evaluator_truth_prefix(tmp_path):
+    cfg=tiny_cfg(tmp_path/"partial")
+    partial=run_vbs_experiment(cfg,stop_after=2)
+    assert partial["status"]=="partial"
+    path=Path(cfg.output_dir)/"vbs_environment_truth.jsonl"
+    rows=[json.loads(x) for x in path.read_text().splitlines()]
+    rows[0]["phase"]="fabricated"
+    path.write_text("\n".join(json.dumps(r) for r in rows)+"\n")
+    with pytest.raises(ValueError,match="committed trace prefix integrity mismatch"):
+        run_vbs_experiment(cfg,resume=True)
+
+
+def test_vbs_resume_discards_only_uncheckpointed_suffix(tmp_path):
+    cfg=tiny_cfg(tmp_path/"partial")
+    run_vbs_experiment(cfg,stop_after=2)
+    path=Path(cfg.output_dir)/"vbs_prequential.jsonl"
+    # A crash wrote an uncheckpointed third row after durable step two.
+    with path.open("a") as handle:
+        handle.write(json.dumps({"step":3,"uncommitted":True})+"\n")
+    report=run_vbs_experiment(cfg,resume=True)
+    assert report["status"]=="completed"
+    assert validate_vbs_experiment(cfg.output_dir)["valid"]
+    rows=[json.loads(x) for x in path.read_text().splitlines()]
+    assert len(rows)==4
+    assert all("uncommitted" not in row for row in rows)
