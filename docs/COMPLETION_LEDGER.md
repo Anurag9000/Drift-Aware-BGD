@@ -356,3 +356,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Neural VBS posterior and candidate-learning core
 
 - Added separately configured online neural VBS with independently updated Gaussian variational posteriors, original-paper jump/stay prior factor broadening, child-specific Monte Carlo ELBO optimization, source-style Bayesian change scores, diverse beam pruning, predictive mixture, independent train/pred RNGs, and full posterior/branch/checkpoint state. This is a **new source-aligned minibatch adaptation**, not a reproduction of TF1 VBS neural CNN/ELBO experiments; the shared runner, synthetic end-to-end tests, original neural benchmarks and compute-matched fairness are still outstanding.
+
+## Isolated online neural VBS experiment runner
+
+- Implemented `vbs_experiment.py`: separate VBS-only typed settings, SHA256-protected manifests, hidden task metadata separation, independent train/predict/eval RNGs, prequential learner trace, evaluator-only source truth, complete hypothesis/pseudo-posterior/RNG/stream checkpoint, partial recovery and independent final held-out domains. Method identity is strictly `vbs_neural_experimental`, explicitly rejects claims of original-author reproduction. Added separate `validate_vbs_experiment` to check completion, trace ordering, implementation fingerprint, oracle-label leakage, saved branch states and compute counters. **Whole checkout and real-data runner execution remain unverified.**
