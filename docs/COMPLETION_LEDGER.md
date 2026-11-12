@@ -368,3 +368,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Neural VBS full CPU smoke and replay regression coverage
 
 - Added isolated tiny network tests for actual variational jump/stay branching, bounded beam sizes, conditional scores, training/evidence count, eval-RNG isolation (held-out predictions do not change subsequent learning), bitwise posterior replay after checkpoint, architecture mismatch/NaN rejection. Added four-step synthetic end-to-end tests for separate VBS manifest, prequential/evaluator truth isolation, validation and truncated-then-resumed checkpoint exact trajectory, and deliberate hidden-domain trace corruption. **Tests written and pushed; whole checkout execution not verified.**
+
+## Exact VBS training-MC forward versus backward accounting
+
+- Corrected neural VBS training compute metric: implementation averages `train_mc` sampled likelihood graphs and calls PyTorch autograd `.backward()` once, so `training_backwards` counts optimizer steps while `training_forwards` counts stochastic MC forward graphs. Added invariant `training_forwards == training_backwards * train_mc`, fixed validator's lower bound for first-hypothesis training and added explicit 3-MC/2-step regression. Previous counts had incorrectly presented every MC forward as an independent backward operation. **Tests written, not executed in full checkout.**

@@ -165,7 +165,9 @@ class NeuralVBS:
                 raise FloatingPointError("Nonfinite VBS variational training objective")
             loss.backward()
             optimizer.step()
-            self.training_backwards+=self.train_mc
+            # One backward through the average of train_mc sampled forwards.
+            # Count ACTUAL backward calls, not forward graph samples.
+            self.training_backwards+=1
             with torch.no_grad():
                 for v in log_std.values():
                     v.clamp_(min=-12.,max=3.)

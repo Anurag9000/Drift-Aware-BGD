@@ -344,8 +344,11 @@ def validate_vbs_experiment(path: str|Path) -> dict:
             ("prediction_forwards","prediction_forwards")]:
             if summary.get(label)!=counts.get(key):
                 problems.append(f"VBS computation count differs from checkpoint: {label}")
-        if summary.get("training_backwards",0)<cfg.stream.total_steps*cfg.vbs.train_mc*cfg.vbs.train_steps:
-            problems.append("VBS training compute inexplicably below single-hypothesis bound")
+        if summary.get("training_backwards",0)<cfg.stream.total_steps*cfg.vbs.train_steps:
+            problems.append("VBS backward count below one-candidate minimum")
+        if (summary.get("training_forwards",0) !=
+                summary.get("training_backwards",0)*cfg.vbs.train_mc):
+            problems.append("VBS Monte Carlo forward/backward accounting mismatch")
         return {"valid":not problems,"problems":problems,
                 "config_digest":cfg.digest(),"completed_steps":summary["completed_steps"]}
     except Exception as exc:

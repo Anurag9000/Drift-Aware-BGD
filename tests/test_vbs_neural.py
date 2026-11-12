@@ -225,3 +225,19 @@ def test_vbs_config_rejects_wrong_scientific_identity(tmp_path):
         replace(cfg,stream=replace(cfg.stream,scenario="paper_profile")).validate()
     with pytest.raises(ValueError,match="beam exceeds"):
         replace(cfg,vbs=replace(cfg.vbs,beam_size=9)).validate()
+
+
+
+def test_training_backwards_count_real_autograd_calls_not_mc_samples():
+    net,_=pair()
+    model=NeuralVBS(net,beam_size=2,seed=23,
+                    broaden_factor=1.5,learning_rate=0.001,beta=0.1,
+                    train_steps=2,train_mc=3,predict_mc=1,evidence_mc=1)
+    x,y=samples()
+    model.observe(x,y)
+    assert model.training_backwards==2
+    assert model.training_forwards==6
+    model.observe(x,y)
+    # Two children for each of one prior hypothesis; 2 more updates per child.
+    assert model.training_backwards==6
+    assert model.training_forwards==18
