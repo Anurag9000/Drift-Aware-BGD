@@ -324,3 +324,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Do not silently resume corrupted completed planned jobs
 
 - `run-plan` now refuses negative job limits, rejects a previously completed run if its full scientific validation fails even when its final checkpoint is present, and only resumes explicitly partial/incomplete work. It still reuses previously complete results only with matching planned SHA, evaluation split and current source fingerprint. Added tiny synthetic regression that deliberately truncates a completed run's trace while leaving the checkpoint and requires a hard failure without repair. CODED; full checkout pytest pending.
+
+## Matrix FOO-VB KL gap closed at source level
+
+- Implemented exact layerwise matrix-normal KL for q(previous)||q(updated) via small factor solves and determinant identities, preserving the common trainer's KL direction without assembling covariance over all network parameters. Added numerical tests against an explicit toy Kronecker Gaussian. This is CODED; whole-checkout execution and author-trajectory parity still outstanding.

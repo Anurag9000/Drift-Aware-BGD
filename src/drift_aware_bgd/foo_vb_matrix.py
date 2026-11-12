@@ -173,9 +173,74 @@ class MatrixFOOVB:
         return {layer.name: {"mean":layer.mean.clone(), "a":layer.a.clone(),
                              "b":layer.b.clone()} for layer in self.layers}
 
+    @torch.no_grad()
     def kl_from(self, old, *, per_parameter=True):
-        # Full matrix-normal KL must be separately verified, not fabricated.
-        return None
+        """KL(q_old || q_new) for each independent layerwise matrix-normal.
+
+        This matches DiagonalBGD.kl_from's direction: compare the posterior
+        BEFORE the most recent update with the posterior AFTER it. For a
+        p-by-n weight matrix, Sigma=(A A^T) kron (B B^T), in column-major
+        vectorization. Computing the KL through triangular/linear solves
+        avoids materializing the impossible full (p*n)-squared covariance.
+
+        This quantity is an exact Gaussian KL for the *approximating*
+        matrix-normal families, not a claim of exact neural Bayesian evidence.
+        """
+        if set(old) != {layer.name for layer in self.layers}:
+            raise ValueError("FOO-VB KL posterior layer identities mismatch")
+        total = 0.0
+        count = 0
+        for layer in self.layers:
+            state = old[layer.name]
+            if not isinstance(state, dict) or set(state) != {"mean","a","b"}:
+                raise ValueError("FOO-VB KL requires original mean/A/B factors")
+            p, n = layer.mean.shape
+            if (state["mean"].shape != (p,n) or
+                    state["a"].shape != (n,n) or
+                    state["b"].shape != (p,p)):
+                raise ValueError("FOO-VB KL incompatible factor shapes")
+            old_mu = state["mean"].to(
+                device=layer.mean.device, dtype=torch.float64)
+            old_a = state["a"].to(
+                device=layer.mean.device, dtype=torch.float64)
+            old_b = state["b"].to(
+                device=layer.mean.device, dtype=torch.float64)
+            new_mu = layer.mean.to(dtype=torch.float64)
+            new_a = layer.a.to(dtype=torch.float64)
+            new_b = layer.b.to(dtype=torch.float64)
+            factors = (old_mu,old_a,old_b,new_mu,new_a,new_b)
+            if not all(torch.isfinite(x).all() for x in factors):
+                raise FloatingPointError("FOO-VB KL nonfinite posterior factors")
+            # tr(Sigma_new^-1 Sigma_old) factorizes into two Frobenius norms.
+            aa = torch.linalg.solve(new_a, old_a)
+            bb = torch.linalg.solve(new_b, old_b)
+            trace = aa.square().sum()*bb.square().sum()
+            # || B_new^-1 (M_old-M_new) A_new^-T ||_F^2
+            delta = old_mu-new_mu
+            whitened = torch.linalg.solve(
+                new_a, torch.linalg.solve(new_b, delta).T).T
+            displacement = whitened.square().sum()
+            # log |Sigma| = 2*p*log|A| + 2*n*log|B|.
+            determinants = [
+                torch.linalg.slogdet(x) for x in
+                (new_a,old_a,new_b,old_b)
+            ]
+            if any(float(sign) == 0 for sign,_ in determinants):
+                raise ValueError("FOO-VB KL singular matrix-normal factor")
+            log_new_a, log_old_a = determinants[0][1], determinants[1][1]
+            log_new_b, log_old_b = determinants[2][1], determinants[3][1]
+            log_ratio = (
+                2*p*(log_new_a-log_old_a) +
+                2*n*(log_new_b-log_old_b))
+            kl = 0.5*(trace+displacement-p*n+log_ratio)
+            if not torch.isfinite(kl):
+                raise FloatingPointError("Nonfinite matrix-normal KL")
+            numerical_tolerance = 1e-7*max(p*n,1)
+            if float(kl) < -numerical_tolerance:
+                raise FloatingPointError("Negative matrix-normal KL")
+            total += max(0.0, float(kl))
+            count += p*n
+        return total/count if per_parameter else total
 
     @torch.no_grad()
     def posterior_summary(self):
