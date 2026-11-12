@@ -106,6 +106,7 @@ class NeuralVBS:
         self.prediction_forwards=0
         self.train_rng=torch.Generator(device=self.device).manual_seed(seed+11003)
         self.pred_rng=torch.Generator(device=self.device).manual_seed(seed+22009)
+        self.eval_rng=torch.Generator(device=self.device).manual_seed(seed+33013)
 
     def _noise(self, param, rng):
         return torch.randn(
@@ -188,7 +189,7 @@ class NeuralVBS:
         return hypothesis,evidence
 
     @torch.no_grad()
-    def predict_probs(self,x:torch.Tensor) -> torch.Tensor:
+    def predict_probs(self,x:torch.Tensor, *, evaluation: bool=False) -> torch.Tensor:
         if x.device!=self.device:
             raise ValueError("VBS input and model device mismatch")
         if x.ndim<2 or x.shape[0]==0:
@@ -203,10 +204,11 @@ class NeuralVBS:
             members=[NeuralHypothesis(self._initial,initial_log_std,0.,())]
             weights=[1.]
         output=None
+        rng=self.eval_rng if evaluation else self.pred_rng
         for h,w in zip(members,weights):
             for _ in range(self.predict_mc):
                 logits=functional_call(
-                    self.model,self._sample(h.mean,h.log_std,self.pred_rng),(x,))
+                    self.model,self._sample(h.mean,h.log_std,rng),(x,))
                 probs=F.softmax(logits,dim=-1)
                 output=(probs*(w/self.predict_mc) if output is None
                         else output+probs*(w/self.predict_mc))
@@ -281,6 +283,7 @@ class NeuralVBS:
             } for h in self.hypotheses],
             "rng_train":self.train_rng.get_state(),
             "rng_predict":self.pred_rng.get_state(),
+            "rng_eval":self.eval_rng.get_state(),
             "compute":{
                 "training_backwards":self.training_backwards,
                 "training_forwards":self.training_forwards,
@@ -332,13 +335,16 @@ class NeuralVBS:
                 raise ValueError("Neural VBS checkpoint invalid compute accounting")
         train_rng=self.train_rng.get_state()
         pred_rng=self.pred_rng.get_state()
+        eval_rng=self.eval_rng.get_state()
         # Validate RNG state BEFORE mutating live training state.
         try:
             self.train_rng.set_state(state["rng_train"])
             self.pred_rng.set_state(state["rng_predict"])
+            self.eval_rng.set_state(state["rng_eval"])
         except Exception:
             self.train_rng.set_state(train_rng)
             self.pred_rng.set_state(pred_rng)
+            self.eval_rng.set_state(eval_rng)
             raise
         self._initial=initial
         self.hypotheses=restored
