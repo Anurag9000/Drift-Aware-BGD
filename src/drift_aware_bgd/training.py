@@ -538,6 +538,13 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         "stochastic_run_id": run_id,
         "execution_artifact_id": artifact_id,
     })
+    # Publish complete trace digests in independently inspectable JSON files.
+    # The checkpoint also contains committed-prefix attestations for recovery.
+    completed_trace_hashes = {
+        path.name: prefix_record(path.read_bytes())
+        for path in (traces, environment_file, eval_file)
+    }
+    report["completed_trace_hashes"] = completed_trace_hashes
     _atomic_json(out/"summary.json", report)
     _atomic_json(manifest_path, {"config": config.as_dict(), "config_digest": config.digest(),
                  "evaluation_split": eval_split, "method": config.diffusion.mode,
@@ -548,5 +555,6 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                  "scientific_condition_id": condition_id,
                  "stochastic_run_id": run_id,
                  "execution_artifact_id": artifact_id,
+                 "completed_trace_hashes": completed_trace_hashes,
                  "status": report["status"], "version": "0.1.0"})
     return report

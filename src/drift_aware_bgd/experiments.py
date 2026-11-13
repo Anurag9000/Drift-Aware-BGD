@@ -10,6 +10,7 @@ from .config import RunConfig
 from .schedule import make_schedule
 from .evaluation_schedule import required_evaluation_steps
 from .provenance import source_fingerprint
+from .trace_integrity import prefix_record
 from .scientific_identity import (
     scientific_condition_id, stochastic_run_id, execution_artifact_id,
 )
@@ -241,6 +242,17 @@ def validate_run(path: str | Path) -> dict:
         rows = _read_lines(path/"prequential.jsonl")
         evaluations = _read_lines(path/"evaluations.jsonl")
         environment = _read_lines(path/"environment_truth.jsonl")
+        recorded_hashes = manifest.get("completed_trace_hashes")
+        if (not isinstance(recorded_hashes,dict) or
+                set(recorded_hashes) != {
+                    "prequential.jsonl","environment_truth.jsonl","evaluations.jsonl"} or
+                summary.get("completed_trace_hashes") != recorded_hashes):
+            problems.append("Missing or conflicting committed trace SHA256 evidence")
+        else:
+            for filename, attestation in recorded_hashes.items():
+                actual = prefix_record((path/filename).read_bytes())
+                if actual != attestation:
+                    problems.append(f"Completed trace SHA256/length mismatch: {filename}")
         if len(environment) != cfg.stream.total_steps:
             problems.append("Missing environment-only source exposure trace")
         elif (sum(sum(r["source_domain_counts"]) +

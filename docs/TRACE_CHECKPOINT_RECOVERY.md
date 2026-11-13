@@ -16,3 +16,12 @@ with any committed record fails closed.
 This is not a substitute for independent held-out prediction replay. Current
 result validation has additional structural checks but complete trained-model
 replay and hardware integration remain future verification stages.
+
+## Independent complete-result attestation
+
+The trainer also publishes each completed JSONL file's full SHA256 and byte
+length in summary.json and manifest.json. The scientific validator recomputes
+the hash from exact bytes, independent of checkpoint loading, and rejects
+missing or inconsistent evidence. This strengthens ordinary integrity audits;
+it does not cryptographically certify an adversarial publisher who could edit
+all artifacts and their hashes.
