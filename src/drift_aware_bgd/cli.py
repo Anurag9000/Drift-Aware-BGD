@@ -268,6 +268,14 @@ def main(argv=None) -> None:
     smoke = sub.add_parser("smoke", help="Synthetic 10-update local end-to-end test")
     smoke.add_argument("--output", default="results/smoke")
     smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
+    study_list = sub.add_parser("study-list", help="List independent RQ1 focused suites")
+    study_plan = sub.add_parser("study-plan", parents=[common],
+        help="Generate focused RQ1 study jobs without executing training")
+    study_plan.add_argument("--study", required=True,
+                            choices=("ramp_shapes","fixed_hold","recurrence","transients"))
+    study_plan.add_argument("--seeds", default="901")
+    study_plan.add_argument("--methods", default="none,constant,uniform,selective")
+    study_plan.add_argument("--plan-path", required=True)
     plan = sub.add_parser("plan", parents=[common], help="Write planned JSONL job manifest")
     plan.add_argument("--stage", choices=("main","pilot","baseline","baselines","stress","mc_ablation","batch_ablation","rate_policy","proposal","proposal_pilot"), default="main")
     plan.add_argument("--plan-path", default="results/plans/main.jsonl")
@@ -352,6 +360,20 @@ def main(argv=None) -> None:
     plots.add_argument("--output", default="results/plots")
     args = parser.parse_args(argv)
 
+    if args.command == "study-list":
+        from .study_planner import STUDIES
+        print(json.dumps(STUDIES, indent=2))
+        return
+    if args.command == "study-plan":
+        from .study_planner import plan_study
+        seeds = tuple(int(v.strip()) for v in args.seeds.split(",") if v.strip())
+        methods = tuple(m.strip() for m in args.methods.split(",") if m.strip())
+        jobs = plan_study(_base_config(args),study=args.study,
+                          seeds=seeds,methods=methods)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"study":args.study,"jobs":len(jobs),
+                          "plan":args.plan_path},indent=2))
+        return
     if args.command == "defaults":
         print(json.dumps(RunConfig().as_dict(), indent=2))
         return

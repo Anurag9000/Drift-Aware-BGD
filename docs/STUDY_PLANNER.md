@@ -1,0 +1,34 @@
+# Focused RQ1 exploratory study planning
+
+The `study-plan` command creates deterministic manifests only. It does NOT
+download data, train or evaluate models. The existing source-first primary
+300-job confirmatory proposal stage is left untouched.
+
+Available separate study strata:
+
+- ramp_shapes: 3 durations × 3 ramps × 4 exploratory methods × seeds
+- fixed_hold: 5 durations × 4 methods × seeds; total exposure varies with R
+- recurrence: 2 explicit paths × 2 hold durations × 2 transition durations
+  × 4 methods × seeds
+- transients: 4 pulse durations × 4 methods × seeds
+
+Example:
+
+```bash
+python -m drift_aware_bgd study-list
+python -m drift_aware_bgd study-plan --study fixed_hold \
+  --config configs/reference.json --seeds 901,902 \
+  --plan-path results/plans/fixed_hold.jsonl
+# This is a planning artifact; evaluate on validation for exploration:
+python -m drift_aware_bgd run-plan \
+  --plan-path results/plans/fixed_hold.jsonl --limit 1 --eval-split validation
+```
+
+By default `study-plan` uses the exploratory none/constant/uniform/selective
+family; proposal-specific methods may be requested explicitly only with frozen
+CUSUM calibration, passive/active audit evidence and budget artifacts.
+Do not treat exploratory results as frozen confirmatory evidence. The run
+scheduler's environment seed and transform seed are paired across methods.
+
+The fixed-H and recurrence schedules are explicitly nonbalanced exposure
+experiments and must not be pooled with balanced study results.
