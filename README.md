@@ -201,3 +201,12 @@ dataset split. See [CIFAR benchmark](docs/CIFAR_BENCHMARK.md). This is not
 author-paper BGD reproduction. It has an offline synthetic-data integration
 test and a 120-jobs-per-seed exploratory planner; no real CIFAR/CUDA
 performance is claimed.
+
+### Detector signal ablations
+
+The primary three-signal CUSUM remains frozen. Seven evidence-subset policies
+(surprise, KL, gradient, three pairwise combinations, and full) now have
+independent source-original stationary calibration job planners. Use
+`python -m drift_aware_bgd plan-detector-calibration --help` and
+[detector ablation plans](docs/DETECTOR_ABLATION_PLANS.md).
+Planning the source jobs does NOT mean thresholds have been fit or audits passed.

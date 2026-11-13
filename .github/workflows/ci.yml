@@ -43,4 +43,12 @@ jobs:
             --required-methods none,constant,uniform,selective \
             --expected-jobs 64 --expected-strata 16 --plan-only
           python scripts/roadmap_status.py --status coded_unverified
+          python -m drift_aware_bgd plan-detector-calibration \
+            --config configs/proposal_stationary_calibration.json \
+            --stage threshold --variants surprise,full \
+            --plan-path results/ci_detector_ablation.jsonl
+          python -m drift_aware_bgd audit-plan \
+            --plan-path results/ci_detector_ablation.jsonl \
+            --required-methods none --expected-jobs 6 \
+            --expected-strata 6 --plan-only
 

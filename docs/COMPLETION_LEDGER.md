@@ -488,3 +488,17 @@ All newly introduced tests have been committed but have NOT been executed as a
 full repository checkout in this session. GitHub Actions continues returning
 failed runs without useful executed test-step logs. Do not mark these source
 changes full-stack-verified, CUDA-verified or scientifically validated.
+
+## CIFAR and detector-ablation source implementations (2026-11-13)
+
+- Added CIFAR-10 loader, five deterministic appearance shifts, small CNN
+  with task-free ten-class output and offline fixture tests (da4b6bb).
+- Added full CIFAR appearance/rate/severity exploratory study planner and
+  source configuration (74d6075). No real CIFAR training outcomes or
+  original-author CNN reproduction have been established.
+- Added seven distinct CUSUM signal-subset *stationary source planners*
+  using disabled-diffusion original BGD; threshold selection/audit remain
+  separate stages to execute (49c94f9).
+- CI preflight now defines planning and completeness checks for Gaussian
+  and detector-ablation manifests. GitHub runners still have not supplied
+  complete verified execution evidence; do not mark any experiment executed.
