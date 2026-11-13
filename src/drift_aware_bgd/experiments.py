@@ -470,6 +470,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
                        else cfg.diffusion.mode),
             "evaluation_split": run_manifest["evaluation_split"],
+            "adaptation_targets_sha256": run_manifest.get("adaptation_targets_sha256"),
             "bgd_backend": (cfg.bgd.backend if cfg.bgd.optimizer == "bgd" else
                             "matrix_foo_vb" if cfg.bgd.optimizer == "foo_vb" else "point"),
             "model_source": cfg.model.source_architecture,
@@ -510,7 +511,8 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
         })
     out = Path(output)
     out.mkdir(parents=True, exist_ok=True)
-    keys = ("job_id", "method", "evaluation_split", "code_fingerprint",
+    keys = ("job_id", "method", "evaluation_split",
+            "adaptation_targets_sha256", "code_fingerprint",
             "bgd_backend", "model_source", "model_initialization", "detector_mode",
             "constant_budget_sha256", "detector_calibration_sha256",
             "detector_audit_sha256", "closed_loop_audit_sha256",

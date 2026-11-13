@@ -9,7 +9,8 @@ import numpy as np
 # Physical and statistical conditions which must stay fixed in a paired
 # comparison. Distinct modes/MC budgets are never silently pooled together.
 DESIGN_KEYS = (
-    "evaluation_split", "code_fingerprint", "dataset", "scenario", "ramp",
+    "evaluation_split", "adaptation_targets_sha256", "code_fingerprint",
+    "dataset", "scenario", "ramp",
     "severity", "batch_size", "total_steps", "validation_size",
     "max_eval_examples", "mc_samples", "prediction_samples",
     "model_hidden", "num_domains", "bgd_backend", "model_source",
@@ -18,7 +19,8 @@ DESIGN_KEYS = (
     "closed_loop_audit_sha256",
 )
 DEFAULTS = {
-    "evaluation_split":"test", "code_fingerprint":"unspecified",
+    "evaluation_split":"test", "adaptation_targets_sha256":"",
+    "code_fingerprint":"unspecified",
     "dataset":"unspecified", "scenario":"balanced", "ramp":"linear",
     "severity":"strong", "batch_size":"128", "total_steps":"20000",
     "validation_size":"5000", "max_eval_examples":"1000", "mc_samples":"10",
