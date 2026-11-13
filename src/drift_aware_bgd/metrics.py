@@ -67,15 +67,28 @@ def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
                     "max_forgetting": max(0.0, ref_acc-worst),
                     "backward_transfer": end-ref_acc,
                     "retention_auc": area/duration if duration else ref_acc})
-    historical = [x for x in out[:-1] if x["status"] == "ok"]
+    acquired = [x for x in out if x["status"] == "ok"]
+    last_acquired = max(acquired, key=lambda x: x["reference_step"]) if acquired else None
+    historical = ([x for x in acquired if x["domain"] != last_acquired["domain"]]
+                  if acquired else [])
+    seen_indices = [x["domain"] for x in acquired]
+    unseen_indices = [x["domain"] for x in out if x["status"] == "not_seen"]
     def avg(field: str):
         return sum(x[field] for x in historical)/len(historical) if historical else None
+    seen_accuracy = (sum(final[j] for j in seen_indices)/len(seen_indices)
+                     if seen_indices else None)
     return {"status": "ok", "per_domain": out,
+            "acquired_domains": seen_indices,
+            "unseen_domains": unseen_indices,
+            "historical_domain_ids": [x["domain"] for x in historical],
+            "latest_acquired_domain": last_acquired["domain"] if last_acquired else None,
             "mean_final_forgetting": avg("final_forgetting"),
             "mean_max_forgetting": avg("max_forgetting"),
             "mean_bwt": avg("backward_transfer"),
             "mean_retention_auc": avg("retention_auc"),
-            "final_mean_accuracy": sum(final)/len(final)}
+            "final_mean_accuracy": seen_accuracy,
+            "final_mean_accuracy_seen": seen_accuracy,
+            "final_mean_accuracy_all_domains": sum(final)/len(final)}
 
 
 def detection_metrics(alarm_steps: list[int], transitions: list[dict],
@@ -139,39 +152,73 @@ def adaptation_delay_metrics(rows: list[dict], transitions: list[dict],
                              targets: dict[int, float] | None,
                              *, tolerance: float = 0.02,
                              consecutive: int = 2) -> dict:
-    """Target must come from an INDEPENDENT, predeclared reference learner.
+    """Event-censored adaptation toward a separately fixed reference target.
 
-    Never construct the target from future peak accuracy of the evaluated method.
-    Nonattainment is right censored; no invented recovery time is recorded.
+    Transition start is a zero-based position; evaluations are one-based
+    completed-update steps. No next-event observations certify previous
+    event recovery. Pre-existing target competence is not new adaptation.
     """
     if targets is None:
         return {"status": "unavailable", "reason": "independent_targets_not_supplied"}
     if consecutive < 1 or tolerance < 0:
         raise ValueError("Invalid attainment settings")
+    if not rows:
+        return {"status": "unavailable", "reason": "missing_evaluations"}
+    steps = [int(r["step"]) for r in rows]
+    if steps != sorted(set(steps)):
+        raise ValueError("Evaluations must have unique increasing steps")
+    ordered = sorted(transitions, key=lambda e: (e["start"], e["index"]))
+    last_step = steps[-1]
     result = []
-    final_step = rows[-1]["step"] if rows else 0
-    for event in transitions:
+    for index,event in enumerate(ordered):
         dest, begin = int(event["to_domain"]), int(event["start"])
+        onset_step = begin + 1
+        next_begin = (int(ordered[index+1]["start"])
+                      if index+1<len(ordered) else last_step)
+        window_end = min(last_step, next_begin)
         target = targets.get(dest)
         if target is None:
-            result.append({"transition": event["index"], "status": "missing_target"})
+            result.append({"transition": event["index"], "status": "missing_target",
+                           "destination_domain": dest, "source_domain": event["from_domain"]})
             continue
-        if not 0 <= target <= 1:
-            raise ValueError("Target accuracy outside [0,1]")
-        following = [r for r in rows if r["step"] >= begin]
+        if (not isinstance(target,(int,float)) or not math.isfinite(target)
+                or not 0 <= target <= 1):
+            raise ValueError("Reference adaptation target outside [0,1]")
+        threshold = max(0.0, target-tolerance)
+        preceding = [r for r in rows if r["step"] <= begin]
+        before_score = preceding[-1]["accuracies"][dest] if preceding else None
+        already = before_score is not None and before_score >= threshold
+        following = [r for r in rows if onset_step <= r["step"] <= window_end]
         attained = None
-        for index in range(len(following)-consecutive+1):
-            window = following[index:index+consecutive]
-            if all(r["accuracies"][dest] >= target-tolerance for r in window):
-                attained = window[0]["step"]
-                break
-        result.append({"transition": event["index"], "source_domain": event["from_domain"],
-                       "destination_domain": dest, "onset": begin,
-                       "target_accuracy": target, "tolerance": tolerance,
-                       "attainment_step": attained, "right_censored": attained is None,
-                       "adaptation_delay": attained-begin if attained is not None else None,
-                       "observed_followup_steps": final_step-begin})
-    return {"status": "ok", "events": result}
+        if not already:
+            for j in range(len(following)-consecutive+1):
+                window = following[j:j+consecutive]
+                if all(r["accuracies"][dest] >= threshold for r in window):
+                    attained = int(window[0]["step"])
+                    break
+        if already:
+            status = "already_at_target"
+        elif attained is not None:
+            status = "attained"
+        else:
+            status = "right_censored"
+        result.append({
+            "transition": event["index"], "status": status,
+            "source_domain": event["from_domain"], "destination_domain": dest,
+            "onset": onset_step, "window_end": window_end,
+            "target_accuracy": target, "tolerance": tolerance,
+            "accuracy_before_onset": before_score, "already_at_target": already,
+            "attainment_step": attained, "right_censored": status=="right_censored",
+            "adaptation_delay": attained-onset_step if attained is not None else None,
+            "observed_followup_steps": max(0, window_end-onset_step+1),
+            "observation_count": len(following),
+            "consecutive_evaluations_required": consecutive,
+        })
+    return {"status": "ok", "events": result,
+            "attained_count":sum(r.get("status")=="attained" for r in result),
+            "right_censored_count":sum(r.get("status")=="right_censored" for r in result),
+            "already_at_target_count":sum(r.get("status")=="already_at_target" for r in result)}
+
 
 
 def recurrence_metrics(rows: list[dict], transitions: list[dict]) -> list[dict]:

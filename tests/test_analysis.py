@@ -12,7 +12,7 @@ def test_censored_adaptation():
     x=adaptation_delay_metrics(rows,event,{1:.9})
     assert x["events"][0]["right_censored"]
     y=adaptation_delay_metrics(rows,event,{1:.6},consecutive=2)
-    assert y["events"][0]["adaptation_delay"]==5
+    assert y["events"][0]["adaptation_delay"]==4
 
 def test_paired_effects():
     rows=[]
