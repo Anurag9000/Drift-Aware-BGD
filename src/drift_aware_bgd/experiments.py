@@ -501,6 +501,10 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "detector_audit_sha256": cfg.detector.audit_sha256,
             "closed_loop_audit_sha256": cfg.detector.closed_loop_audit_sha256,
             "code_fingerprint": run_manifest["code_fingerprint"],
+            "dataset_fingerprint_sha256": hashlib.sha256(json.dumps(
+                run_manifest["dataset_fingerprints"],
+                sort_keys=True,separators=(",",":"),allow_nan=False
+            ).encode("utf-8")).hexdigest(),
             "dataset": cfg.stream.name,
             "scenario": cfg.stream.scenario,
             "ramp": cfg.stream.ramp,
@@ -536,7 +540,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     keys = ("job_id", "method", "evaluation_split",
             "adaptation_targets_sha256", "comparison_protocol_sha256",
-            "code_fingerprint",
+            "code_fingerprint", "dataset_fingerprint_sha256",
             "bgd_backend", "model_source", "model_initialization", "detector_mode",
             "constant_budget_sha256", "detector_calibration_sha256",
             "detector_audit_sha256", "closed_loop_audit_sha256",

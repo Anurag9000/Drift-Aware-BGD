@@ -11,7 +11,7 @@ import numpy as np
 DESIGN_KEYS = (
     "evaluation_split", "adaptation_targets_sha256",
     "comparison_protocol_sha256", "code_fingerprint",
-    "dataset", "scenario", "ramp",
+    "dataset_fingerprint_sha256", "dataset", "scenario", "ramp",
     "severity", "batch_size", "total_steps", "validation_size",
     "max_eval_examples", "mc_samples", "prediction_samples",
     "model_hidden", "num_domains", "bgd_backend", "model_source",
@@ -23,6 +23,7 @@ DEFAULTS = {
     "evaluation_split":"test", "adaptation_targets_sha256":"",
     "comparison_protocol_sha256":"unspecified",
     "code_fingerprint":"unspecified",
+    "dataset_fingerprint_sha256":"unspecified",
     "dataset":"unspecified", "scenario":"balanced", "ramp":"linear",
     "severity":"strong", "batch_size":"128", "total_steps":"20000",
     "validation_size":"5000", "max_eval_examples":"1000", "mc_samples":"10",
