@@ -42,7 +42,14 @@ def _pairing_identity(cfg) -> str:
 
 
 def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | None = None,
-                check_results: bool = True) -> dict:
+                check_results: bool = True,
+                expected_total_jobs: int | None = None,
+                expected_pairing_strata: int | None = None) -> dict:
+    for name,value in (("expected_total_jobs",expected_total_jobs),
+                       ("expected_pairing_strata",expected_pairing_strata)):
+        if value is not None and (isinstance(value,bool) or
+                                  not isinstance(value,int) or value<1):
+            raise ValueError(f"{name} must be a positive integer")
     jobs = read_plan(plan_path)
     if not jobs:
         raise ValueError("Scientific experiment plan has no jobs")
@@ -86,7 +93,13 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
                 invalid_runs.append({"output_dir":str(out),
                                      "problems":result.get("problems",[])})
     total = len(jobs)
+    count_mismatch = (
+        (expected_total_jobs is not None and total != expected_total_jobs) or
+        (expected_pairing_strata is not None and
+         len(groups) != expected_pairing_strata)
+    )
     complete = (not missing_pair_cells and not extra_methods and not repeated_outputs
+                and not count_mismatch
                 and (not check_results or
                      (len(completed_runs)==total and not missing_runs and not invalid_runs)))
     return {
@@ -94,6 +107,9 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
         "plan":str(plan_path), "plan_only":not check_results,
         "expected_methods":sorted(expected_methods),
         "total_jobs":total, "total_pairing_strata":len(groups),
+        "expected_total_jobs":expected_total_jobs,
+        "expected_pairing_strata":expected_pairing_strata,
+        "count_mismatch":count_mismatch,
         "matched_strata":len(groups)-len(missing_pair_cells),
         "missing_pair_cells":missing_pair_cells,
         "unexpected_methods":extra_methods,

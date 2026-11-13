@@ -285,6 +285,8 @@ def main(argv=None) -> None:
     suite_audit.add_argument("--plan-path", required=True)
     suite_audit.add_argument("--required-methods", default=None,
         help="Comma-separated complete treatment set")
+    suite_audit.add_argument("--expected-jobs", type=int, default=None)
+    suite_audit.add_argument("--expected-strata", type=int, default=None)
     suite_audit.add_argument("--plan-only", action="store_true",
         help="Inspect planning coverage without claiming executed results")
     suite_audit.add_argument("--output", default=None)
@@ -454,7 +456,9 @@ def main(argv=None) -> None:
         methods = (tuple(m.strip() for m in args.required_methods.split(",") if m.strip())
                    if args.required_methods is not None else None)
         result = audit_suite(args.plan_path, required_methods=methods,
-                             check_results=not args.plan_only)
+                             check_results=not args.plan_only,
+                             expected_total_jobs=args.expected_jobs,
+                             expected_pairing_strata=args.expected_strata)
         if args.output:
             out=Path(args.output)
             out.parent.mkdir(parents=True,exist_ok=True)

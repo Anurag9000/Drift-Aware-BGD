@@ -49,3 +49,16 @@ def test_required_methods_must_be_unique(tmp_path):
     write_plan(jobs,plan)
     with pytest.raises(ValueError):
         audit_suite(plan,required_methods=("none","none"),check_results=False)
+
+
+def test_declared_expected_grid_detects_missing_entire_factor(tmp_path):
+    jobs=plan_study(replace(RunConfig(),output_dir=str(tmp_path/"runs")),
+                    study="transients",seeds=(901,),methods=("none","selective"))
+    # Removing BOTH methods from one factor fools merely per-existing-stratum
+    # pairing checks; a frozen expected total/grid must still reject it.
+    plan=tmp_path/"omitted_factor.jsonl"
+    write_plan(jobs[2:],plan)
+    result=audit_suite(plan,required_methods=("none","selective"),
+        check_results=False,expected_total_jobs=8,expected_pairing_strata=4)
+    assert result["count_mismatch"] and not result["complete"]
+    assert not result["missing_pair_cells"]

@@ -25,3 +25,19 @@ comparison protocol is required for FOO-VB/VBS and point estimators.
 The report includes missing treatment cells, unexpected methods, missing
 runs, scientific-invalid runs and duplicate output paths. Confirmatory
 reports must require `complete: true` with `plan_only: false`.
+
+## Whole-grid omission guard
+
+Pair completeness among observed strata alone cannot detect deletion of an
+entire rate/severity/seed condition. Pass `--expected-jobs` and
+`--expected-strata` from the frozen study specification. For the original
+primary 300-job grid these are 300 and 75, respectively.
+
+```bash
+python -m drift_aware_bgd audit-plan \
+ --plan-path results/plans/proposal.jsonl \
+ --required-methods none,proposal_constant,proposal_global,proposal_selective \
+ --expected-jobs 300 --expected-strata 75
+```
+
+Use `--plan-only` only for planning coverage; it never certifies training.
