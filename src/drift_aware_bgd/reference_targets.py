@@ -13,6 +13,7 @@ from .config import RunConfig
 from .training import train_run
 from .experiments import validate_run
 from .provenance import source_fingerprint
+from .frozen_artifacts import write_or_revalidate
 
 
 def protocol_keys(cfg: RunConfig) -> dict:
@@ -110,12 +111,13 @@ def run_stationary_targets(base: RunConfig, *,
         "warning":"Evaluator-only threshold; never supplied to online adaptation",
     }
     encoded=json.dumps(report,indent=2,sort_keys=True)+"\n"
-    if root.exists():
-        if root.read_text()!=encoded:
-            raise FileExistsError(
-                "Frozen adaptation targets already exist with a different provenance")
-    else:
-        root.write_text(encoded)
+    def publish_reference_targets(candidate: str):
+        Path(candidate).write_text(encoded)
+        return report
+    # The existing shared artifact utility atomically publishes a new
+    # document without clobbering another writer, and byte-revalidates any
+    # previously frozen report against the exact current reference runs.
+    write_or_revalidate(publish_reference_targets,str(root),reuse_if_valid=True)
     return report
 
 
