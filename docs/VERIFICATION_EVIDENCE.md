@@ -95,3 +95,15 @@ Source-level commits on main correct passive detector scenario scoring and causa
 Execution scope: this container cannot clone GitHub due DNS restrictions. Isolated Python 3.13/pytest 9/torch 2.10 CPU checks passed 3/3 tests on a direct transcription of the updated adaptation logic and 4/4 tests on a verbatim copy of evaluation_schedule.py. Total: 7 isolated tests PASS. These are NOT whole-checkout pytest, real-data scientific experiments, or CUDA verification.
 
 GitHub Actions continues reporting failure without usable executed step logs. The problem's cause remains unverified. Full repository pytest, dataset-pipeline runs, confirmatory calibration, original source reproduction and the scientific 300-run matrix remain unverified.
+
+## Evaluator-target identity and immutable-reference patch verification (2026-11-13)
+
+- `evaluation_targets.py` is a standalone evaluator-only canonicalization/fingerprinting module. Its local validation copy was verified to match GitHub blob SHA `70e080f4cb1124dbf5b6bff2a65340761460976e` exactly using `git hash-object`.
+- `frozen_artifacts.py` was likewise reproduced byte-for-byte with verified Git blob SHA `f1def45864adc9790ae9c2e6dd23d2b62c728993`.
+- Python 3.13 / pytest 9 executed isolated regression checks on these exact modules: **19/19 passed**. Checks covered target sorting, hash determinism, roundtrip validation, NaN/infinity/out-of-bounds target refusal, malformed domain keys, atomic publication, no-clobber, interrupted publication and byte-identical revalidation.
+- A separate exact-source `evaluation_schedule.py` isolated test run passed **4/4** and matched its Git blob `773f6c8ef11e10ec9bfafe5f79feaab116d6fab7`.
+- `train_run` now freezes evaluator-only target values/sha256 in the manifest, checkpoint and final summary, rejects changed targets on resume, and `validate_run` reconstructs reported adaptation scores. This *integrated* path is **coded but not whole-checkout verified**.
+- The complete scientific validator additionally reconstructs hidden drift-rate proxy annotations, detection/recurrence/rate-tracking scores and final retention from actual artifacts. These integrated checks are also **coded, not executed as whole-repository pytest**.
+- Exploratory `run`/`ensure-run` defaults were changed to validation. Explicit test-split runs remain possible for controlled confirmatory and historical reference protocols.
+
+**Important evidence boundary:** these exact-source isolated module tests do not constitute the entire repository's pytest, actual MNIST scientific results, CUDA execution, or validated improvement of proposed VG-BGD over original BGD. GitHub Actions continues to fail without executed-step logs; runner/environment cause remains unconfirmed.

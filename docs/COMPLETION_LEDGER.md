@@ -455,3 +455,11 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Artifact audit now cross-checks finite Brier/ECE/NLL/accuracies and recomputes summary means and retention. CODED.
 - Old EMA detector calibration explicitly discloses that its source is the TRAINING-stream prequential trace. Its validation split flag describes independent periodic EVALUATIONS, not example-disjoint detector calibration; the confirmatory CUSUM program remains separate. CODED.
 - These implementations have been pushed to main, but full checkout tests, CUDA and scientific experiments remain unexecuted here because container network cannot resolve github.com and GitHub Actions does not expose executed steps.
+
+## P0 follow-up: calibration and report identity (2026-11-13)
+
+- Independent stationary reference calibration binds to training/validation split RNG seed, transformation RNG, model, optimizer specification, full run manifest/evaluation hashes and source fingerprint. Frozen calibration artifacts are atomically published and never overwritten silently. CODED; integrated validation runs pending.
+- Evaluator-only adaptation target values and SHA256 are pinned to the training manifest, checkpoint and final summary. Resuming with different target values is prohibited. Final adaptation metrics are rederived from stored frozen values. CODED; end-to-end test pending.
+- Scientific audit independently reconstructs per-step nominal drift rate and expected source/rotation annotations from the declared stream, plus detection metrics, stable false alarms, recurrence metrics and rate correlations. CODED; end-to-end test pending.
+- Standard CLI exploratory run and ensure-run now default to the validation split; historical and confirmatory primary scripts select test explicitly.
+- Standalone exact-source tests: 19/19 target/frozen-artifact tests PASSED, and 4/4 evaluator-schedule tests PASSED, on Python 3.13 CPU. Neither substitutes for complete checkout tests.
