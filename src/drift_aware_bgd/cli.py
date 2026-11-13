@@ -281,6 +281,13 @@ def main(argv=None) -> None:
     smoke = sub.add_parser("smoke", help="Synthetic 10-update local end-to-end test")
     smoke.add_argument("--output", default="results/smoke")
     smoke.add_argument("--device", choices=("auto","cpu","cuda"), default="auto")
+    detector_plan = sub.add_parser("plan-detector-calibration", parents=[common],
+        help="Plan independent stationary sources for seven causal CUSUM signal subsets")
+    detector_plan.add_argument("--stage", required=True,
+        choices=("normalizer","threshold","passive_audit"))
+    detector_plan.add_argument("--variants", default="all")
+    detector_plan.add_argument("--seeds", default=None)
+    detector_plan.add_argument("--plan-path", required=True)
     study_list = sub.add_parser("study-list", help="List independent RQ1 focused suites")
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
@@ -383,6 +390,19 @@ def main(argv=None) -> None:
     plots.add_argument("--output", default="results/plots")
     args = parser.parse_args(argv)
 
+    if args.command == "plan-detector-calibration":
+        from .detector_ablation_plans import (
+            plan_detector_calibration, SIGNAL_VARIANTS)
+        variants = (tuple(SIGNAL_VARIANTS) if args.variants == "all" else
+                    tuple(v.strip() for v in args.variants.split(",") if v.strip()))
+        seeds = (None if args.seeds is None else
+                 tuple(int(v.strip()) for v in args.seeds.split(",") if v.strip()))
+        jobs=plan_detector_calibration(_base_config(args),stage=args.stage,
+                                       variants=variants,seeds=seeds)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"stage":args.stage,"variants":variants,
+                          "jobs":len(jobs),"plan":args.plan_path},indent=2))
+        return
     if args.command == "study-list":
         from .study_planner import STUDIES
         print(json.dumps(STUDIES, indent=2))
