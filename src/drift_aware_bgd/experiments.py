@@ -229,6 +229,10 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Missing initial or final evaluation")
         if len({r["step"] for r in evaluations}) != len(evaluations):
             problems.append("Duplicate evaluation step")
+        if [int(r["step"]) for r in evaluations] != sorted(r["step"] for r in evaluations):
+            problems.append("Evaluator snapshots are not chronological")
+        if summary.get("status") != "completed" or summary.get("completed_steps") != cfg.stream.total_steps:
+            problems.append("Run summary claims incomplete or conflicting execution")
         if any(not 0 <= r["prequential_accuracy"] <= 1 or
                not math.isfinite(r["prequential_nll"]) for r in rows):
             problems.append("Invalid accuracy/NLL")
@@ -236,6 +240,20 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Stream batch-size mismatch")
         if any(len(row["accuracies"]) != cfg.stream.num_domains for row in evaluations):
             problems.append("Missing per-domain evaluator results")
+        for snapshot in evaluations:
+            for label, lower, upper in (
+                    ("accuracies", 0.0, 1.0), ("nlls", 0.0, math.inf),
+                    ("eces", 0.0, 1.0)):
+                vec = snapshot.get(label)
+                if (not isinstance(vec,list) or len(vec)!=cfg.stream.num_domains
+                        or any(not isinstance(v,(int,float)) or not math.isfinite(v)
+                               or v < lower-1e-7 or v > upper+1e-7 for v in vec)):
+                    problems.append(f"Invalid per-domain {label} at evaluator step {snapshot['step']}")
+                    break
+        if any(("prequential_brier" not in row or
+                not math.isfinite(float(row["prequential_brier"])) or
+                row["prequential_brier"] < -1e-7) for row in rows):
+            problems.append("Invalid prequential Brier score")
         if summary.get("code_fingerprint") != code_hash:
             problems.append("Run summary and manifest source fingerprints disagree")
         if summary.get("optimizer") != cfg.bgd.optimizer:
@@ -253,6 +271,15 @@ def validate_run(path: str | Path) -> dict:
             ):
                 if summary.get(key) != required:
                     problems.append(f"Missing or conflicting source-original run identity: {key}")
+        if rows:
+            for label,summary_key in (
+                    ("prequential_nll", "mean_prequential_nll"),
+                    ("prequential_accuracy", "mean_prequential_accuracy")):
+                mean=sum(float(r[label]) for r in rows)/len(rows)
+                saved=summary.get(summary_key)
+                if (not isinstance(saved,(int,float)) or not math.isfinite(saved)
+                        or not math.isclose(saved,mean,rel_tol=1e-7,abs_tol=1e-8)):
+                    problems.append(f"Run summary disagrees with trace: {summary_key}")
         if summary["stream_examples"] != cfg.stream.batch_size * cfg.stream.total_steps:
             problems.append("Stream exposure accounting mismatch")
         if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:
@@ -270,11 +297,30 @@ def validate_run(path: str | Path) -> dict:
         schedule = make_schedule(cfg.stream)
         if len(schedule) != cfg.stream.total_steps:
             problems.append("Schedule length mismatch")
-        _,required_checkpoints=required_evaluation_steps(
+        reference_steps,required_checkpoints=required_evaluation_steps(
             schedule,num_domains=cfg.stream.num_domains,
             interval=cfg.evaluation_interval)
         if {r["step"] for r in evaluations}!=required_checkpoints:
             problems.append("Missing or unexpected scheduled evaluator checkpoints")
+        if (evaluations and
+            all(len(r.get("accuracies", []))==cfg.stream.num_domains for r in evaluations)):
+            recomputed=evaluate_retention(evaluations,reference_steps,cfg.stream.num_domains)
+            saved=summary.get("retention",{})
+            for key in ("final_mean_accuracy", "mean_final_forgetting",
+                        "mean_retention_auc", "mean_bwt"):
+                reference=recomputed.get(key)
+                candidate=saved.get(key) if isinstance(saved,dict) else None
+                if reference is None and candidate is None:
+                    continue
+                if (not isinstance(candidate,(int,float)) or
+                        not isinstance(reference,(int,float)) or
+                        not math.isfinite(candidate) or
+                        not math.isclose(candidate,reference,rel_tol=1e-7,abs_tol=1e-8)):
+                    problems.append(f"Run retention summary disagrees with evaluations: {key}")
+            for key in ("acquired_domains","unseen_domains","historical_domain_ids"):
+                if (isinstance(saved,dict) and key in saved and
+                    saved[key]!=recomputed[key]):
+                    problems.append(f"Run retention exposure chronology mismatch: {key}")
         if cfg.stream.scenario == "balanced" and len(set(schedule.exposure_counts())) != 1:
             problems.append("Balanced-schedule exposure mismatch")
         if cfg.stream.scenario != "paper_profile" and len(environment) == len(schedule):
