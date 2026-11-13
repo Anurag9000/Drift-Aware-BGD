@@ -166,39 +166,58 @@ def rate_interactions(rows: list[dict], *,
 
 def pareto_front(rows: list[dict], *,
                  group_keys: tuple | None = None) -> list[dict]:
-    """Mean non-dominated NLL/forgetting/retention within a fixed protocol.
+    """Seed-matched non-dominated NLL/forgetting/retention frontiers.
 
-    Methods with different MC budgets or batch sizes do not share a frontier.
+    Every compared method in a design stratum uses EXACTLY the same set
+    of completed seeds. Otherwise a single poor/failed seed can distort a
+    mean and appear as a false scientific advantage. If zero seeds overlap,
+    do not construct a comparable frontier.
     """
     if group_keys is None:
-        group_keys = (*DESIGN_KEYS,"R")
-    groups = {}
+        group_keys=(*DESIGN_KEYS,"R")
+    grouped={}
     for row in rows:
         try:
-            objective = (float(row["prequential_nll"]),
-                         float(row["final_forgetting"]),
-                         -float(row["retention_auc"]))
-        except (TypeError,ValueError):
+            objective=(float(row["prequential_nll"]),
+                       float(row["final_forgetting"]),
+                       -float(row["retention_auc"]))
+        except (TypeError,ValueError,KeyError):
             continue
         if any(not np.isfinite(x) for x in objective):
             continue
-        key = tuple(str(row.get(k,DEFAULTS.get(k,"unknown"))) for k in group_keys)
-        groups.setdefault(key, []).append((row,objective))
-    front = []
-    for key,candidates in sorted(groups.items()):
-        means = {}
-        for row,obj in candidates:
-            means.setdefault(row["method"],[]).append(obj)
-        mean_obj={m:np.array(xs).mean(axis=0) for m,xs in means.items()}
-        for method,obj in mean_obj.items():
-            if not any(other != method and
-                       np.all(other_obj<=obj) and np.any(other_obj<obj)
-                       for other,other_obj in mean_obj.items()):
-                front.append({**dict(zip(group_keys,key)), "method":method,
-                              "mean_nll":float(obj[0]),
-                              "mean_final_forgetting":float(obj[1]),
-                              "mean_retention_auc":float(-obj[2])})
+        if "seed" not in row:
+            raise ValueError("Pareto comparison requires original per-run seed identity")
+        group=tuple(str(row.get(k,DEFAULTS.get(k,"unknown"))) for k in group_keys)
+        method=str(row["method"])
+        seed=str(row["seed"])
+        collection=grouped.setdefault(group,{}).setdefault(method,{})
+        if seed in collection:
+            raise ValueError("Duplicate method/seed within a Pareto design stratum")
+        collection[seed]=objective
+    front=[]
+    for group,methods in sorted(grouped.items()):
+        common=set.intersection(*(set(per_seed) for per_seed in methods.values()))
+        if not common:
+            continue
+        matched=sorted(common)
+        means={
+            method:np.array([per_seed[seed] for seed in matched]).mean(axis=0)
+            for method,per_seed in methods.items()
+        }
+        for method,obj in means.items():
+            if not any(
+                    competitor!=method and np.all(other<=obj) and np.any(other<obj)
+                    for competitor,other in means.items()):
+                front.append({
+                    **dict(zip(group_keys,group)),"method":method,
+                    "n_matched_seeds":len(matched),"matched_seeds":matched,
+                    "methods_compared":len(methods),
+                    "mean_nll":float(obj[0]),
+                    "mean_final_forgetting":float(obj[1]),
+                    "mean_retention_auc":float(-obj[2]),
+                })
     return front
+
 
 
 def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
