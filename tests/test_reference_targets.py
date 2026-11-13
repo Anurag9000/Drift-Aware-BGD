@@ -18,9 +18,15 @@ def test_stationary_domain_is_configured_and_validated():
 
 def test_adaptation_target_contract_disallows_test_and_mismatched_domains(tmp_path):
     cfg=RunConfig()
+    from drift_aware_bgd.provenance import source_fingerprint
+    fingerprint=source_fingerprint()
     manifest={"target_type":"independent_stationary_reference",
-              "split":"validation","protocol":protocol_keys(cfg),
-              "targets":{str(i):0.7 for i in range(cfg.stream.num_domains)}}
+              "split":"validation", "code_fingerprint":fingerprint,
+              "reference_optimizer":"bgd",
+              "protocol":protocol_keys(cfg),
+              "targets":{str(i):0.7 for i in range(cfg.stream.num_domains)},
+              "references":[{"domain":i,"code_fingerprint":fingerprint}
+                            for i in range(cfg.stream.num_domains)]}
     path=tmp_path/"targets.json"
     path.write_text(json.dumps(manifest))
     assert len(load_adaptation_targets(path,cfg))==cfg.stream.num_domains
@@ -43,3 +49,19 @@ def test_stationary_reference_supports_continuous_rotation_endpoints():
         stream.validate()
         from drift_aware_bgd.schedule import make_schedule
         assert make_schedule(stream).exposure_counts()==[20*stream.batch_size,0]
+
+
+def test_adaptation_reference_source_mismatch_fails_closed(tmp_path):
+    from drift_aware_bgd.provenance import source_fingerprint
+    cfg=RunConfig()
+    report={"target_type":"independent_stationary_reference",
+            "split":"validation","code_fingerprint":"f"*64,
+            "reference_optimizer":"bgd",
+            "protocol":protocol_keys(cfg),
+            "targets":{str(i):.7 for i in range(cfg.stream.num_domains)},
+            "references":[{"domain":i,"code_fingerprint":"f"*64}
+                          for i in range(cfg.stream.num_domains)]}
+    path=tmp_path/"old.json"
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="different code revision"):
+        load_adaptation_targets(path,cfg)

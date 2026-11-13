@@ -11,6 +11,7 @@ import json
 from .config import RunConfig
 from .training import train_run
 from .experiments import validate_run
+from .provenance import source_fingerprint
 
 
 def protocol_keys(cfg: RunConfig) -> dict:
@@ -52,11 +53,25 @@ def run_stationary_targets(base: RunConfig, *,
         )
         run_cfg.validate()
         job_dir = Path(run_cfg.output_dir)
-        if job_dir.exists() and (job_dir/"training_checkpoint.pt").exists():
+        if job_dir.exists() and (job_dir/"manifest.json").exists():
+            manifest=json.loads((job_dir/"manifest.json").read_text())
+            if (manifest.get("config_digest") != run_cfg.digest() or
+                    manifest.get("evaluation_split") != "validation" or
+                    manifest.get("code_fingerprint") != source_fingerprint()):
+                raise ValueError(
+                    f"Reference run {job_dir} has incompatible protocol or source revision")
             valid = validate_run(job_dir)
             if not valid["valid"]:
-                train_run(run_cfg, data_root=data_root,
-                          eval_split="validation", resume=True)
+                if manifest.get("status") == "completed":
+                    raise RuntimeError(
+                        f"Completed reference {job_dir} failed scientific validation: {valid}")
+                if not (job_dir/"training_checkpoint.pt").exists():
+                    raise RuntimeError(f"Incomplete reference without checkpoint: {job_dir}")
+                train_run(run_cfg, data_root=data_root, eval_split="validation",
+                          resume=True)
+        elif job_dir.exists() and any(job_dir.iterdir()):
+            raise FileExistsError(
+                f"Existing reference directory lacks a usable manifest: {job_dir}")
         else:
             train_run(run_cfg, data_root=data_root, eval_split="validation")
         valid = validate_run(job_dir)
@@ -69,10 +84,12 @@ def run_stationary_targets(base: RunConfig, *,
         targets[str(domain)] = float(rows[-1]["accuracies"][domain])
         references.append({"domain":domain,"config_digest":run_cfg.digest(),
                            "run_directory":str(job_dir),
+                           "code_fingerprint":source_fingerprint(),
                            "validation_accuracy":targets[str(domain)]})
     report = {
         "target_type":"independent_stationary_reference",
         "split":"validation",
+        "code_fingerprint":source_fingerprint(),
         "reference_optimizer":base.bgd.optimizer,
         "reference_steps":reference_steps,
         "protocol":protocol_keys(base),
@@ -80,7 +97,13 @@ def run_stationary_targets(base: RunConfig, *,
         "references":references,
         "warning":"Evaluator-only threshold; never supplied to online adaptation",
     }
-    root.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+    encoded=json.dumps(report,indent=2,sort_keys=True)+"\n"
+    if root.exists():
+        if root.read_text()!=encoded:
+            raise FileExistsError(
+                "Frozen adaptation targets already exist with a different provenance")
+    else:
+        root.write_text(encoded)
     return report
 
 
@@ -90,6 +113,10 @@ def load_adaptation_targets(path: str | Path, cfg: RunConfig) -> dict[int,float]
         raise ValueError("Adaptation thresholds must originate from independent references")
     if report.get("split") != "validation":
         raise ValueError("Only validation-derived adaptation thresholds may be loaded")
+    if report.get("code_fingerprint") != source_fingerprint():
+        raise ValueError("Adaptation targets were created by a different code revision")
+    if report.get("reference_optimizer") not in ("bgd","foo_vb","sgd","adam"):
+        raise ValueError("Missing independent reference optimizer identity")
     if report.get("protocol") != protocol_keys(cfg):
         raise ValueError("Domain or transform protocol mismatch in adaptation targets")
     targets = {int(k):float(v) for k,v in report["targets"].items()}
@@ -97,4 +124,12 @@ def load_adaptation_targets(path: str | Path, cfg: RunConfig) -> dict[int,float]
         raise ValueError("Missing/extra target domain")
     if any(not 0 <= v <= 1 for v in targets.values()):
         raise ValueError("Invalid reference accuracy")
+    references=report.get("references")
+    if not isinstance(references,list) or len(references)!=cfg.stream.num_domains:
+        raise ValueError("Incomplete independent reference provenance")
+    if {int(r["domain"]) for r in references}!=set(targets):
+        raise ValueError("Reference provenance domain mismatch")
+    if any(r.get("code_fingerprint")!=report["code_fingerprint"]
+           for r in references):
+        raise ValueError("Reference run code-fingerprint mismatch")
     return targets
