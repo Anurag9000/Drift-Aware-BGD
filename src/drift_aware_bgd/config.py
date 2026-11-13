@@ -237,7 +237,7 @@ class DiffusionConfig:
 
 @dataclass(frozen=True)
 class StreamConfig:
-    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation"] = "permuted"
+    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation", "gaussian"] = "permuted"
     scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile", "fixed_hold", "custom_visits"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 3.0
@@ -245,6 +245,12 @@ class StreamConfig:
     switch_count: int = 8
     stationary_domain: int = 0
     chunk_steps: int = 100
+    gaussian_dim: int = 16
+    gaussian_train_size: int = 10000
+    gaussian_test_size: int = 10000
+    gaussian_class_separation: float = 3.0
+    gaussian_std: float = 1.0
+    gaussian_shift_scale: float = 2.0
     fixed_hold_steps: int = 0
     visit_domains: tuple[int, ...] = ()
     visit_holds: tuple[int, ...] = ()
@@ -262,7 +268,7 @@ class StreamConfig:
 
     def validate(self) -> None:
         if self.name not in {"permuted", "rotated", "continuous_rotation",
-                             "synthetic", "synthetic_rotation"}:
+                             "synthetic", "synthetic_rotation", "gaussian"}:
             raise ValueError(f"Unknown stream dataset: {self.name!r}")
         if self.scenario not in {"balanced", "stationary", "stationary_chunks",
                                  "recurrence", "pulse", "rapid_switch", "trajectory",
@@ -273,10 +279,13 @@ class StreamConfig:
             raise ValueError("Unknown stream ramp or shift severity")
         for name in ("num_domains", "total_steps", "batch_size", "transition_steps",
                      "pulse_steps", "switch_count", "stationary_domain",
-                     "chunk_steps", "fixed_hold_steps", "validation_size", "training_seed",
+                     "chunk_steps", "fixed_hold_steps", "gaussian_dim",
+                     "gaussian_train_size", "gaussian_test_size",
+                     "validation_size", "training_seed",
                      "transformation_seed", "max_eval_examples"):
             _positive_int(name, getattr(self, name), minimum=0)
-        _finite(self.paper_beta, self.ramp_power)
+        _finite(self.paper_beta, self.ramp_power, self.gaussian_class_separation,
+                self.gaussian_std, self.gaussian_shift_scale)
         if self.num_domains < 2 or self.batch_size < 2:
             raise ValueError("Use at least two domains and batch size >= 2")
         if not 0 <= self.stationary_domain < self.num_domains:
@@ -311,6 +320,12 @@ class StreamConfig:
                 raise ValueError("Invalid custom visit domains or holds")
             if self.total_steps != sum(holds)+(len(domains)-1)*self.transition_steps:
                 raise ValueError("custom_visits horizon does not match visits")
+        if self.name == "gaussian":
+            if (self.gaussian_dim < 10 or self.gaussian_train_size < 10 or
+                    self.gaussian_test_size < 10 or self.validation_size < 10 or
+                    self.gaussian_class_separation <= 0 or self.gaussian_std <= 0 or
+                    self.gaussian_shift_scale < 0):
+                raise ValueError("Invalid Gaussian population configuration")
         if self.paper_beta <= 1:
             raise ValueError("Paper profile beta must be >1")
         if self.paper_sampler_backend not in {"torch", "legacy_numpy"}:
@@ -358,8 +373,13 @@ class RunConfig:
             raise ValueError("Evaluation/checkpoint intervals must be positive")
         if self.prediction_interval != 1:
             raise ValueError("Prequential prediction must occur on every batch")
-        if self.model.input_dim != 1024 or self.model.num_classes != 10:
-            raise ValueError("Current MNIST/synthetic pipeline requires 1024 inputs and 10 shared classes")
+        if self.model.num_classes != 10:
+            raise ValueError("Task-free classification requires ten shared classes")
+        if self.stream.name == "gaussian":
+            if self.model.input_dim != self.stream.gaussian_dim:
+                raise ValueError("Gaussian model input must match generating dimension")
+        elif self.model.input_dim != 1024:
+            raise ValueError("MNIST/synthetic model requires 1024 features")
         if self.detector.mode == "proposal_cusum" and self.bgd.optimizer != "bgd":
             raise ValueError("Three-signal posterior CUSUM requires Bayesian BGD")
         if self.diffusion.mode in {"uniform", "selective", "rate_selective",

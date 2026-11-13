@@ -30,6 +30,7 @@ from .evaluation_schedule import (first_stable_reference_steps,
                                   required_evaluation_steps)
 from .provenance import source_fingerprint
 from .data_integrity import dataset_fingerprints
+from .gaussian_benchmark import load_gaussian
 from .trace_integrity import (
     committed_prefix, prefix_record, assert_committed_record,
     restore_committed_prefix,
@@ -217,6 +218,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     seed_everything(config.seed, config.strict_determinism)
     data = (make_synthetic(config.stream)
             if config.stream.name in {"synthetic", "synthetic_rotation"}
+            else load_gaussian(config.stream)
+            if config.stream.name == "gaussian"
             else load_mnist(config.stream, data_root, download=download))
     train_data, val_data, test_data = data
     dataset_hashes = dataset_fingerprints(train_data, val_data, test_data)

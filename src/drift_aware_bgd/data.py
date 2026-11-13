@@ -134,11 +134,18 @@ class DomainTransformer:
                     reordered = subset[torch.randperm(subset_count, generator=gen)]
                     perm[subset] = reordered
                 self.permutations.append(perm)
+        self.gaussian_offsets = None
+        if cfg.name == "gaussian":
+            from .gaussian_benchmark import domain_offset
+            self.gaussian_offsets = [
+                domain_offset(cfg,k) for k in range(cfg.num_domains)]
         max_angle = {"mild": 15.0, "medium": 45.0, "strong": 90.0}[cfg.severity]
         self.angles = [max_angle*d/(cfg.num_domains-1)
                        for d in range(cfg.num_domains)]
 
     def __call__(self, images: torch.Tensor, domain: int) -> torch.Tensor:
+        if self.cfg.name == "gaussian":
+            return images + self.gaussian_offsets[domain].to(images.device)
         if self.cfg.name in ("permuted", "synthetic"):
             x = prepare_mnist(images)
             return x.reshape(len(x), -1)[:, self.permutations[domain]].reshape(-1, 1, 32, 32)
