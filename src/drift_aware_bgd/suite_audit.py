@@ -1,0 +1,108 @@
+"""Fail-closed experiment-plan and pairing completeness audit.
+
+A plan with missing method/seed cells is not a completed scientific study.
+No run is trained here; result validation is optional for plan-only inspection.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+
+from .experiments import read_plan, validate_run
+
+
+def _stable_hash(obj) -> str:
+    return hashlib.sha256(json.dumps(
+        obj, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")).hexdigest()
+
+
+def _method(cfg) -> str:
+    return cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd" else cfg.diffusion.mode
+
+
+def _pairing_identity(cfg) -> str:
+    """Keep all environment, model, seed and evaluator factors paired.
+
+    Only the diffusion *method* is varied. This pairing key deliberately
+    refuses to equate different optimizers, architectures or detector policies;
+    external Bayesian comparators require a separate declared comparison
+    protocol, rather than the primary BGD matching rule.
+    """
+    definition = cfg.as_dict()
+    definition.pop("output_dir")
+    definition.pop("checkpoint_interval")
+    definition.pop("device")
+    definition["diffusion"].pop("mode")
+    return _stable_hash({"schema":"drift-bgd-pair-stratum-v1",
+                         "configuration":definition})
+
+
+def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | None = None,
+                check_results: bool = True) -> dict:
+    jobs = read_plan(plan_path)
+    if not jobs:
+        raise ValueError("Scientific experiment plan has no jobs")
+    if required_methods is not None:
+        required_methods = tuple(required_methods)
+        if not required_methods or len(set(required_methods)) != len(required_methods):
+            raise ValueError("Expected methods must be nonempty and unique")
+    observed_methods = {_method(j) for j in jobs}
+    expected_methods = set(required_methods) if required_methods else observed_methods
+    groups = defaultdict(dict)
+    repeated_outputs = []
+    paths = set()
+    for job in jobs:
+        path = str(Path(job.output_dir))
+        if path in paths:
+            repeated_outputs.append(path)
+        paths.add(path)
+        group = groups[_pairing_identity(job)]
+        method = _method(job)
+        if method in group:
+            raise ValueError("Duplicate method within paired experiment condition")
+        group[method] = job
+    missing_pair_cells = [
+        {"pairing_identity":key, "missing_methods":sorted(expected_methods-set(group)),
+         "observed_methods":sorted(group)}
+        for key,group in sorted(groups.items())
+        if expected_methods-set(group)
+    ]
+    extra_methods = sorted(observed_methods-expected_methods)
+    missing_runs, invalid_runs, completed_runs = [], [], []
+    if check_results:
+        for job in jobs:
+            out = Path(job.output_dir)
+            if not (out/"manifest.json").is_file():
+                missing_runs.append(str(out))
+                continue
+            result = validate_run(out)
+            if result.get("valid") is True:
+                completed_runs.append(str(out))
+            else:
+                invalid_runs.append({"output_dir":str(out),
+                                     "problems":result.get("problems",[])})
+    total = len(jobs)
+    complete = (not missing_pair_cells and not extra_methods and not repeated_outputs
+                and (not check_results or
+                     (len(completed_runs)==total and not missing_runs and not invalid_runs)))
+    return {
+        "schema":"drift-bgd-suite-audit-v1",
+        "plan":str(plan_path), "plan_only":not check_results,
+        "expected_methods":sorted(expected_methods),
+        "total_jobs":total, "total_pairing_strata":len(groups),
+        "matched_strata":len(groups)-len(missing_pair_cells),
+        "missing_pair_cells":missing_pair_cells,
+        "unexpected_methods":extra_methods,
+        "duplicate_output_paths":sorted(set(repeated_outputs)),
+        "completed_valid_jobs":len(completed_runs),
+        "missing_results":missing_runs,
+        "invalid_results":invalid_runs,
+        "complete":complete,
+        "warning":("Plan-only complete means fully planned, NOT executed"
+                   if not check_results else
+                   "Complete requires every planned job to pass scientific audit"),
+    }

@@ -280,6 +280,14 @@ def main(argv=None) -> None:
     plan.add_argument("--stage", choices=("main","pilot","baseline","baselines","stress","mc_ablation","batch_ablation","rate_policy","proposal","proposal_pilot"), default="main")
     plan.add_argument("--plan-path", default="results/plans/main.jsonl")
     plan.add_argument("--seeds", default="41,42,43,44,45")
+    suite_audit = sub.add_parser("audit-plan",
+        help="Audit paired treatment coverage and validation status of a job plan")
+    suite_audit.add_argument("--plan-path", required=True)
+    suite_audit.add_argument("--required-methods", default=None,
+        help="Comma-separated complete treatment set")
+    suite_audit.add_argument("--plan-only", action="store_true",
+        help="Inspect planning coverage without claiming executed results")
+    suite_audit.add_argument("--output", default=None)
     suite = sub.add_parser("run-plan", help="Execute selected planned jobs sequentially")
     suite.add_argument("--plan-path", required=True)
     suite.add_argument("--limit", type=int, default=0)
@@ -439,6 +447,20 @@ def main(argv=None) -> None:
         verdict = validate_run(args.output)
         print(json.dumps(verdict, indent=2))
         if not verdict["valid"]:
+            raise SystemExit(2)
+        return
+    if args.command == "audit-plan":
+        from .suite_audit import audit_suite
+        methods = (tuple(m.strip() for m in args.required_methods.split(",") if m.strip())
+                   if args.required_methods is not None else None)
+        result = audit_suite(args.plan_path, required_methods=methods,
+                             check_results=not args.plan_only)
+        if args.output:
+            out=Path(args.output)
+            out.parent.mkdir(parents=True,exist_ok=True)
+            out.write_text(json.dumps(result,indent=2)+"\n")
+        print(json.dumps(result,indent=2))
+        if not result["complete"]:
             raise SystemExit(2)
         return
     if args.command == "aggregate":
