@@ -232,7 +232,7 @@ def main(argv=None) -> None:
     run.add_argument("--adaptation-targets", default=None,
                      help="Evaluator-only validation-derived independent thresholds")
     run.add_argument("--no-download", action="store_true")
-    run.add_argument("--eval-split", choices=("validation","test"), default="test")
+    run.add_argument("--eval-split", choices=("validation","test"), default="validation")
     run.add_argument("--resume", action="store_true")
     run.add_argument("--stop-after", type=int, help="Explicitly partial test run")
     ensured = sub.add_parser("ensure-run", parents=[common],
@@ -240,7 +240,7 @@ def main(argv=None) -> None:
     ensured.add_argument("--data-root", default="data")
     ensured.add_argument("--adaptation-targets", default=None)
     ensured.add_argument("--no-download", action="store_true")
-    ensured.add_argument("--eval-split", choices=("validation","test"), default="test")
+    ensured.add_argument("--eval-split", choices=("validation","test"), default="validation")
     ensured.add_argument("--resume", action="store_true")
     smoke = sub.add_parser("smoke", help="Synthetic 10-update local end-to-end test")
     smoke.add_argument("--output", default="results/smoke")

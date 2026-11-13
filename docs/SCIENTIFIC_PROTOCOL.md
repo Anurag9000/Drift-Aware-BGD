@@ -80,3 +80,7 @@ Training and the validator share a single checkpoint schedule. A completed artif
 ## Legacy EMA versus confirmatory proposal CUSUM calibration
 
 The old exploratory calibrate-detector command selects EMA thresholds from online TRAINING-stream prequential NLL. A manifest validation split describes that run's independent PERIODIC EVALUATOR, not the examples underlying training prequential loss. Its artifacts now disclose this explicitly and cannot replace confirmatory proposal three-signal CUSUM calibration/audits. Independent RNG-seeded source replicates do not imply nonoverlapping benchmark image pools.
+
+## Fail-safe split defaults
+
+The Python trainer and ordinary CLI run/ensure-run/plan execution now default to `validation` for periodic evaluator scores. The official untouched 10,000-image MNIST test set is only used when `--eval-split test` is explicitly supplied. Confirmatory primary and historical emulation scripts supply that flag deliberately. This prevents accidental test-set inspection during exploratory tuning.

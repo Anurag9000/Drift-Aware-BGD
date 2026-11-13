@@ -161,7 +161,7 @@ def _hold_reference_steps(stream: TaskFreeStream):
 
 
 def train_run(config: RunConfig, *, data_root: str = "data",
-              download: bool = True, eval_split: str = "test",
+              download: bool = True, eval_split: str = "validation",
               resume: bool = False, stop_after: int | None = None,
               adaptation_targets: dict[int, float] | None = None) -> dict:
     """Execute one complete scientific job or an explicitly partial smoke job.
