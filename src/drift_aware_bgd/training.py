@@ -102,12 +102,12 @@ def bgd_train_step(model: torch.nn.Module, optimizer,
 def evaluate_all(model, optimizer, eval_sets, generator, mc_samples: int,
                  device: torch.device, batch_size: int = 256) -> dict:
     """Evaluator sees hidden domains; only aggregate scores are saved."""
-    result_acc, result_nll, result_ece = [], [], []
+    result_acc, result_nll, result_ece, result_brier = [], [], [], []
     was_training = model.training
     model.eval()
     try:
         for images, labels in eval_sets:
-            count, correct, nll = 0, 0, 0.0
+            count, correct, nll, brier = 0, 0, 0.0, 0.0
             all_probs, all_labels = [], []
             for offset in range(0, len(labels), batch_size):
                 x = images[offset:offset+batch_size].to(device)
@@ -116,17 +116,22 @@ def evaluate_all(model, optimizer, eval_sets, generator, mc_samples: int,
                 count += len(y)
                 correct += int((p.argmax(dim=1)==y).sum().item())
                 nll += float(-p.gather(1, y[:, None]).clamp_min(1e-12).log().sum())
+                y_onehot = torch.nn.functional.one_hot(
+                    y,num_classes=p.size(1)).to(dtype=p.dtype,device=p.device)
+                brier += float((p-y_onehot).square().sum(dim=1).sum().item())
                 all_probs.append(p.cpu())
                 all_labels.append(y.cpu())
             from .metrics import expected_calibration_error
             result_acc.append(correct/count)
             result_nll.append(nll/count)
+            result_brier.append(brier/count)
             result_ece.append(expected_calibration_error(
                 torch.cat(all_probs), torch.cat(all_labels)))
     finally:
         optimizer.set_to_mean()
         model.train(was_training)
-    return {"accuracies": result_acc, "nlls": result_nll, "eces": result_ece}
+    return {"accuracies": result_acc, "nlls": result_nll,
+            "eces": result_ece, "briers": result_brier}
 
 
 def _atomic_json(path: Path, obj) -> None:
@@ -481,7 +486,14 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                      if device.type == "cuda" else None),
             "mean_prequential_nll": sum(r["prequential_nll"] for r in records)/len(records),
             "mean_prequential_accuracy": sum(r["prequential_accuracy"] for r in records)/len(records),
+            "mean_prequential_brier": sum(r["prequential_brier"] for r in records)/len(records),
             "retention": retention,
+            "final_mean_brier": (
+                sum(evaluation[-1]["briers"][d] for d in retention["acquired_domains"]) /
+                len(retention["acquired_domains"]) if retention["acquired_domains"] else None),
+            "final_mean_ece": (
+                sum(evaluation[-1]["eces"][d] for d in retention["acquired_domains"]) /
+                len(retention["acquired_domains"]) if retention["acquired_domains"] else None),
             "detection": detection_metrics(alarms, stream.schedule.transitions(), stream.cursor),
             "adaptation": adaptation_delay_metrics(evaluation, stream.schedule.transitions(),
                                                    adaptation_targets),

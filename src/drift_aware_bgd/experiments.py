@@ -277,7 +277,7 @@ def validate_run(path: str | Path) -> dict:
         for snapshot in evaluations:
             for label, lower, upper in (
                     ("accuracies", 0.0, 1.0), ("nlls", 0.0, math.inf),
-                    ("eces", 0.0, 1.0)):
+                    ("eces", 0.0, 1.0), ("briers", 0.0, 2.0)):
                 vec = snapshot.get(label)
                 if (not isinstance(vec,list) or len(vec)!=cfg.stream.num_domains
                         or any(not isinstance(v,(int,float)) or not math.isfinite(v)
@@ -286,7 +286,8 @@ def validate_run(path: str | Path) -> dict:
                     break
         if any(("prequential_brier" not in row or
                 not math.isfinite(float(row["prequential_brier"])) or
-                row["prequential_brier"] < -1e-7) for row in rows):
+                (row["prequential_brier"] < -1e-7 or
+                 row["prequential_brier"] > 2.0+1e-7)) for row in rows):
             problems.append("Invalid prequential Brier score")
         if summary.get("code_fingerprint") != code_hash:
             problems.append("Run summary and manifest source fingerprints disagree")
@@ -320,12 +321,29 @@ def validate_run(path: str | Path) -> dict:
         if rows:
             for label,summary_key in (
                     ("prequential_nll", "mean_prequential_nll"),
-                    ("prequential_accuracy", "mean_prequential_accuracy")):
+                    ("prequential_accuracy", "mean_prequential_accuracy"),
+                    ("prequential_brier", "mean_prequential_brier")):
                 mean=sum(float(r[label]) for r in rows)/len(rows)
                 saved=summary.get(summary_key)
                 if (not isinstance(saved,(int,float)) or not math.isfinite(saved)
                         or not math.isclose(saved,mean,rel_tol=1e-7,abs_tol=1e-8)):
                     problems.append(f"Run summary disagrees with trace: {summary_key}")
+        if evaluations and len(evaluations[-1].get("briers",[]))==cfg.stream.num_domains:
+            acquired=summary.get("retention",{}).get("acquired_domains",[])
+            if not isinstance(acquired,list) or any(
+                    isinstance(d,bool) or not isinstance(d,int) or
+                    not 0<=d<cfg.stream.num_domains for d in acquired):
+                problems.append("Invalid acquired-domain Brier aggregation")
+            else:
+                for vec,label in (("briers","final_mean_brier"),("eces","final_mean_ece")):
+                    expected=(sum(evaluations[-1][vec][d] for d in acquired)/len(acquired)
+                              if acquired else None)
+                    saved=summary.get(label)
+                    if expected is None and saved is None:
+                        continue
+                    if (not isinstance(saved,(int,float)) or not math.isfinite(saved)
+                            or not math.isclose(saved,expected,rel_tol=1e-7,abs_tol=1e-8)):
+                        problems.append(f"Final held-out calibration mismatch: {label}")
         if summary["stream_examples"] != cfg.stream.batch_size * cfg.stream.total_steps:
             problems.append("Stream exposure accounting mismatch")
         if summary["training_backwards"] != cfg.stream.total_steps * cfg.bgd.mc_samples:
@@ -503,6 +521,9 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "transformation_seed": cfg.stream.transformation_seed,
             "prequential_nll": summary["mean_prequential_nll"],
             "prequential_accuracy": summary["mean_prequential_accuracy"],
+            "prequential_brier": summary["mean_prequential_brier"],
+            "final_mean_brier": summary["final_mean_brier"],
+            "final_mean_ece": summary["final_mean_ece"],
             "final_mean_accuracy": retain["final_mean_accuracy"],
             "final_forgetting": retain["mean_final_forgetting"],
             "retention_auc": retain["mean_retention_auc"],
@@ -524,6 +545,7 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "mc_samples", "prediction_samples", "foo_alpha", "foo_eta",
             "model_hidden", "num_domains",
             "seed", "training_seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
+            "prequential_brier", "final_mean_brier", "final_mean_ece",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "false_alarms_per_1000", "detection_delay", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:

@@ -33,7 +33,8 @@ DEFAULTS = {
     "detector_audit_sha256":"", "closed_loop_audit_sha256":"",
 }
 METRICS = {
-    "prequential_nll", "prequential_accuracy", "final_mean_accuracy",
+    "prequential_nll", "prequential_accuracy", "prequential_brier",
+    "final_mean_brier", "final_mean_ece", "final_mean_accuracy",
     "final_forgetting", "retention_auc", "wall_seconds",
 }
 
@@ -225,8 +226,9 @@ def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
     out=Path(output)
     out.mkdir(parents=True,exist_ok=True)
     effects = {}
-    for field in ("prequential_nll", "prequential_accuracy", "final_forgetting",
-                  "retention_auc", "wall_seconds"):
+    for field in ("prequential_nll", "prequential_accuracy",
+                  "prequential_brier", "final_mean_brier", "final_mean_ece",
+                  "final_forgetting", "retention_auc", "wall_seconds"):
         effects[field] = paired_effects(rows, metric=field)
     interactions = {}
     for field in ("prequential_nll", "prequential_accuracy",
