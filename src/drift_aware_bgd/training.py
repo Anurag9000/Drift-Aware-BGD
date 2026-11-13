@@ -30,6 +30,10 @@ from .evaluation_schedule import (first_stable_reference_steps,
                                   required_evaluation_steps)
 from .provenance import source_fingerprint
 from .data_integrity import dataset_fingerprints
+from .trace_integrity import (
+    committed_prefix, prefix_record, assert_committed_record,
+    restore_committed_prefix,
+)
 from .scientific_identity import (
     scientific_condition_id, stochastic_run_id, execution_artifact_id,
 )
@@ -290,6 +294,21 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             raise ValueError("Checkpoint dataset content differs from current splits")
         if state.get("execution_artifact_id") != artifact_id:
             raise ValueError("Checkpoint execution identity mismatch")
+        # Attest all three committed trace prefixes before mutating live state.
+        cursor = int(state["stream"]["cursor"])
+        trace_specs = (
+            (traces, range(1,cursor+1)),
+            (environment_file, range(1,cursor+1)),
+            (eval_file, sorted(t for t in eval_steps if t<=cursor)),
+        )
+        recovered = []
+        for trace_path, required_steps in trace_specs:
+            committed = state.get("committed_traces",{}).get(trace_path.name)
+            prefix = committed_prefix(trace_path,required_steps)
+            assert_committed_record(prefix,committed)
+            recovered.append((trace_path,prefix))
+        for trace_path,prefix in recovered:
+            restore_committed_prefix(trace_path,prefix)
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         detector.load_state_dict(state["detector"])
@@ -303,9 +322,6 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         random.setstate(state["python_rng"])
         np.random.set_state(state["numpy_rng"])
         elapsed_previous = float(state.get("elapsed_seconds", 0))
-        _truncate_trace(traces, stream.cursor)
-        _truncate_trace(eval_file, stream.cursor)
-        _truncate_trace(environment_file, stream.cursor)
     elif traces.exists() or eval_file.exists() or environment_file.exists() or checkpoint.exists():
         raise FileExistsError("Run contains existing trace/checkpoint; use --resume")
     start = time.monotonic()
@@ -344,9 +360,19 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     "numpy_rng": np.random.get_state(),
                     "elapsed_seconds": elapsed_previous + time.monotonic()-start,
                 }
-                tp.flush()
-                ep.flush()
-                envp.flush()
+                # Ensure all three evidence files are flushed before publication.
+                for handle in (tp,ep,envp):
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                state["committed_traces"] = {
+                    trace_path.name: prefix_record(
+                        committed_prefix(trace_path, required_steps))
+                    for trace_path, required_steps in (
+                        (traces, range(1,stream.cursor+1)),
+                        (environment_file, range(1,stream.cursor+1)),
+                        (eval_file, sorted(t for t in eval_steps if t<=stream.cursor)),
+                    )
+                }
                 _atomic_torch_save(checkpoint, state)
 
             if stream.cursor == 0:
