@@ -23,9 +23,16 @@ def test_adaptation_target_contract_disallows_test_and_mismatched_domains(tmp_pa
     manifest={"target_type":"independent_stationary_reference",
               "split":"validation", "code_fingerprint":fingerprint,
               "reference_optimizer":"bgd",
+              "reference_optimizer_config":cfg.bgd.__dict__,
+              "reference_model_config":cfg.model.__dict__,
+              "reference_steps":10,
               "protocol":protocol_keys(cfg),
               "targets":{str(i):0.7 for i in range(cfg.stream.num_domains)},
-              "references":[{"domain":i,"code_fingerprint":fingerprint}
+              "references":[{"domain":i,"code_fingerprint":fingerprint,
+                             "config_digest":"0"*64,
+                             "reference_manifest_sha256":"1"*64,
+                             "reference_evaluations_sha256":"2"*64,
+                             "validation_accuracy":0.7}
                             for i in range(cfg.stream.num_domains)]}
     path=tmp_path/"targets.json"
     path.write_text(json.dumps(manifest))
@@ -65,3 +72,30 @@ def test_adaptation_reference_source_mismatch_fails_closed(tmp_path):
     path.write_text(json.dumps(report))
     with pytest.raises(ValueError, match="different code revision"):
         load_adaptation_targets(path,cfg)
+
+
+def test_reference_target_rejects_changed_training_split(tmp_path):
+    cfg=RunConfig()
+    from drift_aware_bgd.provenance import source_fingerprint
+    fp=source_fingerprint()
+    report={
+        "target_type":"independent_stationary_reference",
+        "split":"validation","code_fingerprint":fp,
+        "reference_optimizer":"bgd",
+        "reference_optimizer_config":cfg.bgd.__dict__,
+        "reference_model_config":cfg.model.__dict__,
+        "reference_steps":10,
+        "protocol":protocol_keys(cfg),
+        "targets":{str(i):.7 for i in range(cfg.stream.num_domains)},
+        "references":[{"domain":i,"code_fingerprint":fp,
+                       "config_digest":"0"*64,
+                       "reference_manifest_sha256":"1"*64,
+                       "reference_evaluations_sha256":"2"*64,
+                       "validation_accuracy":.7}
+                       for i in range(cfg.stream.num_domains)],
+    }
+    out=tmp_path/"targets.json"
+    out.write_text(json.dumps(report))
+    alt=replace(cfg,stream=replace(cfg.stream,training_seed=cfg.stream.training_seed+1))
+    with pytest.raises(ValueError,match="protocol mismatch"):
+        load_adaptation_targets(out,alt)

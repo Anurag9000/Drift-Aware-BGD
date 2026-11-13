@@ -5,7 +5,8 @@ It trains one fresh source-only model per generating domain, and freezes
 validation-derived performance targets before test-time evaluation.
 """
 from __future__ import annotations
-from dataclasses import replace
+from dataclasses import replace, asdict
+import hashlib
 from pathlib import Path
 import json
 from .config import RunConfig
@@ -21,7 +22,10 @@ def protocol_keys(cfg: RunConfig) -> dict:
         "num_domains": stream.num_domains,
         "batch_size": stream.batch_size,
         "severity": stream.severity,
+        # Determines the MNIST train/validation split and its sampling RNG.
+        "training_seed": stream.training_seed,
         "transformation_seed": stream.transformation_seed,
+        "paper_sampler_backend": stream.paper_sampler_backend,
         "validation_size": stream.validation_size,
         "max_eval_examples": stream.max_eval_examples,
         "architecture": cfg.model.__dict__,
@@ -82,15 +86,23 @@ def run_stationary_targets(base: RunConfig, *,
         if rows[-1]["step"] != reference_steps:
             raise RuntimeError("Reference stopped before target evaluation")
         targets[str(domain)] = float(rows[-1]["accuracies"][domain])
-        references.append({"domain":domain,"config_digest":run_cfg.digest(),
-                           "run_directory":str(job_dir),
-                           "code_fingerprint":source_fingerprint(),
-                           "validation_accuracy":targets[str(domain)]})
+        references.append({
+            "domain": domain, "config_digest": run_cfg.digest(),
+            "run_directory": str(job_dir),
+            "code_fingerprint": source_fingerprint(),
+            "reference_manifest_sha256": hashlib.sha256(
+                (job_dir/"manifest.json").read_bytes()).hexdigest(),
+            "reference_evaluations_sha256": hashlib.sha256(
+                (job_dir/"evaluations.jsonl").read_bytes()).hexdigest(),
+            "validation_accuracy": targets[str(domain)],
+        })
     report = {
         "target_type":"independent_stationary_reference",
         "split":"validation",
         "code_fingerprint":source_fingerprint(),
         "reference_optimizer":base.bgd.optimizer,
+        "reference_optimizer_config":asdict(base.bgd),
+        "reference_model_config":asdict(base.model),
         "reference_steps":reference_steps,
         "protocol":protocol_keys(base),
         "targets":targets,
@@ -117,6 +129,12 @@ def load_adaptation_targets(path: str | Path, cfg: RunConfig) -> dict[int,float]
         raise ValueError("Adaptation targets were created by a different code revision")
     if report.get("reference_optimizer") not in ("bgd","foo_vb","sgd","adam"):
         raise ValueError("Missing independent reference optimizer identity")
+    if not isinstance(report.get("reference_optimizer_config"),dict):
+        raise ValueError("Missing frozen reference learner hyperparameters")
+    if not isinstance(report.get("reference_model_config"),dict):
+        raise ValueError("Missing frozen reference architecture")
+    if not isinstance(report.get("reference_steps"),int) or report["reference_steps"]<1:
+        raise ValueError("Invalid reference training exposure")
     if report.get("protocol") != protocol_keys(cfg):
         raise ValueError("Domain or transform protocol mismatch in adaptation targets")
     targets = {int(k):float(v) for k,v in report["targets"].items()}
@@ -132,4 +150,27 @@ def load_adaptation_targets(path: str | Path, cfg: RunConfig) -> dict[int,float]
     if any(r.get("code_fingerprint")!=report["code_fingerprint"]
            for r in references):
         raise ValueError("Reference run code-fingerprint mismatch")
+    for entry in references:
+        if not isinstance(entry.get("config_digest"),str) or len(entry["config_digest"])!=64:
+            raise ValueError("Missing reference run configuration digest")
+        for field in ("reference_manifest_sha256","reference_evaluations_sha256"):
+            digest=entry.get(field)
+            if not isinstance(digest,str) or len(digest)!=64 or any(
+                    ch not in "0123456789abcdef" for ch in digest):
+                raise ValueError(f"Missing or malformed reference hash: {field}")
+        idx=int(entry["domain"])
+        accuracy=entry.get("validation_accuracy")
+        if (not isinstance(accuracy,(int,float)) or
+                abs(float(accuracy)-targets[idx])>1e-12):
+            raise ValueError("Reference target differs from its run record")
+        # If the reference run exists on this machine, detect tampering
+        # rather than trusting a plausible-looking frozen JSON report.
+        run_path=Path(entry.get("run_directory",""))
+        if run_path.exists():
+            for filename,field in (
+                ("manifest.json","reference_manifest_sha256"),
+                ("evaluations.jsonl","reference_evaluations_sha256")):
+                if not (run_path/filename).is_file() or hashlib.sha256(
+                        (run_path/filename).read_bytes()).hexdigest()!=entry[field]:
+                    raise ValueError(f"Reference run artifact checksum mismatch: {filename}")
     return targets
