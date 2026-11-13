@@ -86,7 +86,7 @@ def replay_passive(run_dir, *, detector, detector_cfg=None,
         instance = ADWIN(delta=adwin_delta)
     elif detector == "volatility":
         cfg = detector_cfg or config.detector
-        if cfg.mode != "legacy":
+        if cfg.mode != "ema":
             raise ValueError(
                 "Legacy passive volatility replay cannot stand in for a proposal CUSUM; "
                 "use the proposal-specific detector evaluation protocol")
