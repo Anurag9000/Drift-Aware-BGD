@@ -445,3 +445,13 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 ## Exact-source isolated final-state audit and opt-in replay preflight
 
 - Updated VBS smoke and MNIST pilot scripts to require `vbs-validate --replay-heldout` and the independently tested final-state audit. Confirmed exact upstream Git blob identities of `vbs_result_audit.py` and `tests/test_vbs_result_audit.py` match the isolated Python files; **10/10 tests passed** locally. Removed global random-seed mutation from post-hoc heldout replay and permitted explicit CUDA device IDs for provenance checks. The full disk-backed replay and GPU real-data evaluation are still pending.
+
+## P0 scientific-integrity fixes after repository re-audit (2026-11-13)
+
+- Passive detector scoring uses the actual scenario schedule, not a balanced-only assumption; it verifies the source run and preserves prior-step gradient causality. CODED; full-checkout tests pending.
+- Adaptation delays now censor at the next transition, correct one-based onset, and report pre-existing target competence separately from recovery. CODED, not empirically assessed.
+- Retention and seen-domain accuracy use first-exposure chronology rather than numeric domain index, especially important for stationary and recurrent stress streams. CODED.
+- One shared evaluator checkpoint specification is used by training and run auditing; missing midstream evaluations are rejected. CODED.
+- Artifact audit now cross-checks finite Brier/ECE/NLL/accuracies and recomputes summary means and retention. CODED.
+- Old EMA detector calibration explicitly discloses that its source is the TRAINING-stream prequential trace. Its validation split flag describes independent periodic EVALUATIONS, not example-disjoint detector calibration; the confirmatory CUSUM program remains separate. CODED.
+- These implementations have been pushed to main, but full checkout tests, CUDA and scientific experiments remain unexecuted here because container network cannot resolve github.com and GitHub Actions does not expose executed steps.

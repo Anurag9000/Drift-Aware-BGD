@@ -1,8 +1,11 @@
-"""Calibrate a TASK-FREE drift detector from held-out stationary validation traces.
+"""Exploratory EMA detector calibration on STATIONARY TRAINING-stream NLLs.
 
-Only prequential NLLs from original BGD, no diffusion, on validation-split
-stationary or same-distribution chunk-control streams are admitted.
-Real distribution-transition ground truth is never exposed during calibration.
+A reference run may use evaluation_split='validation', but that controls its
+PERIODIC EVALUATOR, not the source of prequential.jsonl: the loss trace
+comes from online training minibatches. This is NOT an independent held-out
+validation-example calibration. Use the source-first multi-seed stationary
+CUSUM calibration/audit for the confirmatory proposal protocol.
+No distribution-shift oracle is consulted.
 """
 from __future__ import annotations
 from dataclasses import asdict, replace
@@ -132,8 +135,11 @@ def fit_stationary_detector(run_dirs: list[str | Path], *,
     # by examining test transitions or future task labels.
     selected=admissible[0]
     report={
-        "calibration_kind":"stationary_validation_false_alarm",
+        "calibration_kind":"stationary_training_stream_false_alarm",
         "split":"validation",
+        "calibration_observation_source":"training_stream_prequential_nll",
+        "uses_heldout_validation_examples":False,
+        "independent_example_holdout":False,
         "protocol":common_protocol,
         "target_false_alarms_per_1000":target_false_alarms_per_1000,
         "selected_factor":selected["threshold_factor"],
@@ -141,7 +147,10 @@ def fit_stationary_detector(run_dirs: list[str | Path], *,
         "selected_stationary_fpr":selected["false_alarms_per_1000"],
         "candidate_results":candidates,
         "reference_sources":source_refs,
-        "limitations":"Controls stationary false alarms only; validate drift detection on disjoint shifts.",
+        "limitations":("Exploratory stationary TRAINING-stream rate only: the "
+                       "validation flag refers to separate periodic evaluations. "
+                       "It is not independent validation-example calibration and "
+                       "provides no out-of-sample false-alarm guarantee."),
     }
     output=Path(output)
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -151,10 +160,16 @@ def fit_stationary_detector(run_dirs: list[str | Path], *,
 
 def load_detector_calibration(path: str | Path, target: RunConfig) -> DetectorConfig:
     report=json.loads(Path(path).read_text())
-    if report.get("calibration_kind") != "stationary_validation_false_alarm":
-        raise ValueError("Not an independent stationary detector calibration")
+    if report.get("calibration_kind") != "stationary_training_stream_false_alarm":
+        raise ValueError("Not a provenance-explicit stationary EMA calibration")
     if report.get("split") != "validation":
-        raise ValueError("Test data must never select detector thresholds")
+        raise ValueError("Test-evaluation runs cannot select detector thresholds")
+    if (report.get("calibration_observation_source") !=
+            "training_stream_prequential_nll" or
+            report.get("uses_heldout_validation_examples") is not False):
+        raise ValueError("Ambiguous calibration observation provenance")
+    if target.detector.mode != "ema":
+        raise ValueError("Exploratory EMA thresholds cannot replace CUSUM calibration")
     if report.get("protocol") != calibration_protocol(target):
         raise ValueError("Detector calibration dataset/model protocol mismatch")
     cfg=DetectorConfig(**report["detector"])
