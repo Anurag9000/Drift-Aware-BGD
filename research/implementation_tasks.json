@@ -1,0 +1,1198 @@
+{
+  "schema": "drift-bgd-implementation-roadmap-v1",
+  "source": "Ordered 181-step research implementation plan",
+  "phases": [
+    {
+      "id": 1,
+      "name": "Specification and audit",
+      "first_step": 1,
+      "last_step": 6
+    },
+    {
+      "id": 2,
+      "name": "Reproducibility and scientific integrity",
+      "first_step": 7,
+      "last_step": 15
+    },
+    {
+      "id": 3,
+      "name": "Original BGD fidelity",
+      "first_step": 16,
+      "last_step": 24
+    },
+    {
+      "id": 4,
+      "name": "Benchmarks and shift generators",
+      "first_step": 25,
+      "last_step": 42
+    },
+    {
+      "id": 5,
+      "name": "RQ1 experiment matrices",
+      "first_step": 43,
+      "last_step": 55
+    },
+    {
+      "id": 6,
+      "name": "Drift detector research",
+      "first_step": 56,
+      "last_step": 71
+    },
+    {
+      "id": 7,
+      "name": "VG-BGD diffusion and ablations",
+      "first_step": 72,
+      "last_step": 87
+    },
+    {
+      "id": 8,
+      "name": "External comparator parity",
+      "first_step": 88,
+      "last_step": 99
+    },
+    {
+      "id": 9,
+      "name": "Metrics and evaluation",
+      "first_step": 100,
+      "last_step": 115
+    },
+    {
+      "id": 10,
+      "name": "Statistical inference",
+      "first_step": 116,
+      "last_step": 130
+    },
+    {
+      "id": 11,
+      "name": "Experiment orchestration",
+      "first_step": 131,
+      "last_step": 146
+    },
+    {
+      "id": 12,
+      "name": "Scientific test coverage",
+      "first_step": 147,
+      "last_step": 158
+    },
+    {
+      "id": 13,
+      "name": "Documentation",
+      "first_step": 159,
+      "last_step": 169
+    },
+    {
+      "id": 14,
+      "name": "Optional exploratory research",
+      "first_step": 170,
+      "last_step": 174
+    },
+    {
+      "id": 15,
+      "name": "Final freeze and handoff",
+      "first_step": 175,
+      "last_step": 181
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "phase": 1,
+      "title": "Create canonical research requirements ledger",
+      "status": "needs_audit"
+    },
+    {
+      "id": 2,
+      "phase": 1,
+      "title": "Create exact implementation-status inventory",
+      "status": "needs_audit"
+    },
+    {
+      "id": 3,
+      "phase": 1,
+      "title": "Create a single mathematical source of truth",
+      "status": "needs_audit"
+    },
+    {
+      "id": 4,
+      "phase": 1,
+      "title": "Define frozen primary experimental protocol",
+      "status": "needs_audit"
+    },
+    {
+      "id": 5,
+      "phase": 1,
+      "title": "Freeze existing source-backed methods",
+      "status": "needs_audit"
+    },
+    {
+      "id": 6,
+      "phase": 1,
+      "title": "Define complete experiment catalogue",
+      "status": "needs_audit"
+    },
+    {
+      "id": 7,
+      "phase": 2,
+      "title": "Introduce stable scientific-condition identities",
+      "status": "coded_unverified",
+      "commit": "6a0e93ffbb79a9205ee0637d2ba283d300975191"
+    },
+    {
+      "id": 8,
+      "phase": 2,
+      "title": "Implement dataset-byte provenance in primary trainer",
+      "status": "coded_unverified",
+      "commit": "9ec26955381f71627358b1a00e1ba727411bb72e"
+    },
+    {
+      "id": 9,
+      "phase": 2,
+      "title": "Make ordinary training traces crash-safe",
+      "status": "coded_unverified",
+      "commit": "5916828596c7c691c45ab9632f03160d4e2152ea"
+    },
+    {
+      "id": 10,
+      "phase": 2,
+      "title": "Strengthen complete checkpoint-state verification",
+      "status": "needs_audit"
+    },
+    {
+      "id": 11,
+      "phase": 2,
+      "title": "Add independent evaluation replay for all methods",
+      "status": "needs_audit"
+    },
+    {
+      "id": 12,
+      "phase": 2,
+      "title": "Protect adaptation-target and calibration evidence",
+      "status": "needs_audit"
+    },
+    {
+      "id": 13,
+      "phase": 2,
+      "title": "Standardize source and execution-environment manifests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 14,
+      "phase": 2,
+      "title": "Strengthen result-state transitions",
+      "status": "needs_audit"
+    },
+    {
+      "id": 15,
+      "phase": 2,
+      "title": "Complete CI and code-level acceptance infrastructure",
+      "status": "needs_audit"
+    },
+    {
+      "id": 16,
+      "phase": 3,
+      "title": "Build exact original-paper experiment profile",
+      "status": "needs_audit"
+    },
+    {
+      "id": 17,
+      "phase": 3,
+      "title": "Complete historical sampler parity tooling",
+      "status": "needs_audit"
+    },
+    {
+      "id": 18,
+      "phase": 3,
+      "title": "Build historical prediction-mode comparisons",
+      "status": "needs_audit"
+    },
+    {
+      "id": 19,
+      "phase": 3,
+      "title": "Implement sequential BGD numerical-parity harness",
+      "status": "needs_audit"
+    },
+    {
+      "id": 20,
+      "phase": 3,
+      "title": "Add full no-diffusion equivalence tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 21,
+      "phase": 3,
+      "title": "Separate no-detector and detector-only baselines",
+      "status": "needs_audit"
+    },
+    {
+      "id": 22,
+      "phase": 3,
+      "title": "Freeze historical and primary baseline identities",
+      "status": "needs_audit"
+    },
+    {
+      "id": 23,
+      "phase": 3,
+      "title": "Add predeclared reference-comparison rules",
+      "status": "needs_audit"
+    },
+    {
+      "id": 24,
+      "phase": 3,
+      "title": "Add historical reference-report generation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 25,
+      "phase": 4,
+      "title": "Refactor data-source interface",
+      "status": "needs_audit"
+    },
+    {
+      "id": 26,
+      "phase": 4,
+      "title": "Implement analytical Gaussian classification benchmarks",
+      "status": "needs_audit"
+    },
+    {
+      "id": 27,
+      "phase": 4,
+      "title": "Add mathematically tractable distribution distances",
+      "status": "needs_audit"
+    },
+    {
+      "id": 28,
+      "phase": 4,
+      "title": "Implement independent synthetic drift dimensions",
+      "status": "needs_audit"
+    },
+    {
+      "id": 29,
+      "phase": 4,
+      "title": "Implement fixed-H scheduler",
+      "status": "coded_unverified",
+      "commit": "3c7da5f4b9358173a7cd0df94f20dabbb42bed52"
+    },
+    {
+      "id": 30,
+      "phase": 4,
+      "title": "Implement arbitrary declarative domain sequences",
+      "status": "coded_unverified",
+      "commit": "3c7da5f4b9358173a7cd0df94f20dabbb42bed52"
+    },
+    {
+      "id": 31,
+      "phase": 4,
+      "title": "Implement independent dwell and switch-frequency controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 32,
+      "phase": 4,
+      "title": "Generalize transient and pulse sequences",
+      "status": "needs_audit"
+    },
+    {
+      "id": 33,
+      "phase": 4,
+      "title": "Add stationary negative controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 34,
+      "phase": 4,
+      "title": "Implement noise and corruption negative controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 35,
+      "phase": 4,
+      "title": "Generalize Rotated-MNIST endpoint definitions",
+      "status": "needs_audit"
+    },
+    {
+      "id": 36,
+      "phase": 4,
+      "title": "Separate rotated-mixture and continuous-trajectory interventions",
+      "status": "needs_audit"
+    },
+    {
+      "id": 37,
+      "phase": 4,
+      "title": "Add comprehensive ramp-shape controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 38,
+      "phase": 4,
+      "title": "Implement CIFAR-10 loading and split management",
+      "status": "needs_audit"
+    },
+    {
+      "id": 39,
+      "phase": 4,
+      "title": "Implement CIFAR-10 appearance and corruption domains",
+      "status": "needs_audit"
+    },
+    {
+      "id": 40,
+      "phase": 4,
+      "title": "Add CIFAR-compatible neural architectures",
+      "status": "needs_audit"
+    },
+    {
+      "id": 41,
+      "phase": 4,
+      "title": "Ensure model/optimizer compatibility across benchmarks",
+      "status": "needs_audit"
+    },
+    {
+      "id": 42,
+      "phase": 4,
+      "title": "Extend environmental provenance and leakage tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 43,
+      "phase": 5,
+      "title": "Introduce declarative experiment-suite schema",
+      "status": "needs_audit"
+    },
+    {
+      "id": 44,
+      "phase": 5,
+      "title": "Implement primary rate by severity matrix",
+      "status": "needs_audit"
+    },
+    {
+      "id": 45,
+      "phase": 5,
+      "title": "Implement independent ramp-shape experiments",
+      "status": "coded_unverified",
+      "commit": "d05c9425756a8c79a81bb1ce065f07352b5cd71e"
+    },
+    {
+      "id": 46,
+      "phase": 5,
+      "title": "Implement rate by magnitude experiments",
+      "status": "needs_audit"
+    },
+    {
+      "id": 47,
+      "phase": 5,
+      "title": "Implement fixed-H versus balanced-exposure experiments",
+      "status": "coded_unverified",
+      "commit": "d05c9425756a8c79a81bb1ce065f07352b5cd71e"
+    },
+    {
+      "id": 48,
+      "phase": 5,
+      "title": "Implement dwell and switch-frequency experiments",
+      "status": "needs_audit"
+    },
+    {
+      "id": 49,
+      "phase": 5,
+      "title": "Implement recurrence and return-delay experiments",
+      "status": "coded_unverified",
+      "commit": "d05c9425756a8c79a81bb1ce065f07352b5cd71e"
+    },
+    {
+      "id": 50,
+      "phase": 5,
+      "title": "Implement pulse-duration and persistent-shift experiments",
+      "status": "coded_unverified",
+      "commit": "d05c9425756a8c79a81bb1ce065f07352b5cd71e"
+    },
+    {
+      "id": 51,
+      "phase": 5,
+      "title": "Implement rotation and CIFAR-specific matrices",
+      "status": "needs_audit"
+    },
+    {
+      "id": 52,
+      "phase": 5,
+      "title": "Implement MC and batch-size fairness matrices",
+      "status": "needs_audit"
+    },
+    {
+      "id": 53,
+      "phase": 5,
+      "title": "Expand independent stochastic-seed axes",
+      "status": "needs_audit"
+    },
+    {
+      "id": 54,
+      "phase": 5,
+      "title": "Generate all environment schedules before training",
+      "status": "needs_audit"
+    },
+    {
+      "id": 55,
+      "phase": 5,
+      "title": "Add complete RQ1 coverage auditor",
+      "status": "needs_audit"
+    },
+    {
+      "id": 56,
+      "phase": 6,
+      "title": "Define common detector interface",
+      "status": "needs_audit"
+    },
+    {
+      "id": 57,
+      "phase": 6,
+      "title": "Implement instantaneous surprise-only detector",
+      "status": "needs_audit"
+    },
+    {
+      "id": 58,
+      "phase": 6,
+      "title": "Implement surprise-only CUSUM",
+      "status": "needs_audit"
+    },
+    {
+      "id": 59,
+      "phase": 6,
+      "title": "Implement all signal-subset ablations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 60,
+      "phase": 6,
+      "title": "Implement signal-weight sensitivity",
+      "status": "needs_audit"
+    },
+    {
+      "id": 61,
+      "phase": 6,
+      "title": "Implement temporal persistence ablations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 62,
+      "phase": 6,
+      "title": "Implement alternative posterior-KL evidence policies",
+      "status": "needs_audit"
+    },
+    {
+      "id": 63,
+      "phase": 6,
+      "title": "Implement gradient-conflict variants",
+      "status": "needs_audit"
+    },
+    {
+      "id": 64,
+      "phase": 6,
+      "title": "Generalize stationary calibration",
+      "status": "needs_audit"
+    },
+    {
+      "id": 65,
+      "phase": 6,
+      "title": "Generalize independent passive audits",
+      "status": "needs_audit"
+    },
+    {
+      "id": 66,
+      "phase": 6,
+      "title": "Generalize closed-loop stationary audits",
+      "status": "needs_audit"
+    },
+    {
+      "id": 67,
+      "phase": 6,
+      "title": "Complete Page-Hinkley and ADWIN workflows",
+      "status": "needs_audit"
+    },
+    {
+      "id": 68,
+      "phase": 6,
+      "title": "Add Bayesian change-point detector controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 69,
+      "phase": 6,
+      "title": "Implement onset and alarm-matching sensitivity",
+      "status": "needs_audit"
+    },
+    {
+      "id": 70,
+      "phase": 6,
+      "title": "Implement detector operating-characteristic analysis",
+      "status": "needs_audit"
+    },
+    {
+      "id": 71,
+      "phase": 6,
+      "title": "Implement causal detector counterfactual tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 72,
+      "phase": 7,
+      "title": "Define diffusion-policy interface",
+      "status": "needs_audit"
+    },
+    {
+      "id": 73,
+      "phase": 7,
+      "title": "Implement exact nonadaptive diffusion controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 74,
+      "phase": 7,
+      "title": "Implement global volatility-controlled diffusion",
+      "status": "needs_audit"
+    },
+    {
+      "id": 75,
+      "phase": 7,
+      "title": "Complete proposal-exact selective diffusion",
+      "status": "needs_audit"
+    },
+    {
+      "id": 76,
+      "phase": 7,
+      "title": "Add diffusion-strength sweeps",
+      "status": "needs_audit"
+    },
+    {
+      "id": 77,
+      "phase": 7,
+      "title": "Add plasticity-floor sweeps",
+      "status": "needs_audit"
+    },
+    {
+      "id": 78,
+      "phase": 7,
+      "title": "Add alternative parameter gates",
+      "status": "needs_audit"
+    },
+    {
+      "id": 79,
+      "phase": 7,
+      "title": "Add temporal-gating ablations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 80,
+      "phase": 7,
+      "title": "Implement multiple process-noise matching policies",
+      "status": "needs_audit"
+    },
+    {
+      "id": 81,
+      "phase": 7,
+      "title": "Expand posterior and process-variance telemetry",
+      "status": "needs_audit"
+    },
+    {
+      "id": 82,
+      "phase": 7,
+      "title": "Implement effective-plasticity measurements",
+      "status": "needs_audit"
+    },
+    {
+      "id": 83,
+      "phase": 7,
+      "title": "Add detector-diffusion feedback ablations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 84,
+      "phase": 7,
+      "title": "Add transient-damage and recovery experiments",
+      "status": "needs_audit"
+    },
+    {
+      "id": 85,
+      "phase": 7,
+      "title": "Add explicit posterior failure diagnostics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 86,
+      "phase": 7,
+      "title": "Create all RQ3/RQ4 VG-BGD ablation planners",
+      "status": "needs_audit"
+    },
+    {
+      "id": 87,
+      "phase": 7,
+      "title": "Implement optional fast/slow posterior architecture",
+      "status": "needs_audit"
+    },
+    {
+      "id": 88,
+      "phase": 8,
+      "title": "Finish FOO-VB author-parity framework",
+      "status": "needs_audit"
+    },
+    {
+      "id": 89,
+      "phase": 8,
+      "title": "Add original and shared-protocol FOO-VB configs",
+      "status": "needs_audit"
+    },
+    {
+      "id": 90,
+      "phase": 8,
+      "title": "Add FOO-VB numerical-feasibility guards",
+      "status": "needs_audit"
+    },
+    {
+      "id": 91,
+      "phase": 8,
+      "title": "Create complete FOO-VB study manifests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 92,
+      "phase": 8,
+      "title": "Finish neural VBS source-fidelity mapping",
+      "status": "needs_audit"
+    },
+    {
+      "id": 93,
+      "phase": 8,
+      "title": "Add VBS parameter and hypothesis ablations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 94,
+      "phase": 8,
+      "title": "Implement faithful VCL reference where feasible",
+      "status": "needs_audit"
+    },
+    {
+      "id": 95,
+      "phase": 8,
+      "title": "Complete source-aligned Bayesian change-adaptation comparison",
+      "status": "needs_audit"
+    },
+    {
+      "id": 96,
+      "phase": 8,
+      "title": "Add fair SGD and Adam tuning protocols",
+      "status": "needs_audit"
+    },
+    {
+      "id": 97,
+      "phase": 8,
+      "title": "Define cross-method result interface",
+      "status": "needs_audit"
+    },
+    {
+      "id": 98,
+      "phase": 8,
+      "title": "Define fair comparison levels",
+      "status": "needs_audit"
+    },
+    {
+      "id": 99,
+      "phase": 8,
+      "title": "Implement method-specific compute-accounting checks",
+      "status": "needs_audit"
+    },
+    {
+      "id": 100,
+      "phase": 9,
+      "title": "Standardize metric-definition registry",
+      "status": "needs_audit"
+    },
+    {
+      "id": 101,
+      "phase": 9,
+      "title": "Complete prequential predictive metrics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 102,
+      "phase": 9,
+      "title": "Complete held-out calibration metrics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 103,
+      "phase": 9,
+      "title": "Implement inference-rule evaluations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 104,
+      "phase": 9,
+      "title": "Implement multiple explicit forgetting definitions",
+      "status": "needs_audit"
+    },
+    {
+      "id": 105,
+      "phase": 9,
+      "title": "Extend retention measurements",
+      "status": "needs_audit"
+    },
+    {
+      "id": 106,
+      "phase": 9,
+      "title": "Complete adaptation-delay and censoring measurements",
+      "status": "needs_audit"
+    },
+    {
+      "id": 107,
+      "phase": 9,
+      "title": "Extend recurrence metrics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 108,
+      "phase": 9,
+      "title": "Complete detection-event statistics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 109,
+      "phase": 9,
+      "title": "Expand drift-rate fidelity metrics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 110,
+      "phase": 9,
+      "title": "Implement exact exposure and sample-reuse accounting",
+      "status": "needs_audit"
+    },
+    {
+      "id": 111,
+      "phase": 9,
+      "title": "Add parameter uncertainty and gradient metrics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 112,
+      "phase": 9,
+      "title": "Expand measured compute instrumentation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 113,
+      "phase": 9,
+      "title": "Add numerical health and failure telemetry",
+      "status": "needs_audit"
+    },
+    {
+      "id": 114,
+      "phase": 9,
+      "title": "Standardize per-run output schemas",
+      "status": "needs_audit"
+    },
+    {
+      "id": 115,
+      "phase": 9,
+      "title": "Add independent metric consistency auditing",
+      "status": "needs_audit"
+    },
+    {
+      "id": 116,
+      "phase": 10,
+      "title": "Define full statistical design descriptor",
+      "status": "needs_audit"
+    },
+    {
+      "id": 117,
+      "phase": 10,
+      "title": "Standardize independent statistical unit",
+      "status": "needs_audit"
+    },
+    {
+      "id": 118,
+      "phase": 10,
+      "title": "Complete paired treatment comparisons",
+      "status": "needs_audit"
+    },
+    {
+      "id": 119,
+      "phase": 10,
+      "title": "Implement hierarchical rate-response models",
+      "status": "needs_audit"
+    },
+    {
+      "id": 120,
+      "phase": 10,
+      "title": "Add bootstrap and permutation inference",
+      "status": "needs_audit"
+    },
+    {
+      "id": 121,
+      "phase": 10,
+      "title": "Implement interaction contrasts",
+      "status": "needs_audit"
+    },
+    {
+      "id": 122,
+      "phase": 10,
+      "title": "Add multiplicity control",
+      "status": "needs_audit"
+    },
+    {
+      "id": 123,
+      "phase": 10,
+      "title": "Implement censored-adaptation inference",
+      "status": "needs_audit"
+    },
+    {
+      "id": 124,
+      "phase": 10,
+      "title": "Implement uncertainty-aware Pareto analysis",
+      "status": "needs_audit"
+    },
+    {
+      "id": 125,
+      "phase": 10,
+      "title": "Add effect-size and decision-threshold evaluation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 126,
+      "phase": 10,
+      "title": "Implement robustness and sensitivity analyses",
+      "status": "needs_audit"
+    },
+    {
+      "id": 127,
+      "phase": 10,
+      "title": "Implement automatic failure taxonomy",
+      "status": "needs_audit"
+    },
+    {
+      "id": 128,
+      "phase": 10,
+      "title": "Implement complete scientific figure generation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 129,
+      "phase": 10,
+      "title": "Implement publication-table generation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 130,
+      "phase": 10,
+      "title": "Implement hypothesis-by-hypothesis conclusion generator",
+      "status": "needs_audit"
+    },
+    {
+      "id": 131,
+      "phase": 11,
+      "title": "Create central research job registry",
+      "status": "needs_audit"
+    },
+    {
+      "id": 132,
+      "phase": 11,
+      "title": "Implement dependency-aware execution planning",
+      "status": "needs_audit"
+    },
+    {
+      "id": 133,
+      "phase": 11,
+      "title": "Enforce strict research-stage and split roles",
+      "status": "needs_audit"
+    },
+    {
+      "id": 134,
+      "phase": 11,
+      "title": "Implement canonical experiment-plan generation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 135,
+      "phase": 11,
+      "title": "Add planning dry-runs and feasibility estimates",
+      "status": "needs_audit"
+    },
+    {
+      "id": 136,
+      "phase": 11,
+      "title": "Implement automatic dataset preparation jobs",
+      "status": "needs_audit"
+    },
+    {
+      "id": 137,
+      "phase": 11,
+      "title": "Implement unified training job dispatch",
+      "status": "needs_audit"
+    },
+    {
+      "id": 138,
+      "phase": 11,
+      "title": "Implement safe parallel multi-GPU execution",
+      "status": "needs_audit"
+    },
+    {
+      "id": 139,
+      "phase": 11,
+      "title": "Add complete retry and resume policy",
+      "status": "needs_audit"
+    },
+    {
+      "id": 140,
+      "phase": 11,
+      "title": "Implement stagewise diagnostic acceptance",
+      "status": "needs_audit"
+    },
+    {
+      "id": 141,
+      "phase": 11,
+      "title": "Implement validation-only hyperparameter planning",
+      "status": "needs_audit"
+    },
+    {
+      "id": 142,
+      "phase": 11,
+      "title": "Add explicit algorithm-selection freezing",
+      "status": "needs_audit"
+    },
+    {
+      "id": 143,
+      "phase": 11,
+      "title": "Implement suite completeness auditing",
+      "status": "needs_audit"
+    },
+    {
+      "id": 144,
+      "phase": 11,
+      "title": "Implement automatic aggregation and analysis dispatch",
+      "status": "needs_audit"
+    },
+    {
+      "id": 145,
+      "phase": 11,
+      "title": "Implement research-bundle generation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 146,
+      "phase": 11,
+      "title": "Add top-level experiment command interface",
+      "status": "needs_audit"
+    },
+    {
+      "id": 147,
+      "phase": 12,
+      "title": "Create requirement-to-test coverage map",
+      "status": "needs_audit"
+    },
+    {
+      "id": 148,
+      "phase": 12,
+      "title": "Write optimizer mathematical tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 149,
+      "phase": 12,
+      "title": "Write detector-causality tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 150,
+      "phase": 12,
+      "title": "Write environment and exposure tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 151,
+      "phase": 12,
+      "title": "Write learner-environment isolation tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 152,
+      "phase": 12,
+      "title": "Write calibration and frozen-artifact tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 153,
+      "phase": 12,
+      "title": "Write interrupted-execution and replay tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 154,
+      "phase": 12,
+      "title": "Write metric and statistical reference tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 155,
+      "phase": 12,
+      "title": "Write experiment-registry tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 156,
+      "phase": 12,
+      "title": "Write result-integrity and report tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 157,
+      "phase": 12,
+      "title": "Write compatibility and performance-budget tests",
+      "status": "needs_audit"
+    },
+    {
+      "id": 158,
+      "phase": 12,
+      "title": "Consolidate synthetic integration suite",
+      "status": "needs_audit"
+    },
+    {
+      "id": 159,
+      "phase": 13,
+      "title": "Write complete research architecture document",
+      "status": "needs_audit"
+    },
+    {
+      "id": 160,
+      "phase": 13,
+      "title": "Write mathematical implementation document per algorithm",
+      "status": "needs_audit"
+    },
+    {
+      "id": 161,
+      "phase": 13,
+      "title": "Document every dataset and environmental intervention",
+      "status": "needs_audit"
+    },
+    {
+      "id": 162,
+      "phase": 13,
+      "title": "Document all designs and controls",
+      "status": "needs_audit"
+    },
+    {
+      "id": 163,
+      "phase": 13,
+      "title": "Document calibration tuning and selection policies",
+      "status": "needs_audit"
+    },
+    {
+      "id": 164,
+      "phase": 13,
+      "title": "Document all metrics and statistics",
+      "status": "needs_audit"
+    },
+    {
+      "id": 165,
+      "phase": 13,
+      "title": "Create complete experiment runbooks",
+      "status": "needs_audit"
+    },
+    {
+      "id": 166,
+      "phase": 13,
+      "title": "Maintain source fidelity and comparison limitations",
+      "status": "needs_audit"
+    },
+    {
+      "id": 167,
+      "phase": 13,
+      "title": "Document experiment and artifact schemas",
+      "status": "needs_audit"
+    },
+    {
+      "id": 168,
+      "phase": 13,
+      "title": "Create publication-readiness checklist",
+      "status": "needs_audit"
+    },
+    {
+      "id": 169,
+      "phase": 13,
+      "title": "Reconcile all repository documentation",
+      "status": "needs_audit"
+    },
+    {
+      "id": 170,
+      "phase": 14,
+      "title": "Implement richer drift-rate estimation mechanisms",
+      "status": "needs_audit"
+    },
+    {
+      "id": 171,
+      "phase": 14,
+      "title": "Implement adaptive diffusion-budget controllers",
+      "status": "needs_audit"
+    },
+    {
+      "id": 172,
+      "phase": 14,
+      "title": "Implement layerwise structured posterior plasticity",
+      "status": "needs_audit"
+    },
+    {
+      "id": 173,
+      "phase": 14,
+      "title": "Complete optional two-timescale posterior extension",
+      "status": "needs_audit"
+    },
+    {
+      "id": 174,
+      "phase": 14,
+      "title": "Add extended robustness benchmarks",
+      "status": "needs_audit"
+    },
+    {
+      "id": 175,
+      "phase": 15,
+      "title": "Perform final requirements coverage audit",
+      "status": "needs_audit"
+    },
+    {
+      "id": 176,
+      "phase": 15,
+      "title": "Check every experiment dependency closure",
+      "status": "needs_audit"
+    },
+    {
+      "id": 177,
+      "phase": 15,
+      "title": "Check complete experiment inventory",
+      "status": "needs_audit"
+    },
+    {
+      "id": 178,
+      "phase": 15,
+      "title": "Verify code-level execution-readiness contracts",
+      "status": "needs_audit"
+    },
+    {
+      "id": 179,
+      "phase": 15,
+      "title": "Freeze scientific source revision",
+      "status": "needs_audit"
+    },
+    {
+      "id": 180,
+      "phase": 15,
+      "title": "Produce final implementation-completion report",
+      "status": "needs_audit"
+    },
+    {
+      "id": 181,
+      "phase": 15,
+      "title": "Deliver hardware-execution handoff",
+      "status": "needs_audit"
+    }
+  ],
+  "limits": [
+    "No status denotes GPU or scientific validation",
+    "coded_unverified means source changes committed, not full checkout tested",
+    "needs_audit may already be partially implemented; check source before implementing"
+  ]
+}
