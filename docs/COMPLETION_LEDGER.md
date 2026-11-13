@@ -463,3 +463,28 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 - Scientific audit independently reconstructs per-step nominal drift rate and expected source/rotation annotations from the declared stream, plus detection metrics, stable false alarms, recurrence metrics and rate correlations. CODED; end-to-end test pending.
 - Standard CLI exploratory run and ensure-run now default to the validation split; historical and confirmatory primary scripts select test explicitly.
 - Standalone exact-source tests: 19/19 target/frozen-artifact tests PASSED, and 4/4 evaluator-schedule tests PASSED, on Python 3.13 CPU. Neither substitutes for complete checkout tests.
+
+## Additional implementation commits: research-protocol foundations (2026-11-13)
+
+- Added three versioned scientific/run/artifact identities independent of output
+  locations, while preserving legacy RunConfig.digest: 6a0e93f.
+- Added exact per-split tensor SHA256, persisted in the BGD main trainer's
+  manifest/checkpoint/summary and checked before resume: 9ec2695.
+- Added fixed-H and custom recurring-visit schedules with CLI support:
+  3c7da5f; these are NOT balanced-exposure conditions.
+- Added dedicated ramp, fixed-H, recurrence and transient study planners:
+  d05c942. Gaussian rate–magnitude plans were added in a1cfbe5.
+- Added checkpoint-committed ordered JSONL prefix SHA256 checks and atomic
+  truncation of uncommitted suffixes before resume: 5916828.
+- Added machine-readable 181-step roadmap statuses: 94b2463.
+- Added complete-file trace SHA256 audit in manifest and summary: cf8c208.
+- Added expected-method and whole-grid experiment completion checks:
+  728bcf9, 4dcafc8.
+- Implemented a Gaussian joint-classification benchmark with analytic joint
+  population KL/TV, finite seeded pools and full ordinary training integration:
+  960dec9. The exact formulas are NOT empirical image-marginal TV claims.
+
+All newly introduced tests have been committed but have NOT been executed as a
+full repository checkout in this session. GitHub Actions continues returning
+failed runs without useful executed test-step logs. Do not mark these source
+changes full-stack-verified, CUDA-verified or scientifically validated.

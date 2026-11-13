@@ -32,3 +32,15 @@ jobs:
         run: python scripts/smoke_suite.py --output results/ci_smoke
       - name: Matrix FOO-VB toy training and deterministic resume
         run: python scripts/smoke_foo_vb_matrix.py --output results/ci_foo_matrix_smoke
+      - name: Focused RQ1 Gaussian planning and completeness preflight
+        run: |
+          python -m drift_aware_bgd study-list
+          python -m drift_aware_bgd study-plan --study gaussian_magnitude \
+            --config configs/gaussian_reference.json --seeds 901 \
+            --plan-path results/ci_gaussian_plan.jsonl
+          python -m drift_aware_bgd audit-plan \
+            --plan-path results/ci_gaussian_plan.jsonl \
+            --required-methods none,constant,uniform,selective \
+            --expected-jobs 64 --expected-strata 16 --plan-only
+          python scripts/roadmap_status.py --status coded_unverified
+

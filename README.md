@@ -148,3 +148,47 @@ A standalone, clearly distinguished source-aligned **PyTorch minibatch adaptatio
 Adaptation delay is censored at the next change and does not count pre-existing target competence as newly acquired. Seen-domain accuracy is separately reported from all-domain generalization. Validation rejects missing scheduled evaluation steps or incompatible summary metrics.
 
 Legacy stationary EMA calibration is training-stream based despite a validation evaluation split; for confirmatory proposals use the separate frozen three-signal CUSUM calibration, passive and active stationary audits, and budget-matched variance controls.
+
+## New focused research planning and integrity tools (source implementation)
+
+The core BGD/VG-BGD equations and source-first primary 300-job matrix remain
+unchanged. Additional **exploratory** environment protocols and planning
+commands are implemented:
+
+```bash
+python -m drift_aware_bgd study-list
+python -m drift_aware_bgd study-plan --study fixed_hold \
+  --config configs/reference.json --seeds 901 \
+  --plan-path results/plans/fixed_hold.jsonl
+python -m drift_aware_bgd audit-plan \
+  --plan-path results/plans/fixed_hold.jsonl --plan-only \
+  --required-methods none,constant,uniform,selective \
+  --expected-jobs 20 --expected-strata 5
+```
+
+Fixed-H and explicit custom visits intentionally do **not** have the equal
+exposure contract of the primary balanced scheduler. See
+[visit schedule documentation](docs/VISIT_SCHEDULES.md) and
+[study planner documentation](docs/STUDY_PLANNER.md).
+
+An analytically specified Gaussian **joint (X,Y)** classification benchmark
+is also available with separately seeded data pools, exact population joint
+KL/TV for its source translations, and a separate rate–magnitude planner:
+
+```bash
+python -m drift_aware_bgd study-plan --study gaussian_magnitude \
+  --config configs/gaussian_reference.json --seeds 901 \
+  --plan-path results/plans/gaussian_magnitude.jsonl
+```
+
+The normal training pipeline now stores dataset-content fingerprints and
+checkpoint-attested trace prefixes; scientific artifact validation checks
+full trace byte hashes. See [dataset provenance](docs/DATA_CONTENT_PROVENANCE.md)
+and [trace recovery](docs/TRACE_CHECKPOINT_RECOVERY.md). Independent
+held-out prediction replay for the main BGD trainer remains future work.
+
+For the ordered backlog, consult
+[the 181-step implementation tracker](docs/IMPLEMENTATION_TRACKING.md)
+and run `python scripts/roadmap_status.py`. A status of
+`coded_unverified` means source changes exist, **not** that full checkout,
+GPU, published-paper reproduction, or scientific empirical tests passed.
