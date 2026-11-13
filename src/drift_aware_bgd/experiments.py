@@ -10,7 +10,9 @@ from .config import RunConfig
 from .schedule import make_schedule
 from .evaluation_schedule import required_evaluation_steps
 from .provenance import source_fingerprint
-from .metrics import detection_metrics, evaluate_retention, adaptation_delay_metrics
+from .metrics import (detection_metrics, evaluate_retention, adaptation_delay_metrics,
+                      recurrence_metrics, rate_tracking_metrics, stable_false_alarm_rate)
+from .drift_truth import DriftTruth
 from .evaluation_targets import canonical_targets, load_canonical_targets
 
 
@@ -334,8 +336,60 @@ def validate_run(path: str | Path) -> dict:
                 if (isinstance(saved,dict) and key in saved and
                     saved[key]!=recomputed[key]):
                     problems.append(f"Run retention exposure chronology mismatch: {key}")
+        # Independent evaluator-only reconstruction of the scheduled latent
+        # source-mixture TV / normalized rotation rate. This never enters the
+        # learner and is always performed after all training predictions.
+        if len(environment) == len(schedule):
+            nominal = DriftTruth(cfg.stream, schedule)
+            for index, row in enumerate(environment):
+                expected = nominal.at(index)
+                rate = row.get("true_drift_rate_proxy")
+                if (not isinstance(rate,(int,float)) or not math.isfinite(rate)
+                        or not math.isclose(rate,expected.rate,rel_tol=1e-8,abs_tol=1e-10)
+                        or row.get("truth_measure")!=expected.measure):
+                    problems.append(f"Nominal environment drift rate mismatch at step {index+1}")
+                    break
+                actual_probs = row.get("nominal_domain_probabilities")
+                expected_probs = expected.domain_probabilities
+                if expected_probs is None:
+                    if actual_probs is not None:
+                        problems.append(f"Unexpected source probabilities at step {index+1}")
+                        break
+                elif (not isinstance(actual_probs,list) or
+                      len(actual_probs)!=len(expected_probs) or
+                      any(not isinstance(a,(int,float)) or
+                          not math.isfinite(a) or
+                          not math.isclose(a,b,rel_tol=1e-7,abs_tol=1e-9)
+                          for a,b in zip(actual_probs,expected_probs))):
+                    problems.append(f"Nominal source-mixture mismatch at step {index+1}")
+                    break
+                angle = row.get("continuous_rotation_degrees")
+                if expected.rotation_degrees is None:
+                    if angle is not None:
+                        problems.append(f"Unexpected rotation truth at step {index+1}")
+                        break
+                elif (not isinstance(angle,(int,float)) or not math.isfinite(angle)
+                      or not math.isclose(angle,expected.rotation_degrees,
+                                          rel_tol=1e-7,abs_tol=1e-9)):
+                    problems.append(f"Rotation-rate provenance mismatch at step {index+1}")
+                    break
         if cfg.stream.scenario == "balanced" and len(set(schedule.exposure_counts())) != 1:
             problems.append("Balanced-schedule exposure mismatch")
+        if len(rows)==cfg.stream.total_steps and len(evaluations)>0 and (
+                len(environment)==cfg.stream.total_steps):
+            alarms=[int(r["step"]) for r in rows if r.get("alarm")]
+            true_events=schedule.transitions()
+            derived={
+                "detection":detection_metrics(alarms,true_events,cfg.stream.total_steps),
+                "stable_false_alarms":stable_false_alarm_rate(
+                    alarms,true_events,cfg.stream.total_steps),
+                "recurrence":recurrence_metrics(evaluations,true_events),
+                "rate_tracking":rate_tracking_metrics(
+                    rows,environment,scenario=cfg.stream.scenario),
+            }
+            for metric,computed in derived.items():
+                if summary.get(metric)!=computed:
+                    problems.append(f"Reported {metric} differs from evaluator reconstruction")
         if cfg.stream.scenario != "paper_profile" and len(environment) == len(schedule):
             # Verify the EXACT scheduled per-source composition, not only
             # the overall number of examples. This catches mislabeled streams
