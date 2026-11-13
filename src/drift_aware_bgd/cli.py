@@ -8,6 +8,21 @@ from .config import RunConfig
 from .data import load_mnist, make_synthetic
 from .experiments import planned_configs, write_plan, read_plan, validate_run, aggregate
 from .training import train_run
+from .evaluation_targets import canonical_targets
+
+
+def _require_target_identity(manifest: dict, targets, num_domains: int) -> None:
+    """Reject silent reuse after evaluator-only adaptation targets change.
+
+    Targets affect published adaptation measurements even when weights and
+    original training streams do not change. They are part of a run's report
+    identity and must match before returning a reusable completed result.
+    """
+    values, digest = canonical_targets(targets, num_domains)
+    if (manifest.get("adaptation_targets_sha256") != digest or
+            manifest.get("adaptation_target_values") != values):
+        raise ValueError("Existing run has different frozen adaptation reference targets")
+
 
 
 def _base_config(args) -> RunConfig:
@@ -492,6 +507,13 @@ def main(argv=None) -> None:
         if args.limit > 0:
             jobs = jobs[:args.limit]
         for i, job in enumerate(jobs, 1):
+            # Load the requested targets BEFORE examining reusable results.
+            # A different target document changes the scientific outcome
+            # even if the optimizer's weights and config are identical.
+            targets = None
+            if args.adaptation_targets is not None:
+                from .reference_targets import load_adaptation_targets
+                targets = load_adaptation_targets(args.adaptation_targets, job)
             out = Path(job.output_dir)
             manifest_path = out / "manifest.json"
             if manifest_path.exists():
@@ -500,6 +522,8 @@ def main(argv=None) -> None:
                     raise ValueError(
                         f"Run directory {out} belongs to a DIFFERENT planned "
                         "configuration; never reuse, resume, or overwrite it")
+                _require_target_identity(existing_manifest, targets,
+                                         job.stream.num_domains)
             if (out/"summary.json").exists():
                 recorded_summary = json.loads((out/"summary.json").read_text())
                 audit = validate_run(out)
@@ -530,10 +554,6 @@ def main(argv=None) -> None:
             auto_resume = checkpoint_exists and manifest_exists
             if manifest_exists and not checkpoint_exists:
                 raise RuntimeError(f"Interrupted job without checkpoint: {out}")
-            targets = None
-            if args.adaptation_targets is not None:
-                from .reference_targets import load_adaptation_targets
-                targets = load_adaptation_targets(args.adaptation_targets, job)
             result = train_run(job, data_root=args.data_root,
                                eval_split=args.eval_split,
                                resume=args.resume or auto_resume,
@@ -603,6 +623,8 @@ def main(argv=None) -> None:
                         "configuration or evaluation split")
                 if manifest.get("code_fingerprint") != source_fingerprint():
                     raise ValueError("ensure-run source code revision mismatch")
+                _require_target_identity(manifest, targets,
+                                         cfg.stream.num_domains)
             elif has_summary or has_checkpoint:
                 raise RuntimeError("ensure-run found artifacts without a manifest")
             if has_summary:
