@@ -29,6 +29,10 @@ from .evaluation_targets import canonical_targets
 from .evaluation_schedule import (first_stable_reference_steps,
                                   required_evaluation_steps)
 from .provenance import source_fingerprint
+from .data_integrity import dataset_fingerprints
+from .scientific_identity import (
+    scientific_condition_id, stochastic_run_id, execution_artifact_id,
+)
 
 
 def resolve_device(request: str) -> torch.device:
@@ -206,6 +210,29 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             if config.stream.name in {"synthetic", "synthetic_rotation"}
             else load_mnist(config.stream, data_root, download=download))
     train_data, val_data, test_data = data
+    dataset_hashes = dataset_fingerprints(train_data, val_data, test_data)
+    condition_id = scientific_condition_id(config)
+    run_id = stochastic_run_id(config)
+    artifact_id = execution_artifact_id(
+        config, code_fingerprint=code_fingerprint, evaluation_split=eval_split,
+        dataset_fingerprints=dataset_hashes, resolved_device=str(device))
+    if manifest_path.exists():
+        existing_manifest = json.loads(manifest_path.read_text())
+        recorded = existing_manifest.get("dataset_fingerprints")
+        if recorded is not None and recorded != dataset_hashes:
+            raise ValueError("Dataset contents changed since run initialization")
+        if resume and recorded is None:
+            raise ValueError("Cannot resume without dataset-content provenance")
+        if resume and existing_manifest.get("execution_artifact_id") != artifact_id:
+            raise ValueError("Execution artifact identity differs from checkpointed run")
+        if not resume:
+            existing_manifest.update({
+                "dataset_fingerprints": dataset_hashes,
+                "scientific_condition_id": condition_id,
+                "stochastic_run_id": run_id,
+                "execution_artifact_id": artifact_id,
+            })
+            _atomic_json(manifest_path, existing_manifest)
     stream = (OriginalPaperStream(config.stream, *train_data)
               if config.stream.scenario == "paper_profile"
               else TaskFreeStream(config.stream, *train_data))
@@ -254,6 +281,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             raise ValueError("Checkpoint was produced by a different implementation")
         if state.get("adaptation_targets_sha256") != target_hash:
             raise ValueError("Checkpoint used a different evaluator reference target")
+        if state.get("dataset_fingerprints") != dataset_hashes:
+            raise ValueError("Checkpoint dataset content differs from current splits")
+        if state.get("execution_artifact_id") != artifact_id:
+            raise ValueError("Checkpoint execution identity mismatch")
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         detector.load_state_dict(state["detector"])
@@ -292,6 +323,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     "config_digest": config.digest(), "evaluation_split": eval_split,
                     "code_fingerprint": code_fingerprint,
                     "adaptation_targets_sha256": target_hash,
+                    "dataset_fingerprints": dataset_hashes,
+                    "scientific_condition_id": condition_id,
+                    "stochastic_run_id": run_id,
+                    "execution_artifact_id": artifact_id,
                     "model": model.state_dict(), "optimizer": opt.state_dict(),
                     "detector": detector.state_dict(), "stream": stream.state_dict(),
                     "rng_train": rng_train.get_state(),
@@ -459,11 +494,21 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "wall_seconds": elapsed_previous+time.monotonic()-start,
             "known_task_oracle": config.diffusion.mode == "oracle",
         }
+    report.update({
+        "dataset_fingerprints": dataset_hashes,
+        "scientific_condition_id": condition_id,
+        "stochastic_run_id": run_id,
+        "execution_artifact_id": artifact_id,
+    })
     _atomic_json(out/"summary.json", report)
     _atomic_json(manifest_path, {"config": config.as_dict(), "config_digest": config.digest(),
                  "evaluation_split": eval_split, "method": config.diffusion.mode,
                  "code_fingerprint": code_fingerprint,
                  "adaptation_targets_sha256": target_hash,
                  "adaptation_target_values": target_payload,
+                 "dataset_fingerprints": dataset_hashes,
+                 "scientific_condition_id": condition_id,
+                 "stochastic_run_id": run_id,
+                 "execution_artifact_id": artifact_id,
                  "status": report["status"], "version": "0.1.0"})
     return report

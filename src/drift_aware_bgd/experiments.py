@@ -10,6 +10,9 @@ from .config import RunConfig
 from .schedule import make_schedule
 from .evaluation_schedule import required_evaluation_steps
 from .provenance import source_fingerprint
+from .scientific_identity import (
+    scientific_condition_id, stochastic_run_id, execution_artifact_id,
+)
 from .metrics import (detection_metrics, evaluate_retention, adaptation_delay_metrics,
                       recurrence_metrics, rate_tracking_metrics, stable_false_alarm_rate)
 from .drift_truth import DriftTruth
@@ -207,6 +210,33 @@ def validate_run(path: str | Path) -> dict:
         if manifest["status"] != "completed":
             problems.append("Run has not completed")
         summary = json.loads((path/"summary.json").read_text())
+        dataset_hashes = manifest.get("dataset_fingerprints")
+        if (not isinstance(dataset_hashes, dict) or
+                set(dataset_hashes) != {"train", "validation", "test"} or
+                any(not isinstance(v, str) or len(v) != 64 or
+                    any(c not in "0123456789abcdef" for c in v)
+                    for v in dataset_hashes.values())):
+            problems.append("Missing or invalid dataset-content fingerprints")
+        else:
+            if summary.get("dataset_fingerprints") != dataset_hashes:
+                problems.append("Summary dataset provenance mismatch")
+            expected_condition = scientific_condition_id(cfg)
+            expected_run = stochastic_run_id(cfg)
+            if manifest.get("scientific_condition_id") != expected_condition or (
+                    summary.get("scientific_condition_id") != expected_condition):
+                problems.append("Scientific condition identity mismatch")
+            if manifest.get("stochastic_run_id") != expected_run or (
+                    summary.get("stochastic_run_id") != expected_run):
+                problems.append("Stochastic run identity mismatch")
+            if isinstance(code_hash, str) and len(code_hash) == 64:
+                expected_artifact = execution_artifact_id(
+                    cfg, code_fingerprint=code_hash,
+                    evaluation_split=manifest["evaluation_split"],
+                    dataset_fingerprints=dataset_hashes,
+                    resolved_device=summary.get("device", ""))
+                if (manifest.get("execution_artifact_id") != expected_artifact or
+                        summary.get("execution_artifact_id") != expected_artifact):
+                    problems.append("Execution artifact identity mismatch")
         rows = _read_lines(path/"prequential.jsonl")
         evaluations = _read_lines(path/"evaluations.jsonl")
         environment = _read_lines(path/"environment_truth.jsonl")
