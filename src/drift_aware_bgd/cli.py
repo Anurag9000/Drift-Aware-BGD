@@ -32,6 +32,8 @@ def _base_config(args) -> RunConfig:
     diffusion = cfg.diffusion
     if getattr(args, "input_dim", None) is not None:
         model = replace(model, input_dim=args.input_dim)
+    if getattr(args, "backbone", None) is not None:
+        model = replace(model, backbone=args.backbone)
     changed = {}
     bgd = cfg.bgd
     if getattr(args, "optimizer", None) is not None:
@@ -63,6 +65,10 @@ def _base_config(args) -> RunConfig:
         raw = getattr(args, option, None)
         if raw is not None:
             changed[option] = tuple(int(x.strip()) for x in raw.split(",") if x.strip())
+    for name in ("cifar_corruption","cifar_severity_scale"):
+        value=getattr(args,name,None)
+        if value is not None:
+            changed[name]=value
     if changed:
         stream = replace(stream, **changed)
     method = getattr(args, "method", None)
@@ -222,8 +228,11 @@ def main(argv=None) -> None:
     common.add_argument("--batch-size", type=int)
     common.add_argument("--severity", choices=("mild","medium","strong"))
     common.add_argument("--ramp", choices=("linear","cosine","power"))
-    common.add_argument("--dataset", choices=("permuted","rotated","continuous_rotation","synthetic","synthetic_rotation","gaussian"))
+    common.add_argument("--dataset", choices=("permuted","rotated","continuous_rotation","synthetic","synthetic_rotation","gaussian","cifar10"))
     common.add_argument("--input-dim", type=int)
+    common.add_argument("--backbone", choices=("mlp","small_cnn"))
+    common.add_argument("--cifar-corruption", choices=("brightness","contrast","blur","color_shift","fixed_noise","none"))
+    common.add_argument("--cifar-severity-scale", type=float)
     common.add_argument("--scenario", choices=("balanced","stationary","stationary_chunks","recurrence","pulse","rapid_switch","trajectory","paper_profile","fixed_hold","custom_visits"))
     common.add_argument("--paper-beta", type=float)
     common.add_argument("--stationary-domain", type=int)

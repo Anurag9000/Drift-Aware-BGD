@@ -25,6 +25,7 @@ class ModelConfig:
     input_dim: int = 1024
     hidden_dim: int = 200
     num_classes: int = 10
+    backbone: Literal["mlp", "small_cnn"] = "mlp"
     source_architecture: Literal["modern", "original"] = "modern"
     initialization: Literal["pytorch_default", "legacy_xavier"] = "pytorch_default"
 
@@ -33,6 +34,8 @@ class ModelConfig:
             _positive_int(name, getattr(self, name))
         if min(self.input_dim, self.hidden_dim, self.num_classes) < 1:
             raise ValueError("All architecture dimensions must be positive")
+        if self.backbone not in {"mlp", "small_cnn"}:
+            raise ValueError("Unknown neural backbone")
         if self.source_architecture not in {"modern", "original"}:
             raise ValueError("Unknown model source architecture")
         if self.initialization not in {"pytorch_default", "legacy_xavier"}:
@@ -237,7 +240,7 @@ class DiffusionConfig:
 
 @dataclass(frozen=True)
 class StreamConfig:
-    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation", "gaussian"] = "permuted"
+    name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation", "gaussian", "cifar10"] = "permuted"
     scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile", "fixed_hold", "custom_visits"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 3.0
@@ -245,6 +248,8 @@ class StreamConfig:
     switch_count: int = 8
     stationary_domain: int = 0
     chunk_steps: int = 100
+    cifar_corruption: Literal["brightness", "contrast", "blur", "color_shift", "fixed_noise", "none"] = "brightness"
+    cifar_severity_scale: float = 0.3
     gaussian_dim: int = 16
     gaussian_train_size: int = 10000
     gaussian_test_size: int = 10000
@@ -268,7 +273,7 @@ class StreamConfig:
 
     def validate(self) -> None:
         if self.name not in {"permuted", "rotated", "continuous_rotation",
-                             "synthetic", "synthetic_rotation", "gaussian"}:
+                             "synthetic", "synthetic_rotation", "gaussian", "cifar10"}:
             raise ValueError(f"Unknown stream dataset: {self.name!r}")
         if self.scenario not in {"balanced", "stationary", "stationary_chunks",
                                  "recurrence", "pulse", "rapid_switch", "trajectory",
@@ -284,7 +289,8 @@ class StreamConfig:
                      "validation_size", "training_seed",
                      "transformation_seed", "max_eval_examples"):
             _positive_int(name, getattr(self, name), minimum=0)
-        _finite(self.paper_beta, self.ramp_power, self.gaussian_class_separation,
+        _finite(self.paper_beta, self.ramp_power, self.cifar_severity_scale,
+                self.gaussian_class_separation,
                 self.gaussian_std, self.gaussian_shift_scale)
         if self.num_domains < 2 or self.batch_size < 2:
             raise ValueError("Use at least two domains and batch size >= 2")
@@ -320,6 +326,8 @@ class StreamConfig:
                 raise ValueError("Invalid custom visit domains or holds")
             if self.total_steps != sum(holds)+(len(domains)-1)*self.transition_steps:
                 raise ValueError("custom_visits horizon does not match visits")
+        if self.cifar_corruption not in {"brightness","contrast","blur","color_shift","fixed_noise","none"} or self.cifar_severity_scale < 0:
+            raise ValueError("Invalid CIFAR appearance corruption")
         if self.name == "gaussian":
             if (self.gaussian_dim < 10 or self.gaussian_train_size < 10 or
                     self.gaussian_test_size < 10 or self.validation_size < 10 or
@@ -376,10 +384,17 @@ class RunConfig:
         if self.model.num_classes != 10:
             raise ValueError("Task-free classification requires ten shared classes")
         if self.stream.name == "gaussian":
-            if self.model.input_dim != self.stream.gaussian_dim:
-                raise ValueError("Gaussian model input must match generating dimension")
-        elif self.model.input_dim != 1024:
-            raise ValueError("MNIST/synthetic model requires 1024 features")
+            if self.model.input_dim != self.stream.gaussian_dim or self.model.backbone != "mlp":
+                raise ValueError("Gaussian model requires MLP and matching generating dimension")
+        elif self.stream.name == "cifar10":
+            if self.model.input_dim != 3072:
+                raise ValueError("CIFAR model needs 3072 raw input features")
+            if self.model.backbone == "small_cnn" and (
+                    self.model.source_architecture == "original" or
+                    self.bgd.optimizer == "foo_vb"):
+                raise ValueError("Original MLP and full-matrix FOO-VB do not support CIFAR CNN")
+        elif self.model.input_dim != 1024 or self.model.backbone != "mlp":
+            raise ValueError("MNIST/synthetic requires 1024-input MLP")
         if self.detector.mode == "proposal_cusum" and self.bgd.optimizer != "bgd":
             raise ValueError("Three-signal posterior CUSUM requires Bayesian BGD")
         if self.diffusion.mode in {"uniform", "selective", "rate_selective",

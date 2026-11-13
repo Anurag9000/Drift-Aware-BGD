@@ -12,14 +12,14 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from .config import RunConfig
-from .data import TaskFreeStream, build_eval_sets, load_mnist, make_synthetic
+from .data import TaskFreeStream, build_eval_sets, load_mnist, load_cifar10, make_synthetic
 from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
 from .proposal_detector import ThreeSignalCUSUM
 from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
                       adaptation_delay_metrics, recurrence_metrics,
                       rate_tracking_metrics, stable_false_alarm_rate)
-from .models import MNISTMLP, count_parameters
+from .models import MNISTMLP, CIFARSmallCNN, count_parameters
 from .optim import DiagonalBGD
 from .foo_vb_matrix import MatrixFOOVB
 from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
@@ -220,6 +220,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             if config.stream.name in {"synthetic", "synthetic_rotation"}
             else load_gaussian(config.stream)
             if config.stream.name == "gaussian"
+            else load_cifar10(config.stream, data_root, download=download)
+            if config.stream.name == "cifar10"
             else load_mnist(config.stream, data_root, download=download))
     train_data, val_data, test_data = data
     dataset_hashes = dataset_fingerprints(train_data, val_data, test_data)
@@ -253,7 +255,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     if config.model.source_architecture == "original":
         model = construct_reference_mlp(config.model)
     else:
-        model = MNISTMLP(config.model)
+        model = (CIFARSmallCNN(config.model) if config.model.backbone == "small_cnn"
+                 else MNISTMLP(config.model))
         if config.model.initialization == "legacy_xavier":
             from .upstream_adapter import original_initializer, _InitializerLogger
             original_initializer()(model, logger=_InitializerLogger(),

@@ -90,6 +90,24 @@ def load_mnist(cfg: StreamConfig, root: str | Path = "data",
             (test.data, test.targets))
 
 
+def load_cifar10(cfg: StreamConfig, root: str | Path = "data",
+                 *, download: bool = True) -> tuple:
+    """Official CIFAR10 with deterministic stratified validation split."""
+    from torchvision.datasets import CIFAR10
+    import numpy as np
+    train=CIFAR10(root=str(root),train=True,download=download)
+    test=CIFAR10(root=str(root),train=False,download=download)
+    images=torch.from_numpy(np.asarray(train.data).copy())
+    labels=torch.tensor(train.targets,dtype=torch.long)
+    test_images=torch.from_numpy(np.asarray(test.data).copy())
+    test_labels=torch.tensor(test.targets,dtype=torch.long)
+    train_idx,val_idx=_stratified_indices(
+        labels,cfg.validation_size,cfg.training_seed+100000)
+    return ((images[train_idx],labels[train_idx]),
+            (images[val_idx],labels[val_idx]),
+            (test_images,test_labels))
+
+
 def make_synthetic(cfg: StreamConfig) -> tuple:
     """Deterministic, learnable 10-class 28x28 proxy for end-to-end smoke tests."""
     gen = torch.Generator().manual_seed(123456)
@@ -134,6 +152,10 @@ class DomainTransformer:
                     reordered = subset[torch.randperm(subset_count, generator=gen)]
                     perm[subset] = reordered
                 self.permutations.append(perm)
+        self.cifar_noise = None
+        if cfg.name == "cifar10":
+            noise_gen=torch.Generator().manual_seed(cfg.transformation_seed+777)
+            self.cifar_noise=torch.randn((1,3,32,32),generator=noise_gen)
         self.gaussian_offsets = None
         if cfg.name == "gaussian":
             from .gaussian_benchmark import domain_offset
@@ -144,6 +166,10 @@ class DomainTransformer:
                        for d in range(cfg.num_domains)]
 
     def __call__(self, images: torch.Tensor, domain: int) -> torch.Tensor:
+        if self.cfg.name == "cifar10":
+            from .cifar_corruptions import apply_cifar_domain
+            return apply_cifar_domain(images,domain=domain,cfg=self.cfg,
+                                      noise_template=self.cifar_noise)
         if self.cfg.name == "gaussian":
             return images + self.gaussian_offsets[domain].to(images.device)
         if self.cfg.name in ("permuted", "synthetic"):
