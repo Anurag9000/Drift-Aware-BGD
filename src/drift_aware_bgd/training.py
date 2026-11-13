@@ -148,14 +148,15 @@ def _truncate_trace(path: Path, max_completed_step: int, *, key: str = "step"):
     rows = [row for row in _read_jsonl(path) if row[key] <= max_completed_step]
     tmp = path.with_suffix(".tmp")
     with tmp.open("w") as handle:
-        def _hold_reference_steps(stream: TaskFreeStream):
-    """First-visit retention reference, preserved for existing tests."""
-    return first_stable_reference_steps(stream.schedule,stream.cfg.num_domains)
+        for row in rows:
+            handle.write(json.dumps(row, allow_nan=False)+"\n")
+    os.replace(tmp, path)
+    return rows
 
-     and steps[end+1].from_domain == domain):
-            end += 1
-        references.append(end + 1)
-    return references
+
+def _hold_reference_steps(stream: TaskFreeStream):
+    """First-visit retention reference, retained for legacy callers."""
+    return first_stable_reference_steps(stream.schedule,stream.cfg.num_domains)
 
 
 def train_run(config: RunConfig, *, data_root: str = "data",
@@ -228,10 +229,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     traces = out/"prequential.jsonl"
     environment_file = out/"environment_truth.jsonl"
     eval_file = out/"evaluations.jsonl"
-    ref_steps,eval_steps=required_evaluation_steps(
+    ref_steps,eval_steps = required_evaluation_steps(
         stream.schedule,num_domains=config.stream.num_domains,
         interval=config.evaluation_interval)
-    hidden_drift=DriftTruth(config.stream,stream.schedule)
+    hidden_drift = DriftTruth(config.stream,stream.schedule)
     elapsed_previous = 0.0
     if resume:
         if not checkpoint.exists():
