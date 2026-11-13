@@ -8,6 +8,7 @@ import json
 import math
 from .config import RunConfig
 from .schedule import make_schedule
+from .evaluation_schedule import required_evaluation_steps
 from .provenance import source_fingerprint
 from .metrics import detection_metrics, evaluate_retention
 
@@ -269,6 +270,11 @@ def validate_run(path: str | Path) -> dict:
         schedule = make_schedule(cfg.stream)
         if len(schedule) != cfg.stream.total_steps:
             problems.append("Schedule length mismatch")
+        _,required_checkpoints=required_evaluation_steps(
+            schedule,num_domains=cfg.stream.num_domains,
+            interval=cfg.evaluation_interval)
+        if {r["step"] for r in evaluations}!=required_checkpoints:
+            problems.append("Missing or unexpected scheduled evaluator checkpoints")
         if cfg.stream.scenario == "balanced" and len(set(schedule.exposure_counts())) != 1:
             problems.append("Balanced-schedule exposure mismatch")
         if cfg.stream.scenario != "paper_profile" and len(environment) == len(schedule):

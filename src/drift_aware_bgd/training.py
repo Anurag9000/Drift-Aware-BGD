@@ -25,6 +25,8 @@ from .foo_vb_matrix import MatrixFOOVB
 from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
+from .evaluation_schedule import (first_stable_reference_steps,
+                                  required_evaluation_steps)
 from .provenance import source_fingerprint
 
 
@@ -146,26 +148,11 @@ def _truncate_trace(path: Path, max_completed_step: int, *, key: str = "step"):
     rows = [row for row in _read_jsonl(path) if row[key] <= max_completed_step]
     tmp = path.with_suffix(".tmp")
     with tmp.open("w") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, allow_nan=False)+"\n")
-    os.replace(tmp, path)
-    return rows
+        def _hold_reference_steps(stream: TaskFreeStream):
+    """First-visit retention reference, preserved for existing tests."""
+    return first_stable_reference_steps(stream.schedule,stream.cfg.num_domains)
 
-
-def _hold_reference_steps(stream: TaskFreeStream) -> list[int]:
-    steps = stream.schedule.steps
-    references = []
-    for domain in range(stream.cfg.num_domains):
-        # Reference the FIRST contiguous stable visit. Using the last visit
-        # would credit recovery after recurrence as long-term retention.
-        first = next((i for i, item in enumerate(steps)
-                      if item.phase == "hold" and item.from_domain == domain), None)
-        if first is None:
-            references.append(None)
-            continue
-        end = first
-        while (end + 1 < len(steps) and steps[end+1].phase == "hold"
-               and steps[end+1].from_domain == domain):
+     and steps[end+1].from_domain == domain):
             end += 1
         references.append(end + 1)
     return references
@@ -241,17 +228,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     traces = out/"prequential.jsonl"
     environment_file = out/"environment_truth.jsonl"
     eval_file = out/"evaluations.jsonl"
-    ref_steps = _hold_reference_steps(stream)
-    hidden_drift = DriftTruth(config.stream, stream.schedule)
-    eval_steps = {0, len(stream.schedule), *(r for r in ref_steps if r is not None)}
-    eval_steps.update(range(config.evaluation_interval, len(stream.schedule)+1,
-                            config.evaluation_interval))
-    for event in stream.schedule.transitions():
-        eval_steps.add(event["start"])
-        eval_steps.add(event["end"])
-        for frac in (0.1, 0.25, 0.5, 0.75, 0.9):
-            eval_steps.add(round(event["start"]+(event["end"]-event["start"])*frac))
-    eval_steps = {x for x in eval_steps if 0 <= x <= len(stream.schedule)}
+    ref_steps,eval_steps=required_evaluation_steps(
+        stream.schedule,num_domains=config.stream.num_domains,
+        interval=config.evaluation_interval)
+    hidden_drift=DriftTruth(config.stream,stream.schedule)
     elapsed_previous = 0.0
     if resume:
         if not checkpoint.exists():
