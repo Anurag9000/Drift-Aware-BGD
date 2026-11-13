@@ -87,3 +87,11 @@ Added an opt-in `--replay-heldout` validation path requiring exact original data
 ## Source-exact final-state audit re-verification
 
 The GitHub blobs `ef77bfe3df0c945419ccd72965980be7674d2e2d` (`vbs_result_audit.py`) and `186227cfcfae1e49e0cdfec5bb041bb83de1e542` (`tests/test_vbs_result_audit.py`) were matched against local `git hash-object` output and run through isolated Python 3.13 pytest 9.0.2: **10 passed in 0.04 s**. The additional tenth test independently verifies that a plausible heldout accuracy/NLL mutation is detected when compared with replayed predictions. The optional full predictor replay mode is coded and the run scripts call it, but it has not been executed in a complete checkout.
+
+## Post-audit P0 corrections and isolated verification (2026-11-13)
+
+Source-level commits on main correct passive detector scenario scoring and causal gradient replay; censored adaptation windows; first-acquisition retention; missing scheduled evaluator snapshots; finite metric/summary integrity; old EMA calibration provenance; and source-revision-bound adaptation references.
+
+Execution scope: this container cannot clone GitHub due DNS restrictions. Isolated Python 3.13/pytest 9/torch 2.10 CPU checks passed 3/3 tests on a direct transcription of the updated adaptation logic and 4/4 tests on a verbatim copy of evaluation_schedule.py. Total: 7 isolated tests PASS. These are NOT whole-checkout pytest, real-data scientific experiments, or CUDA verification.
+
+GitHub Actions continues reporting failure without usable executed step logs. The problem's cause remains unverified. Full repository pytest, dataset-pipeline runs, confirmatory calibration, original source reproduction and the scientific 300-run matrix remain unverified.

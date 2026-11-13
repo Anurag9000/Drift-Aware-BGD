@@ -142,3 +142,9 @@ The pinned original source and license are preserved under `upstream/vbs_origina
 ## Experimental online neural Variational Beam Search
 
 A standalone, clearly distinguished source-aligned **PyTorch minibatch adaptation** implements neural VBS hypothesis branching, independent mean-field variational posteriors, jump/stay prior broadening, ELBO comparison, beam diversity, weighted predictions and full RNG/checkpoint state. It is NOT the original authors' task-chunked TensorFlow CNN study, nor a result in the 300-run BGD/VG-BGD confirmatory matrix. Commands: `python -m drift_aware_bgd vbs-neural --config configs/vbs_neural_synthetic_smoke.json --eval-split validation`, then `python -m drift_aware_bgd vbs-validate results/vbs_neural_synthetic_smoke`; or `bash scripts/run_vbs_neural.sh smoke`. The real-MNIST validation-only exploratory pilot is `DEVICE=cuda bash scripts/run_vbs_neural.sh pilot`. Published VBS neural reproduction and empirical method comparisons remain outstanding.
+
+### Metric and calibration protocol note
+
+Adaptation delay is censored at the next change and does not count pre-existing target competence as newly acquired. Seen-domain accuracy is separately reported from all-domain generalization. Validation rejects missing scheduled evaluation steps or incompatible summary metrics.
+
+Legacy stationary EMA calibration is training-stream based despite a validation evaluation split; for confirmatory proposals use the separate frozen three-signal CUSUM calibration, passive and active stationary audits, and budget-matched variance controls.

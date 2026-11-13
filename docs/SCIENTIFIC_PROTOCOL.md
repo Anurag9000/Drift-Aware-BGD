@@ -62,3 +62,21 @@ The configured `warmup_steps=200` is now enforced by the learner and replay; no 
 ### Closed-loop feedback control
 
 Independent stationary evaluation of the fully adaptive system is separate from passive CUSUM replay because learned posterior variance changes both the prediction distribution and lagged posterior-KL detector input. Source-original VG-BGD is therefore evaluated without changing detector thresholds on seeds 9720 and 9721, after passive detector calibration. The prespecified stationary requirements are alarm frequency <=1 per 1000 eligible minibatches, active occupancy <=0.05, and normalized injected process-variance exposure <=0.05, where the normalization denominator is the **reachable** per-step maximum `std_init² * min(strength, max_added_variance_ratio)`, not the looser process-noise cap alone. All rates exclude detector startup warmup. A failed audit must be reported and stops confirmatory study execution; do not alter thresholds based on audit results. This is an empirical short-run safety gate, not a distribution-free false-alarm guarantee.
+
+## Adaptation/retention semantics and provenance (2026-11-13)
+
+- Environment onset is the zero-based position of the first changed minibatch. Its first completed observation is start+1, so detection at start+1 incurs zero completed-update delay.
+- An adaptation event's measurement window ends BEFORE the next transition; no later source can rescue a previously censored event.
+- Competence already above the independent reference threshold BEFORE a change is reported as already_at_target, not new adaptation.
+- Missing attainment during the event window is right_censored, with follow-up exposure recorded.
+- First stable visits define domain acquisition. Historical-task exclusion follows acquisition chronology, not numeric domain ID.
+- final_mean_accuracy measures only observed/acquired domains. A separately named all-domain accuracy quantifies zero-shot performance on unobserved generating domains.
+- Evaluator-side targets and hidden source identity are never passed into task-free model adaptation.
+
+## Completed-artifact evaluator checks
+
+Training and the validator share a single checkpoint schedule. A completed artifact is rejected for missing/extra scheduled snapshots, nonfinite Brier/ECE/NLL/accuracy, mismatched source exposure, or inconsistent summary and retention values.
+
+## Legacy EMA versus confirmatory proposal CUSUM calibration
+
+The old exploratory calibrate-detector command selects EMA thresholds from online TRAINING-stream prequential NLL. A manifest validation split describes that run's independent PERIODIC EVALUATOR, not the examples underlying training prequential loss. Its artifacts now disclose this explicitly and cannot replace confirmatory proposal three-signal CUSUM calibration/audits. Independent RNG-seeded source replicates do not imply nonoverlapping benchmark image pools.
