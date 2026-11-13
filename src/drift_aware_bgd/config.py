@@ -238,13 +238,16 @@ class DiffusionConfig:
 @dataclass(frozen=True)
 class StreamConfig:
     name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation"] = "permuted"
-    scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile"] = "balanced"
+    scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile", "fixed_hold", "custom_visits"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 3.0
     paper_sampler_backend: Literal["torch", "legacy_numpy"] = "torch"
     switch_count: int = 8
     stationary_domain: int = 0
     chunk_steps: int = 100
+    fixed_hold_steps: int = 0
+    visit_domains: tuple[int, ...] = ()
+    visit_holds: tuple[int, ...] = ()
     num_domains: int = 5
     total_steps: int = 20_000
     batch_size: int = 128
@@ -263,14 +266,14 @@ class StreamConfig:
             raise ValueError(f"Unknown stream dataset: {self.name!r}")
         if self.scenario not in {"balanced", "stationary", "stationary_chunks",
                                  "recurrence", "pulse", "rapid_switch", "trajectory",
-                                 "paper_profile"}:
+                                 "paper_profile", "fixed_hold", "custom_visits"}:
             raise ValueError(f"Unknown stream scenario: {self.scenario!r}")
         if self.ramp not in {"linear", "cosine", "power"} or self.severity not in {
                 "mild", "medium", "strong"}:
             raise ValueError("Unknown stream ramp or shift severity")
         for name in ("num_domains", "total_steps", "batch_size", "transition_steps",
                      "pulse_steps", "switch_count", "stationary_domain",
-                     "chunk_steps", "validation_size", "training_seed",
+                     "chunk_steps", "fixed_hold_steps", "validation_size", "training_seed",
                      "transformation_seed", "max_eval_examples"):
             _positive_int(name, getattr(self, name), minimum=0)
         _finite(self.paper_beta, self.ramp_power)
@@ -287,6 +290,27 @@ class StreamConfig:
             raise ValueError("transition_steps must be nonnegative and even")
         if self.scenario == "balanced" and self.transition_steps > budget:
             raise ValueError("Transition longer than per-domain budget")
+        if self.scenario == "fixed_hold":
+            if self.fixed_hold_steps < 1:
+                raise ValueError("fixed_hold requires positive fixed_hold_steps")
+            expected = (self.num_domains * self.fixed_hold_steps +
+                        (self.num_domains-1)*self.transition_steps)
+            if self.total_steps != expected:
+                raise ValueError("fixed_hold horizon does not match visit schedule")
+        if self.scenario == "custom_visits":
+            domains, holds = self.visit_domains, self.visit_holds
+            if (not isinstance(domains,(list,tuple)) or
+                    not isinstance(holds,(list,tuple)) or
+                    len(domains)<2 or len(domains)!=len(holds)):
+                raise ValueError("Invalid custom visit sequences")
+            if (any(isinstance(d,bool) or not isinstance(d,int) or
+                    not 0<=d<self.num_domains for d in domains) or
+                    any(isinstance(h,bool) or not isinstance(h,int) or h<1
+                        for h in holds) or
+                    any(a==b for a,b in zip(domains,domains[1:]))):
+                raise ValueError("Invalid custom visit domains or holds")
+            if self.total_steps != sum(holds)+(len(domains)-1)*self.transition_steps:
+                raise ValueError("custom_visits horizon does not match visits")
         if self.paper_beta <= 1:
             raise ValueError("Paper profile beta must be >1")
         if self.paper_sampler_backend not in {"torch", "legacy_numpy"}:

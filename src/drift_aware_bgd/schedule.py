@@ -199,6 +199,9 @@ class ScenarioSchedule:
 def make_schedule(cfg: StreamConfig):
     if cfg.scenario == "balanced":
         return BalancedSchedule(cfg)
+    if cfg.scenario in {"fixed_hold", "custom_visits"}:
+        from .visit_schedule import VisitSequenceSchedule
+        return VisitSequenceSchedule(cfg)
     if cfg.scenario == "paper_profile":
         from .paper_profile import OriginalPaperSchedule
         return OriginalPaperSchedule(cfg)

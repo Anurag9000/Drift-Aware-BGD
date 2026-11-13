@@ -51,10 +51,15 @@ def _base_config(args) -> RunConfig:
                       ("switch_count", "switch_count"),
                       ("paper_beta", "paper_beta"),
                       ("stationary_domain", "stationary_domain"),
-                      ("chunk_steps", "chunk_steps")):
+                      ("chunk_steps", "chunk_steps"),
+                      ("fixed_hold_steps", "fixed_hold_steps")):
         value = getattr(args, key, None)
         if value is not None:
             changed[attr] = value
+    for option in ("visit_domains", "visit_holds"):
+        raw = getattr(args, option, None)
+        if raw is not None:
+            changed[option] = tuple(int(x.strip()) for x in raw.split(",") if x.strip())
     if changed:
         stream = replace(stream, **changed)
     method = getattr(args, "method", None)
@@ -215,12 +220,15 @@ def main(argv=None) -> None:
     common.add_argument("--severity", choices=("mild","medium","strong"))
     common.add_argument("--ramp", choices=("linear","cosine","power"))
     common.add_argument("--dataset", choices=("permuted","rotated","continuous_rotation","synthetic","synthetic_rotation"))
-    common.add_argument("--scenario", choices=("balanced","stationary","stationary_chunks","recurrence","pulse","rapid_switch","trajectory","paper_profile"))
+    common.add_argument("--scenario", choices=("balanced","stationary","stationary_chunks","recurrence","pulse","rapid_switch","trajectory","paper_profile","fixed_hold","custom_visits"))
     common.add_argument("--paper-beta", type=float)
     common.add_argument("--stationary-domain", type=int)
     common.add_argument("--chunk-steps", type=int)
     common.add_argument("--pulse-steps", type=int)
     common.add_argument("--switch-count", type=int)
+    common.add_argument("--fixed-hold-steps", type=int)
+    common.add_argument("--visit-domains", help="Comma-separated domain visit IDs")
+    common.add_argument("--visit-holds", help="Comma-separated stable visit durations")
     common.add_argument("--eval-every", type=int)
     common.add_argument("--checkpoint-every", type=int)
     vbs_neural=sub.add_parser("vbs-neural",
