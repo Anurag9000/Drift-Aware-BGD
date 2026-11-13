@@ -9,7 +9,8 @@ import numpy as np
 # Physical and statistical conditions which must stay fixed in a paired
 # comparison. Distinct modes/MC budgets are never silently pooled together.
 DESIGN_KEYS = (
-    "evaluation_split", "adaptation_targets_sha256", "code_fingerprint",
+    "evaluation_split", "adaptation_targets_sha256",
+    "comparison_protocol_sha256", "code_fingerprint",
     "dataset", "scenario", "ramp",
     "severity", "batch_size", "total_steps", "validation_size",
     "max_eval_examples", "mc_samples", "prediction_samples",
@@ -20,6 +21,7 @@ DESIGN_KEYS = (
 )
 DEFAULTS = {
     "evaluation_split":"test", "adaptation_targets_sha256":"",
+    "comparison_protocol_sha256":"unspecified",
     "code_fingerprint":"unspecified",
     "dataset":"unspecified", "scenario":"balanced", "ramp":"linear",
     "severity":"strong", "batch_size":"128", "total_steps":"20000",
