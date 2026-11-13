@@ -192,3 +192,12 @@ For the ordered backlog, consult
 and run `python scripts/roadmap_status.py`. A status of
 `coded_unverified` means source changes exist, **not** that full checkout,
 GPU, published-paper reproduction, or scientific empirical tests passed.
+
+### CIFAR-10 appearance-drift extension
+
+The separate CIFAR experiment uses one shared 10-class output, deterministic
+per-domain corruption transforms, a `small_cnn` backbone and a source-first
+dataset split. See [CIFAR benchmark](docs/CIFAR_BENCHMARK.md). This is not
+author-paper BGD reproduction. It has an offline synthetic-data integration
+test and a 120-jobs-per-seed exploratory planner; no real CIFAR/CUDA
+performance is claimed.

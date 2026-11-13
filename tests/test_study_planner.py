@@ -70,3 +70,17 @@ def test_gaussian_rate_magnitude_grid_has_complete_pairing():
     assert {j.stream.transition_steps for j in jobs}=={0,50,200,800}
     assert all(j.stream.name=="gaussian" for j in jobs)
     assert len({j.digest() for j in jobs})==len(jobs)
+
+
+def test_cifar_corruption_plans_are_complete():
+    from drift_aware_bgd.config import ModelConfig
+    base=replace(RunConfig(),model=ModelConfig(input_dim=3072,backbone="small_cnn"),
+                 stream=replace(RunConfig().stream,name="cifar10"))
+    jobs=plan_study(base,study="cifar_corruption",seeds=(901,),
+                    methods=("none","selective"))
+    assert len(jobs)==60
+    assert len({j.digest() for j in jobs})==60
+    assert {j.stream.cifar_corruption for j in jobs}=={
+        "brightness","contrast","blur","color_shift","fixed_noise"}
+    assert {j.stream.severity for j in jobs}=={"mild","strong"}
+    assert {j.stream.transition_steps for j in jobs}=={0,200,800}

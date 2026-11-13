@@ -17,6 +17,7 @@ STUDIES = {
     "recurrence": "Explicit A-B-A and A-B-C-A visits with controlled dwell and return",
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
     "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
+    "cifar_corruption": "CIFAR appearance type, severity and transition duration",
 }
 
 EXPLORATORY_METHODS = ("none", "constant", "uniform", "selective")
@@ -52,6 +53,15 @@ def _study_conditions(base: RunConfig, study: str):
                 s, scenario="custom_visits", visit_domains=sequence,
                 visit_holds=holds, transition_steps=rate,
                 total_steps=horizon, severity="strong"))
+    elif study == "cifar_corruption":
+        if s.name != "cifar10":
+            raise ValueError("CIFAR corruption study requires CIFAR dataset/model")
+        for corruption, severity, rate in product(
+                ("brightness","contrast","blur","color_shift","fixed_noise"),
+                ("mild","strong"), (0,200,800)):
+            yield (f"{corruption}-{severity}-R{rate}", replace(
+                s, scenario="balanced", cifar_corruption=corruption,
+                severity=severity, transition_steps=rate))
     elif study == "gaussian_magnitude":
         if s.name != "gaussian":
             raise ValueError("Gaussian magnitude study requires Gaussian data/model protocol")

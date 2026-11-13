@@ -46,3 +46,17 @@ python -m drift_aware_bgd study-plan \
  --study gaussian_magnitude --config configs/gaussian_reference.json \
  --seeds 901,902 --plan-path results/plans/gaussian_magnitude.jsonl
 ```
+
+## CIFAR-10 corruption/rate exploration
+
+The `cifar_corruption` suite generates five supported corruption families ×
+two severities × three transition durations, with four exploratory BGD
+methods per seed (120 planned jobs per seed). It uses the separate
+`configs/cifar10_reference.json` CNN protocol. Download/training of the
+real CIFAR dataset have not been executed during code implementation.
+
+```bash
+python -m drift_aware_bgd study-plan --study cifar_corruption \
+ --config configs/cifar10_reference.json --seeds 901 \
+ --plan-path results/plans/cifar10_corruption.jsonl
+```

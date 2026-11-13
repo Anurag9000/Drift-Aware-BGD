@@ -1,0 +1,28 @@
+{
+  "model": {
+    "input_dim": 3072,
+    "hidden_dim": 200,
+    "num_classes": 10,
+    "backbone": "small_cnn",
+    "source_architecture": "modern"
+  },
+  "stream": {
+    "name": "cifar10",
+    "cifar_corruption": "brightness",
+    "cifar_severity_scale": 0.3,
+    "num_domains": 5,
+    "total_steps": 20000,
+    "batch_size": 128,
+    "transition_steps": 200,
+    "validation_size": 5000,
+    "max_eval_examples": 1000,
+    "training_seed": 901,
+    "transformation_seed": 100901,
+    "severity": "strong"
+  },
+  "device": "auto",
+  "output_dir": "results/cifar10_reference",
+  "seed": 901,
+  "evaluation_interval": 500,
+  "checkpoint_interval": 1000
+}
