@@ -11,7 +11,7 @@ import numpy as np
 DESIGN_KEYS = (
     "evaluation_split", "adaptation_targets_sha256",
     "comparison_protocol_sha256", "code_fingerprint",
-    "dataset_fingerprint_sha256", "dataset", "scenario", "ramp",
+    "dataset", "scenario", "ramp",
     "severity", "batch_size", "total_steps", "validation_size",
     "max_eval_examples", "mc_samples", "prediction_samples",
     "model_hidden", "num_domains", "bgd_backend", "model_source",
@@ -23,7 +23,6 @@ DEFAULTS = {
     "evaluation_split":"test", "adaptation_targets_sha256":"",
     "comparison_protocol_sha256":"unspecified",
     "code_fingerprint":"unspecified",
-    "dataset_fingerprint_sha256":"unspecified",
     "dataset":"unspecified", "scenario":"balanced", "ramp":"linear",
     "severity":"strong", "batch_size":"128", "total_steps":"20000",
     "validation_size":"5000", "max_eval_examples":"1000", "mc_samples":"10",
@@ -67,10 +66,12 @@ def _build_observations(rows: list[dict], metric: str) -> dict:
         if not np.isfinite(scalar):
             raise ValueError("Nonfinite data in scientific aggregates")
         condition = (_design(row), int(row["R"]), int(row["seed"]))
-        source_identity = (row.get("training_seed"), row.get("transformation_seed"))
+        source_identity = (row.get("training_seed"),
+                           row.get("transformation_seed"),
+                           row.get("dataset_fingerprint_sha256"))
         if condition in source_seeds and source_seeds[condition] != source_identity:
             raise ValueError(
-                "Inconsistent source stream seeds within a purported paired experiment")
+                "Inconsistent source stream seeds or dataset content within a paired experiment")
         source_seeds[condition] = source_identity
         slot = observed.setdefault(condition, {})
         method = row["method"]
@@ -178,6 +179,7 @@ def pareto_front(rows: list[dict], *,
     if group_keys is None:
         group_keys=(*DESIGN_KEYS,"R")
     grouped={}
+    data_by_group_and_seed={}
     for row in rows:
         try:
             objective=(float(row["prequential_nll"]),
@@ -192,6 +194,13 @@ def pareto_front(rows: list[dict], *,
         group=tuple(str(row.get(k,DEFAULTS.get(k,"unknown"))) for k in group_keys)
         method=str(row["method"])
         seed=str(row["seed"])
+        fingerprint=row.get("dataset_fingerprint_sha256")
+        source_key=(group,seed)
+        if (source_key in data_by_group_and_seed and
+                data_by_group_and_seed[source_key]!=fingerprint):
+            raise ValueError(
+                "Different dataset contents detected for same-seed Pareto comparison")
+        data_by_group_and_seed[source_key]=fingerprint
         collection=grouped.setdefault(group,{}).setdefault(method,{})
         if seed in collection:
             raise ValueError("Duplicate method/seed within a Pareto design stratum")
