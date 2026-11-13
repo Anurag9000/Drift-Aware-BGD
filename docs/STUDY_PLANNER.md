@@ -32,3 +32,17 @@ scheduler's environment seed and transform seed are paired across methods.
 
 The fixed-H and recurrence schedules are explicitly nonbalanced exposure
 experiments and must not be pooled with balanced study results.
+
+## Analytic Gaussian rate–magnitude grid
+
+The `gaussian_magnitude` suite varies four shift scales (0.5, 1, 2, 4)
+and four transition lengths (0, 50, 200, 800) with four exploratory BGD
+methods and independently seeded replicates. Use
+`--config configs/gaussian_reference.json`. This is a focused population
+joint-(x,y) shift experiment, not a replacement for MNIST.
+
+```bash
+python -m drift_aware_bgd study-plan \
+ --study gaussian_magnitude --config configs/gaussian_reference.json \
+ --seeds 901,902 --plan-path results/plans/gaussian_magnitude.jsonl
+```

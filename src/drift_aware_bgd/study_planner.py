@@ -16,6 +16,7 @@ STUDIES = {
     "fixed_hold": "Fixed per-visit stable hold H; changing transition R changes exposure",
     "recurrence": "Explicit A-B-A and A-B-C-A visits with controlled dwell and return",
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
+    "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
 }
 
 EXPLORATORY_METHODS = ("none", "constant", "uniform", "selective")
@@ -51,6 +52,13 @@ def _study_conditions(base: RunConfig, study: str):
                 s, scenario="custom_visits", visit_domains=sequence,
                 visit_holds=holds, transition_steps=rate,
                 total_steps=horizon, severity="strong"))
+    elif study == "gaussian_magnitude":
+        if s.name != "gaussian":
+            raise ValueError("Gaussian magnitude study requires Gaussian data/model protocol")
+        for rate, magnitude in product((0, 50, 200, 800), (.5, 1., 2., 4.)):
+            yield (f"R{rate}-shift{magnitude}", replace(
+                s, scenario="balanced", transition_steps=rate,
+                gaussian_shift_scale=magnitude, severity="strong"))
     elif study == "transients":
         for pulse in (1,10,50,200):
             yield (f"pulse{pulse}", replace(

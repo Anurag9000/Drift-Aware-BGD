@@ -57,3 +57,16 @@ def test_scientific_reservation_requires_frozen_proposal_artifacts():
         plan_study(replace(RunConfig(),bgd=replace(RunConfig().bgd,optimizer="adam",
                                                   mc_samples=1,prediction_samples=1)),
                    study="transients")
+
+
+def test_gaussian_rate_magnitude_grid_has_complete_pairing():
+    from drift_aware_bgd.config import ModelConfig
+    base=replace(RunConfig(),model=ModelConfig(input_dim=16),
+        stream=replace(RunConfig().stream,name="gaussian",
+                       gaussian_dim=16,gaussian_shift_scale=2.0))
+    jobs=plan_study(base,study="gaussian_magnitude",seeds=(901,902))
+    assert len(jobs)==128
+    assert {j.stream.gaussian_shift_scale for j in jobs}=={.5,1.,2.,4.}
+    assert {j.stream.transition_steps for j in jobs}=={0,50,200,800}
+    assert all(j.stream.name=="gaussian" for j in jobs)
+    assert len({j.digest() for j in jobs})==len(jobs)

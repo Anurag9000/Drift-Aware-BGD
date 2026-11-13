@@ -28,7 +28,10 @@ def _require_target_identity(manifest: dict, targets, num_domains: int) -> None:
 def _base_config(args) -> RunConfig:
     cfg = RunConfig.load(args.config) if args.config else RunConfig()
     stream = cfg.stream
+    model = cfg.model
     diffusion = cfg.diffusion
+    if getattr(args, "input_dim", None) is not None:
+        model = replace(model, input_dim=args.input_dim)
     changed = {}
     bgd = cfg.bgd
     if getattr(args, "optimizer", None) is not None:
@@ -65,7 +68,7 @@ def _base_config(args) -> RunConfig:
     method = getattr(args, "method", None)
     if method is not None:
         diffusion = replace(diffusion, mode=method)
-    changes = {"stream": stream, "diffusion": diffusion, "bgd": bgd}
+    changes = {"stream": stream, "diffusion": diffusion, "bgd": bgd, "model":model}
     if getattr(args, "output", None) is not None:
         changes["output_dir"] = args.output
     if getattr(args, "seed", None) is not None:
@@ -220,6 +223,7 @@ def main(argv=None) -> None:
     common.add_argument("--severity", choices=("mild","medium","strong"))
     common.add_argument("--ramp", choices=("linear","cosine","power"))
     common.add_argument("--dataset", choices=("permuted","rotated","continuous_rotation","synthetic","synthetic_rotation","gaussian"))
+    common.add_argument("--input-dim", type=int)
     common.add_argument("--scenario", choices=("balanced","stationary","stationary_chunks","recurrence","pulse","rapid_switch","trajectory","paper_profile","fixed_hold","custom_visits"))
     common.add_argument("--paper-beta", type=float)
     common.add_argument("--stationary-domain", type=int)
@@ -272,7 +276,7 @@ def main(argv=None) -> None:
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
     study_plan.add_argument("--study", required=True,
-                            choices=("ramp_shapes","fixed_hold","recurrence","transients"))
+                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude"))
     study_plan.add_argument("--seeds", default="901")
     study_plan.add_argument("--methods", default="none,constant,uniform,selective")
     study_plan.add_argument("--plan-path", required=True)
