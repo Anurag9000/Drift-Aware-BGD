@@ -25,6 +25,7 @@ from .foo_vb_matrix import MatrixFOOVB
 from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
+from .evaluation_targets import canonical_targets
 from .evaluation_schedule import (first_stable_reference_steps,
                                   required_evaluation_steps)
 from .provenance import source_fingerprint
@@ -169,6 +170,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     Evaluation scores do not influence online model decisions.
     """
     config.validate()
+    target_payload, target_hash = canonical_targets(
+        adaptation_targets, config.stream.num_domains)
+    if target_payload is not None:
+        adaptation_targets = {int(k):v for k,v in target_payload.items()}
     code_fingerprint = source_fingerprint()
     if eval_split not in {"test", "validation"}:
         raise ValueError("eval_split must be test or validation")
@@ -183,6 +188,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             raise ValueError("Existing run manifest does not match configuration/split")
         if old.get("code_fingerprint") != code_fingerprint:
             raise ValueError("Source code changed since run initialization; refuse silent resume")
+        if (old.get("adaptation_targets_sha256") != target_hash or
+                old.get("adaptation_target_values") != target_payload):
+            raise ValueError("Adaptation reference targets differ from original run")
     elif resume:
         raise FileNotFoundError("Cannot resume without existing manifest")
     else:
@@ -190,6 +198,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                      "config_digest": config.digest(),
                      "evaluation_split": eval_split, "method": config.diffusion.mode,
                      "code_fingerprint": code_fingerprint,
+                     "adaptation_targets_sha256": target_hash,
+                     "adaptation_target_values": target_payload,
                      "status": "initialized", "version": "0.1.0"})
     seed_everything(config.seed, config.strict_determinism)
     data = (make_synthetic(config.stream)
@@ -242,6 +252,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             raise ValueError("Checkpoint configuration mismatch")
         if state.get("code_fingerprint") != code_fingerprint:
             raise ValueError("Checkpoint was produced by a different implementation")
+        if state.get("adaptation_targets_sha256") != target_hash:
+            raise ValueError("Checkpoint used a different evaluator reference target")
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         detector.load_state_dict(state["detector"])
@@ -279,6 +291,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 state = {
                     "config_digest": config.digest(), "evaluation_split": eval_split,
                     "code_fingerprint": code_fingerprint,
+                    "adaptation_targets_sha256": target_hash,
                     "model": model.state_dict(), "optimizer": opt.state_dict(),
                     "detector": detector.state_dict(), "stream": stream.state_dict(),
                     "rng_train": rng_train.get_state(),
@@ -421,6 +434,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "model_initialization": config.model.initialization,
             "detector_mode": config.detector.mode,
             "code_fingerprint": code_fingerprint,
+            "adaptation_targets_sha256": target_hash,
             "stream_examples": stream.cursor * config.stream.batch_size,
             "training_backwards": stream.cursor * config.bgd.mc_samples,
             "prediction_forwards": stream.cursor * config.bgd.prediction_samples,
@@ -449,5 +463,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     _atomic_json(manifest_path, {"config": config.as_dict(), "config_digest": config.digest(),
                  "evaluation_split": eval_split, "method": config.diffusion.mode,
                  "code_fingerprint": code_fingerprint,
+                 "adaptation_targets_sha256": target_hash,
+                 "adaptation_target_values": target_payload,
                  "status": report["status"], "version": "0.1.0"})
     return report

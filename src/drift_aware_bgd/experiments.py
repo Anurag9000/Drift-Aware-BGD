@@ -10,7 +10,8 @@ from .config import RunConfig
 from .schedule import make_schedule
 from .evaluation_schedule import required_evaluation_steps
 from .provenance import source_fingerprint
-from .metrics import detection_metrics, evaluate_retention
+from .metrics import detection_metrics, evaluate_retention, adaptation_delay_metrics
+from .evaluation_targets import canonical_targets, load_canonical_targets
 
 
 def planned_configs(base: RunConfig, *, stage: str = "main",
@@ -256,6 +257,18 @@ def validate_run(path: str | Path) -> dict:
             problems.append("Invalid prequential Brier score")
         if summary.get("code_fingerprint") != code_hash:
             problems.append("Run summary and manifest source fingerprints disagree")
+        evaluator_targets = load_canonical_targets(
+            manifest.get("adaptation_target_values"),cfg.stream.num_domains)
+        payload, targets_hash = canonical_targets(
+            evaluator_targets,cfg.stream.num_domains)
+        if (manifest.get("adaptation_targets_sha256") != targets_hash or
+                summary.get("adaptation_targets_sha256") != targets_hash):
+            problems.append("Adaptation target provenance/checksum disagreement")
+        if evaluations:
+            expected_adaptation=adaptation_delay_metrics(
+                evaluations,make_schedule(cfg.stream).transitions(),evaluator_targets)
+            if summary.get("adaptation")!=expected_adaptation:
+                problems.append("Adaptation summary does not match frozen evaluator targets")
         if summary.get("optimizer") != cfg.bgd.optimizer:
             problems.append("Optimizer identity does not match run configuration")
         if cfg.bgd.optimizer == "foo_vb":
