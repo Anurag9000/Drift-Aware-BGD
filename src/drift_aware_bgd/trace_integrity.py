@@ -71,3 +71,20 @@ def restore_committed_prefix(path: str | Path, prefix: bytes) -> None:
     finally:
         if temp is not None:
             temp.unlink(missing_ok=True)
+
+
+def file_record(path: str | Path, *, chunk_bytes: int=8*1024*1024) -> dict[str,int|str]:
+    """Stream a large immutable artifact digest without loading it into RAM."""
+    if (isinstance(chunk_bytes,bool) or not isinstance(chunk_bytes,int)
+            or chunk_bytes<1):
+        raise ValueError("SHA256 chunk size must be a positive integer")
+    source=Path(path)
+    digest=hashlib.sha256()
+    count=0
+    with source.open("rb") as stream:
+        while chunk:=stream.read(chunk_bytes):
+            count+=len(chunk)
+            digest.update(chunk)
+    if count<=0:
+        raise ValueError("Scientific checkpoint cannot be empty")
+    return {"sha256":digest.hexdigest(),"bytes":count}
