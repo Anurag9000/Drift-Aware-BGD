@@ -679,6 +679,8 @@ def main(argv=None) -> None:
         help="Audit every predeclared R x severity x seed x method cell")
     factorial.add_argument("--plan-path",required=True)
     factorial.add_argument("--output",required=True)
+    factorial.add_argument("--reuse-if-valid",action="store_true",
+        help="Reuse only identical source-and-plan factorial audit evidence")
     factorial.add_argument("--rates",default="0,50,200,800,3200")
     factorial.add_argument("--severities",default="mild,medium,strong")
     factorial.add_argument("--seeds",default="41,42,43,44,45")
@@ -1006,12 +1008,20 @@ def main(argv=None) -> None:
         strings=lambda raw:tuple(item.strip()
             for item in raw.split(",") if item.strip())
         ints=lambda raw:tuple(int(value) for value in strings(raw))
-        result=audit_predeclared_factorial(
-            args.plan_path,output=args.output,
-            rates=ints(args.rates),severities=strings(args.severities),
-            seeds=ints(args.seeds),methods=strings(args.methods),
-            require_source_original=not args.allow_exploratory_model,
-            require_balanced=not args.allow_unbalanced_schedule)
+        audit_args={
+            "rates":ints(args.rates),"severities":strings(args.severities),
+            "seeds":ints(args.seeds),"methods":strings(args.methods),
+            "require_source_original":not args.allow_exploratory_model,
+            "require_balanced":not args.allow_unbalanced_schedule,
+        }
+        if args.reuse_if_valid and Path(args.output).exists():
+            result=audit_predeclared_factorial(args.plan_path,**audit_args)
+            previous=json.loads(Path(args.output).read_text())
+            if previous!=result:
+                raise ValueError("Existing RQ1 factorial audit is stale or altered")
+        else:
+            result=audit_predeclared_factorial(
+                args.plan_path,output=args.output,**audit_args)
         print(json.dumps({"output":args.output,
             "complete":result["complete"],
             "expected_jobs":result["expected_jobs"],
