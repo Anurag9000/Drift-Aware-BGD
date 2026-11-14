@@ -62,7 +62,8 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
                 check_results: bool = True,
                 expected_total_jobs: int | None = None,
                 expected_pairing_strata: int | None = None,
-                method_dimension: str = "diffusion") -> dict:
+                method_dimension: str = "diffusion",
+                output_root: str | Path | None = None) -> dict:
     if method_dimension not in {"diffusion","detector"}:
         raise ValueError("Unknown method dimension")
     for name,value in (("expected_total_jobs",expected_total_jobs),
@@ -103,6 +104,8 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
     if check_results:
         for job in jobs:
             out = Path(job.output_dir)
+            if output_root is not None and not out.is_absolute():
+                out = Path(output_root) / out
             if not (out/"manifest.json").is_file():
                 missing_runs.append(str(out))
                 continue
@@ -126,6 +129,7 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
         "schema":"drift-bgd-suite-audit-v1",
         "plan":str(plan_path), "plan_only":not check_results,
         "method_dimension":method_dimension,
+        "output_root":str(output_root) if output_root is not None else None,
         "expected_methods":sorted(expected_methods),
         "total_jobs":total, "total_pairing_strata":len(groups),
         "expected_total_jobs":expected_total_jobs,
