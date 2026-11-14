@@ -549,6 +549,8 @@ def main(argv=None) -> None:
     gate_q_plan.add_argument("--strengths",default=".00025,.0005,.001,.002,.004")
     gate_q_plan.add_argument("--seeds",default=None)
     gate_q_plan.add_argument("--plan-path",required=True)
+    gate_q_plan.add_argument("--calibration",default=None,
+        help="Required for the audit role; emits only frozen selected strengths")
     gate_q_fit = sub.add_parser("freeze-gate-q",
         help="Select gate strengths from paired, validated source runs only")
     gate_q_fit.add_argument("--reference-run-dir",action="append",required=True)
@@ -708,13 +710,23 @@ def main(argv=None) -> None:
         print(json.dumps(result,indent=2))
         return
     if args.command == "plan-gate-q":
-        from .gate_q_calibration import plan_gate_budget_sources
+        from .gate_q_calibration import (
+            plan_gate_budget_sources,plan_frozen_gate_budget_audit)
         modes=tuple(x.strip() for x in args.methods.split(",") if x.strip())
         strengths=tuple(float(x.strip()) for x in args.strengths.split(",") if x.strip())
         seeds=(None if args.seeds is None else
                tuple(int(x.strip()) for x in args.seeds.split(",") if x.strip()))
-        jobs=plan_gate_budget_sources(_base_config(args),role=args.role,
-             methods=modes,strengths=strengths,seeds=seeds)
+        if args.role == "gate_budget_audit":
+            if args.calibration is None:
+                raise ValueError("Independent gate-Q audit requires frozen --calibration")
+            jobs=plan_frozen_gate_budget_audit(_base_config(args),
+                frozen_calibration=args.calibration,
+                seeds=(9750,9751) if seeds is None else seeds)
+        else:
+            if args.calibration is not None:
+                raise ValueError("Calibration document cannot be reused for fit plan")
+            jobs=plan_gate_budget_sources(_base_config(args),role=args.role,
+                 methods=modes,strengths=strengths,seeds=seeds)
         write_plan(jobs,args.plan_path)
         print(json.dumps({"role":args.role,"jobs":len(jobs),
             "plan":args.plan_path,"training_executed":False},indent=2))
