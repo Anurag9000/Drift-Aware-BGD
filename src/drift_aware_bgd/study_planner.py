@@ -17,6 +17,7 @@ STUDIES = {
     "recurrence": "Explicit A-B-A and A-B-C-A visits with controlled dwell and return",
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
     "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
+    "stationary_noise": "Constant distribution with seeded iid observation-noise controls",
     "cifar_corruption": "CIFAR appearance type, severity and transition duration",
     "rotation_magnitude": "Explicit degrees of endpoint rotation by temporal rate",
 }
@@ -63,6 +64,11 @@ def _study_conditions(base: RunConfig, study: str):
             yield (f"R{rate}-angle{int(maximum)}",replace(
                 s,scenario="balanced",transition_steps=rate,
                 rotation_angles=angles,severity="strong"))
+    elif study == "stationary_noise":
+        for sigma in (0.05,0.10,0.20):
+            yield (f"noise_std{sigma}",replace(
+                s,scenario="stationary_noise",transition_steps=0,
+                stationary_noise_std=sigma))
     elif study == "cifar_corruption":
         if s.name != "cifar10":
             raise ValueError("CIFAR corruption study requires CIFAR dataset/model")
