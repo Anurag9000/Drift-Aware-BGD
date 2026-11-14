@@ -60,8 +60,13 @@ class ThreeSignalCUSUM:
         self.last_conflict_z = zc
         ws, wd, wc = self.cfg.cusum_weights
         evidence = ws*zs + wd*zd + wc*zc
-        self.cusum = min(self.cfg.cusum_max,
-                         max(0.0, self.cusum + evidence - self.cfg.cusum_kappa))
+        if self.cfg.cusum_instantaneous:
+            # Single-batch response: no evidence accumulation. Recalibrate
+            # independently because the stationary alarm distribution changes.
+            accumulated = evidence - self.cfg.cusum_kappa
+        else:
+            accumulated = self.cusum + evidence - self.cfg.cusum_kappa
+        self.cusum = min(self.cfg.cusum_max, max(0.0, accumulated))
         previous = self.volatility
         self.volatility = min(1.0, max(0.0,
             (self.cusum - self.cfg.cusum_low) /
