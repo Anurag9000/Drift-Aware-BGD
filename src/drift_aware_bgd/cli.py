@@ -337,7 +337,7 @@ def main(argv=None) -> None:
     suite_audit.add_argument("--plan-path", required=True)
     suite_audit.add_argument("--required-methods", default=None,
         help="Comma-separated complete treatment set")
-    suite_audit.add_argument("--method-dimension", choices=("diffusion","detector"),
+    suite_audit.add_argument("--method-dimension", choices=("diffusion","detector","matched_q"),
                              default="diffusion")
     suite_audit.add_argument("--expected-jobs", type=int, default=None)
     suite_audit.add_argument("--expected-strata", type=int, default=None)
@@ -575,6 +575,12 @@ def main(argv=None) -> None:
     variance_audit_parser.add_argument("--run-dir",required=True)
     variance_audit_parser.add_argument("--output",required=True)
     variance_audit_parser.add_argument("--relative-tolerance",type=float,default=1e-5)
+    matched_q_plan = sub.add_parser("plan-matched-gate-q",parents=[common],
+        help="Plan gate treatment trials only from passed frozen matched-Q independent audit")
+    matched_q_plan.add_argument("--calibration",required=True)
+    matched_q_plan.add_argument("--audit",required=True)
+    matched_q_plan.add_argument("--seeds",default="901,902")
+    matched_q_plan.add_argument("--plan-path",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -767,6 +773,17 @@ def main(argv=None) -> None:
                           "cumulative_injected_q_per_parameter":
                               report["cumulative_injected_q_per_parameter"],
                           "phase_q":report["phase_q"]},indent=2))
+        return
+    if args.command == "plan-matched-gate-q":
+        from .gate_q_calibration import plan_frozen_gate_q_treatments
+        seeds=tuple(int(x.strip()) for x in args.seeds.split(",") if x.strip())
+        jobs=plan_frozen_gate_q_treatments(_base_config(args),
+             calibration=args.calibration,audit=args.audit,seeds=seeds)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"jobs":len(jobs),"seeds":seeds,
+                          "plan":args.plan_path,
+                          "evidence_status":"independently_audited",
+                          "training_executed":False},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
