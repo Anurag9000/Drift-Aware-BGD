@@ -22,6 +22,7 @@ from .drift_rate_diagnostics import rate_response_diagnostics
 from .evaluation_targets import canonical_targets, load_canonical_targets
 from .adaptation_survival import adaptation_survival
 from .comparison_protocol import comparison_protocol_sha256,rate_severity_protocol_sha256
+from .exposure_validation import audit_exposure_trace
 
 
 def planned_configs(base: RunConfig, *, stage: str = "main",
@@ -269,6 +270,19 @@ def validate_run(path: str | Path) -> dict:
         if any("true_drift_rate_proxy" not in r or
                "truth_measure" not in r for r in environment):
             problems.append("Missing nominal evaluator-only drift-rate annotation")
+        exposure_summary=summary.get("exposure_accounting")
+        dataset_size=(exposure_summary.get("dataset_pool_size")
+                      if isinstance(exposure_summary,dict) else None)
+        if len(environment)==cfg.stream.total_steps:
+            try:
+                exposure_audit=audit_exposure_trace(
+                    environment,exposure_summary,
+                    batch_size=cfg.stream.batch_size,
+                    dataset_size=dataset_size,
+                    num_domains=cfg.stream.num_domains)
+                problems.extend(exposure_audit["problems"])
+            except (ValueError,TypeError,KeyError) as exc:
+                problems.append("Invalid evaluator-only sample reuse evidence: "+str(exc))
         if len(rows) != cfg.stream.total_steps:
             problems.append("Prequential trace length mismatch")
         if [row["step"] for row in rows] != list(range(1, len(rows)+1)):
