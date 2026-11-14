@@ -199,6 +199,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     code_fingerprint = source_fingerprint()
     if eval_split not in {"test", "validation"}:
         raise ValueError("eval_split must be test or validation")
+    if (eval_split=="validation" and config.stream.validation_size==0 and
+            config.stream.name not in {"synthetic","synthetic_rotation"}):
+        raise ValueError(
+            "Validation evaluation requested with zero held-out validation examples; "
+            "choose a positive validation_size or explicitly request eval_split='test' "
+            "for the historical full-training-pool protocol")
     device = resolve_device(config.device)
     out = Path(config.output_dir)
     out.mkdir(parents=True, exist_ok=True)
