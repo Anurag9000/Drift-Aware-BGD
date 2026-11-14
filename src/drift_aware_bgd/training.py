@@ -16,6 +16,7 @@ from .data import TaskFreeStream, build_eval_sets, load_mnist, load_cifar10, mak
 from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
 from .proposal_detector import ThreeSignalCUSUM
+from .temporal_gate import TemporalVolatilityGate
 from .null_detector import NullDetector
 from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
                       adaptation_delay_metrics, recurrence_metrics,
@@ -294,6 +295,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 ThreeSignalCUSUM(config.detector)
                 if config.detector.mode == "proposal_cusum" else
                 VolatilityDetector(config.detector))
+    temporal_gate=TemporalVolatilityGate(config.diffusion)
     rng_train = _make_generator(device, config.seed + 11003)
     rng_predict = _make_generator(device, config.seed + 22009)
     rng_eval = _make_generator(device, config.seed + 33013)
@@ -338,7 +340,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         detector.load_state_dict(state["detector"])
+        temporal_gate.load_state_dict(state["temporal_gate"])
         stream.load_state_dict(state["stream"])
+        if temporal_gate.steps!=stream.cursor:
+            raise ValueError("Temporal diffusion checkpoint step differs from stream cursor")
         exposure_counter.load_state_dict(state["exposure_counter"])
         if exposure_counter.total_draws != stream.cursor * config.stream.batch_size:
             raise ValueError("Checkpoint sample reuse accounting differs from stream cursor")
@@ -382,7 +387,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     "stochastic_run_id": run_id,
                     "execution_artifact_id": artifact_id,
                     "model": model.state_dict(), "optimizer": opt.state_dict(),
-                    "detector": detector.state_dict(), "stream": stream.state_dict(),
+                    "detector": detector.state_dict(),
+                    "temporal_gate":temporal_gate.state_dict(),
+                    "stream": stream.state_dict(),
                     "exposure_counter": exposure_counter.state_dict(),
                     "rng_train": rng_train.get_state(),
                     "rng_predict": rng_predict.get_state(),
@@ -438,10 +445,13 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 if config.diffusion.mode == "oracle":
                     # Clearly non-task-free diagnostic only.
                     oracle = 1.0 if envelope.truth.phase == "transition" else 0.0
+                # Temporal control receives only the causal detector signal.
+                temporally_gated_volatility=temporal_gate.observe(
+                    detection.volatility)
                 applied_volatility = (min(1.0, detection.volatility *
                     (1 + config.diffusion.rate_gain*detection.rate_proxy))
                     if config.diffusion.mode == "rate_selective"
-                    else detection.volatility)
+                    else temporally_gated_volatility)
                 diffusion = opt.apply_diffusion(
                     config.diffusion, applied_volatility, oracle_level=oracle)
                 # Separate the original posterior -> posterior-after-update
@@ -467,6 +477,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                        "prequential_accuracy": scores["accuracy"],
                        "prequential_brier": scores["brier"],
                        "volatility": detection.volatility,
+                       "temporal_gate_mode":config.diffusion.temporal_gate,
+                       "temporal_output_volatility":temporally_gated_volatility,
                        "applied_volatility": applied_volatility,
                        "rate_proxy": detection.rate_proxy,
                        "acceleration_proxy": detection.acceleration_proxy,
@@ -593,6 +605,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "stable_false_alarms": stable_false_alarm_rate(
                 alarms, stream.schedule.transitions(), stream.cursor),
             "posterior": opt.posterior_summary(),
+            "temporal_gate_state":temporal_gate.state_dict(),
             "wall_seconds": elapsed_previous+time.monotonic()-start,
             "known_task_oracle": config.diffusion.mode == "oracle",
         }
