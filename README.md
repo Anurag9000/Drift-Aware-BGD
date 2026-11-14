@@ -346,3 +346,34 @@ python -m drift_aware_bgd dispatch-parallel \
 The above dry-run is a *placement preview*, not a GPU run. Real
 confirmatory training still requires frozen CUSUM/audit/Q sources,
 the full 300-job plan, all dependencies and actual capable hardware.
+
+## Further RQ1/RQ2 implementation and independent audit contracts
+
+Additional committed source-level research tools:
+
+- [Switch-frequency by transition-duration study](docs/SWITCH_FREQUENCY_STUDY.md):
+  4 switch counts x 3 rates x default paired seeds/methods under one
+  fixed horizon, with stable-dwell coupling declared, not concealed.
+- [Detector threshold and onset-sensitivity curves](docs/DETECTOR_OPERATING_CURVES.md):
+  causal post-hoc rising-edge alarms, event recall/delay and stationary
+  false alarms, with explicit **no confirmatory-test threshold tuning**.
+- [Evaluator-only example reuse and metric integrity](docs/EXPOSURE_METRIC_INTEGRITY.md):
+  sample-id/domain-id unique/repeat counts, checkpoint recovery,
+  source-trace conservation, and independent metric recalculation.
+- [Seed-random-intercept hierarchical RQ1 analysis](docs/HIERARCHICAL_RQ1.md):
+  full factorial log(1+R) x method x severity, no missing jobs,
+  convergence checks and Holm/BH family correction.
+
+Hardware-free source-check commands remain:
+
+```bash
+python -m compileall -q src tests scripts
+python -m pytest -q
+python scripts/roadmap_status.py
+```
+
+**Scientific status:** All new research blocks are recorded as
+`coded_unverified` until the complete checkout tests and the relevant
+source/dataset/GPU experiments actually pass. GitHub Actions currently
+reports failures with no usable Python test-step logs exposed by its
+job-log API. Source commits are not measured performance results.
