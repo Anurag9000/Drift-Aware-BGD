@@ -33,3 +33,16 @@ def test_cifar_cnn_count_and_foo_vb_rejection():
     assert static_resource_estimate(cfg)["foo_vb_covariance_factor_elements"]==0
     with pytest.raises(ValueError):
         replace(cfg,bgd=replace(cfg.bgd,optimizer="foo_vb")).validate()
+
+
+def test_hardware_free_preflight_rejects_oversized_cifar_foo_vb_mlp():
+    # CIFAR's vector MLP is otherwise a valid ten-class tensor shape,
+    # but its first matrix-normal input factor would be 3073x3073.
+    base=RunConfig()
+    cfg=replace(base,
+        model=replace(base.model,input_dim=3072,backbone="mlp"),
+        stream=replace(base.stream,name="cifar10"),
+        bgd=replace(base.bgd,optimizer="foo_vb"))
+    cfg.validate()
+    with pytest.raises(ValueError,match="FOO-VB preflight"):
+        static_resource_estimate(cfg)
