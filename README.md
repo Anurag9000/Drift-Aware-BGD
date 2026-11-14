@@ -381,3 +381,33 @@ python scripts/roadmap_status.py
 source/dataset/GPU experiments actually pass. GitHub Actions currently
 reports failures with no usable Python test-step logs exposed by its
 job-log API. Source commits are not measured performance results.
+
+## Source-first dataset and checkpoint evidence closure
+
+The repository now has further source-committed, **not checkout-verified**
+contracts:
+
+- [Repeated-step pinned original BGD numerical parity and atomic
+  posterior checkpoint validation](docs/BGD_SEQUENTIAL_PARITY.md),
+  via `python -m drift_aware_bgd audit-bgd-parity`.
+- [Plan-specific, deduplicated raw dataset preparation and content
+  fingerprints](docs/DATASET_PREPARATION.md),
+  via `prepare-plan-data` and `verify-plan-data`.
+- [Bounded parallel GPU dispatch with independent parent-side result
+  validation](docs/PARALLEL_GPU_DISPATCH.md), optionally requiring a
+  source-plan-data preparation receipt. Workers never download datasets
+  simultaneously.
+- Immutable scientific plan writing: same bytes can be reused, but a
+  changed model/seed/calibration/output plan cannot overwrite the
+  original experiment manifest path.
+- Final BGD/FOO checkpoint SHA256/size attestation in both
+  `manifest.json` and `summary.json`; the completed-run validator
+  independently streams the final checkpoint bytes to reject missing,
+  changed or truncated artifacts.
+- [CI runner diagnostics and runnable CPU acceptance commands](docs/CI_RUNNER_DIAGNOSTICS.md).
+  Current Actions failures have no exposed test-step records and
+  cannot be interpreted as Python test failures or successes.
+
+The 181-step ledger distinguishes committed code from successful unit
+tests and actual trained benchmark evidence. Source commits are not
+scientific results or a completed historical author reproduction.
