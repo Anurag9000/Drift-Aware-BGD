@@ -306,6 +306,13 @@ def main(argv=None) -> None:
                  "gate_threshold"))
     gate_plan.add_argument("--seeds",default="901")
     gate_plan.add_argument("--plan-path",required=True)
+    persistence_plan = sub.add_parser("plan-persistence-calibration", parents=[common],
+        help="Plan independent stationary CUSUM versus instantaneous calibrations")
+    persistence_plan.add_argument("--stage",required=True,
+        choices=("normalizer","threshold","passive_audit"))
+    persistence_plan.add_argument("--variants",default="persistent,instantaneous")
+    persistence_plan.add_argument("--seeds",default=None)
+    persistence_plan.add_argument("--plan-path",required=True)
     study_list = sub.add_parser("study-list", help="List independent RQ1 focused suites")
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
@@ -458,6 +465,17 @@ def main(argv=None) -> None:
         jobs=plan_gate_study(_base_config(args),study=args.study,seeds=seeds)
         write_plan(jobs,args.plan_path)
         print(json.dumps({"study":args.study,"seeds":seeds,
+                          "jobs":len(jobs),"plan":args.plan_path},indent=2))
+        return
+    if args.command == "plan-persistence-calibration":
+        from .detector_ablation_plans import plan_persistence_calibration
+        modes=tuple(v.strip() for v in args.variants.split(",") if v.strip())
+        seeds=(None if args.seeds is None else
+               tuple(int(v.strip()) for v in args.seeds.split(",") if v.strip()))
+        jobs=plan_persistence_calibration(_base_config(args),stage=args.stage,
+                                          variants=modes,seeds=seeds)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"stage":args.stage,"variants":modes,
                           "jobs":len(jobs),"plan":args.plan_path},indent=2))
         return
     if args.command == "study-list":
