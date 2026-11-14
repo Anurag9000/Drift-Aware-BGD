@@ -476,6 +476,8 @@ def main(argv=None) -> None:
     multitest.add_argument("--output",required=True)
     multitest.add_argument("--control",default="none")
     multitest.add_argument("--treatment",default="proposal_selective")
+    multitest.add_argument("--treatments",
+        help="Comma-separated full treatment family; jointly Holm/BH-adjust all contrasts")
     multitest.add_argument("--metrics",default="prequential_nll,final_mean_accuracy")
     multitest.add_argument("--bootstrap-samples",type=int,default=5000)
     multitest.add_argument("--permutations",type=int,default=50000)
@@ -675,7 +677,10 @@ def main(argv=None) -> None:
             required_methods=tuple(
                 part.strip() for part in args.required_methods.split(",")
                 if part.strip()),
-            output_root=args.output_root)
+            output_root=args.output_root,
+            treatments=(tuple(x.strip() for x in args.treatments.split(",")
+                              if x.strip())
+                        if args.treatments is not None else None))
         print(json.dumps({"output":args.output,
                           "hypothesis_family_size":result["hypothesis_family_size"],
                           "missing_pairs":len(result["missing_pairs"]),
