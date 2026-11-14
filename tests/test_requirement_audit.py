@@ -104,6 +104,15 @@ def test_report_is_create_only_even_when_coverage_is_incomplete(tmp_path):
     assert json.loads(path.read_text())==report
     with pytest.raises(FileExistsError):
         export_requirement_coverage(tmp_path,path,strict=False)
+    reused=export_requirement_coverage(
+        tmp_path,path,strict=False,reuse_if_valid=True)
+    assert reused==report
+    changed=json.loads(path.read_text())
+    changed["mapped_source_requirements"]=999
+    path.write_text(json.dumps(changed))
+    with pytest.raises(FileExistsError,match="stale or changed"):
+        export_requirement_coverage(
+            tmp_path,path,strict=False,reuse_if_valid=True)
 
 
 def test_strict_mode_refuses_to_call_unverified_tasks_completed(tmp_path):
