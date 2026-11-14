@@ -675,6 +675,17 @@ def main(argv=None) -> None:
     verify_schedules.add_argument("--plan-path",required=True)
     verify_schedules.add_argument("--receipt",required=True)
     verify_schedules.add_argument("--expected-jobs",type=int,default=None)
+    factorial=sub.add_parser("audit-factorial",
+        help="Audit every predeclared R x severity x seed x method cell")
+    factorial.add_argument("--plan-path",required=True)
+    factorial.add_argument("--output",required=True)
+    factorial.add_argument("--rates",default="0,50,200,800,3200")
+    factorial.add_argument("--severities",default="mild,medium,strong")
+    factorial.add_argument("--seeds",default="41,42,43,44,45")
+    factorial.add_argument("--methods",
+        default="none,proposal_constant,proposal_global,proposal_selective")
+    factorial.add_argument("--allow-exploratory-model",action="store_true")
+    factorial.add_argument("--allow-unbalanced-schedule",action="store_true")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -989,6 +1000,24 @@ def main(argv=None) -> None:
         report=verify_schedule_bundle(args.plan_path,args.receipt,
                                       expected_jobs=args.expected_jobs)
         print(json.dumps(report,indent=2))
+        return
+    if args.command == "audit-factorial":
+        from .factorial_audit import audit_predeclared_factorial
+        strings=lambda raw:tuple(item.strip()
+            for item in raw.split(",") if item.strip())
+        ints=lambda raw:tuple(int(value) for value in strings(raw))
+        result=audit_predeclared_factorial(
+            args.plan_path,output=args.output,
+            rates=ints(args.rates),severities=strings(args.severities),
+            seeds=ints(args.seeds),methods=strings(args.methods),
+            require_source_original=not args.allow_exploratory_model,
+            require_balanced=not args.allow_unbalanced_schedule)
+        print(json.dumps({"output":args.output,
+            "complete":result["complete"],
+            "expected_jobs":result["expected_jobs"],
+            "observed_jobs":result["observed_jobs"],
+            "normalized_protocol_sha256":
+                result["normalized_protocol_sha256"]},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
