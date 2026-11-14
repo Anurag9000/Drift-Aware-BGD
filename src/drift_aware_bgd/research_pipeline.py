@@ -147,9 +147,10 @@ def _validate_frozen_artifacts(root: Path, stage: Stage) -> dict:
                 raise ValueError("Pilot plan is empty")
             # Existing pilot runner defaults to LIMIT=1.
             completed = [job for job in jobs if
-                         (Path(job.output_dir) / "manifest.json").is_file()]
-            if not completed or not all(validate_run(job.output_dir)["valid"]
-                                        for job in completed):
+                         ((root / job.output_dir) / "manifest.json").is_file()]
+            if not completed or not all(
+                    validate_run(root / job.output_dir)["valid"]
+                    for job in completed):
                 raise ValueError("Pilot has no fully validated completed job")
         else:
             from .suite_audit import audit_suite
@@ -157,7 +158,7 @@ def _validate_frozen_artifacts(root: Path, stage: Stage) -> dict:
                 required_methods=("none", "proposal_constant",
                                   "proposal_global", "proposal_selective"),
                 expected_total_jobs=300, expected_pairing_strata=75,
-                check_results=True)
+                check_results=True, output_root=root)
             if not result["complete"]:
                 raise ValueError("Confirmatory 300-job matrix not entirely validated")
     if stage.name == "calibrate":
