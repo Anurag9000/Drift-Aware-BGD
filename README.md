@@ -286,7 +286,10 @@ components:
 - [Runtime environment provenance](docs/RUNTIME_PROVENANCE.md):
   Python/wheels/CUDA/GPU identity bound into pipeline receipts.
 - [Strict or draft research evidence bundles](docs/RESEARCH_EVIDENCE_BUNDLE.md):
-  immutable artifact hashes and explicit readiness blockers.
+  staged create-only publication, immutable artifact hashes, explicit
+  readiness blockers, and `verify-research-bundle --bundle <directory>`
+  for local content verification. Full external run artifacts require
+  separate source-first validity checks.
 
 A minimal implementation inspection is:
 
