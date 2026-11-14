@@ -705,6 +705,8 @@ def main(argv=None) -> None:
     requirements_parser.add_argument("--output",required=True)
     requirements_parser.add_argument("--strict",action="store_true",
         help="Require every requirement mapped and independently verified")
+    requirements_parser.add_argument("--reuse-if-valid",action="store_true",
+        help="Reuse only an identical requirement audit for current roadmap")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -1063,7 +1065,8 @@ def main(argv=None) -> None:
     if args.command == "audit-requirements":
         from .requirement_audit import export_requirement_coverage
         report=export_requirement_coverage(
-            args.root,args.output,strict=args.strict)
+            args.root,args.output,strict=args.strict,
+            reuse_if_valid=args.reuse_if_valid)
         print(json.dumps({
             "output":args.output,
             "structurally_valid":report["structurally_valid"],
