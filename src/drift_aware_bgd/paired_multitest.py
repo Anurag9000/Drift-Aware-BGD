@@ -263,6 +263,80 @@ def paired_multitest_inference(
                        "and confidence intervals; do not tune on confirmatory test data")}
             
 
+def paired_multitreatment_inference(
+    rows: list[dict], *,
+    treatments: tuple[str,...],
+    control: str = "none",
+    metrics: tuple[str,...] = ("prequential_nll","final_mean_accuracy"),
+    exact_max_n: int = 18,
+    iterations: int = 50000,
+    bootstrap_samples: int = 5000,
+    seed: int = 17,
+    allow_incomplete_pairs: bool = False,
+) -> dict:
+    """One Holm/BH family for ALL predeclared treatment-vs-control claims.
+
+    Applying corrections separately to each intervention family is not a
+    substitute for controlling multiplicity across all planned comparisons.
+    Pairs remain matched by original model and stream seed.
+    """
+    if (not isinstance(treatments,(tuple,list)) or not treatments or
+            any(not isinstance(t,str) or not t or t==control for t in treatments) or
+            len(treatments)!=len(set(treatments))):
+        raise ValueError("Treatments must be distinct, nonempty, and different from control")
+    comparisons=[]
+    omissions=[]
+    for treatment in treatments:
+        single=paired_multitest_inference(
+            rows,treatment=treatment,control=control,metrics=metrics,
+            exact_max_n=exact_max_n,iterations=iterations,
+            bootstrap_samples=bootstrap_samples,seed=seed,
+            allow_incomplete_pairs=allow_incomplete_pairs)
+        comparisons.extend(single["comparisons"])
+        omissions.extend({**missing,"treatment":treatment}
+                         for missing in single["missing_pairs"])
+    if not comparisons:
+        raise ValueError("No complete multi-treatment hypotheses")
+    m=len(comparisons)
+    raw=[row["signflip_p_value"] for row in comparisons]
+    for correction,key in (("bh","bh_adjusted_q"),("holm","holm_adjusted_p")):
+        adjusted=adjusted_pvalues(raw,method=correction)
+        for row,val in zip(comparisons,adjusted):
+            row[key]=val
+    resolution=[
+        signflip_resolution(row["paired_seed_count"],m,alpha=.05,
+                            mc_iterations=iterations)
+        for row in comparisons
+    ]
+    for row,limits in zip(comparisons,resolution):
+        row["exact_p_resolution_floor"]=limits["minimal_two_sided_exact_p"]
+        row["possible_nominal_p_under_005"]=limits["nominal_significance_possible"]
+        row["possible_first_holm_rejection_under_005"]=limits[
+            "holm_any_rejection_possible"]
+    return {
+        "schema":"drift-bgd-multi-treatment-multitest-v1",
+        "control":control,"treatments":list(treatments),
+        "metrics":list(metrics),"hypothesis_family_size":m,
+        "comparisons":comparisons,"missing_pairs":omissions,
+        "allow_incomplete_pairs":allow_incomplete_pairs,
+        "signflip_resolution_audit":{
+            "alpha":.05,"hypothesis_family_size":m,
+            "smallest_p_resolution":min(
+                x["minimal_two_sided_exact_p"] for x in resolution),
+            "smallest_first_holm_adjusted_p":min(
+                x["minimal_first_holm_adjusted_p"] for x in resolution),
+            "any_contrast_first_holm_rejection_feasible":any(
+                x["holm_any_rejection_possible"] for x in resolution),
+            "minimum_paired_seeds_for_first_holm_005":resolution[0][
+                "minimum_pairs_first_holm"],
+        },
+        "warning":(
+            "All prespecified treatment × metric × condition contrasts share "
+            "one multiplicity family. Seed-pairing and no-test-set tuning "
+            "assumptions still apply; mathematical feasibility is not power."),
+    }
+
+
 def analyze_multitest_csv(
     path: str, output: str, *,
     confirmatory_plan: str | None = None,
@@ -271,6 +345,7 @@ def analyze_multitest_csv(
     required_methods: tuple[str,...] = (
         "none","proposal_constant","proposal_global","proposal_selective"),
     output_root: str | None = None,
+    treatments: tuple[str,...] | None = None,
     **kwargs,
 ) -> dict:
     from pathlib import Path
@@ -294,7 +369,10 @@ def analyze_multitest_csv(
     elif expected_total_jobs is not None or expected_pairing_strata is not None:
         raise ValueError("Expected grid counts require a frozen confirmatory plan")
     rows=read_aggregates(path)
-    result=paired_multitest_inference(rows,**kwargs)
+    if treatments is not None:
+        result=paired_multitreatment_inference(rows,treatments=treatments,**kwargs)
+    else:
+        result=paired_multitest_inference(rows,**kwargs)
     result["evidence_gate"]=evidence
     dest=Path(output)
     dest.parent.mkdir(parents=True,exist_ok=True)
