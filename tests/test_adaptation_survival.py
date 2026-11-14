@@ -24,7 +24,8 @@ def test_one_update_pulse_without_eval_is_unobserved_not_censored():
     assert report["not_observed_count"]==1
     summary=adaptation_survival(report)
     assert summary["counts"]["not_observed"]==1
-    assert summary["at_risk"]==0
+    # The second transition *does* have a later evaluation and remains censored.
+    assert summary["at_risk"]==1
 
 
 def test_success_is_confirmed_only_at_second_evaluation():
@@ -59,7 +60,7 @@ def test_censoring_at_last_actual_evaluation_not_next_shift():
     assert first["window_end"]==20
     assert first["measured_followup_updates"]==1  # measured at step 12 after onset 11
     summary=adaptation_survival(report)
-    assert summary["censored"]==1
+    assert summary["censored"]==2
 
 
 def test_kaplan_meier_risk_sets_and_rmst():
