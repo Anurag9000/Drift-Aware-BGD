@@ -456,6 +456,12 @@ def main(argv=None) -> None:
     multitest.add_argument("--permutations",type=int,default=50000)
     multitest.add_argument("--seed",type=int,default=17)
     multitest.add_argument("--allow-incomplete-pairs",action="store_true")
+    diagnose_parser = sub.add_parser("diagnose-run",
+        help="Integrity-first stagewise predictive/detector/diffusion/compute diagnostics")
+    diagnose_parser.add_argument("--run-dir",required=True)
+    diagnose_parser.add_argument("--output",required=True)
+    diagnose_parser.add_argument("--targets",
+        help="Optional JSON file of explicitly specified acceptance thresholds")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -498,6 +504,17 @@ def main(argv=None) -> None:
         print(json.dumps({"output":args.output,
                           "hypothesis_family_size":result["hypothesis_family_size"],
                           "missing_pairs":len(result["missing_pairs"])},indent=2))
+        return
+    if args.command == "diagnose-run":
+        from .stagewise_diagnostics import export_diagnostics
+        targets=(json.loads(Path(args.targets).read_text())
+                 if args.targets else None)
+        report=export_diagnostics(args.run_dir,args.output,targets)
+        print(json.dumps({"output":args.output,
+                          "artifact_valid":report["artifact_valid"],
+                          "ready_for_scientific_aggregation":
+                              report["ready_for_scientific_aggregation"],
+                          "flags":len(report["flags"])},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
