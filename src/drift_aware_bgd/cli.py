@@ -435,6 +435,14 @@ def main(argv=None) -> None:
     plots = sub.add_parser("plots", help="Generate figures from validated aggregate CSV")
     plots.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     plots.add_argument("--output", default="results/plots")
+    policy_trials = sub.add_parser("plan-cusum-treatments", parents=[common],
+        help="Generate frozen-policy CUSUM rate/severity treatment trials")
+    policy_trials.add_argument("--variant",required=True)
+    policy_trials.add_argument("--seeds",default="901")
+    policy_trials.add_argument("--rates",default="0,50,200,800,3200")
+    policy_trials.add_argument("--severities",default="mild,medium,strong")
+    policy_trials.add_argument("--methods",default="none,proposal_selective")
+    policy_trials.add_argument("--plan-path",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -451,6 +459,21 @@ def main(argv=None) -> None:
                                      help="Refuse even a valid existing stage receipt")
     args = parser.parse_args(argv)
 
+    if args.command == "plan-cusum-treatments":
+        from .detector_treatment_plans import (
+            plan_cusum_treatments,detector_policy_label)
+        parse_ints=lambda raw:tuple(int(x.strip()) for x in raw.split(",") if x.strip())
+        parse_strs=lambda raw:tuple(x.strip() for x in raw.split(",") if x.strip())
+        base=_base_config(args)
+        jobs=plan_cusum_treatments(base,variant=args.variant,
+             seeds=parse_ints(args.seeds),rates=parse_ints(args.rates),
+             severities=parse_strs(args.severities),
+             methods=parse_strs(args.methods))
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"variant":args.variant,"jobs":len(jobs),
+              "policy":detector_policy_label(base),
+              "plan":args.plan_path,"training_executed":False},indent=2))
+        return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
         print(json.dumps(pipeline_status(args.root, device=args.device),indent=2))
