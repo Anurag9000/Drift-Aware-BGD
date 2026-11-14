@@ -485,6 +485,31 @@ def main(argv=None) -> None:
     suite_diagnostic.add_argument("--required-methods",
         default="none,proposal_constant,proposal_global,proposal_selective")
     suite_diagnostic.add_argument("--targets",default=None)
+    passive_cal = sub.add_parser("calibrate-passive",
+        help="Freeze Page-Hinkley/ADWIN/Bayesian alarm settings from stationary validation")
+    passive_cal.add_argument("--run-dir",action="append",required=True)
+    passive_cal.add_argument("--detector",required=True,
+                             choices=("page_hinkley","adwin","bocpd"))
+    passive_cal.add_argument("--candidates",required=True)
+    passive_cal.add_argument("--target-fpr",type=float,default=1.0)
+    passive_cal.add_argument("--min-runs",type=int,default=3)
+    passive_cal.add_argument("--min-steps",type=int,default=3000)
+    passive_cal.add_argument("--ph-delta",type=float,default=.01)
+    passive_cal.add_argument("--bocpd-hazard",type=float,default=.01)
+    passive_cal.add_argument("--bocpd-prior-mean",type=float,default=1.)
+    passive_cal.add_argument("--bocpd-prior-kappa",type=float,default=1.)
+    passive_cal.add_argument("--bocpd-prior-alpha",type=float,default=2.)
+    passive_cal.add_argument("--bocpd-prior-beta",type=float,default=1.)
+    passive_cal.add_argument("--bocpd-max-hypotheses",type=int,default=256)
+    passive_cal.add_argument("--cooldown",type=int,default=30)
+    passive_cal.add_argument("--output",required=True)
+    passive_audit=sub.add_parser("audit-passive",
+        help="No-retuning stationary audit of a frozen passive alarm threshold")
+    passive_audit.add_argument("--calibration",required=True)
+    passive_audit.add_argument("--run-dir",action="append",required=True)
+    passive_audit.add_argument("--min-runs",type=int,default=2)
+    passive_audit.add_argument("--min-steps",type=int,default=2000)
+    passive_audit.add_argument("--output",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -561,6 +586,40 @@ def main(argv=None) -> None:
                           "evaluated_jobs":result["evaluated_job_count"],
                           "warning_counts":result["warning_counts"],
                           "integrity_failures":0},indent=2))
+        return
+    if args.command == "calibrate-passive":
+        from .passive_alarm_calibration import freeze_passive_alarm_threshold
+        params=(
+            {"ph_delta":args.ph_delta,"cooldown":args.cooldown}
+            if args.detector=="page_hinkley" else
+            {"hazard":args.bocpd_hazard,"prior_mean":args.bocpd_prior_mean,
+             "prior_kappa":args.bocpd_prior_kappa,
+             "prior_alpha":args.bocpd_prior_alpha,
+             "prior_beta":args.bocpd_prior_beta,
+             "max_hypotheses":args.bocpd_max_hypotheses,
+             "cooldown":args.cooldown}
+            if args.detector=="bocpd" else {})
+        candidates=tuple(float(x.strip()) for x in args.candidates.split(",")
+                         if x.strip())
+        result=freeze_passive_alarm_threshold(args.run_dir,args.output,
+            detector=args.detector,candidates=candidates,parameters=params,
+            target_fpr=args.target_fpr,minimum_runs=args.min_runs,
+            minimum_steps=args.min_steps)
+        print(json.dumps({"output":args.output,
+                          "selected":result["selected"],
+                          "source_count":result["source_count"],
+                          "independent_audit_passed":False},indent=2))
+        return
+    if args.command == "audit-passive":
+        from .passive_alarm_calibration import audit_passive_alarm_threshold
+        result=audit_passive_alarm_threshold(
+            args.calibration,args.run_dir,args.output,
+            minimum_runs=args.min_runs,minimum_steps=args.min_steps)
+        print(json.dumps({"output":args.output,
+                          "independent_audit_passed":
+                              result["independent_audit_passed"],
+                          "false_alarms_per_1000":
+                              result["false_alarms_per_1000"]},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
