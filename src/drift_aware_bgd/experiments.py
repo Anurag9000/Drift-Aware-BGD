@@ -24,6 +24,7 @@ from .adaptation_survival import adaptation_survival
 from .comparison_protocol import comparison_protocol_sha256,rate_severity_protocol_sha256
 from .exposure_validation import audit_exposure_trace, expected_training_pool_size
 from .metric_integrity import audit_metric_consistency
+from .temporal_audit import audit_temporal_volatility
 
 
 def planned_configs(base: RunConfig, *, stage: str = "main",
@@ -326,6 +327,14 @@ def validate_run(path: str | Path) -> dict:
                 problems.append("Invalid evaluator-only sample reuse evidence: "+str(exc))
         if len(rows) != cfg.stream.total_steps:
             problems.append("Prequential trace length mismatch")
+        else:
+            try:
+                temporal_result=audit_temporal_volatility(
+                    rows,cfg.diffusion,summary)
+                problems.extend(temporal_result["problems"])
+            except (ValueError,TypeError,KeyError) as exc:
+                problems.append(
+                    "Invalid causal temporal diffusion replay: "+str(exc))
         if [row["step"] for row in rows] != list(range(1, len(rows)+1)):
             problems.append("Non-contiguous prequential stream steps")
         if not evaluations or evaluations[0]["step"] != 0 or (
