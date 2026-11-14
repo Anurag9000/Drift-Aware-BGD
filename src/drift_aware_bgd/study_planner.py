@@ -18,6 +18,7 @@ STUDIES = {
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
     "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
     "stationary_noise": "Constant distribution with seeded iid observation-noise controls",
+    "switch_frequency": "Fixed-horizon switch count x transition duration, with explicit dwell confounding",
     "cifar_corruption": "CIFAR appearance type, severity and transition duration",
     "rotation_magnitude": "Explicit degrees of endpoint rotation by temporal rate",
 }
@@ -64,6 +65,18 @@ def _study_conditions(base: RunConfig, study: str):
             yield (f"R{rate}-angle{int(maximum)}",replace(
                 s,scenario="balanced",transition_steps=rate,
                 rotation_angles=angles,severity="strong"))
+    elif study == "switch_frequency":
+        # Use exactly A/B source alternation. The total horizon, batch size,
+        # transformation severity and endpoint sources remain fixed.
+        # Dwell necessarily changes with switch count at fixed T and R;
+        # we label this confounding rather than claiming perfect isolation.
+        for switches,rate in product((2,4,8,16),(0,50,200)):
+            if (switches*rate+(switches+1)>s.total_steps):
+                raise ValueError("Frequency study infeasible at current horizon")
+            yield (f"K{switches}-R{rate}",replace(
+                s,scenario="rapid_switch",num_domains=2,
+                switch_count=switches,transition_steps=rate,
+                severity="strong"))
     elif study == "stationary_noise":
         for sigma in (0.05,0.10,0.20):
             yield (f"noise_std{sigma}",replace(
