@@ -293,6 +293,13 @@ def main(argv=None) -> None:
     bgd_control_plan.add_argument("--methods",default="bgd_plain,bgd_passive_ema")
     bgd_control_plan.add_argument("--seeds",default="901")
     bgd_control_plan.add_argument("--plan-path",required=True)
+    gate_plan = sub.add_parser("plan-gate-study", parents=[common],
+        help="Plan frozen-CUSUM exploratory VG-BGD parameter gate studies")
+    gate_plan.add_argument("--study",required=True,
+        choices=("gate_shapes","gate_floor","gate_strength","gate_power",
+                 "gate_threshold"))
+    gate_plan.add_argument("--seeds",default="901")
+    gate_plan.add_argument("--plan-path",required=True)
     study_list = sub.add_parser("study-list", help="List independent RQ1 focused suites")
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
@@ -430,6 +437,14 @@ def main(argv=None) -> None:
         jobs=plan_bgd_controls(_base_config(args),seeds=seeds,methods=methods)
         write_plan(jobs,args.plan_path)
         print(json.dumps({"methods":methods,"seeds":seeds,
+                          "jobs":len(jobs),"plan":args.plan_path},indent=2))
+        return
+    if args.command == "plan-gate-study":
+        from .gate_study_planner import plan_gate_study
+        seeds=tuple(int(x.strip()) for x in args.seeds.split(",") if x.strip())
+        jobs=plan_gate_study(_base_config(args),study=args.study,seeds=seeds)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"study":args.study,"seeds":seeds,
                           "jobs":len(jobs),"plan":args.plan_path},indent=2))
         return
     if args.command == "study-list":
