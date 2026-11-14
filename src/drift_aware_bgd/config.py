@@ -87,6 +87,7 @@ class DetectorConfig:
     closed_loop_empirically_passed: bool = False
     cusum_weights: tuple[float, float, float] = (0.5, 0.25, 0.25)
     cusum_kappa: float = 0.35
+    cusum_instantaneous: bool = False
     cusum_low: float = 1.0
     cusum_high: float = 5.0
     cusum_max: float = 100.0
@@ -147,6 +148,8 @@ class DetectorConfig:
                     len(self.calibration_sha256) != 64 or
                     any(c not in "0123456789abcdef" for c in self.calibration_sha256)):
                 raise ValueError("Invalid frozen detector calibration SHA256")
+        if not isinstance(self.cusum_instantaneous, bool):
+            raise ValueError("CUSUM instantaneous ablation must be boolean")
         if not isinstance(self.record_full_posterior_kl, bool):
             raise ValueError("record_full_posterior_kl must be bool")
         _finite(self.cusum_kappa, self.cusum_low, self.cusum_high,
