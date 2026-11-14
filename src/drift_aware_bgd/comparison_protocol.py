@@ -36,3 +36,26 @@ def comparison_protocol_sha256(cfg: RunConfig) -> str:
     d["bgd"].pop("optimizer")
     encoded=json.dumps(d,sort_keys=True,separators=(",",":"),allow_nan=False)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def rate_severity_protocol_sha256(cfg: RunConfig) -> str:
+    """Cross-rate/severity design identity for RQ1 mixed-effects inference.
+
+    No other environment factors or detector hyperparameters may change.
+    Unlike comparison_protocol_sha256, this removes exactly the two
+    experimental factors (R and severity), in addition to method/seed.
+    """
+    cfg.validate()
+    data=cfg.as_dict()
+    data.pop("seed")
+    data.pop("output_dir")
+    for name in ("training_seed","transformation_seed",
+                 "transition_steps","severity"):
+        data["stream"].pop(name)
+    data["diffusion"].pop("mode")
+    data["bgd"].pop("optimizer")
+    if cfg.diffusion.matched_q_audit_sha256 is not None:
+        data["diffusion"].pop("strength")
+    serialized=json.dumps(data,sort_keys=True,separators=(",",":"),
+                          allow_nan=False)
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
