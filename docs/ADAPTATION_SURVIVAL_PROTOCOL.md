@@ -103,10 +103,10 @@ actual transitions but missing event rows fails the audit.
 The exact committed \`adaptation_survival.py\` blob
 \`6e7a48549612e30ed5c1108255b1000758d2f0c2\` and
 \`adaptation_event_analysis.py\` blob
-\`5b6e4eb42019cc8d3a9fa9557ad21b832d88fd85\`
+\`868b4d40536cf04003c62fc7c2b1f0a5d07c9f57\`
 were reproduced byte-for-byte in a local Python 3.13 environment.
 \`git hash-object\` matched both GitHub content blobs and the isolated
-pytest cases completed **14 passed**. These tests cover pure KM/RMST
+pytest cases completed **15 passed**. These tests cover pure KM/RMST
 arithmetic, censored and pre-existing outcomes, invalid durations, complete
 seed matching, dataset identity, schedule identity, missing results, and
 stationary no-change controls.
@@ -116,3 +116,9 @@ suite, dataset pipeline, CUDA training, and science experiments are **not**
 verified by this isolated pass. GitHub-hosted Actions jobs are still failing
 without executed-test steps being available through the connection. No
 numerical model improvement or publication claim follows from these tests.
+
+Additional fail-closed validation rejects any event marked `missing_target`; an
+experiment with partial stationary targets cannot be used to claim a
+confirmatory adaptation-survival comparison. The isolated test harness
+passed the additional targeted case, and the active Git blob SHA was
+confirmed against the exact local source.
