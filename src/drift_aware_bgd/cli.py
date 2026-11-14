@@ -443,6 +443,17 @@ def main(argv=None) -> None:
     policy_trials.add_argument("--severities",default="mild,medium,strong")
     policy_trials.add_argument("--methods",default="none,proposal_selective")
     policy_trials.add_argument("--plan-path",required=True)
+    multitest = sub.add_parser("analyze-paired-multitest",
+        help="Exact paired permutation inference with bootstrap and multiplicity corrections")
+    multitest.add_argument("--csv",required=True)
+    multitest.add_argument("--output",required=True)
+    multitest.add_argument("--control",default="none")
+    multitest.add_argument("--treatment",default="proposal_selective")
+    multitest.add_argument("--metrics",default="prequential_nll,final_mean_accuracy")
+    multitest.add_argument("--bootstrap-samples",type=int,default=5000)
+    multitest.add_argument("--permutations",type=int,default=50000)
+    multitest.add_argument("--seed",type=int,default=17)
+    multitest.add_argument("--allow-incomplete-pairs",action="store_true")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -473,6 +484,18 @@ def main(argv=None) -> None:
         print(json.dumps({"variant":args.variant,"jobs":len(jobs),
               "policy":detector_policy_label(base),
               "plan":args.plan_path,"training_executed":False},indent=2))
+        return
+    if args.command == "analyze-paired-multitest":
+        from .paired_multitest import analyze_multitest_csv
+        metrics=tuple(x.strip() for x in args.metrics.split(",") if x.strip())
+        result=analyze_multitest_csv(args.csv,args.output,
+            control=args.control,treatment=args.treatment,metrics=metrics,
+            bootstrap_samples=args.bootstrap_samples,
+            iterations=args.permutations,seed=args.seed,
+            allow_incomplete_pairs=args.allow_incomplete_pairs)
+        print(json.dumps({"output":args.output,
+                          "hypothesis_family_size":result["hypothesis_family_size"],
+                          "missing_pairs":len(result["missing_pairs"])},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
