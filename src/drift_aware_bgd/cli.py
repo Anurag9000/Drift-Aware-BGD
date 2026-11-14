@@ -347,6 +347,8 @@ def main(argv=None) -> None:
     suite = sub.add_parser("run-plan", help="Execute selected planned jobs sequentially")
     suite.add_argument("--plan-path", required=True)
     suite.add_argument("--limit", type=int, default=0)
+    suite.add_argument("--job-index", type=int, default=None,
+                       help="Run exactly one zero-based plan job (for GPU dispatch)")
     suite.add_argument("--data-root", default="data")
     suite.add_argument("--eval-split", choices=("validation","test"), default="validation")
     suite.add_argument("--resume", action="store_true")
@@ -923,7 +925,13 @@ def main(argv=None) -> None:
         if args.limit < 0:
             raise ValueError("--limit must be nonnegative (0 means all jobs)")
         jobs = read_plan(args.plan_path)
-        if args.limit > 0:
+        if args.job_index is not None:
+            if args.job_index < 0 or args.job_index >= len(jobs):
+                raise ValueError("--job-index is outside the planned job ledger")
+            if args.limit:
+                raise ValueError("--limit cannot be combined with --job-index")
+            jobs = [jobs[args.job_index]]
+        elif args.limit > 0:
             jobs = jobs[:args.limit]
         for i, job in enumerate(jobs, 1):
             # Load the requested targets BEFORE examining reusable results.
