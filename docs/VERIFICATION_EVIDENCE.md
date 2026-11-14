@@ -190,3 +190,16 @@ Source files reconstructed locally and confirmed byte-for-byte via `git hash-obj
 Both compiled successfully. In `/mnt/data/signflip_plan_audit`, `PYTHONPATH=src python -m pytest -q tests/test_signflip_resolution.py tests/test_plan_isolated.py` produced **17 passed in 0.06 seconds**. The local test files are focused reconstructions, not SHA-identical copies of the repository's committed `tests/` files. Additional platform-specific modules `analysis`, `comparison_protocol` and `suite_audit` were replaced by minimal stubs for the plan-only checks; hence these are unit-component results, not full checkout results.
 
 Verified mathematical cases include: five-seed exact p floor 0.0625; Holm feasibility under 30/90/150 hypotheses; exact-test reachable but MC-estimator unreachable for 20 paired seeds, 90 hypotheses and only 100 random permutations; estimator reachability with 50,000 permutations; strict seed/method and plan-dimension matching. A full real configuration-plan/CLI integration test remains pending.
+
+## Final plan-resolution and finite-MC verification addendum (2026-11-14)
+
+The source copies in the isolated workspace were updated to exactly match the latest GitHub blobs after integrating finite Monte Carlo sign-flip resolution:
+
+- `src/drift_aware_bgd/signflip_resolution.py`: `25c7cce921c4b22c940e7d77d14e6fb5d076ff22`
+- `src/drift_aware_bgd/signflip_plan_preflight.py`: `9940e6c49cf588ff95fa80ced478f046811faa1d`
+
+Command executed: `PYTHONPATH=src python -m pytest -q tests/test_plan_isolated.py tests/test_signflip_resolution.py` from `/mnt/data/signflip_plan_audit`.
+
+**Result: 18 passed in 0.06 seconds.** The implementation files are byte-for-byte Git-blob identical. The test files are isolated reproductions with simplified comparison-protocol, analysis-metric and suite-method modules, not the exact committed integration tests. The additional test verifies that a 20-seed family can satisfy exact two-sided sign-flip p-value granularity yet fail the actual Monte Carlo estimator's Holm resolution at 100 permutations, and pass the resolution threshold at 50,000 permutations.
+
+`tests/test_signflip_plan_preflight.py`, `tests/test_signflip_plan_cli.py`, and the GitHub Actions real 64-job Gaussian plan exercise remain **authored/committed but not full-checkout executed**. This is not evidence of training effectiveness, numeric parity or working CI.
