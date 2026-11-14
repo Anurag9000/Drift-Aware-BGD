@@ -15,7 +15,8 @@ from .scientific_identity import (
     scientific_condition_id, stochastic_run_id, execution_artifact_id,
 )
 from .metrics import (detection_metrics, evaluate_retention, adaptation_delay_metrics,
-                      recurrence_metrics, rate_tracking_metrics, stable_false_alarm_rate)
+                      recurrence_metrics, rate_tracking_metrics,
+                      gaussian_population_rate_tracking, stable_false_alarm_rate)
 from .drift_truth import DriftTruth
 from .evaluation_targets import canonical_targets, load_canonical_targets
 from .adaptation_survival import adaptation_survival
@@ -427,6 +428,22 @@ def validate_run(path: str | Path) -> dict:
                           for a,b in zip(actual_probs,expected_probs))):
                     problems.append(f"Nominal source-mixture mismatch at step {index+1}")
                     break
+                truth_joint=row.get("gaussian_population_joint_tv_rate")
+                expected_joint=expected.population_joint_tv
+                if expected_joint is None:
+                    if truth_joint is not None:
+                        problems.append(f"Unexpected Gaussian population rate at step {index+1}")
+                        break
+                elif (not isinstance(truth_joint,(int,float)) or
+                      not math.isfinite(truth_joint) or
+                      not math.isclose(truth_joint,expected_joint,
+                                       rel_tol=1e-7,abs_tol=1e-9)):
+                    problems.append(f"Gaussian population TV mismatch at step {index+1}")
+                    break
+                if (row.get("gaussian_population_truth_measure") !=
+                        expected.population_truth_measure):
+                    problems.append(f"Gaussian population rate measure mismatch at step {index+1}")
+                    break
                 angle = row.get("continuous_rotation_degrees")
                 if expected.rotation_degrees is None:
                     if angle is not None:
@@ -450,6 +467,11 @@ def validate_run(path: str | Path) -> dict:
                 "recurrence":recurrence_metrics(evaluations,true_events),
                 "rate_tracking":rate_tracking_metrics(
                     rows,environment,scenario=cfg.stream.scenario),
+                "gaussian_population_rate_tracking": (
+                    gaussian_population_rate_tracking(
+                        rows,environment,scenario=cfg.stream.scenario)
+                    if cfg.stream.name=="gaussian"
+                    else {"status":"not_applicable","reason":"non_gaussian_data"}),
             }
             for metric,computed in derived.items():
                 if summary.get(metric)!=computed:
@@ -574,6 +596,10 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "prequential_nll": summary["mean_prequential_nll"],
             "prequential_accuracy": summary["mean_prequential_accuracy"],
             "prequential_brier": summary["mean_prequential_brier"],
+            "gaussian_population_rate_correlation": (
+                summary.get("gaussian_population_rate_tracking",{}).get("rate_correlation")),
+            "gaussian_population_rate_spearman": (
+                summary.get("gaussian_population_rate_tracking",{}).get("rate_spearman")),
             "adaptation_status":summary.get("adaptation",{}).get("status","unavailable"),
             "adaptation_total_event_count":len(summary.get("adaptation",{}).get("events",[])),
             "adaptation_attained_count":summary.get("adaptation",{}).get("attained_count"),
@@ -603,7 +629,8 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "mc_samples", "prediction_samples", "foo_alpha", "foo_eta",
             "model_hidden", "num_domains",
             "seed", "training_seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
-            "prequential_brier", "adaptation_status", "adaptation_total_event_count",
+            "prequential_brier", "gaussian_population_rate_correlation",
+            "gaussian_population_rate_spearman", "adaptation_status", "adaptation_total_event_count",
             "adaptation_attained_count",
             "adaptation_censored_count", "adaptation_unobserved_count",
             "adaptation_preexisting_count", "final_mean_brier", "final_mean_ece",

@@ -18,6 +18,8 @@ class DriftTruthStep:
     measure: str
     domain_probabilities: list[float] | None
     rotation_degrees: float | None
+    population_joint_tv: float | None = None
+    population_truth_measure: str | None = None
 
 
 class DriftTruth:
@@ -32,6 +34,14 @@ class DriftTruth:
                        [default_max*d/(cfg.num_domains-1)
                         for d in range(cfg.num_domains)])
         self.angle_max = max(self.angles)-min(self.angles)
+        self.gaussian_pair_tv = None
+        if cfg.name == "gaussian":
+            from .gaussian_benchmark import gaussian_joint_kl_tv
+            self.gaussian_pair_tv = {
+                (a,b):gaussian_joint_kl_tv(cfg,a,b)["joint_total_variation"]
+                for a in range(cfg.num_domains)
+                for b in range(a+1,cfg.num_domains)
+            }
 
     def _domain_probs(self, index: int) -> list[float]:
         if self.cfg.scenario == "paper_profile":
@@ -49,6 +59,25 @@ class DriftTruth:
         return ((1-plan.weight)*self.angles[plan.from_domain] +
                 plan.weight*self.angles[plan.to_domain])
 
+    def _gaussian_population_rate(
+        self, current: list[float], previous: list[float],
+    ) -> tuple[float | None, str | None]:
+        if self.gaussian_pair_tv is None:
+            return None, None
+        # With a common two-source support, P_t=(1-w_t)P_A+w_t P_B.
+        # Exact joint TV(P_t,P_{t-1}) = |w_t-w_{t-1}| TV(P_A,P_B).
+        support=[j for j,(now,old) in enumerate(zip(current,previous))
+                 if abs(now)>1e-10 or abs(old)>1e-10]
+        if len(support)<=1:
+            return 0.0, "population_gaussian_joint_xy_tv_per_batch"
+        if len(support)==2:
+            a,b=support
+            return (abs(current[a]-previous[a])*self.gaussian_pair_tv[a,b],
+                    "population_gaussian_joint_xy_tv_per_batch")
+        # More than two Gaussian components have no simple pairwise
+        # reduction; never mislabel latent-source TV as exact data TV.
+        return None, "unavailable_gaussian_joint_mixture_multi_source"
+
     def at(self, index: int) -> DriftTruthStep:
         if not 0 <= index < self.cfg.total_steps:
             raise IndexError("Outside environment trajectory")
@@ -64,9 +93,12 @@ class DriftTruth:
         probs = self._domain_probs(index)
         previous = self._domain_probs(index-1) if index else probs
         rate = 0.5 * sum(abs(a-b) for a,b in zip(probs, previous))
+        joint_tv, joint_measure = self._gaussian_population_rate(probs,previous)
         return DriftTruthStep(
             rate=rate,
             measure="latent_source_id_total_variation_per_batch",
             domain_probabilities=probs,
             rotation_degrees=None,
+            population_joint_tv=joint_tv,
+            population_truth_measure=joint_measure,
         )

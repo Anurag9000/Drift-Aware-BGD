@@ -326,6 +326,33 @@ def rate_tracking_metrics(prediction_trace: list[dict],
             "definition": "Evaluator-only designed drift proxy; not population image TV"}
 
 
+def gaussian_population_rate_tracking(
+    prediction_trace: list[dict], environment_trace: list[dict],
+    *, scenario: str,
+) -> dict:
+    """Evaluate estimated drift vs exact population Gaussian joint (X,Y) TV.
+
+    Unlike latent-source TV, this scales with the actual population shift
+    magnitude. Three-plus source mixtures are explicitly unavailable.
+    """
+    if (len(prediction_trace)!=len(environment_trace) or
+            not environment_trace):
+        return {"status":"unavailable","reason":"missing_or_misaligned_trace"}
+    rows=[]
+    for record in environment_trace:
+        value=record.get("gaussian_population_joint_tv_rate")
+        measure=record.get("gaussian_population_truth_measure")
+        if value is None or measure!="population_gaussian_joint_xy_tv_per_batch":
+            return {"status":"unavailable",
+                    "reason":"population_joint_tv_not_exact_for_this_mixture"}
+        rows.append({**record, "true_drift_rate_proxy":value,
+                     "truth_measure":measure})
+    report=rate_tracking_metrics(prediction_trace,rows,scenario=scenario)
+    if report.get("status")=="ok":
+        report["definition"]="Exact population Gaussian JOINT (X,Y) total variation per minibatch, not finite-pool or image-marginal TV"
+    return report
+
+
 def stable_false_alarm_rate(alarm_steps: list[int], transitions: list[dict],
                             total_steps: int, *, tolerance: int = 100) -> dict:
     """Exclude transition/detection-grace windows from true-stationarity denominator."""

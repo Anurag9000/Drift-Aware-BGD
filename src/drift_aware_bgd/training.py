@@ -19,7 +19,8 @@ from .proposal_detector import ThreeSignalCUSUM
 from .null_detector import NullDetector
 from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
                       adaptation_delay_metrics, recurrence_metrics,
-                      rate_tracking_metrics, stable_false_alarm_rate)
+                      rate_tracking_metrics, gaussian_population_rate_tracking,
+                      stable_false_alarm_rate)
 from .models import MNISTMLP, CIFARSmallCNN, count_parameters
 from .optim import DiagonalBGD
 from .foo_vb_matrix import MatrixFOOVB
@@ -478,6 +479,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                             "truth_measure": true_change.measure,
                             "nominal_domain_probabilities": true_change.domain_probabilities,
                             "continuous_rotation_degrees": true_change.rotation_degrees,
+                            "gaussian_population_joint_tv_rate": true_change.population_joint_tv,
+                            "gaussian_population_truth_measure": true_change.population_truth_measure,
                             "source_domain_counts": hist,
                             "continuous_transform_count": continuous_count,
                             "is_continuous_trajectory": continuous_count > 0,
@@ -543,6 +546,11 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "recurrence": recurrence_metrics(evaluation, stream.schedule.transitions()),
             "rate_tracking": rate_tracking_metrics(records, environment_rows,
                                                    scenario=config.stream.scenario),
+            "gaussian_population_rate_tracking": (
+                gaussian_population_rate_tracking(records,environment_rows,
+                                                  scenario=config.stream.scenario)
+                if config.stream.name=="gaussian"
+                else {"status":"not_applicable","reason":"non_gaussian_data"}),
             "stable_false_alarms": stable_false_alarm_rate(
                 alarms, stream.schedule.transitions(), stream.cursor),
             "posterior": opt.posterior_summary(),
