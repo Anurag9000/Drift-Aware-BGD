@@ -107,3 +107,19 @@ GitHub Actions continues reporting failure without usable executed step logs. Th
 - Exploratory `run`/`ensure-run` defaults were changed to validation. Explicit test-split runs remain possible for controlled confirmatory and historical reference protocols.
 
 **Important evidence boundary:** these exact-source isolated module tests do not constitute the entire repository's pytest, actual MNIST scientific results, CUDA execution, or validated improvement of proposed VG-BGD over original BGD. GitHub Actions continues to fail without executed-step logs; runner/environment cause remains unconfirmed.
+
+## Exact-source clustered adaptation bootstrap verification (2026-11-14)
+
+To avoid treating authored tests as executed evidence, three exact files from the latest GitHub main were re-created byte-for-byte in an isolated Python 3.13.5 / pytest 9.0.2 CPU workspace and verified using `git hash-object` against the GitHub blob SHA:
+
+- `src/drift_aware_bgd/adaptation_survival.py`: `6e7a48549612e30ed5c1108255b1000758d2f0c2`
+- `src/drift_aware_bgd/adaptation_cluster_bootstrap.py`: `8d338afe86290ac61b1c362de068cf79521d2fee`
+- `tests/test_adaptation_cluster_bootstrap.py`: `ccd1cfdb2465fc402d85543e9097faf5a61ba8f4`
+
+Executed: `PYTHONPATH=. pytest -q tests/test_adaptation_cluster_bootstrap.py`.
+
+**Result: 5 passed in 0.09 seconds.** Coverage: paired whole-seed resampling, improved and opposing per-seed treatment effects, deterministic RNG, mismatched-seed refusal, per-seed follow-up horizon refusal, no-at-risk rejection, and invalid bootstrap parameter rejection.
+
+Additionally, an event export completeness bug was fixed: `analyze_adaptation_events` now compares each run's declared `adaptation_total_event_count` with its actual CSV rows, preventing truncation of some events while keeping the job ID present. The aggregator-level and CLI integration regression tests have been committed but not yet executed locally.
+
+**Scope:** This is a narrow, exact-source CPU validation of the pure bootstrap component, not a full repository checkout, GPU experiment, or verified improvement over baseline BGD.
