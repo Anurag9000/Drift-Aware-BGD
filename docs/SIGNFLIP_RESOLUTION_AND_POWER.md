@@ -70,3 +70,48 @@ Do not replace the original science with post-hoc one-sided tests, independently
 The exact committed `src/drift_aware_bgd/signflip_resolution.py` blob `1f05c94410e32ba2c20e29118b98578833a922b7` and `tests/test_signflip_resolution.py` blob `849f104bb518a90188d6882412bb9f72acf35cd9` were independently checked via local `git hash-object` and executed in the Python 3.13.5 / pytest 9 CPU environment: **6 passed in 0.03 seconds**.
 
 The new paired inference integration tests are committed but whole-checkout pytest/GPU experiments still have not run successfully. GitHub Actions continues to report failures before usable test steps become available.
+
+
+## Correcting multiplicity across all treatments
+
+The `analyze-paired-multitest` CLI now supports the full predeclared treatment
+family through `--treatments` (comma-separated). It runs each seed-paired
+control comparison but **recomputes Holm and BH corrections over the combined
+treatment × metric × rate × severity family**, not separately for each arm.
+
+For the full proposal matrix (three treatments vs the same `none` control),
+there are **3 × 2 × 3 × 5 = 90 hypotheses**, so the exact Holm feasibility
+limit becomes **12 seeds**. That would mean **4 × 12 × 3 × 5 = 720 training
+jobs** in a newly preregistered complete four-method campaign.
+
+```bash
+python -m drift_aware_bgd signflip-resolution \
+  --paired-seeds 5 --hypotheses 90 --alpha .05 --strict-holm
+
+python -m drift_aware_bgd analyze-paired-multitest \
+  --csv results/aggregated/all_validated_runs.csv \
+  --output results/analysis/combined_treatments.json \
+  --control none \
+  --treatments proposal_constant,proposal_global,proposal_selective \
+  --metrics prequential_nll,final_mean_accuracy
+```
+
+The second command produces an **exploratory** family unless the immutable
+complete-plan evidence gate is explicitly supplied. For final confirmatory
+reporting, provide `--confirmatory-plan`, `--expected-jobs`,
+`--expected-strata`, and `--required-methods` consistently. An explicit
+multi-treatment confirmatory family cannot omit a method declared in
+`--required-methods`.
+
+The source-first `primary` script runs the zero-data sign-flip preflight
+before any heavy work. Its default `RESOLUTION_HYPOTHESES=30` represents the
+prespecified single primary treatment-vs-control pair. If the registered
+hypotheses include **all three treatments**, run it with
+`RESOLUTION_HYPOTHESES=90`. `STRICT_HOLM_FEASIBILITY=1` optionally aborts
+a scientifically impossible exact-test design before launching any GPU jobs.
+Nothing here automatically changes the frozen five-seed schedule.
+
+**Implementation evidence boundary:** The exact standalone resolution module
+has six locally executed passing tests. Integrated multi-treatment regression
+tests are authored and committed, but the whole checkout and GPU studies
+remain unverified.
