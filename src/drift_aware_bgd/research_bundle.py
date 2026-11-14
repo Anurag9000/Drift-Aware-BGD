@@ -304,8 +304,10 @@ def validate_research_bundle(output: str | Path) -> dict:
         if (copied["sha256"]!=expected["sha256"] or
                 copied["bytes"]!=expected["bytes"]):
             raise ValueError(f"Copied research artifact hash mismatch: {rel}")
-    if bool(stamp.get("draft"))==bool(inventory.get("strict_readiness")):
-        raise ValueError("Draft/completeness identity contradicts frozen inventory")
+    if (not isinstance(stamp.get("draft"),bool) or
+            not isinstance(inventory.get("strict_readiness"),bool) or
+            (not stamp["draft"] and not inventory["strict_readiness"])):
+        raise ValueError("Strict publication contradicts frozen evidence readiness")
     return {
         "status":"verified_local_bundle_contents",
         "draft":stamp["draft"],
