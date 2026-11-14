@@ -94,3 +94,14 @@ def test_change_streams_and_confirmatory_test_split_refused(tmp_path,monkeypatch
         "evaluation_split":"test","code_fingerprint":"a"*64}))
     with pytest.raises(ValueError,match="Test-set"):
         calibration._trace_source(other,role="detector_threshold")
+
+
+def test_unsupported_passive_parameters_and_probability_thresholds_rejected(tmp_path):
+    with pytest.raises(ValueError,match="Unrecognized"):
+        calibration.freeze_passive_alarm_threshold(
+            ["a"],str(tmp_path/"bad.json"),detector="bocpd",
+            candidates=(.5,),parameters={"unknown_control":1})
+    with pytest.raises(ValueError,match="below one"):
+        calibration.freeze_passive_alarm_threshold(
+            ["a"],str(tmp_path/"bad2.json"),detector="bocpd",
+            candidates=(1.5,))
