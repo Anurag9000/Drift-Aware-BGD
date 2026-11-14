@@ -334,6 +334,18 @@ def main(argv=None) -> None:
     detectors.add_argument("--run-dir", required=True)
     detectors.add_argument("--detector", choices=("page_hinkley","adwin","volatility"), default="volatility")
     detectors.add_argument("--output", default=None)
+    adaptation_analysis = sub.add_parser(
+        "analyze-adaptation",
+        help="Censor-aware, seed-matched adaptation recovery analysis")
+    adaptation_analysis.add_argument(
+        "--csv", default="results/aggregated/adaptation_events.csv")
+    adaptation_analysis.add_argument(
+        "--output", default="results/analysis/adaptation_survival.json")
+    adaptation_analysis.add_argument(
+        "--tau", type=float, help="Shared restricted-mean horizon in completed updates")
+    adaptation_analysis.add_argument(
+        "--allow-incomplete", action="store_true",
+        help="Explicit exploratory override for missing/incomplete paired seeds")
     analysis = sub.add_parser("analyze", help="Bootstrap paired comparisons and Pareto trade-offs")
     analysis.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     analysis.add_argument("--output", default="results/analysis")
@@ -537,6 +549,14 @@ def main(argv=None) -> None:
             Path(args.output).parent.mkdir(parents=True, exist_ok=True)
             Path(args.output).write_text(json.dumps(value, indent=2)+"\n")
         print(json.dumps(value, indent=2))
+        return
+    if args.command == "analyze-adaptation":
+        from .adaptation_event_analysis import analyze_adaptation_events
+        result=analyze_adaptation_events(
+            args.csv,output=args.output,tau=args.tau,
+            allow_incomplete=args.allow_incomplete)
+        print(json.dumps({"strata":result["num_strata"],
+                          "output":args.output},indent=2))
         return
     if args.command == "analyze":
         from .analysis import export_analysis

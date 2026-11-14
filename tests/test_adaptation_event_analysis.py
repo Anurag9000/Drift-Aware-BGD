@@ -1,0 +1,90 @@
+"""Research conclusions never drop incomplete, mispaired or inconsistent events."""
+import csv
+import json
+import pytest
+
+from drift_aware_bgd.adaptation_event_analysis import analyze_adaptation_events
+
+
+FIELDS=("job_id","method","seed","R","scenario","severity","dataset",
+        "evaluation_split","comparison_protocol_sha256",
+        "adaptation_targets_sha256","code_fingerprint",
+        "dataset_fingerprint_sha256","event_index","source_domain",
+        "destination_domain","status","onset","window_end",
+        "confirmation_delay","measured_followup_updates")
+
+
+def row(method,seed,hash_value="a",status="attained"):
+    return {
+        "job_id":f"{method}-{seed}","method":method,"seed":str(seed),
+        "R":"200","scenario":"balanced","severity":"strong",
+        "dataset":"synthetic","evaluation_split":"validation",
+        "comparison_protocol_sha256":"b"*64,
+        "adaptation_targets_sha256":"c"*64,"code_fingerprint":"d"*64,
+        "dataset_fingerprint_sha256":hash_value,
+        "event_index":"0","source_domain":"0","destination_domain":"1",
+        "onset":"11","window_end":"200","status":status,
+        "confirmation_delay":"4" if status=="attained" else "",
+        "measured_followup_updates":"10",
+    }
+
+
+def setup(tmp_path,events,bad=None):
+    root=tmp_path/"aggregate"
+    root.mkdir()
+    (root/"audit.json").write_text(json.dumps({
+        "invalid_or_incomplete_jobs":bad or []}))
+    with (root/"adaptation_events.csv").open("w",newline="") as out:
+        writer=csv.DictWriter(out,fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(events)
+    with (root/"all_validated_runs.csv").open("w",newline="") as out:
+        writer=csv.DictWriter(out,fieldnames=["job_id","adaptation_status"])
+        writer.writeheader()
+        writer.writerows([
+            {"job_id":key,"adaptation_status":"ok"}
+            for key in sorted({e["job_id"] for e in events})])
+    return root
+
+
+def test_matched_seeds_keep_censored_events(tmp_path):
+    events=[row("none",41,status="right_censored"),
+            row("selective",41),row("none",42),row("selective",42)]
+    root=setup(tmp_path,events)
+    report=analyze_adaptation_events(
+        root/"adaptation_events.csv",output=tmp_path/"survival.json")
+    assert report["num_strata"]==1
+    g=report["strata"][0]
+    assert g["matched_seed_count"]==2
+    assert g["methods"]["none"]["censored"]==1
+    assert g["methods"]["selective"]["recovered"]==2
+
+
+def test_missing_seed_rejected(tmp_path):
+    root=setup(tmp_path,[row("none",41),row("none",42),row("selective",41)])
+    with pytest.raises(ValueError,match="Unmatched"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")
+
+
+def test_source_content_must_match_within_seed(tmp_path):
+    root=setup(tmp_path,[row("none",41,"a"),row("selective",41,"z")])
+    with pytest.raises(ValueError,match="Different dataset"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")
+
+
+def test_event_definitions_must_match(tmp_path):
+    events=[row("none",41),row("selective",41)]
+    events[1]["onset"]="12"
+    root=setup(tmp_path,events)
+    with pytest.raises(ValueError,match="Unequal transition"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")
+
+
+def test_failed_jobs_cannot_be_dropped_silently(tmp_path):
+    root=setup(tmp_path,[row("none",41)],bad=["seed 42 missing"])
+    with pytest.raises(ValueError,match="Incomplete scientific"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")
