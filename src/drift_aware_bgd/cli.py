@@ -581,6 +581,17 @@ def main(argv=None) -> None:
     matched_q_plan.add_argument("--audit",required=True)
     matched_q_plan.add_argument("--seeds",default="901,902")
     matched_q_plan.add_argument("--plan-path",required=True)
+    hierarchy_parser = sub.add_parser("analyze-hierarchical",
+        help="Full-factorial random-seed MixedLM rate-by-method and severity effects")
+    hierarchy_parser.add_argument("--csv",required=True)
+    hierarchy_parser.add_argument("--output",required=True)
+    hierarchy_parser.add_argument("--methods",default="none,proposal_selective")
+    hierarchy_parser.add_argument("--metrics",default="prequential_nll,final_mean_accuracy")
+    hierarchy_parser.add_argument("--rates",default="0,50,200,800,3200")
+    hierarchy_parser.add_argument("--severities",default="mild,medium,strong")
+    hierarchy_parser.add_argument("--seeds",default="41,42,43,44,45")
+    hierarchy_parser.add_argument("--no-severity-interactions",action="store_true")
+    hierarchy_parser.add_argument("--allow-fit-failures",action="store_true")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -784,6 +795,24 @@ def main(argv=None) -> None:
                           "plan":args.plan_path,
                           "evidence_status":"independently_audited",
                           "training_executed":False},indent=2))
+        return
+    if args.command == "analyze-hierarchical":
+        from .hierarchical_rate import export_hierarchical_rq1
+        strings=lambda raw:tuple(x.strip() for x in raw.split(",") if x.strip())
+        integers=lambda raw:tuple(int(x) for x in strings(raw))
+        result=export_hierarchical_rq1(args.csv,args.output,
+            methods=strings(args.methods),metrics=strings(args.metrics),
+            rates=integers(args.rates),severities=strings(args.severities),
+            seeds=integers(args.seeds),
+            severity_interactions=not args.no_severity_interactions)
+        print(json.dumps({"output":args.output,
+                          "models":result["model_count"],
+                          "converged":result["converged_count"],
+                          "multiplicity_family":result["statistical_family_size"]},
+                         indent=2))
+        if (not args.allow_fit_failures and
+                result["converged_count"]!=result["model_count"]):
+            raise RuntimeError("Some mixed-effects fits failed; report is not a validated inference artifact")
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
