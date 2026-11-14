@@ -483,7 +483,7 @@ def validate_run(path: str | Path) -> dict:
 
 def aggregate(plan: str | Path, output: str | Path) -> dict:
     jobs = read_plan(plan)
-    rows, failures = [], []
+    rows, failures, adaptation_events = [], [], []
     for cfg in jobs:
         audit = validate_run(cfg.output_dir)
         if audit["valid"]:
@@ -499,6 +499,39 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
         summary = json.loads((Path(cfg.output_dir)/"summary.json").read_text())
         retain = summary["retention"]
         run_manifest = json.loads((Path(cfg.output_dir)/"manifest.json").read_text())
+        method=(cfg.bgd.optimizer if cfg.bgd.optimizer!="bgd"
+                else cfg.diffusion.mode)
+        source_sha=hashlib.sha256(json.dumps(
+            run_manifest["dataset_fingerprints"],sort_keys=True,
+            separators=(",",":"),allow_nan=False
+        ).encode("utf-8")).hexdigest()
+        for event in summary.get("adaptation",{}).get("events",[]):
+            adaptation_events.append({
+                "job_id":cfg.digest()[:16],
+                "method":method,"seed":cfg.seed,
+                "R":cfg.stream.transition_steps,
+                "scenario":cfg.stream.scenario,
+                "severity":cfg.stream.severity,
+                "dataset":cfg.stream.name,
+                "evaluation_split":run_manifest["evaluation_split"],
+                "comparison_protocol_sha256":comparison_protocol_sha256(cfg),
+                "adaptation_targets_sha256":run_manifest.get("adaptation_targets_sha256"),
+                "code_fingerprint":run_manifest["code_fingerprint"],
+                "dataset_fingerprint_sha256":source_sha,
+                "event_index":event.get("transition"),
+                "source_domain":event.get("source_domain"),
+                "destination_domain":event.get("destination_domain"),
+                "status":event.get("status"),
+                "onset":event.get("onset"),
+                "window_end":event.get("window_end"),
+                "target_accuracy":event.get("target_accuracy"),
+                "accuracy_before_onset":event.get("accuracy_before_onset"),
+                "first_crossing_delay":event.get("adaptation_delay"),
+                "confirmation_delay":event.get("confirmation_delay"),
+                "measured_followup_updates":event.get("measured_followup_updates"),
+                "last_measured_step":event.get("last_measured_step"),
+                "observation_count":event.get("observation_count"),
+            })
         rows.append({
             "job_id": cfg.digest()[:16],
             "method": (cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd"
@@ -541,6 +574,11 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "prequential_nll": summary["mean_prequential_nll"],
             "prequential_accuracy": summary["mean_prequential_accuracy"],
             "prequential_brier": summary["mean_prequential_brier"],
+            "adaptation_status":summary.get("adaptation",{}).get("status","unavailable"),
+            "adaptation_attained_count":summary.get("adaptation",{}).get("attained_count"),
+            "adaptation_censored_count":summary.get("adaptation",{}).get("right_censored_count"),
+            "adaptation_unobserved_count":summary.get("adaptation",{}).get("not_observed_count"),
+            "adaptation_preexisting_count":summary.get("adaptation",{}).get("already_at_target_count"),
             "final_mean_brier": summary["final_mean_brier"],
             "final_mean_ece": summary["final_mean_ece"],
             "final_mean_accuracy": retain["final_mean_accuracy"],
@@ -564,13 +602,32 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "mc_samples", "prediction_samples", "foo_alpha", "foo_eta",
             "model_hidden", "num_domains",
             "seed", "training_seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
-            "prequential_brier", "final_mean_brier", "final_mean_ece",
+            "prequential_brier", "adaptation_status", "adaptation_attained_count",
+            "adaptation_censored_count", "adaptation_unobserved_count",
+            "adaptation_preexisting_count", "final_mean_brier", "final_mean_ece",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "false_alarms_per_1000", "detection_delay", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=keys)
         writer.writeheader()
         writer.writerows(rows)
+    event_keys=(
+        "job_id","method","seed","R","scenario","severity","dataset",
+        "evaluation_split","comparison_protocol_sha256",
+        "adaptation_targets_sha256","code_fingerprint",
+        "dataset_fingerprint_sha256","event_index","source_domain",
+        "destination_domain","status","onset","window_end",
+        "target_accuracy","accuracy_before_onset","first_crossing_delay",
+        "confirmation_delay","measured_followup_updates",
+        "last_measured_step","observation_count"
+    )
+    with (out/"adaptation_events.csv").open("w",newline="") as stream:
+        writer=csv.DictWriter(stream,fieldnames=event_keys)
+        writer.writeheader()
+        writer.writerows(adaptation_events)
     (out/"audit.json").write_text(json.dumps({"valid_jobs": len(rows),
+                      "adaptation_event_rows":len(adaptation_events),
                       "invalid_or_incomplete_jobs": failures}, indent=2)+"\n")
-    return {"validated": len(rows), "invalid": len(failures), "output": str(out)}
+    return {"validated": len(rows), "invalid": len(failures),
+            "adaptation_events":len(adaptation_events),
+            "output": str(out)}
