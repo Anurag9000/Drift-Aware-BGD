@@ -100,7 +100,17 @@ def research_bundle_inventory(root: str | Path=".",
                 missing_runs[name]+=1
     for name,count in sorted(missing_runs.items()):
         blockers.append(f"{count} planned runs missing {name}")
-    stage_status=pipeline_status(root)
+    # The stage receipt contract records the original explicit device.
+    # Do not inspect CUDA stage receipts as an unrelated "auto" workflow.
+    verify_receipt=root/"results/research_pipeline/receipts/verify.json"
+    stage_device="auto"
+    if verify_receipt.is_file():
+        try:
+            stage_device=json.loads(verify_receipt.read_text())[
+                "contract"]["environment"]["DEVICE"]
+        except (ValueError,KeyError,TypeError):
+            blockers.append("Could not identify frozen pipeline execution device")
+    stage_status=pipeline_status(root,device=stage_device)
     unpassed=[item["stage"] for item in stage_status["stages"]
               if item["state"]!="passed"]
     if unpassed:
