@@ -23,6 +23,7 @@ def expected_training_pool_size(stream_cfg) -> int:
         "mnist":60000-stream_cfg.validation_size,
         "rotated":60000-stream_cfg.validation_size,
         "permuted":60000-stream_cfg.validation_size,
+        "continuous_rotation":60000-stream_cfg.validation_size,
         "cifar10":50000-stream_cfg.validation_size,
     }
     try:
