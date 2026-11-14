@@ -22,6 +22,10 @@ verify() {
   python -m pytest -q
   local SOURCE_HASH
   SOURCE_HASH="$(python -c 'from drift_aware_bgd.provenance import source_fingerprint; print(source_fingerprint()[:12])')"
+  mkdir -p "$ROOT/requirement_audit"
+  python -m drift_aware_bgd audit-requirements \
+    --root . --output "$ROOT/requirement_audit/${SOURCE_HASH}.json" \
+    --reuse-if-valid
   python scripts/smoke_suite.py --output "$ROOT/source_first_smoke/$SOURCE_HASH"
   python scripts/smoke_foo_vb_matrix.py --output "$ROOT/source_first_foo_smoke/$SOURCE_HASH"
 }
