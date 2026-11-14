@@ -44,6 +44,18 @@ def _paired_identity(cfg: RunConfig) -> str:
     return _stable(obj)
 
 
+def _population_protocol(cfg: RunConfig) -> str:
+    """Non-seed design identity for independent-fit versus audit comparison."""
+    obj=cfg.as_dict()
+    obj.pop("output_dir")
+    obj.pop("seed")
+    obj["stream"].pop("training_seed")
+    obj["stream"].pop("transformation_seed")
+    obj["diffusion"].pop("mode")
+    obj["diffusion"].pop("strength")
+    return _stable(obj)
+
+
 def _read_source(path: str | Path, *, role: str) -> dict:
     root=Path(path)
     result=validate_run(root)
@@ -81,6 +93,7 @@ def _read_source(path: str | Path, *, role: str) -> dict:
         "mode":cfg.diffusion.mode,
         "strength":float(cfg.diffusion.strength),
         "paired_identity":_paired_identity(cfg),
+        "population_protocol":_population_protocol(cfg),
         "dataset_fingerprints":manifest["dataset_fingerprints"],
         "trace_sha256":_sha(trace),
         "manifest_sha256":_sha(root/"manifest.json"),
@@ -114,6 +127,8 @@ def _match_cells(
         raise ValueError("Gate budget has insufficient independent source evidence")
     if len({x["source_fingerprint"] for x in references+candidates})!=1:
         raise ValueError("Gate budget mixes source revisions")
+    if len({x["population_protocol"] for x in references+candidates})!=1:
+        raise ValueError("Gate budget mixes model/detector/environment protocols")
     rows=defaultdict(dict)
     for x in candidates:
         slot=(x["mode"],x["strength"])
@@ -248,6 +263,7 @@ def freeze_gate_budget(
         "schema":"drift-bgd-gate-matched-q-v1",
         "status":"validation_selected_not_yet_independently_audited",
         "code_fingerprint":source_fingerprint(),
+        "population_protocol":references[0]["population_protocol"],
         "reference_method":"proposal_selective",
         "reference_strength":references[0]["strength"],
         "methods":list(methods),"candidate_strengths":list(strengths),
@@ -280,6 +296,11 @@ def audit_gate_budget(
         raise ValueError("Invalid or stale gate-Q calibration document")
     references=_read_collection(reference_dirs,role="gate_budget_audit")
     candidates=_read_collection(candidate_dirs,role="gate_budget_audit")
+    if (any(x["population_protocol"]!=frozen["population_protocol"]
+            for x in references+candidates) or
+            len({x["strength"] for x in references})!=1 or
+            references[0]["strength"]!=frozen["reference_strength"]):
+        raise ValueError("Independent gate-Q audit changed frozen model/detector/reference policy")
     fit_seeds=set(frozen["target_seeds"])
     audit_seeds={x["seed"] for x in references}
     if fit_seeds&audit_seeds:
