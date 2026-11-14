@@ -636,6 +636,17 @@ def main(argv=None) -> None:
     operating_curve_parser.add_argument("--warmup",type=int,default=0)
     operating_curve_parser.add_argument("--cooldown",type=int,default=0)
     operating_curve_parser.add_argument("--output",required=True)
+    sequential_parity=sub.add_parser("audit-bgd-parity",
+        help="Compare repeated diagonal BGD posterior updates against pinned author source")
+    sequential_parity.add_argument("--output",required=True)
+    sequential_parity.add_argument("--backbone",
+        choices=("toy","original_mnist_mlp"),default="toy")
+    sequential_parity.add_argument("--seed",type=int,default=43)
+    sequential_parity.add_argument("--updates",type=int,default=8)
+    sequential_parity.add_argument("--mc-samples",type=int,default=3)
+    sequential_parity.add_argument("--batch-size",type=int,default=7)
+    sequential_parity.add_argument("--atol",type=float,default=2e-6)
+    sequential_parity.add_argument("--rtol",type=float,default=2e-5)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -904,6 +915,18 @@ def main(argv=None) -> None:
                           "signal":result["signal"],
                           "operating_points":len(result["operating_points"]),
                           "threshold_selection_allowed":False},indent=2))
+        return
+    if args.command == "audit-bgd-parity":
+        from .bgd_sequential_parity import export_sequential_bgd_parity
+        report=export_sequential_bgd_parity(args.output,
+            seed=args.seed,updates=args.updates,mc_samples=args.mc_samples,
+            batch_size=args.batch_size,backbone=args.backbone,
+            atol=args.atol,rtol=args.rtol)
+        print(json.dumps({"output":args.output,
+                          "status":report["status"],
+                          "all_steps_passed":report["all_steps_passed"],
+                          "updates":report["updates"],
+                          "backbone":report["backbone"]},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
