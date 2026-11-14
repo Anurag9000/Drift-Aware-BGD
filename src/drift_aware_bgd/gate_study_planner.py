@@ -14,6 +14,7 @@ GATE_STUDIES={
     "gate_strength": "Global versus selective process-variance strength",
     "gate_power": "Power-law gate exponent sensitivity",
     "gate_threshold": "Threshold gate cutoff sensitivity",
+    "temporal_gating": "Causal identity/EMA/delay/hysteresis/burst timing of original selective Q",
 }
 SHAPES=("proposal_global","proposal_selective","proposal_gate_power",
         "proposal_gate_inverse","proposal_gate_threshold",
@@ -42,6 +43,15 @@ def _conditions(study: str):
         for threshold in (.2,.5,.8):
             yield (f"threshold{threshold}",200,"strong","proposal_gate_threshold",
                    {"gate_threshold":threshold})
+    elif study=="temporal_gating":
+        # Original gate geometry and Q equation remain unchanged.
+        # Temporal intervention changes only the causal voltage applied
+        # at time t; equal alpha does NOT imply equal actual injected Q.
+        for rate,temporal_mode in product(
+                (0,200,800),
+                ("identity","ema","delay","hysteresis","burst")):
+            yield (f"R{rate}-{temporal_mode}",rate,"strong",
+                   "proposal_selective",{"temporal_gate":temporal_mode})
     else:
         raise ValueError("Unknown gate study")
 
