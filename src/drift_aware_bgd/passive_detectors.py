@@ -12,6 +12,7 @@ from .config import RunConfig, DetectorConfig
 from .detector import VolatilityDetector
 from .metrics import detection_metrics
 from .schedule import make_schedule
+from .bayesian_changepoint import BayesianPredictiveReset
 
 
 class PageHinkley:
@@ -65,7 +66,10 @@ def _replay_standard_volatility(instance, row, previous_conflict):
 
 
 def replay_passive(run_dir, *, detector, detector_cfg=None,
-                   ph_delta=0.01, ph_threshold=10.0, adwin_delta=0.002):
+                   ph_delta=0.01, ph_threshold=10.0, adwin_delta=0.002,
+                   bocpd_hazard=0.01, bocpd_threshold=0.5,
+                   bocpd_prior_mean=1.0, bocpd_prior_scale=1.0,
+                   bocpd_max_hypotheses=256):
     from .experiments import validate_run
 
     root = Path(run_dir)
@@ -84,6 +88,11 @@ def replay_passive(run_dir, *, detector, detector_cfg=None,
         instance = PageHinkley(delta=ph_delta, threshold=ph_threshold)
     elif detector == "adwin":
         instance = ADWIN(delta=adwin_delta)
+    elif detector == "bocpd":
+        instance = BayesianPredictiveReset(
+            hazard=bocpd_hazard,threshold=bocpd_threshold,
+            prior_mean=bocpd_prior_mean,prior_beta=bocpd_prior_scale,
+            max_hypotheses=bocpd_max_hypotheses)
     elif detector == "volatility":
         cfg = detector_cfg or config.detector
         if cfg.mode != "ema":
@@ -119,6 +128,7 @@ def replay_passive(run_dir, *, detector, detector_cfg=None,
         "trace_code_fingerprint": manifest["code_fingerprint"],
         "metrics": detection_metrics(alarms, truth, len(rows)),
         "oracle_used_for_detection": False,
+        "detector_policy": (instance._policy() if detector == "bocpd" else None),
         "warning": ("This detector is evaluated passively against the existing "
                     "model trajectory, not as an independently adaptive online model"),
     }
