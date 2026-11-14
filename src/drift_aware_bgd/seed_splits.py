@@ -16,6 +16,8 @@ SEED_ROLES = {
     "passive_audit": frozenset({9706, 9707}),
     "q_budget": frozenset({9702, 9710, 9711}),
     "closed_loop": frozenset({9720, 9721}),
+    "gate_budget_fit": frozenset({9740, 9741, 9742}),
+    "gate_budget_audit": frozenset({9750, 9751}),
 }
 
 
