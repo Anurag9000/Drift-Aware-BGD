@@ -224,7 +224,8 @@ def paired_multitest_inference(
             row[key]=value
     resolution=[
         signflip_resolution(row["paired_seed_count"],len(output),
-                            alpha=.05,mc_iterations=iterations)
+                            alpha=.05,mc_iterations=iterations,
+                            exact_max_n=exact_max_n)
         for row in output
     ]
     for row,limit in zip(output,resolution):
@@ -232,16 +233,23 @@ def paired_multitest_inference(
         row["possible_nominal_p_under_005"]=limit["nominal_significance_possible"]
         row["possible_first_holm_rejection_under_005"]=limit[
             "holm_any_rejection_possible"]
+        row["possible_estimator_holm_rejection_under_005"]=limit[
+            "estimator_holm_any_rejection_possible"]
     resolution_audit={
         "alpha":0.05,"hypothesis_family_size":len(output),
         "all_contrasts_nominally_testable":all(
             x["nominal_significance_possible"] for x in resolution),
+        "estimator_mode_by_contrast":[x["estimator_mode"] for x in resolution],
+        "any_contrast_estimator_holm_rejection_feasible":any(
+            x["estimator_holm_any_rejection_possible"] for x in resolution),
         "any_contrast_first_holm_rejection_feasible":any(
             x["holm_any_rejection_possible"] for x in resolution),
         "smallest_p_resolution":min(
             x["minimal_two_sided_exact_p"] for x in resolution),
         "smallest_first_holm_adjusted_p":min(
             x["minimal_first_holm_adjusted_p"] for x in resolution),
+        "smallest_estimator_first_holm_adjusted_p":min(
+            x["minimal_estimator_first_holm_adjusted_p"] for x in resolution),
         "minimum_paired_seeds_for_nominal_005":resolution[0]["minimum_pairs_nominal"],
         "minimum_paired_seeds_for_first_holm_005":resolution[0]["minimum_pairs_first_holm"],
         "warning":(
@@ -305,7 +313,8 @@ def paired_multitreatment_inference(
             row[key]=val
     resolution=[
         signflip_resolution(row["paired_seed_count"],m,alpha=.05,
-                            mc_iterations=iterations)
+                            mc_iterations=iterations,
+                            exact_max_n=exact_max_n)
         for row in comparisons
     ]
     for row,limits in zip(comparisons,resolution):
@@ -313,6 +322,8 @@ def paired_multitreatment_inference(
         row["possible_nominal_p_under_005"]=limits["nominal_significance_possible"]
         row["possible_first_holm_rejection_under_005"]=limits[
             "holm_any_rejection_possible"]
+        row["possible_estimator_holm_rejection_under_005"]=limits[
+            "estimator_holm_any_rejection_possible"]
     return {
         "schema":"drift-bgd-multi-treatment-multitest-v1",
         "control":control,"treatments":list(treatments),
@@ -325,6 +336,10 @@ def paired_multitreatment_inference(
                 x["minimal_two_sided_exact_p"] for x in resolution),
             "smallest_first_holm_adjusted_p":min(
                 x["minimal_first_holm_adjusted_p"] for x in resolution),
+            "smallest_estimator_first_holm_adjusted_p":min(
+                x["minimal_estimator_first_holm_adjusted_p"] for x in resolution),
+            "any_contrast_estimator_holm_rejection_feasible":any(
+                x["estimator_holm_any_rejection_possible"] for x in resolution),
             "any_contrast_first_holm_rejection_feasible":any(
                 x["holm_any_rejection_possible"] for x in resolution),
             "minimum_paired_seeds_for_first_holm_005":resolution[0][
