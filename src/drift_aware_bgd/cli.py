@@ -328,6 +328,8 @@ def main(argv=None) -> None:
     suite_audit.add_argument("--plan-path", required=True)
     suite_audit.add_argument("--required-methods", default=None,
         help="Comma-separated complete treatment set")
+    suite_audit.add_argument("--method-dimension", choices=("diffusion","detector"),
+                             default="diffusion")
     suite_audit.add_argument("--expected-jobs", type=int, default=None)
     suite_audit.add_argument("--expected-strata", type=int, default=None)
     suite_audit.add_argument("--plan-only", action="store_true",
@@ -569,7 +571,8 @@ def main(argv=None) -> None:
         result = audit_suite(args.plan_path, required_methods=methods,
                              check_results=not args.plan_only,
                              expected_total_jobs=args.expected_jobs,
-                             expected_pairing_strata=args.expected_strata)
+                             expected_pairing_strata=args.expected_strata,
+                             method_dimension=args.method_dimension)
         if args.output:
             out=Path(args.output)
             out.parent.mkdir(parents=True,exist_ok=True)
