@@ -461,6 +461,14 @@ def main(argv=None) -> None:
     multitest.add_argument("--permutations",type=int,default=50000)
     multitest.add_argument("--seed",type=int,default=17)
     multitest.add_argument("--allow-incomplete-pairs",action="store_true")
+    multitest.add_argument("--confirmatory-plan",
+        help="Require full run and exact CSV audit against a frozen plan")
+    multitest.add_argument("--expected-jobs",type=int)
+    multitest.add_argument("--expected-strata",type=int)
+    multitest.add_argument("--required-methods",
+        default="none,proposal_constant,proposal_global,proposal_selective")
+    multitest.add_argument("--output-root",
+        help="Root for relative run paths within the frozen plan")
     diagnose_parser = sub.add_parser("diagnose-run",
         help="Integrity-first stagewise predictive/detector/diffusion/compute diagnostics")
     diagnose_parser.add_argument("--run-dir",required=True)
@@ -515,10 +523,18 @@ def main(argv=None) -> None:
             control=args.control,treatment=args.treatment,metrics=metrics,
             bootstrap_samples=args.bootstrap_samples,
             iterations=args.permutations,seed=args.seed,
-            allow_incomplete_pairs=args.allow_incomplete_pairs)
+            allow_incomplete_pairs=args.allow_incomplete_pairs,
+            confirmatory_plan=args.confirmatory_plan,
+            expected_total_jobs=args.expected_jobs,
+            expected_pairing_strata=args.expected_strata,
+            required_methods=tuple(
+                part.strip() for part in args.required_methods.split(",")
+                if part.strip()),
+            output_root=args.output_root)
         print(json.dumps({"output":args.output,
                           "hypothesis_family_size":result["hypothesis_family_size"],
-                          "missing_pairs":len(result["missing_pairs"])},indent=2))
+                          "missing_pairs":len(result["missing_pairs"]),
+                          "evidence_status":result["evidence_gate"]["status"]},indent=2))
         return
     if args.command == "diagnose-run":
         from .stagewise_diagnostics import export_diagnostics
