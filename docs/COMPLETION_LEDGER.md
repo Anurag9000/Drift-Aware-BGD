@@ -586,3 +586,53 @@ bash scripts/run_source_first_pipeline.sh verify
 ~~~
 
 Promote source features to VERIFIED only after full execution actually succeeds. Promote to EXECUTED only after actual calibrated scientific jobs pass their integrity checks.
+
+## Further source implementations (2026-11-14): research closure extensions
+
+New source commits have been pushed to the default `main` branch, without
+branches or pull requests. No scientific hardware jobs were executed.
+
+- `a60b271`, `c3122f7`, `cbdec6f`, `b82c59e`, `dbf3b3d`:
+  source-first dependency-aware research pipeline, immutable transitive
+  receipts, fail-closed 300-job matrix gates, tests and runbook.
+- `d00511d`, `4f34ea6`, `dd84e7e`, `335c776`:
+  frozen-policy CUSUM drift intervention matrices with identity-safe
+  rate/severity/seed/method pairing. Independently frozen detector
+  calibration is mandatory for each variant.
+- `1790413`, `a47ea66`, `c4700ea`, `b226ea9`:
+  exact or Monte Carlo paired sign-flip inference, seed-resampling
+  bootstrap intervals and BH/Holm multiple-testing corrections. With
+  only five independent paired seeds the smallest possible exact
+  two-sided sign-flip p-value is 0.0625.
+- `dcf4e13`, `3be444e`, `195f01d`:
+  FOO-VB full-factor preallocation guards and offline feasibility
+  detection for oversized matrix-normal workloads.
+- `26f9249`, `3903d0e`, `6da10d8`, `fc7f7d3`:
+  stationary-noise negative-control scenario with private checkpointed
+  input RNG, source truth unchanged and corresponding study planner.
+- `e6deb48`, `3bdf4fc`, `0fde2fc`, `d90e4d4`:
+  stage-by-stage validated run diagnostics, complete-suite acceptance
+  and mandatory diagnostic receipt before confirmatory aggregation.
+- `99afd67`, `1f23937`, `1847581`:
+  bounded Bayesian predictive-reset run-length passive detector.
+  This is experimental, not paper-author BOCPD reproduction.
+- `674fba0`, `f7ad71a`, `ecf3691`, `04002e6`:
+  validation-only Page–Hinkley, ADWIN and Bayesian alarm-threshold
+  selection and independent no-retuning stationary audit pipeline.
+- `b011f7e`, `a72f4af`, `a6a67d7`, `d9bdf7f`:
+  reproducible Python/package/CUDA/GPU runtime provenance reports
+  linked to research-stage evidence.
+- `0c67196`, `0cf2b53`, `251ada9`, `8ddaab5`:
+  draft/strict scientific evidence inventory, source/reference result
+  SHA256 records and publication handoff bundle generation.
+- `794f3eb`: 181-step tracker now identifies 53 committed
+  `coded_unverified` items and 128 requiring further audit/implementation.
+
+**Outstanding verification and code work:** This is NOT full implementation
+of every planned model/baseline/experiment, nor an executed or verified
+300-job primary study. Main gaps include upstream numerical/paper parity,
+full VBS/FOO-VB fair comparisons, complete detector and diffusion
+ablation families, unified GPU-aware parallel orchestration, broader
+statistical modeling, and exhaustive regression testing. GitHub Actions
+still reports failing runs without usable Python test-step logs in this
+session. Code-level and empirical status must remain separate.
