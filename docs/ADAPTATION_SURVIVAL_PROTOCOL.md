@@ -54,9 +54,10 @@ only subsequent risk-set size. Time is measured in completed minibatch
 updates from the first shifted update.
 
 If the user specifies a common \`--tau\`, the restricted mean unconfirmed
-duration is \`integral_0^tau S(t) dt\`. The implementation rejects horizons
-beyond the longest observed event follow-up instead of extrapolating survival
-into an entirely unobserved interval. Use a predeclared \`tau\` supported by
+duration is \`integral_0^tau S(t) dt\`. A horizon beyond the last observed event is identifiable only if the
+at-risk Kaplan–Meier survival probability has reached zero through confirmed
+recoveries. Unresolved positive survival after the last censored observation
+must not be extrapolated. Use a predeclared \`tau\` supported by
 each compared method; do not cherry-pick a favorable horizon.
 
 **Limitations:** events within one continual-learning model and repeated
@@ -127,7 +128,7 @@ confirmed against the exact local source.
 
 The standalone `adaptation_cluster_bootstrap.py` and `analyze-adaptation` support seed-clustered uncertainty. The unit of resampling is the **complete independent training seed**, including every transition in that seed's trajectory. Treatment and control use the **same sampled seeds in every bootstrap replicate**, retaining paired experimental conditions and within-learner dependence.
 
-Set `--paired-control`, `--paired-treatment`, and a **prespecified positive** `--tau` in completed minibatch updates. Each seed in both methods must include at least one measured recovery/censoring episode, with a longest observed follow-up at least as long as `tau`; otherwise the analysis refuses to extrapolate and fails closed. Missing seeds, truncated event rows, duplicate run identities, and `--allow-incomplete` are rejected for paired recovery uncertainty.
+Set `--paired-control`, `--paired-treatment`, and a **prespecified positive** `--tau` in completed minibatch updates. Each seed in both methods must include at least one measured recovery/censoring episode and must identify survival through `tau`: either measured follow-up extends to that horizon, or all remaining risk has already resolved through confirmed recoveries. Positive unresolved survival after censoring is never extrapolated. Missing seeds, truncated event rows, duplicate run identities, and `--allow-incomplete` are rejected for paired recovery uncertainty.
 
 ```bash
 python -m drift_aware_bgd analyze-adaptation \
@@ -142,3 +143,7 @@ Output includes the treatment-minus-control contrast and 95% **seed-cluster perc
 **Statistical limitations:** A 5-seed interval can be highly unstable; informative censoring is not removed by clustering; KM assumes noninformative censoring conditional on design; no adjustment for multiple hypotheses or post-selection is supplied. All bootstrap contrasts are explicitly labeled exploratory and must not be interpreted as publication-ready confirmatory significance claims without a frozen protocol and suitable sensitivity analyses.
 
 **Implementation status:** The core module, event-row completeness audit, CLI, and regression tests are pushed to main. Full checkout pytest and GPU scientific execution have not yet been verified.
+
+### Verified identifiable-tail correction (2026-11-14)
+
+When the KM survival curve reaches exactly zero, subsequent restricted-mean contribution is zero and a later prespecified horizon is mathematically identifiable. If survival remains positive after the last censored follow-up, its tail is unidentified and extending it is forbidden. The survival and seed-bootstrap kernels enforce this distinction. The exact Git-blob-matched local focused test suite passed 20 tests in 0.11 seconds, including four targeted tail-identifiability cases.
