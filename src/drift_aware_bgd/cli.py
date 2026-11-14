@@ -481,6 +481,7 @@ def main(argv=None) -> None:
         "--metrics",default="prequential_nll,final_mean_accuracy")
     plan_resolution.add_argument("--expected-jobs",type=int)
     plan_resolution.add_argument("--expected-conditions",type=int)
+    plan_resolution.add_argument("--expected-hypotheses",type=int)
     plan_resolution.add_argument("--alpha",type=float,default=.05)
     plan_resolution.add_argument("--allow-unbalanced-seeds",action="store_true")
     plan_resolution.add_argument("--strict-holm",action="store_true")
@@ -686,6 +687,7 @@ def main(argv=None) -> None:
             metrics=tuple(p.strip() for p in args.metrics.split(",") if p.strip()),
             expected_jobs=args.expected_jobs,
             expected_conditions=args.expected_conditions,
+            expected_hypotheses=args.expected_hypotheses,
             same_seeds_across_conditions=not args.allow_unbalanced_seeds,
             alpha=args.alpha)
         print(json.dumps(report,indent=2,sort_keys=True))
