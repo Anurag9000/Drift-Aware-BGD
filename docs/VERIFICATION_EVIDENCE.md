@@ -139,3 +139,20 @@ Actual command: `PYTHONPATH=. python -m pytest -q tests/test_adaptation_cluster_
 **Result: 16 passed in 0.13 seconds (Python 3.13.5 / pytest 9.0.2, CPU).** Tests include truncation of event-level CSV without losing the run ID, duplicate run refusal, matched-seed schedules, source data identities, stationary controls, missing calibration targets, reproducible clustered sampling, inverse seed effects, invalid horizons and missing recovery-at-risk episodes.
 
 These files have no training/GPU dependencies. They validate event-level statistics and matching; they do not imply that `train_run`, the CLI entrypoint, every model, or GitHub Actions passes. The most recent observed GitHub Actions jobs still report failures with no exposed executable steps.
+
+## Corrected identifiable recovery tails: 20 exact-source passing tests (2026-11-14)
+
+After discovering that the restricted-mean recovery endpoint incorrectly rejected complete early recovery when the prespecified horizon exceeded the last event, the following code changes were applied: (i) accept a later horizon if Kaplan–Meier survival is exactly zero; (ii) continue to reject extrapolation if positive survival remains after censoring; (iii) apply the same rule independently to every paired method/seed in the whole-seed bootstrap.
+
+Exact GitHub source blob and local `git hash-object` matched for:
+
+- `adaptation_survival.py`: `e9929308f74cbf8156733c63fadbf20446893501`
+- `adaptation_cluster_bootstrap.py`: `21d93101783733184f8174f6ebdb3355ab014ab4`
+- `adaptation_event_analysis.py`: `33c16f091633aa4eec09778cfdadbe777d577220`
+- `tests/test_survival_tail_identifiability.py`: `404b91b1b6320531ab260ff6b622156e8abd9389`
+- `tests/test_adaptation_cluster_bootstrap.py`: `ccd1cfdb2465fc402d85543e9097faf5a61ba8f4`
+- `tests/test_adaptation_event_analysis.py`: `86c88c68ab89627b383364348f30231c931ff77f`
+
+Actual executed command: `PYTHONPATH=. python -m pytest -q tests/test_survival_tail_identifiability.py tests/test_adaptation_cluster_bootstrap.py tests/test_adaptation_event_analysis.py`.
+
+**Result: 20 passed in 0.11 seconds.** These cover Kaplan–Meier tail identification, correct refusal after residual censoring, paired seed resampling, matching/missing events, deterministic percentile CIs, and event export safeguards. All tested source/test files had exactly matching Git blobs. The broader repository pytest and GPU/data pipelines remain unverified.
