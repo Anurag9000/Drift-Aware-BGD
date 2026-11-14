@@ -169,6 +169,13 @@ plan_and_run() {
       PLAN_RESOLUTION_OPTIONS+=(--strict-holm)
     fi
     python -m drift_aware_bgd signflip-plan-preflight "${PLAN_RESOLUTION_OPTIONS[@]}"
+    # Independently verify the COMPLETE 5 rates x 3 severities x
+    # 5 reserved seeds x 4 methods factorial, not just 300 total jobs.
+    mkdir -p "$ROOT/factorial"
+    python -m drift_aware_bgd audit-factorial \
+      --plan-path "$PLAN" \
+      --output "$ROOT/factorial/proposal_300_primary.json" \
+      --reuse-if-valid
   fi
   local EVAL_SPLIT="validation"
   if [[ "$STAGE" == "proposal" ]]; then
