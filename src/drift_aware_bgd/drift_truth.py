@@ -66,6 +66,10 @@ class DriftTruth:
             return None, None
         # With a common two-source support, P_t=(1-w_t)P_A+w_t P_B.
         # Exact joint TV(P_t,P_{t-1}) = |w_t-w_{t-1}| TV(P_A,P_B).
+        # Identical source-mixture weights imply exactly zero observable
+        # population drift, even when three or more domains are present.
+        if all(abs(now-old)<=1e-12 for now,old in zip(current,previous)):
+            return 0.0, "population_gaussian_joint_xy_tv_per_batch"
         support=[j for j,(now,old) in enumerate(zip(current,previous))
                  if abs(now)>1e-10 or abs(old)>1e-10]
         if len(support)<=1:
