@@ -117,3 +117,16 @@ def test_declared_family_size_and_metric_registry_are_authoritative(tmp_path):
         _inspect(jobs,metrics=("fabricated_metric",))
     actual=_inspect(jobs,expected_hypotheses=24)
     assert actual["hypothesis_family_size"]==24
+
+
+def test_large_seed_plan_monte_carlo_resolution_requires_sufficient_iterations(tmp_path):
+    jobs=_jobs(tmp_path,seeds=range(901,921))
+    # 20 paired seeds trigger MC mode (n>18), whereas a low
+    # permutation budget cannot resolve the Holm first rejection.
+    report=_inspect(jobs,mc_iterations=100,exact_max_n=18)
+    assert report["all_conditions_holm_reachable"]
+    assert not report["all_conditions_estimator_holm_reachable"]
+    adequate=_inspect(jobs,mc_iterations=50000,exact_max_n=18)
+    assert adequate["all_conditions_estimator_holm_reachable"]
+    assert adequate["conditions_detail"][0]["signflip_resolution"][
+        "estimator_mode"]=="monte_carlo"
