@@ -792,3 +792,83 @@ The next execution verification is to run the pinned source integrity,
 complete Python tests, source parity and synthetic smoke suite on a
 working clone, inspect exact failing tests if any, then finish frozen
 calibration and perform GPU pilot/confirmatory experiments.
+
+## Continued systematic implementation pass — 2026-11-14
+
+This implementation increment continued the 181-step roadmap directly
+on `main`, without PRs/branches or source-history rewrites.
+
+### Substantial code completed, tests written, execution unverified
+
+**Original author BGD inference (task 18).**
+New `historical_inference.py` and CLI
+`audit-historical-inference` separately implement the exact
+decision-rule semantics of the five 2019 inference modes. Tests
+demonstrate that averaged per-draw accuracy, majority voting and
+softmax aggregation are distinct. The mode evaluator restores
+posterior mean parameters and uses independent repeatable RNGs.
+Documentation: `docs/HISTORICAL_INFERENCE.md`.
+
+**Generalized pulse/recurrence analysis (task 32).**
+`multi_excursion_recovery_metrics` processes multiple completed
+home→away→home events without awarding recovery from a later
+excursion to an earlier event. The source study planner now emits
+24 multi-pulse configurations (192 runs with 2 seeds×4 methods).
+The summary, independent metric validator, aggregate schema and
+focused unit tests were updated. Documentation:
+`docs/MULTI_PULSE_RECOVERY.md`.
+
+**Detector causality and learner isolation (tasks 149 and 151).**
+Focused tests now challenge the future-invariance of both EMA and
+three-signal CUSUM, require lagged posterior-KL evidence, exercise
+deterministic state replay and confirm that learner-facing batches
+have no source-domain or event labels.
+
+**Exact requirement-to-test coverage (task 147).**
+A traceability inventory now contains every roadmap item 1–181,
+with source/test/document candidates obtained from exact recorded
+task-commit changes. One invalid original task-33 commit SHA was
+discovered and corrected against GitHub source history to
+`3903d0e71accbaba49017f2abda593702f6e58e9`.
+An executable `audit-requirements` command checks IDs, statuses,
+source commits, mapped file existence and path safety, and reports
+all unresolved evidence gaps. The source-first acceptance script
+runs its non-strict structural check. Strict completion remains
+blocked while tasks are unresolved, intentionally.
+
+**Causal process-Q timing ablations (task 79).**
+`TemporalVolatilityGate` implements identity, EMA, exact delay,
+hysteresis and finite burst as separately labeled causal scalar
+time-filtering controls. The original BGD update, original
+proposal-selective parameter gate, and default identity behavior
+remain unchanged. Gate state is checkpointed, restores
+deterministically, is logged with every prequential observation,
+and is independently replayed in the run validator.
+`gate_study_planner.py` now supports a 30-job exploratory
+temporal study. See `docs/TEMPORAL_Q_ABLATIONS.md`.
+
+The task tracker now lists **84 coded/unverified**, **97 needs audit
+or implementation**, and zero fully checkout/hardware-verified items.
+
+### Explicit scientific boundaries
+
+The historical inference evaluator is not a bitwise 2019 training
+reproduction. New temporal process-Q variants require separately
+frozen validation calibrations and actual matched-Q budgets before
+any fair causal comparison. Repeated pulse results require actual
+held-out experiments and independent seed-level analysis.
+
+GitHub-hosted workflow runs still report failures without usable
+executed test-step evidence through the available connection. The
+complete Python checkout, new source tests, source-author replay,
+CUDA execution, paper benchmarks and publication claims are
+not certified by these commits. The source-first run remains the
+mandatory acceptance gate:
+
+```bash
+python -m pip install -e ".[test,stats,plot]"
+bash scripts/run_source_first_pipeline.sh verify
+```
+
+Only after actual success should any status be promoted beyond
+`coded_unverified`.
