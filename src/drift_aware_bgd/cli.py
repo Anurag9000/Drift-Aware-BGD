@@ -688,6 +688,17 @@ def main(argv=None) -> None:
         default="none,proposal_constant,proposal_global,proposal_selective")
     factorial.add_argument("--allow-exploratory-model",action="store_true")
     factorial.add_argument("--allow-unbalanced-schedule",action="store_true")
+    historical_inference=sub.add_parser("audit-historical-inference",
+        help="Compare all five original author BGD test inference rules")
+    historical_inference.add_argument("--run-dir",required=True)
+    historical_inference.add_argument("--data-root",default="data")
+    historical_inference.add_argument("--output",required=True)
+    historical_inference.add_argument("--device",choices=("cpu","cuda"),default="cpu")
+    historical_inference.add_argument(
+        "--modes",default="map,test_mc,committee,agg_softmax,init_std")
+    historical_inference.add_argument("--mc-samples",type=int,default=10)
+    historical_inference.add_argument("--committee-size",type=int,default=10)
+    historical_inference.add_argument("--batch-size",type=int,default=256)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -1028,6 +1039,20 @@ def main(argv=None) -> None:
             "observed_jobs":result["observed_jobs"],
             "normalized_protocol_sha256":
                 result["normalized_protocol_sha256"]},indent=2))
+        return
+    if args.command == "audit-historical-inference":
+        from .historical_inference import audit_completed_original_inference
+        modes=tuple(x.strip() for x in args.modes.split(",") if x.strip())
+        result=audit_completed_original_inference(
+            args.run_dir,data_root=args.data_root,output=args.output,
+            device=args.device,modes=modes,mc_samples=args.mc_samples,
+            committee_size=args.committee_size,batch_size=args.batch_size)
+        print(json.dumps({
+            "output":args.output,
+            "modes":result["inference_rules"],
+            "run":result["run_dir"],
+            "training_performed":False,
+        },indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
