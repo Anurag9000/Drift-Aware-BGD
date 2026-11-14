@@ -69,3 +69,15 @@ def test_missing_nonfinite_and_out_of_order_traces_fail_closed():
     with pytest.raises(ValueError,match="cannot be negative"):
         variance_accounting(trace,truth,parameters=100,
                             optimizer_cumulative_q=.3,mode="proposal_selective")
+
+
+def test_tiny_injected_q_must_not_pass_using_nominal_relative_tolerance_as_absolute():
+    trace,truth=_rows(q=(1e-11,1e-11,1e-11))
+    expected=100*3e-11
+    valid=variance_accounting(trace,truth,parameters=100,
+        optimizer_cumulative_q=expected,mode="proposal_selective")
+    assert valid["cumulative_accounting_passed"]
+    bad=variance_accounting(trace,truth,parameters=100,
+        optimizer_cumulative_q=expected*1.5,mode="proposal_selective")
+    assert not bad["cumulative_accounting_passed"]
+    assert bad["relative_accounting_discrepancy"]==pytest.approx(1/3)
