@@ -655,6 +655,11 @@ def main(argv=None) -> None:
     prepare_dataset.add_argument("--data-root",default="data")
     prepare_dataset.add_argument("--output",required=True)
     prepare_dataset.add_argument("--no-download",action="store_true")
+    verify_dataset=sub.add_parser("verify-plan-data",
+        help="Verify source, plan, split and data-root evidence before workers")
+    verify_dataset.add_argument("--plan-path",required=True)
+    verify_dataset.add_argument("--data-root",default="data")
+    verify_dataset.add_argument("--receipt",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -945,6 +950,12 @@ def main(argv=None) -> None:
                           "job_count":receipt["plan_job_count"],
                           "prepared_groups":receipt["prepared_group_count"],
                           "training_executed":False},indent=2))
+        return
+    if args.command == "verify-plan-data":
+        from .dataset_preparation import verify_dataset_preparation
+        result=verify_dataset_preparation(
+            args.plan_path,args.receipt,data_root=args.data_root)
+        print(json.dumps(result,indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
