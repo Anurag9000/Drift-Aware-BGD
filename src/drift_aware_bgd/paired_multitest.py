@@ -230,10 +230,39 @@ def paired_multitest_inference(
                        "and confidence intervals; do not tune on confirmatory test data")}
             
 
-def analyze_multitest_csv(path: str, output: str, **kwargs) -> dict:
+def analyze_multitest_csv(
+    path: str, output: str, *,
+    confirmatory_plan: str | None = None,
+    expected_total_jobs: int | None = None,
+    expected_pairing_strata: int | None = None,
+    required_methods: tuple[str,...] = (
+        "none","proposal_constant","proposal_global","proposal_selective"),
+    output_root: str | None = None,
+    **kwargs,
+) -> dict:
     from pathlib import Path
+    evidence={
+        "status":"exploratory_csv_without_complete_plan",
+        "warning":"No frozen complete plan verified; do not call these results confirmatory.",
+    }
+    if confirmatory_plan is not None:
+        if expected_total_jobs is None or expected_pairing_strata is None:
+            raise ValueError("Confirmatory analysis requires both expected grid counts")
+        from .analysis_plan_gate import verify_confirmatory_aggregate
+        evidence=verify_confirmatory_aggregate(
+            path,plan_path=confirmatory_plan,
+            expected_total_jobs=expected_total_jobs,
+            expected_pairing_strata=expected_pairing_strata,
+            required_methods=required_methods,
+            output_root=output_root,
+        )
+        if kwargs.get("allow_incomplete_pairs",False):
+            raise ValueError("Confirmatory analysis cannot allow incomplete pairs")
+    elif expected_total_jobs is not None or expected_pairing_strata is not None:
+        raise ValueError("Expected grid counts require a frozen confirmatory plan")
     rows=read_aggregates(path)
     result=paired_multitest_inference(rows,**kwargs)
+    result["evidence_gate"]=evidence
     dest=Path(output)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with dest.open("x") as stream:
