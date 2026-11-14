@@ -136,3 +136,79 @@ def transient_recovery_metrics(
             "Damage/recovery are held-out home-domain metrics. "
             "No next-event or oracle signal enters online training."),
     }
+
+
+def multi_excursion_recovery_metrics(
+    rows: list[dict], transitions: list[dict], *,
+    tolerance: float=.02, consecutive: int=2,
+) -> dict:
+    """Evaluate disjoint A->B->A, A->C->A, ... excursions.
+
+    Each excursion is measured only until the NEXT outbound transition.
+    Recovery occurring after a subsequent excursion cannot be credited
+    to an earlier event. A fixed home domain must be visited between
+    excursions; other task graphs remain distinct recurrence studies.
+    """
+    if len(transitions)<4 or len(transitions)%2:
+        return {"status":"not_applicable",
+                "reason":"requires_multiple_completed_out_and_back_excursions"}
+    events=sorted(transitions,key=lambda event:int(event["start"]))
+    home=int(events[0]["from_domain"])
+    for i in range(0,len(events),2):
+        out,back=events[i:i+2]
+        if (int(out["from_domain"])!=home or
+                int(out["to_domain"])==home or
+                int(back["from_domain"])!=int(out["to_domain"]) or
+                int(back["to_domain"])!=home):
+            return {"status":"not_applicable",
+                    "reason":"not_a_common_home_excursion_sequence"}
+        if (i and int(events[i-1]["end"])>int(out["start"])) or (
+                int(out["end"])>int(back["start"])):
+            raise ValueError("Multi-excursion boundaries overlap")
+    if not rows:
+        return {"status":"unavailable","reason":"missing_evaluator_snapshots"}
+    episodes=[]
+    for index in range(0,len(events),2):
+        out,back=events[index:index+2]
+        next_out=(int(events[index+2]["start"])
+                  if index+2<len(events) else None)
+        # Evaluation at the next departure is a legal no-future
+        # observation, but the next departure itself is not counted as
+        # additional home-domain recovery.
+        available=[row for row in rows
+                   if next_out is None or row["step"]<=next_out]
+        episode=transient_recovery_metrics(
+            available,[out,back],tolerance=tolerance,
+            consecutive=consecutive)
+        episodes.append({
+            "excursion_index":index//2,
+            "next_departure_step":next_out,
+            **episode,
+        })
+    eligible=[ep for ep in episodes if ep.get("status")=="ok"]
+    uncensored=[ep for ep in eligible if ep["recovery_status"]=="attained"]
+    return {
+        "schema":"drift-bgd-multi-excursion-recovery-v1",
+        "status":"ok" if eligible else "unavailable",
+        "home_domain":home,
+        "excursion_count":len(episodes),
+        "evaluated_excursions":len(eligible),
+        "episodes":episodes,
+        "attained_recovery_count":len(uncensored),
+        "already_recovered_before_return_count":sum(
+            ep["recovery_status"]=="already_at_reference_before_return"
+            for ep in eligible),
+        "right_censored_count":sum(ep["right_censored"] for ep in eligible),
+        "missing_followup_count":sum(
+            ep["recovery_status"]=="not_observed" for ep in eligible),
+        "mean_observed_recovery_delay":(
+            sum(ep["recovery_delay_after_return_end"]
+                for ep in uncensored)/len(uncensored)
+            if uncensored else None),
+        "mean_max_transient_damage":(
+            sum(ep["maximum_transient_damage"] for ep in eligible)/
+            len(eligible) if eligible else None),
+        "interpretation":(
+            "Each episode is truncated at next departure; censored delays "
+            "are never coerced to zero or treated as measured successes"),
+    }
