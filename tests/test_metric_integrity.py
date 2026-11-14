@@ -32,6 +32,8 @@ def _case():
         "rate_tracking":rate_tracking_metrics(rows,environment,scenario="balanced"),
         "latent_rate_diagnostics":rate_response_diagnostics(rows,environment),
         "retention":evaluate_retention(evaluation,[2,4],2),
+        "transient_recovery":{"status":"not_applicable",
+                              "reason":"non_pulse_stream"},
         "gaussian_population_rate_tracking":{
             "status":"not_applicable","reason":"non_gaussian_data"},
         "gaussian_population_rate_diagnostics":{
@@ -51,7 +53,7 @@ def _check(summary,rows,environment,evaluations,transitions):
 def test_exactly_recomputed_evaluator_statistics_are_valid():
     result=_check(*_case())
     assert result["valid"] and not result["problems"]
-    assert result["metric_classes_recomputed"]==8
+    assert result["metric_classes_recomputed"]==9
     assert "detection" in result["statistics_recomputed"]
 
 
