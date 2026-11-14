@@ -23,6 +23,7 @@ from .evaluation_targets import canonical_targets, load_canonical_targets
 from .adaptation_survival import adaptation_survival
 from .comparison_protocol import comparison_protocol_sha256,rate_severity_protocol_sha256
 from .exposure_validation import audit_exposure_trace
+from .metric_integrity import audit_metric_consistency
 
 
 def planned_configs(base: RunConfig, *, stage: str = "main",
@@ -397,6 +398,23 @@ def validate_run(path: str | Path) -> dict:
             interval=cfg.evaluation_interval)
         if {r["step"] for r in evaluations}!=required_checkpoints:
             problems.append("Missing or unexpected scheduled evaluator checkpoints")
+        if (len(rows)==cfg.stream.total_steps and
+                len(environment)==cfg.stream.total_steps and
+                evaluations and
+                all(len(r.get("accuracies",[]))==cfg.stream.num_domains
+                    for r in evaluations)):
+            try:
+                metric_verdict=audit_metric_consistency(
+                    summary=summary,prequential=rows,
+                    environment=environment,evaluations=evaluations,
+                    transitions=schedule.transitions(),
+                    hold_reference_steps=reference_steps,
+                    num_domains=cfg.stream.num_domains,
+                    scenario=cfg.stream.scenario,dataset=cfg.stream.name)
+                problems.extend(metric_verdict["problems"])
+            except (ValueError,KeyError,TypeError,ArithmeticError) as exc:
+                problems.append(
+                    "Independent metric recomputation failed: "+str(exc))
         if (evaluations and
             all(len(r.get("accuracies", []))==cfg.stream.num_domains for r in evaluations)):
             recomputed=evaluate_retention(evaluations,reference_steps,cfg.stream.num_domains)
