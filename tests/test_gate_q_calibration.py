@@ -43,7 +43,7 @@ def _evidence(seed,mode,strength,q):
         "path":f"/unexecuted/seed_{seed}_{mode}_{strength}",
         "seed":seed,"mode":mode,"strength":strength,
         "paired_identity":f"paired-seed-{seed}",
-        "population_protocol":"frozen-policy",
+        "population_protocol":gq._population_protocol(_frozen_config()),
         "dataset_fingerprints":{"train":"x"*64,
                                 "validation":"y"*64,
                                 "test":"z"*64},
@@ -140,9 +140,6 @@ def test_selected_audit_planner_uses_only_frozen_strengths(tmp_path,monkeypatch)
     frozen=gq.freeze_gate_budget(["reference"],["candidate"],
         str(tmp_path/"frozen.json"),methods=("proposal_global",),
         strengths=(.0005,.001))
-    # A normal real calibration uses an exact config-derived protocol hash.
-    frozen["population_protocol"]=gq._population_protocol(cfg)
-    (tmp_path/"frozen.json").write_text(json.dumps(frozen))
     jobs=gq.plan_frozen_gate_budget_audit(
         cfg,frozen_calibration=str(tmp_path/"frozen.json"))
     assert len(jobs)==4
@@ -151,3 +148,54 @@ def test_selected_audit_planner_uses_only_frozen_strengths(tmp_path,monkeypatch)
         "proposal_selective","proposal_global"}
     assert all(j.diffusion.strength==.001 for j in jobs)
     assert all(j.stream.training_seed==j.seed for j in jobs)
+
+
+def test_matched_gate_treatment_planner_requires_independent_pass_and_pairs_seeds(
+        tmp_path,monkeypatch):
+    from drift_aware_bgd.comparison_protocol import comparison_protocol_sha256
+    from drift_aware_bgd.experiments import write_plan
+    from drift_aware_bgd.suite_audit import audit_suite
+    _mocked_sources(monkeypatch)
+    base=_frozen_config()
+    fit_file=str(tmp_path/"frozen.json")
+    audit_file=str(tmp_path/"audit.json")
+    gq.freeze_gate_budget(["reference"],["candidate"],fit_file,
+        methods=("proposal_global",),strengths=(.0005,.001))
+    gq.audit_gate_budget(fit_file,["reference"],["candidate"],audit_file)
+    jobs=gq.plan_frozen_gate_q_treatments(
+        base,calibration=fit_file,audit=audit_file,seeds=(901,902))
+    assert len(jobs)==6
+    assert {j.diffusion.mode for j in jobs}=={
+        "none","proposal_selective","proposal_global"}
+    assert len({comparison_protocol_sha256(j) for j in jobs})==1
+    assert all(j.diffusion.matched_q_audit_sha256 for j in jobs)
+    assert all(gq.verify_gate_q_evidence(j)["audit_passed"] for j in jobs)
+    plan=tmp_path/"matched_plan.jsonl"
+    write_plan(jobs,plan)
+    audit=audit_suite(
+        plan,required_methods=("none","proposal_selective","proposal_global"),
+        method_dimension="matched_q",check_results=False,
+        expected_total_jobs=6,expected_pairing_strata=2)
+    assert audit["complete"]
+
+
+def test_match_q_proof_tampering_and_unselected_strength_rejected(tmp_path,monkeypatch):
+    _mocked_sources(monkeypatch)
+    base=_frozen_config()
+    fit_file=str(tmp_path/"frozen.json")
+    audit_file=str(tmp_path/"audit.json")
+    gq.freeze_gate_budget(["reference"],["candidate"],fit_file,
+        methods=("proposal_global",),strengths=(.0005,.001))
+    gq.audit_gate_budget(fit_file,["reference"],["candidate"],audit_file)
+    jobs=gq.plan_frozen_gate_q_treatments(
+        base,calibration=fit_file,audit=audit_file,seeds=(901,))
+    global_job=next(job for job in jobs
+                    if job.diffusion.mode=="proposal_global")
+    bad=replace(global_job,diffusion=replace(global_job.diffusion,
+                                            strength=.0005))
+    with pytest.raises(ValueError,match="strength diverges"):
+        gq.verify_gate_q_evidence(bad)
+    with open(audit_file,"a") as file:
+        file.write(" ")
+    with pytest.raises(ValueError,match="contents have changed"):
+        gq.verify_gate_q_evidence(global_job)
