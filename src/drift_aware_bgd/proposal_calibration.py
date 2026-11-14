@@ -100,6 +100,7 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
         current_policy = {key: detector.get(key) for key in (
             "cusum_weights", "cusum_low", "cusum_max", "z_clip",
             "cusum_fast_decay", "cusum_slow_decay", "kl_evidence_basis",
+            "cusum_instantaneous",
             "warmup_steps")}
         if policy is None:
             policy = current_policy
