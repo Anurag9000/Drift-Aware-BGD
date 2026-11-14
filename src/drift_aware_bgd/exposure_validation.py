@@ -9,6 +9,31 @@ from collections import Counter
 import math
 
 
+def expected_training_pool_size(stream_cfg) -> int:
+    """Source-independent dataset cardinality from the declared loader contract.
+
+    These are dataset protocol sizes, not values read from the saved run
+    summary. Actual byte identity is separately required by the split
+    content hashes in validate_run.
+    """
+    sizes={
+        "synthetic":1000,
+        "synthetic_rotation":1000,
+        "gaussian":stream_cfg.gaussian_train_size,
+        "mnist":60000-stream_cfg.validation_size,
+        "rotated":60000-stream_cfg.validation_size,
+        "permuted":60000-stream_cfg.validation_size,
+        "cifar10":50000-stream_cfg.validation_size,
+    }
+    try:
+        count=sizes[stream_cfg.name]
+    except KeyError as exc:
+        raise ValueError("Unknown dataset training-pool cardinality protocol") from exc
+    if isinstance(count,bool) or not isinstance(count,int) or count<1:
+        raise ValueError("Invalid configured training-pool cardinality")
+    return count
+
+
 def audit_exposure_trace(
     rows: list[dict], summary: dict, *,
     batch_size: int, dataset_size: int, num_domains: int,
