@@ -542,6 +542,32 @@ def main(argv=None) -> None:
                           default="validation")
     parallel.add_argument("--timeout-seconds",type=int,default=None)
     parallel.add_argument("--dry-run",action="store_true")
+    gate_q_plan = sub.add_parser("plan-gate-q", parents=[common],
+        help="Create independent matched-Q source jobs for VG-BGD allocation controls")
+    gate_q_plan.add_argument("--role",required=True,choices=("gate_budget_fit","gate_budget_audit"))
+    gate_q_plan.add_argument("--methods",default="proposal_global,proposal_gate_power,proposal_gate_inverse,proposal_gate_threshold,proposal_gate_tensorwise")
+    gate_q_plan.add_argument("--strengths",default=".00025,.0005,.001,.002,.004")
+    gate_q_plan.add_argument("--seeds",default=None)
+    gate_q_plan.add_argument("--plan-path",required=True)
+    gate_q_fit = sub.add_parser("freeze-gate-q",
+        help="Select gate strengths from paired, validated source runs only")
+    gate_q_fit.add_argument("--reference-run-dir",action="append",required=True)
+    gate_q_fit.add_argument("--candidate-run-dir",action="append",required=True)
+    gate_q_fit.add_argument("--methods",default="proposal_global,proposal_gate_power,proposal_gate_inverse,proposal_gate_threshold,proposal_gate_tensorwise")
+    gate_q_fit.add_argument("--strengths",default=".00025,.0005,.001,.002,.004")
+    gate_q_fit.add_argument("--min-seeds",type=int,default=3)
+    gate_q_fit.add_argument("--min-steps",type=int,default=6000)
+    gate_q_fit.add_argument("--max-mean-gap",type=float,default=.15)
+    gate_q_fit.add_argument("--max-worst-gap",type=float,default=.30)
+    gate_q_fit.add_argument("--output",required=True)
+    gate_q_audit = sub.add_parser("audit-gate-q",
+        help="No-retuning matched-process-variance audit on reserved held-out validation seeds")
+    gate_q_audit.add_argument("--calibration",required=True)
+    gate_q_audit.add_argument("--reference-run-dir",action="append",required=True)
+    gate_q_audit.add_argument("--candidate-run-dir",action="append",required=True)
+    gate_q_audit.add_argument("--min-seeds",type=int,default=2)
+    gate_q_audit.add_argument("--min-steps",type=int,default=4000)
+    gate_q_audit.add_argument("--output",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -680,6 +706,39 @@ def main(argv=None) -> None:
             eval_split=args.eval_split,timeout_seconds=args.timeout_seconds,
             dry_run=args.dry_run)
         print(json.dumps(result,indent=2))
+        return
+    if args.command == "plan-gate-q":
+        from .gate_q_calibration import plan_gate_budget_sources
+        modes=tuple(x.strip() for x in args.methods.split(",") if x.strip())
+        strengths=tuple(float(x.strip()) for x in args.strengths.split(",") if x.strip())
+        seeds=(None if args.seeds is None else
+               tuple(int(x.strip()) for x in args.seeds.split(",") if x.strip()))
+        jobs=plan_gate_budget_sources(_base_config(args),role=args.role,
+             methods=modes,strengths=strengths,seeds=seeds)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"role":args.role,"jobs":len(jobs),
+            "plan":args.plan_path,"training_executed":False},indent=2))
+        return
+    if args.command == "freeze-gate-q":
+        from .gate_q_calibration import freeze_gate_budget
+        result=freeze_gate_budget(args.reference_run_dir,
+            args.candidate_run_dir,args.output,
+            methods=tuple(x.strip() for x in args.methods.split(",") if x.strip()),
+            strengths=tuple(float(x.strip()) for x in args.strengths.split(",") if x.strip()),
+            minimum_seeds=args.min_seeds,minimum_steps=args.min_steps,
+            maximum_mean_gap=args.max_mean_gap,maximum_worst_gap=args.max_worst_gap)
+        print(json.dumps({"output":args.output,
+            "selected_strengths":result["selected_strengths"],
+            "independent_audit_passed":False},indent=2))
+        return
+    if args.command == "audit-gate-q":
+        from .gate_q_calibration import audit_gate_budget
+        result=audit_gate_budget(args.calibration,args.reference_run_dir,
+            args.candidate_run_dir,args.output,minimum_seeds=args.min_seeds,
+            minimum_steps=args.min_steps)
+        print(json.dumps({"output":args.output,
+            "independent_audit_passed":result["independent_audit_passed"],
+            "audited_gaps":result["selected_audit_gaps"]},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
