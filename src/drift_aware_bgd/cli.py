@@ -514,6 +514,13 @@ def main(argv=None) -> None:
         help="Record pinned Python/wheel/CUDA/hardware research environment")
     environment_report.add_argument("--root",default=".")
     environment_report.add_argument("--output",required=True)
+    bundle = sub.add_parser("bundle-research",
+        help="Freeze analysis/proof files with SHA256 references to raw experiment evidence")
+    bundle.add_argument("--root",default=".")
+    bundle.add_argument("--plan-path",default="results/plans/proposal.jsonl")
+    bundle.add_argument("--output",required=True)
+    bundle.add_argument("--draft",action="store_true",
+                        help="Explicitly label missing evidence; strict is the default")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -631,6 +638,12 @@ def main(argv=None) -> None:
         print(json.dumps({"output":args.output,
                           "runtime_sha256":report["runtime_sha256"],
                           "cuda_available":report["cuda_available"]},indent=2))
+        return
+    if args.command == "bundle-research":
+        from .research_bundle import export_research_bundle
+        result=export_research_bundle(args.root,args.plan_path,
+                                      args.output,draft=args.draft)
+        print(json.dumps(result,indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
