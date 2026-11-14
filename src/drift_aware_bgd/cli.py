@@ -699,6 +699,12 @@ def main(argv=None) -> None:
     historical_inference.add_argument("--mc-samples",type=int,default=10)
     historical_inference.add_argument("--committee-size",type=int,default=10)
     historical_inference.add_argument("--batch-size",type=int,default=256)
+    requirements_parser=sub.add_parser("audit-requirements",
+        help="Audit all 181 requirements against code, tests and docs")
+    requirements_parser.add_argument("--root",default=".")
+    requirements_parser.add_argument("--output",required=True)
+    requirements_parser.add_argument("--strict",action="store_true",
+        help="Require every requirement mapped and independently verified")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -1052,6 +1058,22 @@ def main(argv=None) -> None:
             "modes":result["inference_rules"],
             "run":result["run_dir"],
             "training_performed":False,
+        },indent=2))
+        return
+    if args.command == "audit-requirements":
+        from .requirement_audit import export_requirement_coverage
+        report=export_requirement_coverage(
+            args.root,args.output,strict=args.strict)
+        print(json.dumps({
+            "output":args.output,
+            "structurally_valid":report["structurally_valid"],
+            "all_requirement_coverage_complete":
+                report["all_requirement_coverage_complete"],
+            "mapped_source":report["mapped_source_requirements"],
+            "mapped_tests":report["mapped_test_requirements"],
+            "mapping_gaps":report["mapping_gap_count"],
+            "missing_paths":report["missing_path_count"],
+            "test_execution_verified":False,
         },indent=2))
         return
     if args.command == "pipeline-status":
