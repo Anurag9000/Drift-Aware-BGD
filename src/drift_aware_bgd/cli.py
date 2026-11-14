@@ -470,6 +470,20 @@ def main(argv=None) -> None:
     resolution.add_argument("--iterations",type=int,default=50000)
     resolution.add_argument("--strict-holm",action="store_true",
         help="Fail when no rejection is mathematically reachable under Holm")
+    plan_resolution = sub.add_parser(
+        "signflip-plan-preflight",
+        help="Infer hypothesis-family size and exact p resolution from frozen plan")
+    plan_resolution.add_argument("--plan-path",required=True)
+    plan_resolution.add_argument("--control",default="none")
+    plan_resolution.add_argument(
+        "--treatments",default="proposal_constant,proposal_global,proposal_selective")
+    plan_resolution.add_argument(
+        "--metrics",default="prequential_nll,final_mean_accuracy")
+    plan_resolution.add_argument("--expected-jobs",type=int)
+    plan_resolution.add_argument("--expected-conditions",type=int)
+    plan_resolution.add_argument("--alpha",type=float,default=.05)
+    plan_resolution.add_argument("--allow-unbalanced-seeds",action="store_true")
+    plan_resolution.add_argument("--strict-holm",action="store_true")
     multitest = sub.add_parser("analyze-paired-multitest",
         help="Exact paired permutation inference with bootstrap and multiplicity corrections")
     multitest.add_argument("--csv",required=True)
@@ -662,6 +676,23 @@ def main(argv=None) -> None:
             raise RuntimeError(
                 "Prespecified exact paired sign-flip design cannot attain "
                 "Holm-corrected significance for any outcome")
+        return
+    if args.command == "signflip-plan-preflight":
+        from .signflip_plan_preflight import preflight_signflip_plan
+        report=preflight_signflip_plan(
+            args.plan_path,control=args.control,
+            treatments=tuple(
+                p.strip() for p in args.treatments.split(",") if p.strip()),
+            metrics=tuple(p.strip() for p in args.metrics.split(",") if p.strip()),
+            expected_jobs=args.expected_jobs,
+            expected_conditions=args.expected_conditions,
+            same_seeds_across_conditions=not args.allow_unbalanced_seeds,
+            alpha=args.alpha)
+        print(json.dumps(report,indent=2,sort_keys=True))
+        if args.strict_holm and not report["all_conditions_holm_reachable"]:
+            raise RuntimeError(
+                "Frozen research plan cannot attain Holm-corrected "
+                "two-sided exact sign-flip significance for every condition")
         return
     if args.command == "analyze-paired-multitest":
         from .paired_multitest import analyze_multitest_csv
