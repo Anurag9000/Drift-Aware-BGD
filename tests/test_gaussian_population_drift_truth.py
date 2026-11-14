@@ -67,3 +67,15 @@ def test_gaussian_truth_is_evaluator_only_and_auditable(tmp_path):
     assert result["status"]=="completed"
     assert result["gaussian_population_rate_tracking"]["status"] in {"ok","stationary"}
     assert validate_run(cfg.output_dir)["valid"]
+
+
+def test_static_three_domain_mixture_has_exact_zero_population_tv():
+    cfg=replace(config(),num_domains=3,total_steps=42,transition_steps=0)
+    class FakeSchedule:
+        def __init__(self):
+            self.steps=[StepPlan("transition",0,1,4,4,.5,0)]*42
+        def __len__(self): return len(self.steps)
+        def __getitem__(self,i): return self.steps[i]
+    truth=DriftTruth(cfg,FakeSchedule()).at(1)
+    assert truth.population_joint_tv==0.0
+    assert truth.population_truth_measure=="population_gaussian_joint_xy_tv_per_batch"
