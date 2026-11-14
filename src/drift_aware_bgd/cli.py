@@ -570,6 +570,11 @@ def main(argv=None) -> None:
     gate_q_audit.add_argument("--min-seeds",type=int,default=2)
     gate_q_audit.add_argument("--min-steps",type=int,default=4000)
     gate_q_audit.add_argument("--output",required=True)
+    variance_audit_parser = sub.add_parser("audit-variance",
+        help="Independently reconcile injected-Q traces with optimizer totals")
+    variance_audit_parser.add_argument("--run-dir",required=True)
+    variance_audit_parser.add_argument("--output",required=True)
+    variance_audit_parser.add_argument("--relative-tolerance",type=float,default=1e-5)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -751,6 +756,17 @@ def main(argv=None) -> None:
         print(json.dumps({"output":args.output,
             "independent_audit_passed":result["independent_audit_passed"],
             "audited_gaps":result["selected_audit_gaps"]},indent=2))
+        return
+    if args.command == "audit-variance":
+        from .variance_audit import audit_completed_run_variance
+        report=audit_completed_run_variance(args.run_dir,
+            output=args.output,relative_tolerance=args.relative_tolerance)
+        print(json.dumps({"output":args.output,
+                          "cumulative_accounting_passed":
+                              report["cumulative_accounting_passed"],
+                          "cumulative_injected_q_per_parameter":
+                              report["cumulative_injected_q_per_parameter"],
+                          "phase_q":report["phase_q"]},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
