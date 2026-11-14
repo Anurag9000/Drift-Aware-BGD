@@ -47,6 +47,21 @@ def analyze_adaptation_events(path: str | Path, *, output: str | Path,
         raise ValueError("No adaptation events available")
     if {r["job_id"] for r in relevant_runs}!={r["job_id"] for r in records}:
         raise ValueError("Missing or foreign adaptation-event run identities")
+    if len({r["job_id"] for r in runs})!=len(runs):
+        raise ValueError("Duplicate validated-run job identities")
+    observed_counts=defaultdict(int)
+    for row in records:
+        observed_counts[row["job_id"]]+=1
+    for run in relevant_runs:
+        job_id=run["job_id"]
+        try:
+            expected_count=int(run["adaptation_total_event_count"])
+        except (TypeError,ValueError) as exc:
+            raise ValueError("Invalid declared event count for validated run") from exc
+        if expected_count<1 or observed_counts[job_id]!=expected_count:
+            raise ValueError(
+                f"Missing or unexpected adaptation-event rows for run {job_id}: "
+                f"expected {expected_count}, found {observed_counts[job_id]}")
     grouped=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     for row in records:
         if row.get("status")=="missing_target":
