@@ -571,6 +571,8 @@ def main(argv=None) -> None:
     parallel.add_argument("--max-jobs-per-device",type=int,default=1)
     parallel.add_argument("--expected-jobs",type=int,default=None)
     parallel.add_argument("--data-root",default="data")
+    parallel.add_argument("--dataset-receipt",default=None,
+        help="Prepared data receipt bound to plan, dataset fingerprints and source")
     parallel.add_argument("--eval-split",choices=("validation","test"),
                           default="validation")
     parallel.add_argument("--timeout-seconds",type=int,default=None)
@@ -821,7 +823,7 @@ def main(argv=None) -> None:
             gpu_ids=ids,max_jobs_per_device=args.max_jobs_per_device,
             expected_jobs=args.expected_jobs,data_root=args.data_root,
             eval_split=args.eval_split,timeout_seconds=args.timeout_seconds,
-            dry_run=args.dry_run)
+            dry_run=args.dry_run,dataset_receipt=args.dataset_receipt)
         print(json.dumps(result,indent=2))
         return
     if args.command == "plan-gate-q":
