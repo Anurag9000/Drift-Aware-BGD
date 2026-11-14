@@ -23,7 +23,9 @@ def _fake_completed(tmp_path, monkeypatch, *, mode="none", alarms=0, q=.0):
         "retention":{"final_mean_accuracy_seen":.6,
                      "mean_final_forgetting":.2},
         "final_mean_ece":.12,"final_mean_brier":.4,
-        "posterior":{"std_min":.02,"std_max":.08},
+        "posterior":{"std_min":.02,"std_max":.08,
+                     "cumulative_diffusion":q*4*10},
+        "parameters":10,
         "wall_seconds":1.0,"training_forwards":4,
         "prediction_forwards":4,"peak_cuda_allocated_bytes":None,
     }))
@@ -32,10 +34,12 @@ def _fake_completed(tmp_path, monkeypatch, *, mode="none", alarms=0, q=.0):
     save(root/"prequential.jsonl",[
         {"step":i,"batch_size":4,"prequential_nll":1.+i/10,
          "prequential_accuracy":.5,"alarm":i<=alarms,
-         "added_variance_mean":q}
+         "added_variance_mean":q,"applied_volatility":.5,
+         "cap_fraction":0.}
         for i in range(1,5)])
     save(root/"environment_truth.jsonl",[
-        {"step":i,"truth_measure":"latent_source_id_total_variation_per_batch"}
+        {"step":i,"truth_measure":"latent_source_id_total_variation_per_batch",
+         "true_drift_rate_proxy":0.,"phase":"hold"}
         for i in range(1,5)])
     save(root/"evaluations.jsonl",[{"step":0},{"step":4}])
     monkeypatch.setattr(diag,"validate_run",lambda _:{"valid":True})
