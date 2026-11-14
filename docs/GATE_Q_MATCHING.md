@@ -122,3 +122,54 @@ This code does not consume hidden task labels for detector decisions,
 does not alter the original BGD update and is not evidence of improved
 forgetting or generalization. Training and scientific validation on
 hardware are still outstanding.
+
+## 4. Frozen matched-Q treatment plan (only after independent audit PASS)
+
+The separate command below is the last link in the experimental pipeline.
+It refuses unpassed or modified Q calibration/audit files and generates
+only the previously selected gate strengths. The comparison keeps the
+*same rate, severity, model, detector and stream protocol* as its
+validation Q-budget calibration. New rate/severity conditions require
+new independent Q-budget calibrations and audits.
+
+```bash
+python -m drift_aware_bgd plan-matched-gate-q \
+  --config results/frozen_proposal_reference.json \
+  --calibration results/calibration/frozen_gate_q.json \
+  --audit results/calibration/frozen_gate_q_audit.json \
+  --seeds 901,902 \
+  --plan-path results/plans/matched_gate_q_treatments.jsonl
+
+# 2 engineering seeds x (none + original selective + 5 gated controls).
+python -m drift_aware_bgd preflight-plan \
+  --plan-path results/plans/matched_gate_q_treatments.jsonl \
+  --expected-jobs 14
+
+# The matching dimension deliberately allows different empirically
+# calibrated strengths, but never different Q-evidence SHA256 values.
+python -m drift_aware_bgd audit-plan \
+  --plan-path results/plans/matched_gate_q_treatments.jsonl \
+  --method-dimension matched_q --plan-only \
+  --required-methods none,proposal_selective,proposal_global,proposal_gate_power,proposal_gate_inverse,proposal_gate_threshold,proposal_gate_tensorwise \
+  --expected-jobs 14 --expected-strata 2
+```
+
+The actual model training can use the usual `run-plan` or
+`dispatch-parallel` execution path. Each resulting job configuration
+contains the frozen calibration path/SHA256 and independent audit
+path/SHA256. Before training, the BGD runner rereads the proof files,
+verifies their hashes, audit success, exact model/detector/environment
+identity, reserved seed roles and selected method-specific strength.
+This is enforced even when someone bypasses the planner and supplies
+a configuration manually.
+
+The standard `comparison_protocol_sha256` continues treating different
+diffusion strengths as **incomparable** unless a valid shared matched-Q
+audit SHA is present. With such a SHA, strength is the controlled
+treatment setting and the audit proof remains an explicit matching key.
+This is distinct from the frozen primary 300-job VG-BGD comparison.
+
+Important: matching injected Q in the calibration environment does not
+guarantee that Q remains matched on other shift schedules, models,
+datasets, detector operating points or posterior states. Do not assert
+matched-Q causality outside the audited design.
