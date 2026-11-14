@@ -16,6 +16,7 @@ STUDIES = {
     "fixed_hold": "Fixed per-visit stable hold H; changing transition R changes exposure",
     "recurrence": "Explicit A-B-A and A-B-C-A visits with controlled dwell and return",
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
+    "transient_recovery": "A-B-A source pulse length, ramp rate and severity with censored home recovery",
     "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
     "stationary_noise": "Constant distribution with seeded iid observation-noise controls",
     "switch_frequency": "Fixed-horizon switch count x transition duration, with explicit dwell confounding",
@@ -103,6 +104,16 @@ def _study_conditions(base: RunConfig, study: str):
             yield (f"pulse{pulse}", replace(
                 s, scenario="pulse", pulse_steps=pulse,
                 transition_steps=0, severity="strong"))
+    elif study == "transient_recovery":
+        for pulse,rate,severity in product(
+                (10,50,200),(0,50,200),("mild","strong")):
+            if pulse+2*rate+2>s.total_steps:
+                raise ValueError(
+                    "Pulse recovery grid exceeds fixed horizon; "
+                    "increase total_steps or reduce pulse/transition duration")
+            yield (f"pulse{pulse}-R{rate}-{severity}",replace(
+                s,scenario="pulse",num_domains=2,pulse_steps=pulse,
+                transition_steps=rate,severity=severity))
     else:
         raise ValueError(f"Unknown study: {study}")
 
