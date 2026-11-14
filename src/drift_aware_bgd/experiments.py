@@ -690,9 +690,16 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
         writer=csv.DictWriter(stream,fieldnames=event_keys)
         writer.writeheader()
         writer.writerows(adaptation_events)
-    (out/"audit.json").write_text(json.dumps({"valid_jobs": len(rows),
-                      "adaptation_event_rows":len(adaptation_events),
-                      "invalid_or_incomplete_jobs": failures}, indent=2)+"\n")
+    plan_path=Path(plan)
+    aggregated_csv=out/"all_validated_runs.csv"
+    (out/"audit.json").write_text(json.dumps({
+        "valid_jobs":len(rows),
+        "plan_jobs":len(jobs),
+        "planned_manifest_sha256":hashlib.sha256(plan_path.read_bytes()).hexdigest(),
+        "aggregation_csv_sha256":hashlib.sha256(aggregated_csv.read_bytes()).hexdigest(),
+        "adaptation_event_rows":len(adaptation_events),
+        "invalid_or_incomplete_jobs":failures,
+    },indent=2)+"\n")
     return {"validated": len(rows), "invalid": len(failures),
             "adaptation_events":len(adaptation_events),
             "output": str(out)}
