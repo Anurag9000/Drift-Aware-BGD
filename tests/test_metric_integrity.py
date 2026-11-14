@@ -34,6 +34,8 @@ def _case():
         "retention":evaluate_retention(evaluation,[2,4],2),
         "transient_recovery":{"status":"not_applicable",
                               "reason":"non_pulse_stream"},
+        "multi_excursion_recovery":{"status":"not_applicable",
+                                    "reason":"non_custom_visit_stream"},
         "gaussian_population_rate_tracking":{
             "status":"not_applicable","reason":"non_gaussian_data"},
         "gaussian_population_rate_diagnostics":{
@@ -53,7 +55,7 @@ def _check(summary,rows,environment,evaluations,transitions):
 def test_exactly_recomputed_evaluator_statistics_are_valid():
     result=_check(*_case())
     assert result["valid"] and not result["problems"]
-    assert result["metric_classes_recomputed"]==9
+    assert result["metric_classes_recomputed"]==10
     assert "detection" in result["statistics_recomputed"]
 
 
