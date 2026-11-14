@@ -14,6 +14,9 @@ import random
 import statistics
 
 from .analysis import DESIGN_KEYS, DEFAULTS, METRICS, read_aggregates
+from .signflip_resolution import (
+    min_two_sided_signflip_p, signflip_resolution,
+)
 
 
 def exact_or_mc_signflip(differences: list[float], *,
@@ -50,7 +53,9 @@ def exact_or_mc_signflip(differences: list[float], *,
         if stat>=observed-tolerance:
             extreme+=1
     # Conservative add-one correction prevents a zero finite-MC p value.
-    return {"p_value":(extreme+1)/(iterations+1),
+    return {"p_value":max(
+                (extreme+1)/(iterations+1),
+                min_two_sided_signflip_p(n)),
             "exact":False,"permutations":iterations,
             "statistic_abs_sum":observed}
 
@@ -217,7 +222,35 @@ def paired_multitest_inference(
         adjusted=adjusted_pvalues(pvalues,method=method)
         for row,value in zip(output,adjusted):
             row[key]=value
+    resolution=[
+        signflip_resolution(row["paired_seed_count"],len(output),
+                            alpha=.05,mc_iterations=iterations)
+        for row in output
+    ]
+    for row,limit in zip(output,resolution):
+        row["exact_p_resolution_floor"]=limit["minimal_two_sided_exact_p"]
+        row["possible_nominal_p_under_005"]=limit["nominal_significance_possible"]
+        row["possible_first_holm_rejection_under_005"]=limit[
+            "holm_any_rejection_possible"]
+    resolution_audit={
+        "alpha":0.05,"hypothesis_family_size":len(output),
+        "all_contrasts_nominally_testable":all(
+            x["nominal_significance_possible"] for x in resolution),
+        "any_contrast_first_holm_rejection_feasible":any(
+            x["holm_any_rejection_possible"] for x in resolution),
+        "smallest_p_resolution":min(
+            x["minimal_two_sided_exact_p"] for x in resolution),
+        "smallest_first_holm_adjusted_p":min(
+            x["minimal_first_holm_adjusted_p"] for x in resolution),
+        "minimum_paired_seeds_for_nominal_005":resolution[0]["minimum_pairs_nominal"],
+        "minimum_paired_seeds_for_first_holm_005":resolution[0]["minimum_pairs_first_holm"],
+        "warning":(
+            "Feasibility is a lower bound on attainable p values, not power. "
+            "When no first Holm rejection is feasible, no possible outcomes "
+            "can support a Holm-adjusted p<=0.05 under this exact test family."),
+    }
     return {"schema":"drift-bgd-paired-multitest-v1",
+            "signflip_resolution_audit":resolution_audit,
             "treatment":treatment,"control":control,
             "metrics":list(metrics),"hypothesis_family_size":len(output),
             "comparisons":output,"missing_pairs":missing,
