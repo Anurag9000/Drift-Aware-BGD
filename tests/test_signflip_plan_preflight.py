@@ -107,3 +107,13 @@ def test_validate_family_arguments_and_expected_counts(tmp_path):
     ):
         with pytest.raises(ValueError):
             _inspect(jobs,**change)
+
+
+def test_declared_family_size_and_metric_registry_are_authoritative(tmp_path):
+    jobs=_jobs(tmp_path)
+    with pytest.raises(ValueError,match="statistical hypotheses"):
+        _inspect(jobs,expected_hypotheses=90)
+    with pytest.raises(ValueError,match="Unregistered outcome metric"):
+        _inspect(jobs,metrics=("fabricated_metric",))
+    actual=_inspect(jobs,expected_hypotheses=24)
+    assert actual["hypothesis_family_size"]==24
