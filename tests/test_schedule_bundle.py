@@ -105,3 +105,47 @@ def test_missing_job_and_changed_plan_are_refused(tmp_path):
     write_plan(jobs[:-1],second)
     with pytest.raises(ValueError,match="changed"):
         verify_schedule_bundle(second,out)
+
+
+def test_schedule_proof_reaches_gpu_dispatch_without_executing_models(
+        tmp_path,monkeypatch):
+    from drift_aware_bgd import parallel_dispatch as dispatcher
+    import drift_aware_bgd.schedule_bundle as schedules
+    # Code-source fingerprints are the same immutable source revision.
+    monkeypatch.setattr(dispatcher,"source_fingerprint",lambda:"f"*64)
+    monkeypatch.setattr(schedules,"source_fingerprint",lambda:"f"*64)
+    jobs=_configs(tmp_path)
+    plan=tmp_path/"plan.jsonl"
+    write_plan(jobs,plan)
+    schedule=tmp_path/"schedule_receipt.json"
+    freeze_schedule_bundle(plan,output=schedule,expected_jobs=4)
+    result=dispatcher.run_parallel_dispatch(
+        plan,output=tmp_path/"preview",device="cpu",
+        schedule_receipt=schedule,expected_jobs=4,dry_run=True)
+    assert result["job_count"]==4
+    assert result["frozen_environment_schedule"]["unique_schedules"]==1
+    assert result["frozen_environment_schedule"]["covered_jobs"]==4
+    assert not (tmp_path/"preview").exists()
+
+
+def test_schedule_receipt_rejects_replacing_method_science_before_launch(
+        tmp_path,monkeypatch):
+    import drift_aware_bgd.schedule_bundle as schedules
+    from drift_aware_bgd import parallel_dispatch as dispatcher
+    monkeypatch.setattr(dispatcher,"source_fingerprint",lambda:"f"*64)
+    monkeypatch.setattr(schedules,"source_fingerprint",lambda:"f"*64)
+    jobs=_configs(tmp_path)
+    plan=tmp_path/"plan.jsonl"
+    write_plan(jobs,plan)
+    receipt=tmp_path/"schedule.json"
+    freeze_schedule_bundle(plan,output=receipt)
+    mutated=replace(jobs[0],stream=replace(jobs[0].stream,
+                   severity="mild"),
+                    output_dir=str(tmp_path/"changed"))
+    changed=tmp_path/"changed_plan.jsonl"
+    write_plan([mutated]+jobs[1:],changed)
+    with pytest.raises(ValueError,match="changed"):
+        dispatcher.run_parallel_dispatch(
+            changed,output=tmp_path/"blocked",device="cpu",
+            schedule_receipt=receipt,expected_jobs=4,dry_run=True)
+    assert not (tmp_path/"blocked").exists()
