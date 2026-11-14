@@ -447,3 +447,47 @@ to `main`, but still require full-checkout execution verification.
 GitHub Actions reports immediate failures without executed-step
 evidence exposed to this session. No GPU-derived research results
 are claimed by these commits.
+
+## Continued algorithm research and requirement audits (November 2026)
+
+Recent source-level additions on `main` include:
+
+- [Repeated pulse recurrence](docs/MULTI_PULSE_RECOVERY.md):
+  event-separated A-B-A-B-A / A-B-A-C-A return dynamics, no borrowing
+  future recovery credit, 192-job exploratory planning.
+- [Five pinned-author BGD prediction rules](docs/HISTORICAL_INFERENCE.md):
+  MAP, test-MC per-draw accuracy, committee voting, averaged-softmax
+  prediction and init-std sampling, evaluated separately on a
+  verified historical source-BGD checkpoint.
+- [Causal temporal VG-BGD Q-gating](docs/TEMPORAL_Q_ABLATIONS.md):
+  identity, EMA, exact delay, hysteresis and finite burst modes;
+  checkpointed state, replayable source-only Q trace and 30-job
+  validation-only experimental planning. Original source equations
+  remain unchanged.
+- [Full requirement-to-evidence traceability](docs/IMPLEMENTATION_TRACKING.md):
+  `research/requirement_traceability.json` and
+  `audit-requirements` identify source, test and document candidates
+  for all 181 roadmap steps. Missing mappings remain explicit, and
+  strict audit refuses incomplete implementation/verification.
+- [Future-information isolation tests](tests/test_causal_isolation_contracts.py):
+  detector future-invariance, lagged posterior evidence, RNG
+  checkpoint replay and learner/evaluator metadata separation.
+
+```bash
+python -m drift_aware_bgd audit-requirements \
+ --root . --output results/requirement_audit/current.json \
+ --reuse-if-valid
+
+python -m pytest -q \
+ tests/test_multi_excursion_recovery.py \
+ tests/test_historical_inference.py \
+ tests/test_causal_isolation_contracts.py \
+ tests/test_requirement_audit.py \
+ tests/test_temporal_gate.py
+```
+
+All of these source modules are committed but NOT considered
+whole-checkout or hardware verified until commands actually execute
+successfully on the pinned revision. Research effects, source-paper
+accuracy reproduction, independent detector/Q calibration and GPU
+confirmatory matrices remain unverified.
