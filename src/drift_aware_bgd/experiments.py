@@ -715,6 +715,18 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "adaptation_censored_count":summary.get("adaptation",{}).get("right_censored_count"),
             "adaptation_unobserved_count":summary.get("adaptation",{}).get("not_observed_count"),
             "adaptation_preexisting_count":summary.get("adaptation",{}).get("already_at_target_count"),
+            "pulse_max_damage":summary.get("transient_recovery",{}).get(
+                "maximum_transient_damage"),
+            "pulse_pre_return_damage":summary.get("transient_recovery",{}).get(
+                "pre_return_damage"),
+            "pulse_damage_auc":summary.get("transient_recovery",{}).get(
+                "mean_time_weighted_transient_damage"),
+            "pulse_recovery_delay":summary.get("transient_recovery",{}).get(
+                "recovery_delay_after_return_end"),
+            "pulse_recovery_status":summary.get("transient_recovery",{}).get(
+                "recovery_status"),
+            "pulse_already_recovered_before_return":summary.get(
+                "transient_recovery",{}).get("already_at_reference_before_return"),
             "final_mean_brier": summary["final_mean_brier"],
             "final_mean_ece": summary["final_mean_ece"],
             "final_mean_accuracy": retain["final_mean_accuracy"],
@@ -767,7 +779,11 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "adaptation_status", "adaptation_total_event_count",
             "adaptation_attained_count",
             "adaptation_censored_count", "adaptation_unobserved_count",
-            "adaptation_preexisting_count", "final_mean_brier", "final_mean_ece",
+            "adaptation_preexisting_count",
+            "pulse_max_damage","pulse_pre_return_damage",
+            "pulse_damage_auc","pulse_recovery_delay","pulse_recovery_status",
+            "pulse_already_recovered_before_return",
+            "final_mean_brier", "final_mean_ece",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "final_posterior_variance_mean","final_plasticity_ratio_mean",
             "final_plasticity_fraction_below_10pct",
