@@ -1,4 +1,5 @@
 """Observable and latent rate-tracking diagnostics retain distinct definitions."""
+import pytest
 from drift_aware_bgd.analysis import paired_effects
 
 
@@ -23,4 +24,4 @@ def test_gaussian_population_diagnostic_is_pairable_but_not_latency_metric():
         treatment="selective",control="none",
         metric="gaussian_population_rate_correlation",bootstrap_samples=100)
     assert len(results)==1
-    assert results[0]["paired_mean_difference"]==0.7
+    assert results[0]["paired_mean_difference"]==pytest.approx(0.7)
