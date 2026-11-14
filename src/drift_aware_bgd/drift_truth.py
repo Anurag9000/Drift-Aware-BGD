@@ -81,7 +81,10 @@ class DriftTruth:
     def at(self, index: int) -> DriftTruthStep:
         if not 0 <= index < self.cfg.total_steps:
             raise IndexError("Outside environment trajectory")
-        if self.cfg.scenario == "trajectory":
+        # The balanced scheduler also interpolates physical angles for
+        # continuous-rotation datasets; its rate is angular, not source-TV.
+        if self.cfg.scenario == "trajectory" or self.cfg.name in {
+                "continuous_rotation", "synthetic_rotation"}:
             angle = self._angle(index)
             earlier = self._angle(index-1) if index else angle
             return DriftTruthStep(

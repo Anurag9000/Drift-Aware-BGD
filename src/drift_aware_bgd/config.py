@@ -336,6 +336,9 @@ class StreamConfig:
                 raise ValueError("custom_visits horizon does not match visits")
         if self.cifar_corruption not in {"brightness","contrast","blur","color_shift","fixed_noise","none"} or self.cifar_severity_scale < 0:
             raise ValueError("Invalid CIFAR appearance corruption")
+        if self.scenario == "trajectory" and self.name not in {
+                "continuous_rotation", "synthetic_rotation"}:
+            raise ValueError("Continuous trajectory requires continuous-rotation data")
         if self.rotation_angles:
             if self.name not in {"rotated","continuous_rotation","synthetic_rotation"}:
                 raise ValueError("Explicit rotation angles require a rotation benchmark")

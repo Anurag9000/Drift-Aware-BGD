@@ -42,3 +42,19 @@ def test_original_paper_probability_profile_is_supported():
 def test_hidden_rate_not_part_of_learner_batch():
     from drift_aware_bgd.data import LearnerBatch
     assert set(LearnerBatch.__dataclass_fields__)=={"inputs","labels"}
+
+
+def test_balanced_continuous_rotation_uses_angular_change_rate():
+    cfg=StreamConfig(name="continuous_rotation",scenario="balanced",
+                     num_domains=3,total_steps=30,batch_size=8,
+                     transition_steps=4,rotation_angles=(0.,20.,70.))
+    target=DriftTruth(cfg,make_schedule(cfg))
+    rows=[target.at(i) for i in range(cfg.total_steps)]
+    assert all(x.measure=="normalized_rotation_degrees_per_batch" for x in rows)
+    assert all(x.domain_probabilities is None for x in rows)
+    assert sum(x.rate for x in rows)==pytest.approx(1.0)
+
+
+def test_trajectory_refuses_noncontinuous_dataset():
+    with pytest.raises(ValueError,match="continuous-rotation data"):
+        StreamConfig(name="permuted",scenario="trajectory").validate()
