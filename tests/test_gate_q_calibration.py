@@ -43,6 +43,7 @@ def _evidence(seed,mode,strength,q):
         "path":f"/unexecuted/seed_{seed}_{mode}_{strength}",
         "seed":seed,"mode":mode,"strength":strength,
         "paired_identity":f"paired-seed-{seed}",
+        "population_protocol":"frozen-policy",
         "dataset_fingerprints":{"train":"x"*64,
                                 "validation":"y"*64,
                                 "test":"z"*64},
@@ -130,3 +131,23 @@ def test_fit_fails_closed_on_invalid_role_or_duplicate_seed():
         gq.plan_gate_budget_sources(cfg,role="gate_budget_fit",seeds=(9740,9740))
     with pytest.raises(ValueError,match="reserved"):
         gq.plan_gate_budget_sources(cfg,role="gate_budget_fit",seeds=(41,))
+
+
+def test_selected_audit_planner_uses_only_frozen_strengths(tmp_path,monkeypatch):
+    _mocked_sources(monkeypatch)
+    cfg=_frozen_config()
+    # The source-fitting mock is a different exact source environment.
+    frozen=gq.freeze_gate_budget(["reference"],["candidate"],
+        str(tmp_path/"frozen.json"),methods=("proposal_global",),
+        strengths=(.0005,.001))
+    # A normal real calibration uses an exact config-derived protocol hash.
+    frozen["population_protocol"]=gq._population_protocol(cfg)
+    (tmp_path/"frozen.json").write_text(json.dumps(frozen))
+    jobs=gq.plan_frozen_gate_budget_audit(
+        cfg,frozen_calibration=str(tmp_path/"frozen.json"))
+    assert len(jobs)==4
+    assert {j.seed for j in jobs}=={9750,9751}
+    assert {j.diffusion.mode for j in jobs}=={
+        "proposal_selective","proposal_global"}
+    assert all(j.diffusion.strength==.001 for j in jobs)
+    assert all(j.stream.training_seed==j.seed for j in jobs)
