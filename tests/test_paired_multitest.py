@@ -13,6 +13,7 @@ def _rows(n=5):
         for method,loss in (("none",1.0),("proposal_selective",.8)):
             output.append({
                 "R":"200", "seed":str(seed),"method":method,
+                "evaluation_split":"test",
                 "training_seed":str(seed),"transformation_seed":str(seed+10000),
                 "dataset_fingerprint_sha256":"a"*64,
                 "prequential_nll":str(loss),
@@ -86,3 +87,14 @@ def test_duplicate_methods_fail_closed():
     rows.append(dict(rows[0]))
     with pytest.raises(ValueError,match="Duplicate"):
         paired_multitest_inference(rows,metrics=("prequential_nll",))
+
+
+def test_missing_source_or_split_identity_fails_closed():
+    missing_source=_rows()
+    missing_source[1].pop("training_seed")
+    with pytest.raises(ValueError,match="provenance"):
+        paired_multitest_inference(missing_source,metrics=("prequential_nll",))
+    missing_split=_rows()
+    missing_split[0].pop("evaluation_split")
+    with pytest.raises(ValueError,match="evaluation split"):
+        paired_multitest_inference(missing_split,metrics=("prequential_nll",))
