@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .comparison_protocol import comparison_protocol_sha256
+from .analysis import METRICS
 from .signflip_resolution import signflip_resolution
 from .suite_audit import _method
 
@@ -21,6 +22,7 @@ def inspect_signflip_plan(
     metrics: tuple[str, ...],
     expected_jobs: int | None = None,
     expected_conditions: int | None = None,
+    expected_hypotheses: int | None = None,
     same_seeds_across_conditions: bool = True,
     alpha: float = .05,
 ) -> dict:
@@ -43,10 +45,13 @@ def inspect_signflip_plan(
             any(not isinstance(v,str) or not v for v in metrics) or
             len(metrics)!=len(set(metrics))):
         raise ValueError("Metric names must be distinct and predeclared")
+    if any(metric not in METRICS for metric in metrics):
+        raise ValueError("Unregistered outcome metric in planned hypothesis family")
     if not isinstance(same_seeds_across_conditions,bool):
         raise ValueError("Seed balance policy must be boolean")
     for name,value in (("expected_jobs",expected_jobs),
-                       ("expected_conditions",expected_conditions)):
+                       ("expected_conditions",expected_conditions),
+                       ("expected_hypotheses",expected_hypotheses)):
         if value is not None and (
             isinstance(value,bool) or not isinstance(value,int) or value<1):
             raise ValueError(f"{name} must be a positive integer")
@@ -107,6 +112,10 @@ def inspect_signflip_plan(
             "Scientific conditions use different seed sets; declare an "
             "unbalanced study explicitly before inference")
     m=len(grouped)*len(treatments)*len(metrics)
+    if expected_hypotheses is not None and expected_hypotheses!=m:
+        raise ValueError(
+            f"Plan generates {m} statistical hypotheses, not the "
+            f"predeclared {expected_hypotheses}")
     for row in rows:
         row["signflip_resolution"]=signflip_resolution(
             row["paired_seed_count"],m,alpha=alpha)
