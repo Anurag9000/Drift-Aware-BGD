@@ -288,6 +288,11 @@ def main(argv=None) -> None:
     detector_plan.add_argument("--variants", default="all")
     detector_plan.add_argument("--seeds", default=None)
     detector_plan.add_argument("--plan-path", required=True)
+    bgd_control_plan = sub.add_parser("plan-bgd-controls", parents=[common],
+        help="Plan BGD with no detector versus passive detector controls")
+    bgd_control_plan.add_argument("--methods",default="bgd_plain,bgd_passive_ema")
+    bgd_control_plan.add_argument("--seeds",default="901")
+    bgd_control_plan.add_argument("--plan-path",required=True)
     study_list = sub.add_parser("study-list", help="List independent RQ1 focused suites")
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
@@ -401,6 +406,15 @@ def main(argv=None) -> None:
                                        variants=variants,seeds=seeds)
         write_plan(jobs,args.plan_path)
         print(json.dumps({"stage":args.stage,"variants":variants,
+                          "jobs":len(jobs),"plan":args.plan_path},indent=2))
+        return
+    if args.command == "plan-bgd-controls":
+        from .bgd_control_plans import plan_bgd_controls
+        seeds=tuple(int(x.strip()) for x in args.seeds.split(",") if x.strip())
+        methods=tuple(x.strip() for x in args.methods.split(",") if x.strip())
+        jobs=plan_bgd_controls(_base_config(args),seeds=seeds,methods=methods)
+        write_plan(jobs,args.plan_path)
+        print(json.dumps({"methods":methods,"seeds":seeds,
                           "jobs":len(jobs),"plan":args.plan_path},indent=2))
         return
     if args.command == "study-list":
