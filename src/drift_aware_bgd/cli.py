@@ -361,7 +361,12 @@ def main(argv=None) -> None:
     agg.add_argument("--output", default="results/aggregated")
     detectors = sub.add_parser("detectors", help="Replay passive detectors on committed prequential traces")
     detectors.add_argument("--run-dir", required=True)
-    detectors.add_argument("--detector", choices=("page_hinkley","adwin","volatility"), default="volatility")
+    detectors.add_argument("--detector", choices=("page_hinkley","adwin","volatility","bocpd"), default="volatility")
+    detectors.add_argument("--bocpd-hazard",type=float,default=.01)
+    detectors.add_argument("--bocpd-threshold",type=float,default=.5)
+    detectors.add_argument("--bocpd-prior-mean",type=float,default=1.)
+    detectors.add_argument("--bocpd-prior-beta",type=float,default=1.)
+    detectors.add_argument("--bocpd-max-hypotheses",type=int,default=256)
     detectors.add_argument("--output", default=None)
     adaptation_analysis = sub.add_parser(
         "analyze-adaptation",
@@ -718,7 +723,12 @@ def main(argv=None) -> None:
         return
     if args.command == "detectors":
         from .passive_detectors import replay_passive
-        value = replay_passive(args.run_dir, detector=args.detector)
+        value = replay_passive(args.run_dir, detector=args.detector,
+            bocpd_hazard=args.bocpd_hazard,
+            bocpd_threshold=args.bocpd_threshold,
+            bocpd_prior_mean=args.bocpd_prior_mean,
+            bocpd_prior_beta=args.bocpd_prior_beta,
+            bocpd_max_hypotheses=args.bocpd_max_hypotheses)
         if args.output is not None:
             Path(args.output).parent.mkdir(parents=True, exist_ok=True)
             Path(args.output).write_text(json.dumps(value, indent=2)+"\n")
