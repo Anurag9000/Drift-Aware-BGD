@@ -10,7 +10,7 @@ from .config import RunConfig
 from .schedule import make_schedule
 from .evaluation_schedule import required_evaluation_steps
 from .provenance import source_fingerprint
-from .trace_integrity import prefix_record
+from .trace_integrity import prefix_record, file_record
 from .scientific_identity import (
     scientific_condition_id, stochastic_run_id, execution_artifact_id,
 )
@@ -239,6 +239,23 @@ def validate_run(path: str | Path) -> dict:
         if manifest["status"] != "completed":
             problems.append("Run has not completed")
         summary = json.loads((path/"summary.json").read_text())
+        checkpoint_attestation=manifest.get("completed_checkpoint_record")
+        if (not isinstance(checkpoint_attestation,dict) or
+                set(checkpoint_attestation)!={"sha256","bytes"} or
+                not isinstance(checkpoint_attestation.get("sha256"),str) or
+                len(checkpoint_attestation["sha256"])!=64 or
+                any(c not in "0123456789abcdef"
+                    for c in checkpoint_attestation["sha256"]) or
+                type(checkpoint_attestation.get("bytes")) is not int or
+                checkpoint_attestation["bytes"]<1 or
+                summary.get("completed_checkpoint_record")!=checkpoint_attestation):
+            problems.append("Missing or conflicting final checkpoint SHA256/length evidence")
+        else:
+            try:
+                if file_record(path/"training_checkpoint.pt")!=checkpoint_attestation:
+                    problems.append("Final checkpoint SHA256/length mismatch")
+            except (OSError,ValueError) as exc:
+                problems.append("Final checkpoint inaccessible or invalid: "+str(exc))
         dataset_hashes = manifest.get("dataset_fingerprints")
         if (not isinstance(dataset_hashes, dict) or
                 set(dataset_hashes) != {"train", "validation", "test"} or
