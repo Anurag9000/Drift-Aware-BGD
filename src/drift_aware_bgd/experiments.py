@@ -727,6 +727,16 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
                 "recovery_status"),
             "pulse_already_recovered_before_return":summary.get(
                 "transient_recovery",{}).get("already_at_reference_before_return"),
+            "multi_pulse_episode_count":summary.get(
+                "multi_excursion_recovery",{}).get("excursion_count"),
+            "multi_pulse_attained_count":summary.get(
+                "multi_excursion_recovery",{}).get("attained_recovery_count"),
+            "multi_pulse_censored_count":summary.get(
+                "multi_excursion_recovery",{}).get("right_censored_count"),
+            "multi_pulse_mean_damage":summary.get(
+                "multi_excursion_recovery",{}).get("mean_max_transient_damage"),
+            "multi_pulse_mean_observed_delay":summary.get(
+                "multi_excursion_recovery",{}).get("mean_observed_recovery_delay"),
             "final_mean_brier": summary["final_mean_brier"],
             "final_mean_ece": summary["final_mean_ece"],
             "final_mean_accuracy": retain["final_mean_accuracy"],
@@ -783,6 +793,9 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "pulse_max_damage","pulse_pre_return_damage",
             "pulse_damage_auc","pulse_recovery_delay","pulse_recovery_status",
             "pulse_already_recovered_before_return",
+            "multi_pulse_episode_count","multi_pulse_attained_count",
+            "multi_pulse_censored_count","multi_pulse_mean_damage",
+            "multi_pulse_mean_observed_delay",
             "final_mean_brier", "final_mean_ece",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
             "final_posterior_variance_mean","final_plasticity_ratio_mean",
