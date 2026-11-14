@@ -354,6 +354,12 @@ def analyze_multitest_csv(
         "warning":"No frozen complete plan verified; do not call these results confirmatory.",
     }
     if confirmatory_plan is not None:
+        if treatments is not None and (
+                set(treatments) | {kwargs.get("control","none")} !=
+                set(required_methods)):
+            raise ValueError(
+                "Confirmatory multi-treatment family must include every "
+                "predeclared required method against the named control")
         if expected_total_jobs is None or expected_pairing_strata is None:
             raise ValueError("Confirmatory analysis requires both expected grid counts")
         from .analysis_plan_gate import verify_confirmatory_aggregate
@@ -370,6 +376,9 @@ def analyze_multitest_csv(
         raise ValueError("Expected grid counts require a frozen confirmatory plan")
     rows=read_aggregates(path)
     if treatments is not None:
+        # The single-treatment CLI retains its historical default flag.
+        # The explicit list is the sole multiplicity family in this mode.
+        kwargs.pop("treatment",None)
         result=paired_multitreatment_inference(rows,treatments=treatments,**kwargs)
     else:
         result=paired_multitest_inference(rows,**kwargs)
