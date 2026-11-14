@@ -214,6 +214,12 @@ class DiffusionConfig:
     max_std_multiplier: float = 2.0
     rate_gain: float = 1.0
     max_added_variance_ratio: float = 0.5  # Proposal q_max: cap on Q / initial_variance
+    temporal_gate: Literal["identity","ema","delay","hysteresis","burst"] = "identity"
+    temporal_ema_decay: float = 0.9
+    temporal_delay_steps: int = 10
+    temporal_on_threshold: float = 0.65
+    temporal_off_threshold: float = 0.25
+    temporal_burst_steps: int = 20
     constant_budget_sha256: str | None = None  # Frozen validation-derived budget document
     constant_budget_source_runs: int = 0
     constant_budget_source_steps: int = 0
@@ -230,7 +236,18 @@ class DiffusionConfig:
             raise ValueError(f"Unknown diffusion mode: {self.mode!r}")
         _finite(self.strength, self.constant_level, self.min_gate,
                 self.exponent, self.gate_threshold, self.max_std_multiplier, self.rate_gain,
-                self.max_added_variance_ratio)
+                self.max_added_variance_ratio,
+                self.temporal_ema_decay,self.temporal_on_threshold,
+                self.temporal_off_threshold)
+        if self.temporal_gate not in {
+                "identity","ema","delay","hysteresis","burst"}:
+            raise ValueError("Unknown causal temporal diffusion gate")
+        if (not 0<=self.temporal_ema_decay<1 or
+                not 0<=self.temporal_off_threshold<
+                    self.temporal_on_threshold<=1):
+            raise ValueError("Invalid temporal smoothing or hysteresis thresholds")
+        _positive_int("temporal_delay_steps",self.temporal_delay_steps,minimum=1)
+        _positive_int("temporal_burst_steps",self.temporal_burst_steps,minimum=1)
         if self.strength < 0 or not 0 <= self.constant_level <= 1:
             raise ValueError("Invalid process-noise parameters")
         if not 0 <= self.min_gate <= 1 or self.exponent <= 0 or not 0 <= self.gate_threshold <= 1:
@@ -446,6 +463,13 @@ class RunConfig:
             raise ValueError("MNIST/synthetic requires 1024-input MLP")
         if self.detector.mode == "proposal_cusum" and self.bgd.optimizer != "bgd":
             raise ValueError("Three-signal posterior CUSUM requires Bayesian BGD")
+        if self.diffusion.temporal_gate!="identity" and (
+                self.diffusion.mode not in {"proposal_selective","proposal_global"} or
+                self.bgd.optimizer!="bgd" or
+                self.detector.mode!="proposal_cusum" or
+                not self.detector.enabled):
+            raise ValueError(
+                "Temporal Q gates require proposal selective/global with causal CUSUM BGD")
         if self.diffusion.mode in {"uniform", "selective", "rate_selective",
                                  "proposal_global", "proposal_selective",
                                  "proposal_gate_power", "proposal_gate_inverse",
