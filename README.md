@@ -210,3 +210,52 @@ independent source-original stationary calibration job planners. Use
 `python -m drift_aware_bgd plan-detector-calibration --help` and
 [detector ablation plans](docs/DETECTOR_ABLATION_PLANS.md).
 Planning the source jobs does NOT mean thresholds have been fit or audits passed.
+
+## Research implementation continuation (November 2026)
+
+The primary source-first original-BGD/VG-BGD study is unchanged. These
+*separate* research controls and source checks have been added:
+
+```bash
+# Plain BGD versus passive detection, matched model and environment seeds
+python -m drift_aware_bgd plan-bgd-controls \
+  --config configs/reference.json --seeds 901,902 \
+  --plan-path results/plans/bgd_controls.jsonl
+
+# Inspect paired detector completeness without executing jobs
+python -m drift_aware_bgd audit-plan \
+  --plan-path results/plans/bgd_controls.jsonl \
+  --method-dimension detector \
+  --required-methods bgd_plain,bgd_passive_ema \
+  --expected-jobs 4 --expected-strata 2 --plan-only
+
+# Validate schedule, exposure, evaluation and static state requirements
+python -m drift_aware_bgd preflight-plan \
+  --plan-path results/plans/bgd_controls.jsonl --expected-jobs 4
+
+# Independently replay the final held-out evaluation of a completed run
+python -m drift_aware_bgd validate results/path_to_completed_run \
+  --replay-heldout --data-root data
+
+# Independent stationary source plans for persistent vs instantaneous CUSUM
+python -m drift_aware_bgd plan-persistence-calibration \
+  --config configs/proposal_stationary_calibration.json \
+  --stage threshold --variants persistent,instantaneous \
+  --plan-path results/plans/persistence_threshold.jsonl
+```
+
+Exploratory VG-BGD gate variants are documented in
+[selective gate ablations](docs/SELECTIVE_GATE_ABLATIONS.md) and planned
+through [gate studies](docs/GATE_STUDY_PLANNER.md). Explicit rotation
+endpoint studies and their distinct angular-rate evaluator truth are
+documented in [rotation magnitude](docs/ROTATION_MAGNITUDE.md) and
+[continuous-rotation truth](docs/CONTINUOUS_ROTATION_TRUTH.md).
+
+Preflight's parameter and FOO-VB covariance-factor estimates are **static
+lower bounds**, not measured hardware memory usage:
+[resource estimates](docs/RESOURCE_PREFLIGHT.md).
+
+This repository distinguishes source implementation from numerical
+verification, GPU execution and publishable scientific results. Current
+GitHub Actions failures do not establish successful integration testing.
+Track open requirements with `python scripts/roadmap_status.py`.
