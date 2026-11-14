@@ -16,6 +16,7 @@ DESIGN_KEYS = (
     "max_eval_examples", "mc_samples", "prediction_samples",
     "model_hidden", "num_domains", "bgd_backend", "model_source",
     "model_initialization", "detector_mode", "constant_budget_sha256",
+    "matched_q_calibration_sha256","matched_q_audit_sha256",
     "detector_calibration_sha256", "detector_audit_sha256",
     "closed_loop_audit_sha256",
 )
@@ -29,7 +30,10 @@ DEFAULTS = {
     "prediction_samples":"10", "model_hidden":"200", "num_domains":"5",
     "bgd_backend":"independent", "model_source":"modern",
     "model_initialization":"pytorch_default", "detector_mode":"ema",
-    "constant_budget_sha256":"", "detector_calibration_sha256":"",
+    "constant_budget_sha256":"",
+    "matched_q_calibration_sha256":"",
+    "matched_q_audit_sha256":"",
+    "detector_calibration_sha256":"",
     "detector_audit_sha256":"", "closed_loop_audit_sha256":"",
 }
 METRICS = {
