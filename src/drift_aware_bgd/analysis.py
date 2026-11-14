@@ -34,6 +34,9 @@ DEFAULTS = {
 }
 METRICS = {
     "prequential_nll", "prequential_accuracy", "prequential_brier",
+    "latent_rate_correlation", "latent_rate_spearman",
+    "gaussian_population_rate_correlation",
+    "gaussian_population_rate_spearman",
     "final_mean_brier", "final_mean_ece", "final_mean_accuracy",
     "final_forgetting", "retention_auc", "wall_seconds",
 }
@@ -238,6 +241,9 @@ def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
     effects = {}
     for field in ("prequential_nll", "prequential_accuracy",
                   "prequential_brier", "final_mean_brier", "final_mean_ece",
+                  "latent_rate_correlation", "latent_rate_spearman",
+                  "gaussian_population_rate_correlation",
+                  "gaussian_population_rate_spearman",
                   "final_forgetting", "retention_auc", "wall_seconds"):
         effects[field] = paired_effects(rows, metric=field)
     interactions = {}

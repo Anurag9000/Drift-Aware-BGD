@@ -596,6 +596,11 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "prequential_nll": summary["mean_prequential_nll"],
             "prequential_accuracy": summary["mean_prequential_accuracy"],
             "prequential_brier": summary["mean_prequential_brier"],
+            "latent_rate_correlation":summary.get("rate_tracking",{}).get("rate_correlation"),
+            "latent_rate_spearman":summary.get("rate_tracking",{}).get("rate_spearman"),
+            "latent_true_rate_mean":summary.get("rate_tracking",{}).get("true_rate_proxy_mean"),
+            "gaussian_population_rate_mean": (
+                summary.get("gaussian_population_rate_tracking",{}).get("true_rate_proxy_mean")),
             "gaussian_population_rate_correlation": (
                 summary.get("gaussian_population_rate_tracking",{}).get("rate_correlation")),
             "gaussian_population_rate_spearman": (
@@ -629,7 +634,10 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "mc_samples", "prediction_samples", "foo_alpha", "foo_eta",
             "model_hidden", "num_domains",
             "seed", "training_seed", "transformation_seed", "prequential_nll", "prequential_accuracy",
-            "prequential_brier", "gaussian_population_rate_correlation",
+            "prequential_brier", "latent_rate_correlation",
+            "latent_rate_spearman", "latent_true_rate_mean",
+            "gaussian_population_rate_mean",
+            "gaussian_population_rate_correlation",
             "gaussian_population_rate_spearman", "adaptation_status", "adaptation_total_event_count",
             "adaptation_attained_count",
             "adaptation_censored_count", "adaptation_unobserved_count",
