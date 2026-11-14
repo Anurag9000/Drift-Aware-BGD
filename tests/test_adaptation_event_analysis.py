@@ -103,3 +103,12 @@ def test_no_change_stationary_control_does_not_fabricate_events(tmp_path):
     report=analyze_adaptation_events(
         root/"adaptation_events.csv",output=tmp_path/"survival.json")
     assert report["num_strata"]==1
+
+
+def test_missing_destination_reference_target_fails_confirmatory_analysis(tmp_path):
+    rows=[row("none",41,status="missing_target"),
+          row("selective",41,status="missing_target")]
+    root=setup(tmp_path,rows)
+    with pytest.raises(ValueError,match="Incomplete independent adaptation targets"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")

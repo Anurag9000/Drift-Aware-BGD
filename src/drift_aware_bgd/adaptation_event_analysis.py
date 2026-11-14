@@ -49,6 +49,8 @@ def analyze_adaptation_events(path: str | Path, *, output: str | Path,
         raise ValueError("Missing or foreign adaptation-event run identities")
     grouped=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     for row in records:
+        if row.get("status")=="missing_target":
+            raise ValueError("Incomplete independent adaptation targets: at least one transition has no frozen target")
         group=tuple(row.get(k,"") for k in GROUP_KEYS)
         if not all(group) or not row.get("method") or not row.get("seed"):
             raise ValueError("Missing adaptation study identity")
