@@ -13,6 +13,7 @@ from torch import nn
 from .foo_vb_math import (
     matrix_normal_sample, matrix_normal_mean_update, solve_matrix_equation,
 )
+from .foo_vb_feasibility import require_foo_vb_feasible
 
 
 @dataclass
@@ -36,6 +37,9 @@ class MatrixFOOVB:
             raise ValueError("FOO-VB requires positive integer MC sample count")
         if not (0 < alpha < 1 and math.isfinite(float(eta)) and eta > 0):
             raise ValueError("Invalid FOO-VB alpha or eta")
+        # Guard nonlinear trainable modules and pathological full-matrix
+        # factor dimensions BEFORE allocating posterior factors.
+        self.feasibility = require_foo_vb_feasible(model)
         self.model = model
         self.mc_samples = mc_samples
         self.alpha = alpha
