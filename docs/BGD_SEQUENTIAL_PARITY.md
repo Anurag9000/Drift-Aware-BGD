@@ -74,3 +74,24 @@ hardware experiments.
 
 In this conversation, this code has been committed, but checkout-wide
 tests and these parity CLI runs have NOT yet been observed passing.
+
+## Independent analytic golden-equation controls
+
+The `tests/test_bgd_golden_equations.py` suite adds closed-form checks
+that do not depend on the pinned author optimizer agreeing with our
+implementation:
+
+- Original BGD mean update `mu_new=mu-eta*sigma^2*E[g]`.
+- Stable standard-deviation update
+  `sigma_new=sigma*exp(-asinh(sigma*E[g*eps]/2))`.
+- Consistent averaged MC gradient accumulators and reset semantics.
+- Preservation of finite, strictly positive posterior variance under
+  very large positive/negative gradient covariance.
+- Exact proposal-selective injection
+  `Q_i=sigma0_i^2*min(q_max,alpha*V*clip(sigma_i^2/sigma0_i^2,g_min,1))`.
+- `q_max` caps **added** variance, not the already-existing posterior
+  variance; BGD variance is never silently shrunk by a proposal cap.
+- Exact Q=0 behavior for disabled diffusion and zero detector volatility.
+
+These are mathematical unit checks. They are not trained research
+results or a replacement for pinned-original source parity.
