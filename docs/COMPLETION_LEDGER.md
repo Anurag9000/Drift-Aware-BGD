@@ -699,3 +699,56 @@ must remain preserved with their original source fingerprint.
 **Scientific protocol change NOT made:** The frozen confirmatory seeds 41–45, workloads and hypotheses have NOT been silently altered. If a statistically powered exact-test campaign is required, formally re-register and validate the expanded seed set, family, variance assumptions and computational budget **before observing confirmatory results**. An 11-seed full four-method matrix would have 660 training jobs; a 12-seed matrix would have 720. Statistical power is not guaranteed at either lower bound.
 
 **Verification status:** 6/6 exact-source isolated sign-flip resolution tests PASSED; inference/CLI/shell integration tests authored but not whole-checkout verified; GitHub Actions continues failing before any usable executed job steps. No GPU training or final experimental outcomes were produced in this pass.
+
+## Source-first implementation continuation (2026-11-14; no training evidence)
+
+Additional commits directly to `main` without branches/PRs:
+
+- `7faac1c`, `4f0e83f`, `7a4e30a`, `e89ea8c`: derive exact
+  MNIST, CIFAR, Gaussian and synthetic training-pool sizes from public
+  dataset/source contracts, not a self-reported run summary; reject
+  inflated pool cardinality.
+- `46ed64a`, `69f383c`: atomically validate ALL BGD optimizer
+  posterior/state fields before applying checkpoint contents, return
+  independent tensor snapshots and test corrupt checkpoint refusal
+  on both independent and unmodified original-author adapter backends.
+- `aee47ab`, `9f6e9fc`, `9b4597b`: CPU-compatible sequential
+  pinned-original versus independent BGD numerical-parity harness
+  across repeated updates and Monte Carlo draws with strict all-tensor
+  tolerance checks; source hashes and per-step discrepancies saved.
+- `7b283c8`, `0e9dc2e`, `a05cd6e`, `993122c`,
+  `5459f65`, `2950a70`: deduplicated dataset staging,
+  source-plan-split receipt checks, exact train/validation/test counts,
+  and offline synthetic regression tests. Model training still rehashes
+  actual source dataset bytes independently.
+- `f294534`, `5b9e7fc`, `98b812e`: connect complete
+  source-first GPU pipeline to dataset staging and validated
+  parent-controlled job dispatch with distinct predeclared GPU slots.
+- `94665f5`, `be883fa`: a zero child exit code cannot masquerade
+  as scientifically valid; the parent independently runs
+  `validate_run` and checks the exact plan config/source fingerprint.
+- `beb2fb2`, `703b34b`: exact-byte, idempotent, create-only
+  frozen job plan ledger (conflicting attempted overwrites fail).
+- `0b899d0`, `fe3b99a`, `5bbf4c4`, `893572a`:
+  streamed final training-checkpoint SHA256/byte-size evidence in
+  both complete manifest and summary; run validation rejects tampering,
+  deletion and truncation. A tiny end-to-end synthetic test was
+  added to exercise this full sequence.
+- `f485e99`: record CI-execution diagnostics and exact CPU test
+  runbooks without alleging that GitHub Actions ever started pytest.
+
+The 181-step tracker currently records **74 coded-but-unverified** steps
+and **107 still requiring audit/additional implementation**. This is
+a conservative implementation inventory, not 74 fully implemented
+and verified research requirements.
+
+**Outstanding work:** External baseline fidelity/comparison suites,
+complete RQ2-RQ4 intervention studies, comprehensive runbook/test
+coverage, reproducible GPU evaluation, paper-level statistics and
+publication-ready experimental results. Crucially, the connected
+Actions API reports failures within seconds, with empty step
+information and unavailable log blobs, so no fresh full-checkout
+pytest/CPU acceptance or GPU experiment pass can be claimed.
+
+The modified source and checkpoint identities intentionally refuse
+silent reuse of artifacts from prior incompatible source revisions.
