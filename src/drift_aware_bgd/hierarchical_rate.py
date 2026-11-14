@@ -132,6 +132,8 @@ def hierarchical_rq1(
         raise ValueError("Random-seed mixed-effects model needs >=4 independent groups")
     if len(rates)<3:
         raise ValueError("Mixed rate-response needs >=3 distinct drift rates")
+    if len(severities)<2 or len(methods)<2:
+        raise ValueError("RQ1 hierarchy requires >=2 methods and severities")
     cells=_cells(rows,methods=methods,metrics=metrics,
                  rates=rates,severities=severities,seeds=seeds)
     try:
@@ -170,6 +172,7 @@ def hierarchical_rq1(
                 "coefficients":[],"predicted_method_effects":[],
                 "warnings":[],
             }
+            local_tests=[]
             try:
                 with warnings.catch_warnings(record=True) as caught:
                     warnings.simplefilter("always")
@@ -202,7 +205,7 @@ def hierarchical_rq1(
                     }
                     report["coefficients"].append(term)
                     if substantive:
-                        to_adjust.append(term)
+                        local_tests.append(term)
                 predictions=[]
                 for severity in severities:
                     for rate in rates:
@@ -238,6 +241,7 @@ def hierarchical_rq1(
                              report["residual_variance"]))):
                     raise ValueError("Degenerate mixed-model covariance")
                 report["status"]="converged"
+                to_adjust.extend(local_tests)
             except (ValueError,RuntimeError,ArithmeticError,
                     OverflowError,ZeroDivisionError) as exc:
                 report["status"]="fit_failed"
