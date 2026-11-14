@@ -185,7 +185,7 @@ plan_and_run() {
       exit 2
     fi
     # Reuse a receipt only for the same source revision AND exact plan bytes.
-    local CODE_SHA PLAN_SHA PREPARED DISPATCH_OUTPUT
+    local CODE_SHA PLAN_SHA PREPARED SCHEDULES DISPATCH_OUTPUT
     CODE_SHA="$(python -c 'from drift_aware_bgd.provenance import source_fingerprint; print(source_fingerprint()[:12])')"
     PLAN_SHA="$(sha256sum "$PLAN" | cut -c1-12)"
     mkdir -p "$ROOT/prepared"
@@ -196,10 +196,19 @@ plan_and_run() {
     fi
     python -m drift_aware_bgd verify-plan-data \
       --plan-path "$PLAN" --data-root data --receipt "$PREPARED"
+    mkdir -p "$ROOT/schedules"
+    SCHEDULES="$ROOT/schedules/${STAGE}_${CODE_SHA}_${PLAN_SHA}.json"
+    if [[ ! -e "$SCHEDULES" ]]; then
+      python -m drift_aware_bgd freeze-schedules \
+        --plan-path "$PLAN" --output "$SCHEDULES"
+    fi
+    python -m drift_aware_bgd verify-schedules \
+      --plan-path "$PLAN" --receipt "$SCHEDULES"
     DISPATCH_OUTPUT="${PARALLEL_DISPATCH_OUTPUT:-$ROOT/dispatch/${STAGE}_${CODE_SHA}_${PLAN_SHA}}"
     python -m drift_aware_bgd dispatch-parallel \
       --plan-path "$PLAN" --data-root data \
       --dataset-receipt "$PREPARED" \
+      --schedule-receipt "$SCHEDULES" \
       --device cuda --gpu-ids "$PARALLEL_GPU_IDS" \
       --max-jobs-per-device "${PARALLEL_JOBS_PER_GPU:-1}" \
       --expected-jobs "$(python -c 'from drift_aware_bgd.experiments import read_plan; import sys; print(len(read_plan(sys.argv[1])))' "$PLAN")" \
