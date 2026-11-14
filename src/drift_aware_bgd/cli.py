@@ -462,6 +462,16 @@ def main(argv=None) -> None:
     diagnose_parser.add_argument("--output",required=True)
     diagnose_parser.add_argument("--targets",
         help="Optional JSON file of explicitly specified acceptance thresholds")
+    suite_diagnostic = sub.add_parser("diagnose-suite",
+        help="Refuse partial scientific matrices; retain all valid jobs despite warnings")
+    suite_diagnostic.add_argument("--plan-path",required=True)
+    suite_diagnostic.add_argument("--output",required=True)
+    suite_diagnostic.add_argument("--output-root",default=".")
+    suite_diagnostic.add_argument("--expected-jobs",type=int,default=300)
+    suite_diagnostic.add_argument("--expected-strata",type=int,default=75)
+    suite_diagnostic.add_argument("--required-methods",
+        default="none,proposal_constant,proposal_global,proposal_selective")
+    suite_diagnostic.add_argument("--targets",default=None)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -515,6 +525,21 @@ def main(argv=None) -> None:
                           "ready_for_scientific_aggregation":
                               report["ready_for_scientific_aggregation"],
                           "flags":len(report["flags"])},indent=2))
+        return
+    if args.command == "diagnose-suite":
+        from .suite_diagnostics import diagnose_suite
+        methods=tuple(x.strip() for x in args.required_methods.split(",")
+                      if x.strip())
+        targets=(json.loads(Path(args.targets).read_text()) if args.targets
+                 else None)
+        result=diagnose_suite(args.plan_path,args.output,
+            output_root=args.output_root,expected_jobs=args.expected_jobs,
+            expected_strata=args.expected_strata,
+            required_methods=methods,acceptance_targets=targets)
+        print(json.dumps({"output":args.output,
+                          "evaluated_jobs":result["evaluated_job_count"],
+                          "warning_counts":result["warning_counts"],
+                          "integrity_failures":0},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
