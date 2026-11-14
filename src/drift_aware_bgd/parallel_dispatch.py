@@ -169,7 +169,8 @@ def run_parallel_dispatch(
     device: str="cpu",gpu_ids: tuple[int,...]=(),
     max_jobs_per_device: int=1,expected_jobs: int | None=None,
     data_root: str="data",eval_split: str="validation",
-    timeout_seconds: int | None=None,dry_run: bool=False
+    timeout_seconds: int | None=None,dry_run: bool=False,
+    dataset_receipt: str | Path | None=None,
 ) -> dict:
     """Execute bounded, isolated, predeclared jobs or inspect assignments."""
     if eval_split not in {"validation","test"}:
@@ -185,6 +186,18 @@ def run_parallel_dispatch(
             expected_jobs=expected_jobs)
     spec["eval_split"]=eval_split
     spec["data_root"]=data_root
+    if dataset_receipt is not None:
+        from .dataset_preparation import verify_dataset_preparation
+        evidence=verify_dataset_preparation(
+            spec["plan_path"],dataset_receipt,data_root=data_root)
+        spec["dataset_preparation"]={
+            "receipt_path":str(Path(dataset_receipt).resolve()),
+            "receipt_sha256":evidence["dataset_receipt_sha256"],
+            "prepared_groups":evidence["prepared_groups"],
+            "planned_jobs":evidence["planned_jobs"],
+        }
+    else:
+        spec["dataset_preparation"]=None
     if dry_run:
         return spec
     _verify_device_availability(spec)
