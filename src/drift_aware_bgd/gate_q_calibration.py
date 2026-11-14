@@ -53,6 +53,9 @@ def _population_protocol(cfg: RunConfig) -> str:
     obj["stream"].pop("transformation_seed")
     obj["diffusion"].pop("mode")
     obj["diffusion"].pop("strength")
+    for name in ("matched_q_calibration_sha256","matched_q_audit_sha256",
+                 "matched_q_calibration_path","matched_q_audit_path"):
+        obj["diffusion"].pop(name,None)
     return _stable(obj)
 
 
