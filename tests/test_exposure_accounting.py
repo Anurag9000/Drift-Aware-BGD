@@ -117,3 +117,31 @@ def test_learner_batch_stays_free_of_domain_or_example_ids():
     from drift_aware_bgd.data import LearnerBatch
     batch=LearnerBatch(torch.randn(2,3),torch.tensor([0,1]))
     assert set(vars(batch))=={"inputs","labels"}
+
+
+def test_expected_dataset_pool_size_is_not_taken_from_untrusted_summary():
+    from dataclasses import replace
+    from drift_aware_bgd.config import StreamConfig
+    from drift_aware_bgd.exposure_validation import expected_training_pool_size
+    assert expected_training_pool_size(StreamConfig(name="synthetic"))==1000
+    assert expected_training_pool_size(StreamConfig(name="gaussian"))==10000
+    assert expected_training_pool_size(StreamConfig(
+        name="permuted",validation_size=5000))==55000
+    assert expected_training_pool_size(StreamConfig(
+        name="continuous_rotation",validation_size=0))==60000
+    assert expected_training_pool_size(StreamConfig(
+        name="cifar10",validation_size=5000))==45000
+    cfg=StreamConfig(name="synthetic")
+    with pytest.raises(ValueError):
+        expected_training_pool_size(replace(cfg,name="unknown"))
+
+
+def test_self_reported_inflated_pool_size_is_rejected():
+    counter,rows=_evidence()
+    summary=counter.summary()
+    forged=deepcopy(summary)
+    forged["dataset_pool_size"]=10_000
+    report=audit_exposure_trace(rows,forged,batch_size=4,
+        dataset_size=5,num_domains=2)
+    assert not report["valid"]
+    assert any("dataset_pool_size" in x for x in report["problems"])
