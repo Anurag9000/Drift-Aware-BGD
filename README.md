@@ -285,6 +285,11 @@ components:
   and [validation-only passive alarm calibration](docs/PASSIVE_ALARM_CALIBRATION.md).
 - [Runtime environment provenance](docs/RUNTIME_PROVENANCE.md):
   Python/wheels/CUDA/GPU identity bound into pipeline receipts.
+- [Exact sign-flip feasibility and statistical power](docs/SIGNFLIP_RESOLUTION_AND_POWER.md):
+  the five-seed original primary matrix cannot reach a two-sided exact
+  p-value below 0.0625; run `signflip-resolution --paired-seeds 5 --hypotheses 30`
+  before committing GPU time. Eleven paired seeds are the **minimum possible**
+  for a first Holm rejection across the 30-hypothesis family, not a power guarantee.
 - [Strict or draft research evidence bundles](docs/RESEARCH_EVIDENCE_BUNDLE.md):
   staged create-only publication, immutable artifact hashes, explicit
   readiness blockers, and `verify-research-bundle --bundle <directory>`
