@@ -460,6 +460,16 @@ def main(argv=None) -> None:
     policy_trials.add_argument("--severities",default="mild,medium,strong")
     policy_trials.add_argument("--methods",default="none,proposal_selective")
     policy_trials.add_argument("--plan-path",required=True)
+    resolution = sub.add_parser(
+        "signflip-resolution",
+        help="Preflight exact two-sided sign-flip p-value resolution before GPU training")
+    resolution.add_argument("--paired-seeds",type=int,required=True)
+    resolution.add_argument("--hypotheses",type=int,required=True,
+        help="Number of hypotheses, excluding replicated seeds and method cells")
+    resolution.add_argument("--alpha",type=float,default=.05)
+    resolution.add_argument("--iterations",type=int,default=50000)
+    resolution.add_argument("--strict-holm",action="store_true",
+        help="Fail when no rejection is mathematically reachable under Holm")
     multitest = sub.add_parser("analyze-paired-multitest",
         help="Exact paired permutation inference with bootstrap and multiplicity corrections")
     multitest.add_argument("--csv",required=True)
@@ -628,6 +638,17 @@ def main(argv=None) -> None:
         print(json.dumps({"variant":args.variant,"jobs":len(jobs),
               "policy":detector_policy_label(base),
               "plan":args.plan_path,"training_executed":False},indent=2))
+        return
+    if args.command == "signflip-resolution":
+        from .signflip_resolution import signflip_resolution
+        result=signflip_resolution(
+            args.paired_seeds,args.hypotheses,
+            alpha=args.alpha,mc_iterations=args.iterations)
+        print(json.dumps(result,indent=2,sort_keys=True))
+        if args.strict_holm and not result["holm_any_rejection_possible"]:
+            raise RuntimeError(
+                "Prespecified exact paired sign-flip design cannot attain "
+                "Holm-corrected significance for any outcome")
         return
     if args.command == "analyze-paired-multitest":
         from .paired_multitest import analyze_multitest_csv
