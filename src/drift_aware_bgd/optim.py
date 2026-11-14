@@ -139,16 +139,43 @@ class DiagonalBGD:
         means = torch.cat([v.detach().flatten() for v in self.std.values()])
         q = torch.quantile(means, torch.tensor([0.01, 0.1, 0.5, 0.9, 0.99],
                                               device=means.device))
+        variance=means.square()
+        initial=torch.cat([v.detach().flatten()
+                           for v in self.initial_variance.values()])
+        ratio=variance/initial.clamp_min(1e-30)
+        eta_sigma2=self.cfg.mean_eta*variance
+        entropy=(.5*torch.log(2*math.pi*math.e*
+                             variance.clamp_min(1e-30))).mean()
+        last_gradient=torch.cat([g.detach().flatten()
+                                 for g in self.last_g.values()])
         layers = {}
         for name, tensor in self.std.items():
-            layers[name] = {"mean": float(tensor.mean()),
-                            "min": float(tensor.min()), "max": float(tensor.max())}
+            layer_var=tensor.square()
+            layer_ratio=layer_var/self.initial_variance[name].clamp_min(1e-30)
+            layers[name] = {
+                "mean":float(tensor.mean()),
+                "min":float(tensor.min()),
+                "max":float(tensor.max()),
+                "plasticity_ratio_mean":float(layer_ratio.mean()),
+                "effective_mean_update_coeff_mean":
+                    float((self.cfg.mean_eta*layer_var).mean()),
+            }
         return {"std_mean": float(means.mean()),
                 "std_min": float(means.min()),
                 "std_median": float(q[2]),
                 "std_max": float(means.max()),
                 "std_q01": float(q[0]), "std_q10": float(q[1]),
                 "std_q90": float(q[3]), "std_q99": float(q[4]),
+                "mean_posterior_variance":float(variance.mean()),
+                "plasticity_ratio_mean":float(ratio.mean()),
+                "plasticity_ratio_median":float(ratio.median()),
+                "plasticity_fraction_below_10pct":
+                    float((ratio<.1).float().mean()),
+                "effective_mean_update_coeff_mean":float(eta_sigma2.mean()),
+                "effective_mean_update_coeff_max":float(eta_sigma2.max()),
+                "posterior_entropy_nats_per_parameter":float(entropy),
+                "last_gradient_rms":
+                    float(last_gradient.square().mean().sqrt()),
                 "layer_std": layers,
                 "last_diffusion_mean": self.last_diffusion,
                 "cumulative_diffusion": self.cumulative_diffusion}
