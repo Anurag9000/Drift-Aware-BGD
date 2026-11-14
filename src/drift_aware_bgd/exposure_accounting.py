@@ -42,33 +42,30 @@ class ExposureCounter:
                not 0<=index<self.dataset_size
                for domain,index in zip(dvalues,ivalues)):
             raise ValueError("Invalid source domain or original sample index")
-        # Prepare updates before mutation, so invalid provenance cannot
-        # partially change the evaluation-only stream state.
-        base=set(self.seen_base)
-        pairs=set(self.seen_source)
+        # All input values are validated first. Update the running sets
+        # IN PLACE: copying a 300K-example set on each online minibatch
+        # would otherwise introduce quadratic time/memory overhead.
         new_base,new_source=0,0
         per_domain=Counter()
         for domain,index in zip(dvalues,ivalues):
-            if index not in base:
-                base.add(index)
+            if index not in self.seen_base:
+                self.seen_base.add(index)
                 new_base+=1
             key=(domain,index)
-            if key not in pairs:
-                pairs.add(key)
+            if key not in self.seen_source:
+                self.seen_source.add(key)
                 new_source+=1
             per_domain[domain]+=1
         count=len(ivalues)
         self.total_draws+=count
-        self.seen_base=base
-        self.seen_source=pairs
         self.domain_draws.update(per_domain)
         return {
             "new_unique_base_examples":new_base,
             "repeated_base_example_draws":count-new_base,
             "new_unique_domain_example_pairs":new_source,
             "repeated_domain_example_draws":count-new_source,
-            "cumulative_unique_base_examples":len(base),
-            "cumulative_unique_domain_example_pairs":len(pairs),
+            "cumulative_unique_base_examples":len(self.seen_base),
+            "cumulative_unique_domain_example_pairs":len(self.seen_source),
             "cumulative_draws":self.total_draws,
         }
 
