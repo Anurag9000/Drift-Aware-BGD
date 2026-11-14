@@ -561,3 +561,28 @@ nor actual GPU/research training has been independently verified in this
 session. The GitHub Actions runs report failed status without usable test
 steps/logs. Do not promote `coded_unverified` to parity-verified or
 hardware-verified without the missing execution evidence.
+
+## Rare-drift rate diagnostics and confirmatory plan gate (2026-11-14)
+
+Source implementations committed directly to main:
+
+- `drift_rate_diagnostics.py` and focused regression tests: rare-change prevalence, tie-aware average precision, stationary proxy mean, change-only correlation, and a declared signed lead/lag correlation grid. Best lag is exploratory, never a learned detector threshold.
+- Trainer, scientific validator, aggregate/paired inference and plotting now record these evaluator-only rate measurements, including separately named exact Gaussian joint-TV rate diagnostics when analytically available.
+- `stagewise_diagnostics.py` now diagnoses rate ranking versus random-prevalence baseline and lag anomalies. User-declared AP thresholds report acceptance failures without retuning or excluding the model.
+- `analysis_plan_gate.py` and tests enforce frozen plan SHA, CSV SHA, explicit expected jobs/strata, exact job identity coverage, heldout test split and full-run artifact audit before treating paired multi-hypothesis analysis as confirmatory. CSV-only results are explicitly exploratory.
+- `aggregate()` now freezes plan SHA, CSV SHA and planned job count into its audit record. The `analyze-paired-multitest --confirmatory-plan` CLI checks these before inferential reporting.
+- `docs/RATE_RESPONSE_DIAGNOSTICS.md` and `docs/CONFIRMATORY_PLAN_GATE.md` document the scientific definitions, commands and limitations.
+
+**Evidence state: CODED, REGRESSION TESTS WRITTEN; NOT FULL-CHECKOUT VERIFIED.** This environment still cannot directly clone the GitHub repository due DNS resolution, and GitHub Actions is reporting failures without usable executed test logs. No full repository pytest, validated CUDA run or scientific performance result was produced by this pass.
+
+Mandatory next execution gate:
+
+~~~bash
+python -m pip install -e ".[test,plot]"
+python -m pytest -q tests/test_drift_rate_diagnostics.py tests/test_drift_rate_e2e.py
+python -m pytest -q tests/test_stagewise_diagnostics.py tests/test_analysis_plan_gate.py
+python -m pytest -q
+bash scripts/run_source_first_pipeline.sh verify
+~~~
+
+Promote source features to VERIFIED only after full execution actually succeeds. Promote to EXECUTED only after actual calibrated scientific jobs pass their integrity checks.
