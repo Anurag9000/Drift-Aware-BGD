@@ -251,13 +251,14 @@ class DiffusionConfig:
 @dataclass(frozen=True)
 class StreamConfig:
     name: Literal["permuted", "rotated", "continuous_rotation", "synthetic", "synthetic_rotation", "gaussian", "cifar10"] = "permuted"
-    scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile", "fixed_hold", "custom_visits"] = "balanced"
+    scenario: Literal["balanced", "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile", "fixed_hold", "custom_visits", "stationary_noise"] = "balanced"
     pulse_steps: int = 200
     paper_beta: float = 3.0
     paper_sampler_backend: Literal["torch", "legacy_numpy"] = "torch"
     switch_count: int = 8
     stationary_domain: int = 0
     chunk_steps: int = 100
+    stationary_noise_std: float = 0.0
     cifar_corruption: Literal["brightness", "contrast", "blur", "color_shift", "fixed_noise", "none"] = "brightness"
     cifar_severity_scale: float = 0.3
     gaussian_dim: int = 16
@@ -288,7 +289,8 @@ class StreamConfig:
             raise ValueError(f"Unknown stream dataset: {self.name!r}")
         if self.scenario not in {"balanced", "stationary", "stationary_chunks",
                                  "recurrence", "pulse", "rapid_switch", "trajectory",
-                                 "paper_profile", "fixed_hold", "custom_visits"}:
+                                 "paper_profile", "fixed_hold", "custom_visits",
+                                 "stationary_noise"}:
             raise ValueError(f"Unknown stream scenario: {self.scenario!r}")
         if self.ramp not in {"linear", "cosine", "power"} or self.severity not in {
                 "mild", "medium", "strong"}:
@@ -301,8 +303,15 @@ class StreamConfig:
                      "transformation_seed", "max_eval_examples"):
             _positive_int(name, getattr(self, name), minimum=0)
         _finite(self.paper_beta, self.ramp_power, self.cifar_severity_scale,
+                self.stationary_noise_std,
                 self.gaussian_class_separation,
                 self.gaussian_std, self.gaussian_shift_scale)
+        if self.stationary_noise_std < 0:
+            raise ValueError("Stationary noise standard deviation must be nonnegative")
+        if self.scenario == "stationary_noise" and self.stationary_noise_std <= 0:
+            raise ValueError("Stationary-noise control requires positive noise")
+        if self.scenario != "stationary_noise" and self.stationary_noise_std != 0:
+            raise ValueError("Nonstationary streams must not silently add stationary-noise control")
         if self.num_domains < 2 or self.batch_size < 2:
             raise ValueError("Use at least two domains and batch size >= 2")
         if not 0 <= self.stationary_domain < self.num_domains:
