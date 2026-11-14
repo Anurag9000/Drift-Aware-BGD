@@ -663,6 +663,16 @@ def main(argv=None) -> None:
     verify_dataset.add_argument("--plan-path",required=True)
     verify_dataset.add_argument("--data-root",default="data")
     verify_dataset.add_argument("--receipt",required=True)
+    freeze_schedules=sub.add_parser("freeze-schedules",
+        help="Freeze full per-step nominal drift truth for every planned scientific condition")
+    freeze_schedules.add_argument("--plan-path",required=True)
+    freeze_schedules.add_argument("--output",required=True)
+    freeze_schedules.add_argument("--expected-jobs",type=int,default=None)
+    verify_schedules=sub.add_parser("verify-schedules",
+        help="Recompute exact frozen drift trajectory hashes before scientific dispatch")
+    verify_schedules.add_argument("--plan-path",required=True)
+    verify_schedules.add_argument("--receipt",required=True)
+    verify_schedules.add_argument("--expected-jobs",type=int,default=None)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -961,6 +971,21 @@ def main(argv=None) -> None:
         result=verify_dataset_preparation(
             args.plan_path,args.receipt,data_root=args.data_root)
         print(json.dumps(result,indent=2))
+        return
+    if args.command == "freeze-schedules":
+        from .schedule_bundle import freeze_schedule_bundle
+        report=freeze_schedule_bundle(args.plan_path,output=args.output,
+                                      expected_jobs=args.expected_jobs)
+        print(json.dumps({"output":args.output,
+                          "job_count":report["job_count"],
+                          "unique_schedules":report["unique_schedule_count"],
+                          "training_executed":False},indent=2))
+        return
+    if args.command == "verify-schedules":
+        from .schedule_bundle import verify_schedule_bundle
+        report=verify_schedule_bundle(args.plan_path,args.receipt,
+                                      expected_jobs=args.expected_jobs)
+        print(json.dumps(report,indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
