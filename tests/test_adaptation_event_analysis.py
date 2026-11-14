@@ -112,3 +112,34 @@ def test_missing_destination_reference_target_fails_confirmatory_analysis(tmp_pa
     with pytest.raises(ValueError,match="Incomplete independent adaptation targets"):
         analyze_adaptation_events(root/"adaptation_events.csv",
                                   output=tmp_path/"survival.json")
+
+
+
+def test_truncated_event_rows_cannot_fake_success(tmp_path):
+    events=[row("none",41),row("selective",41)]
+    root=setup(tmp_path,events)
+    csv_path=root/"all_validated_runs.csv"
+    validated=list(csv.DictReader(csv_path.open(newline="")))
+    validated[0]["adaptation_total_event_count"]="2"
+    with csv_path.open("w",newline="") as out:
+        writer=csv.DictWriter(out,fieldnames=validated[0])
+        writer.writeheader()
+        writer.writerows(validated)
+    with pytest.raises(ValueError,match="Missing or unexpected adaptation-event rows"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")
+
+
+def test_duplicate_run_identity_fails_even_with_matching_event_rows(tmp_path):
+    events=[row("none",41),row("selective",41)]
+    root=setup(tmp_path,events)
+    csv_path=root/"all_validated_runs.csv"
+    validated=list(csv.DictReader(csv_path.open(newline="")))
+    validated.append(dict(validated[0]))
+    with csv_path.open("w",newline="") as out:
+        writer=csv.DictWriter(out,fieldnames=validated[0])
+        writer.writeheader()
+        writer.writerows(validated)
+    with pytest.raises(ValueError,match="Duplicate validated-run"):
+        analyze_adaptation_events(root/"adaptation_events.csv",
+                                  output=tmp_path/"survival.json")
