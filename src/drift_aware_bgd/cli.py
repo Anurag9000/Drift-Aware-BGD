@@ -350,6 +350,8 @@ def main(argv=None) -> None:
     suite.add_argument("--job-index", type=int, default=None,
                        help="Run exactly one zero-based plan job (for GPU dispatch)")
     suite.add_argument("--data-root", default="data")
+    suite.add_argument("--no-download", action="store_true",
+                       help="Never download datasets while executing planned jobs")
     suite.add_argument("--eval-split", choices=("validation","test"), default="validation")
     suite.add_argument("--resume", action="store_true")
     suite.add_argument("--adaptation-targets", default=None)
@@ -523,6 +525,20 @@ def main(argv=None) -> None:
     bundle.add_argument("--output",required=True)
     bundle.add_argument("--draft",action="store_true",
                         help="Explicitly label missing evidence; strict is the default")
+    parallel = sub.add_parser("dispatch-parallel",
+        help="Bounded parallel CPU/GPU execution of predeclared plan jobs")
+    parallel.add_argument("--plan-path",required=True)
+    parallel.add_argument("--output",required=True)
+    parallel.add_argument("--device",choices=("cpu","cuda"),required=True)
+    parallel.add_argument("--gpu-ids",default="",
+        help="Comma-separated CUDA indices; required for CUDA dispatch")
+    parallel.add_argument("--max-jobs-per-device",type=int,default=1)
+    parallel.add_argument("--expected-jobs",type=int,default=None)
+    parallel.add_argument("--data-root",default="data")
+    parallel.add_argument("--eval-split",choices=("validation","test"),
+                          default="validation")
+    parallel.add_argument("--timeout-seconds",type=int,default=None)
+    parallel.add_argument("--dry-run",action="store_true")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -645,6 +661,17 @@ def main(argv=None) -> None:
         from .research_bundle import export_research_bundle
         result=export_research_bundle(args.root,args.plan_path,
                                       args.output,draft=args.draft)
+        print(json.dumps(result,indent=2))
+        return
+    if args.command == "dispatch-parallel":
+        from .parallel_dispatch import run_parallel_dispatch
+        ids=tuple(int(v.strip()) for v in args.gpu_ids.split(",") if v.strip())
+        result=run_parallel_dispatch(
+            args.plan_path,output=args.output,device=args.device,
+            gpu_ids=ids,max_jobs_per_device=args.max_jobs_per_device,
+            expected_jobs=args.expected_jobs,data_root=args.data_root,
+            eval_split=args.eval_split,timeout_seconds=args.timeout_seconds,
+            dry_run=args.dry_run)
         print(json.dumps(result,indent=2))
         return
     if args.command == "pipeline-status":
@@ -982,6 +1009,7 @@ def main(argv=None) -> None:
             if manifest_exists and not checkpoint_exists:
                 raise RuntimeError(f"Interrupted job without checkpoint: {out}")
             result = train_run(job, data_root=args.data_root,
+                               download=not args.no_download,
                                eval_split=args.eval_split,
                                resume=args.resume or auto_resume,
                                adaptation_targets=targets)
