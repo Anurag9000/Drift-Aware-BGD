@@ -25,6 +25,8 @@ def inspect_signflip_plan(
     expected_hypotheses: int | None = None,
     same_seeds_across_conditions: bool = True,
     alpha: float = .05,
+    mc_iterations: int = 50000,
+    exact_max_n: int = 18,
 ) -> dict:
     """Calculate actual treatment x metric x condition family and paired n.
 
@@ -118,7 +120,8 @@ def inspect_signflip_plan(
             f"predeclared {expected_hypotheses}")
     for row in rows:
         row["signflip_resolution"]=signflip_resolution(
-            row["paired_seed_count"],m,alpha=alpha)
+            row["paired_seed_count"],m,alpha=alpha,
+            mc_iterations=mc_iterations,exact_max_n=exact_max_n)
     return {
         "schema":"drift-bgd-plan-derived-signflip-resolution-v1",
         "status":("all_conditions_holm_reachable_on_resolution_only" if all(
@@ -138,6 +141,9 @@ def inspect_signflip_plan(
             "signflip_resolution"]["minimum_pairs_first_holm"],
         "all_conditions_holm_reachable":all(
             row["signflip_resolution"]["holm_any_rejection_possible"]
+            for row in rows),
+        "all_conditions_estimator_holm_reachable":all(
+            row["signflip_resolution"]["estimator_holm_any_rejection_possible"]
             for row in rows),
         "conditions_detail":rows,
         "warning":(
