@@ -188,6 +188,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     Evaluation scores do not influence online model decisions.
     """
     config.validate()
+    if config.diffusion.matched_q_audit_sha256 is not None:
+        from .gate_q_calibration import verify_gate_q_evidence
+        verify_gate_q_evidence(config)
     target_payload, target_hash = canonical_targets(
         adaptation_targets, config.stream.num_domains)
     if target_payload is not None:
