@@ -199,6 +199,7 @@ def run_parallel_dispatch(
     data_root: str="data",eval_split: str="validation",
     timeout_seconds: int | None=None,dry_run: bool=False,
     dataset_receipt: str | Path | None=None,
+    schedule_receipt: str | Path | None=None,
 ) -> dict:
     """Execute bounded, isolated, predeclared jobs or inspect assignments."""
     if eval_split not in {"validation","test"}:
@@ -226,6 +227,19 @@ def run_parallel_dispatch(
         }
     else:
         spec["dataset_preparation"]=None
+    if schedule_receipt is not None:
+        from .schedule_bundle import verify_schedule_bundle
+        schedule_proof=verify_schedule_bundle(
+            spec["plan_path"],schedule_receipt,
+            expected_jobs=spec["job_count"])
+        spec["frozen_environment_schedule"]={
+            "receipt_path":str(Path(schedule_receipt).resolve()),
+            "receipt_sha256":schedule_proof["schedule_receipt_sha256"],
+            "unique_schedules":schedule_proof["unique_schedule_count"],
+            "covered_jobs":schedule_proof["job_count"],
+        }
+    else:
+        spec["frozen_environment_schedule"]=None
     if dry_run:
         return spec
     _verify_device_availability(spec)
