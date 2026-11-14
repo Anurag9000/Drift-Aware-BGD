@@ -200,11 +200,14 @@ class DetectorConfig:
 @dataclass(frozen=True)
 class DiffusionConfig:
     mode: Literal["none", "constant", "uniform", "selective", "rate_selective", "oracle",
-                  "proposal_constant", "proposal_global", "proposal_selective"] = "none"
+                  "proposal_constant", "proposal_global", "proposal_selective",
+                  "proposal_gate_power", "proposal_gate_inverse",
+                  "proposal_gate_threshold", "proposal_gate_tensorwise"] = "none"
     strength: float = 1e-3
     constant_level: float = 0.5
     min_gate: float = 0.05
     exponent: float = 1.0
+    gate_threshold: float = 0.5
     max_std_multiplier: float = 2.0
     rate_gain: float = 1.0
     max_added_variance_ratio: float = 0.5  # Proposal q_max: cap on Q / initial_variance
@@ -214,14 +217,16 @@ class DiffusionConfig:
 
     def validate(self) -> None:
         if self.mode not in {"none", "constant", "uniform", "selective", "rate_selective", "oracle",
-                             "proposal_constant", "proposal_global", "proposal_selective"}:
+                             "proposal_constant", "proposal_global", "proposal_selective",
+                             "proposal_gate_power", "proposal_gate_inverse",
+                             "proposal_gate_threshold", "proposal_gate_tensorwise"}:
             raise ValueError(f"Unknown diffusion mode: {self.mode!r}")
         _finite(self.strength, self.constant_level, self.min_gate,
-                self.exponent, self.max_std_multiplier, self.rate_gain,
+                self.exponent, self.gate_threshold, self.max_std_multiplier, self.rate_gain,
                 self.max_added_variance_ratio)
         if self.strength < 0 or not 0 <= self.constant_level <= 1:
             raise ValueError("Invalid process-noise parameters")
-        if not 0 <= self.min_gate <= 1 or self.exponent <= 0:
+        if not 0 <= self.min_gate <= 1 or self.exponent <= 0 or not 0 <= self.gate_threshold <= 1:
             raise ValueError("Invalid parameter plasticity gate")
         if self.rate_gain < 0:
             raise ValueError("Rate gain cannot be negative")
@@ -400,7 +405,9 @@ class RunConfig:
         if self.detector.mode == "proposal_cusum" and self.bgd.optimizer != "bgd":
             raise ValueError("Three-signal posterior CUSUM requires Bayesian BGD")
         if self.diffusion.mode in {"uniform", "selective", "rate_selective",
-                                 "proposal_global", "proposal_selective"} and not self.detector.enabled:
+                                 "proposal_global", "proposal_selective",
+                                 "proposal_gate_power", "proposal_gate_inverse",
+                                 "proposal_gate_threshold", "proposal_gate_tensorwise"} and not self.detector.enabled:
             raise ValueError("Gated adaptation requires the task-free detector")
         if self.bgd.optimizer in {"sgd","adam"} and (
                 self.bgd.mc_samples != 1 or self.bgd.prediction_samples != 1 or

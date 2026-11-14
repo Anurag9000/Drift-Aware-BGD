@@ -64,7 +64,9 @@ class DiagonalBGD:
     def apply_diffusion(self, cfg: DiffusionConfig, volatility: float,
                         *, oracle_level: float | None = None) -> dict:
         cfg.validate()
-        if cfg.mode in {"proposal_selective", "proposal_global", "proposal_constant"}:
+        if cfg.mode in {"proposal_selective", "proposal_global", "proposal_constant",
+                        "proposal_gate_power", "proposal_gate_inverse",
+                        "proposal_gate_threshold", "proposal_gate_tensorwise"}:
             from .prior_dynamics import apply_proposal_diffusion
             return apply_proposal_diffusion(self, cfg, volatility)
         if cfg.mode == "none" or cfg.strength == 0:

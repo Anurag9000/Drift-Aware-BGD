@@ -13,7 +13,9 @@ from .config import DiffusionConfig
 def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
                              volatility: float) -> dict[str, float]:
     cfg.validate()
-    if cfg.mode not in {"proposal_selective", "proposal_global", "proposal_constant"}:
+    if cfg.mode not in {"proposal_selective", "proposal_global", "proposal_constant",
+                        "proposal_gate_power", "proposal_gate_inverse",
+                        "proposal_gate_threshold", "proposal_gate_tensorwise"}:
         raise ValueError("Expected a proposal-exact diffusion mode")
     if not math.isfinite(float(volatility)) or not 0 <= volatility <= 1:
         raise ValueError("Volatility must be finite and within [0,1]")
@@ -27,9 +29,22 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
     for name, _ in optimizer.parameters:
         variance = optimizer.std[name].square()
         base = optimizer.initial_variance[name]
-        if cfg.mode == "proposal_selective":
-            gate = torch.clamp(variance / (base + 1e-30),
-                               min=cfg.min_gate, max=1.0)
+        if cfg.mode in {"proposal_selective","proposal_gate_power",
+                        "proposal_gate_inverse","proposal_gate_threshold",
+                        "proposal_gate_tensorwise"}:
+            ratio = torch.clamp(variance / (base + 1e-30), min=0.0, max=1.0)
+            if cfg.mode == "proposal_selective":
+                gate = ratio.clamp(min=cfg.min_gate,max=1.)
+            elif cfg.mode == "proposal_gate_power":
+                gate = ratio.pow(cfg.exponent).clamp(min=cfg.min_gate,max=1.)
+            elif cfg.mode == "proposal_gate_inverse":
+                gate = (1.-ratio).clamp(min=cfg.min_gate,max=1.)
+            elif cfg.mode == "proposal_gate_threshold":
+                gate = torch.where(ratio >= cfg.gate_threshold,
+                    torch.ones_like(ratio),torch.full_like(ratio,cfg.min_gate))
+            else:
+                gate = torch.full_like(ratio,
+                    min(1.,max(cfg.min_gate,float(ratio.double().mean()))))
         else:
             gate = torch.ones_like(variance)
         raw = cfg.strength * level * gate
