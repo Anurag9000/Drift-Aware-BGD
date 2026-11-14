@@ -175,12 +175,34 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
 
 
 def write_plan(configs: list[RunConfig], path: str | Path) -> None:
+    """Freeze the exact job ledger; never silently replace existing science.
+
+    An identical predeclared plan is safe to reuse after an interrupted
+    execution, but a changed row, seed, output path or calibration token
+    at the same path is a hard error. Serialize before creating the file.
+    """
     path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w") as f:
-        for config in configs:
-            f.write(json.dumps({"job_id": config.digest()[:16],
-                                "config": config.as_dict()}, sort_keys=True)+"\n")
+    payload="".join(
+        json.dumps({"job_id":config.digest()[:16],
+                    "config":config.as_dict()},
+                   sort_keys=True,allow_nan=False)+"\n"
+        for config in configs)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists():
+        if path.read_text(encoding="utf-8")==payload:
+            return
+        raise FileExistsError(
+            f"Frozen experiment plan would be overwritten with different jobs: {path}")
+    try:
+        with path.open("x",encoding="utf-8") as file:
+            file.write(payload)
+    except FileExistsError:
+        # A concurrent writer may create the same path after the initial
+        # existence check; only identical bytes can be safely reused.
+        if path.read_text(encoding="utf-8")==payload:
+            return
+        raise FileExistsError(
+            f"Another writer installed conflicting frozen experiment plan: {path}")
 
 
 def read_plan(path: str | Path) -> list[RunConfig]:
