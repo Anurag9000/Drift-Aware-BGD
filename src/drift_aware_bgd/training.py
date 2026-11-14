@@ -16,6 +16,7 @@ from .data import TaskFreeStream, build_eval_sets, load_mnist, load_cifar10, mak
 from .paper_profile import OriginalPaperStream
 from .detector import VolatilityDetector
 from .proposal_detector import ThreeSignalCUSUM
+from .null_detector import NullDetector
 from .metrics import (detection_metrics, evaluate_retention, prequential_metrics,
                       adaptation_delay_metrics, recurrence_metrics,
                       rate_tracking_metrics, stable_false_alarm_rate)
@@ -272,9 +273,11 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             alpha=config.bgd.foo_alpha, eta=config.bgd.foo_eta)
     else:
         opt = PointOptimizer(model, config.bgd)
-    detector = (ThreeSignalCUSUM(config.detector)
-                if config.detector.mode == "proposal_cusum"
-                else VolatilityDetector(config.detector))
+    detector = (NullDetector(config.detector)
+                if config.detector.mode == "off" else
+                ThreeSignalCUSUM(config.detector)
+                if config.detector.mode == "proposal_cusum" else
+                VolatilityDetector(config.detector))
     rng_train = _make_generator(device, config.seed + 11003)
     rng_predict = _make_generator(device, config.seed + 22009)
     rng_eval = _make_generator(device, config.seed + 33013)
@@ -423,7 +426,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 prior_after_diffusion = (opt.copy_posterior()
                     if config.detector.mode == "proposal_cusum" else None)
                 bgd_train_step(model, opt, x, y, rng_train)
-                detector.update_gradient(opt.last_g)
+                if config.detector.mode != "off":
+                    detector.update_gradient(opt.last_g)
                 kl = opt.kl_from(before) if before is not None else None
                 kl_likelihood = (opt.kl_from(prior_after_diffusion)
                     if prior_after_diffusion is not None else None)

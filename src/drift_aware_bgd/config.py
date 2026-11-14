@@ -75,7 +75,7 @@ class BGDConfig:
 @dataclass(frozen=True)
 class DetectorConfig:
     enabled: bool = True
-    mode: Literal["ema", "proposal_cusum"] = "ema"
+    mode: Literal["ema", "proposal_cusum", "off"] = "ema"
     calibration: dict[str, dict[str, float]] | None = None
     calibration_sha256: str | None = None  # Pinned validation reference document
     thresholds_calibrated: bool = False  # Disjoint stationary alarm-budget validation
@@ -120,7 +120,7 @@ class DetectorConfig:
                 self.excess_threshold, self.fast_low, self.fast_high,
                 self.persistent_low, self.persistent_high, self.alarm_high,
                 self.alarm_low, self.z_clip, self.gradient_decay, self.gradient_weight)
-        if self.mode not in {"ema", "proposal_cusum"}:
+        if self.mode not in {"ema", "proposal_cusum", "off"}:
             raise ValueError("Unknown detector implementation")
         if not isinstance(self.thresholds_calibrated, bool):
             raise ValueError("thresholds_calibrated must be boolean")
@@ -160,6 +160,8 @@ class DetectorConfig:
                 0 <= self.cusum_kappa < self.cusum_max and
                 0 < self.cusum_fast_decay < self.cusum_slow_decay < 1):
             raise ValueError("Invalid proposal CUSUM settings")
+        if self.mode == "off" and self.enabled:
+            raise ValueError("Null detector must have enabled=False")
         if self.mode == "proposal_cusum" and self.enabled:
             if not isinstance(self.calibration, dict) or set(self.calibration) != {
                     "surprise", "kl", "conflict"}:
