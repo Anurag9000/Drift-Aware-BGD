@@ -95,7 +95,8 @@ def test_completed_run_curve_requires_valid_artifact_and_is_create_only(
     root=tmp_path/"run"
     root.mkdir()
     (root/"manifest.json").write_text(json.dumps({
-        "config":cfg.as_dict(),"code_fingerprint":"a"*64}))
+        "config":cfg.as_dict(),"code_fingerprint":"a"*64,
+        "evaluation_split":"validation"}))
     rows,_=_signal()
     (root/"prequential.jsonl").write_text("".join(
         json.dumps(x)+"\n" for x in rows))
