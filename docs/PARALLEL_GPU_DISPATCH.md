@@ -81,3 +81,52 @@ python -m drift_aware_bgd audit-plan \
 optimizer. It does not dynamically move running models between CPU/GPU
 or split one model across accelerators. No actual GPU run is represented
 by writing this implementation.
+
+
+## Dataset staging and parent-side scientific validation
+
+Before a GPU launch, prepare every distinct source train/validation/test
+dataset only once (real datasets download as needed):
+
+```bash
+python -m drift_aware_bgd prepare-plan-data \
+  --plan-path results/plans/proposal.jsonl \
+  --data-root data --output results/provenance/primary_data.json
+
+python -m drift_aware_bgd dispatch-parallel \
+  --plan-path results/plans/proposal.jsonl \
+  --data-root data --dataset-receipt results/provenance/primary_data.json \
+  --device cuda --gpu-ids 0,1 \
+  --expected-jobs 300 --eval-split test \
+  --output results/dispatch/primary_dual_gpu
+```
+
+The optional receipt is bound to the full frozen plan SHA256,
+the code-source fingerprint, the exact data-root path, all raw
+dataset split fingerprints and all planned job indices. It is
+validated **before subprocesses start**. Each worker additionally
+recomputes actual dataset bytes during model training.
+
+A child returning exit code zero is *not* sufficient for success.
+The parent independently calls `validate_run` on that job's output
+directory, and checks the exact planned config digest and current
+source-code fingerprint. A zero-exit worker with missing, truncated,
+inconsistent or forged output is recorded as
+`verification_failed`, causing later jobs to remain unstarted.
+The complete, per-job receipt is written before the dispatcher exits
+unsuccessfully.
+
+The shared `write_plan` routine is now **create-only with exact-byte
+idempotence**: an identical plan can be reused without modifying the
+file, but a different plan cannot overwrite the original path. To
+change a model, seed, method, calibration or evaluation schedule,
+create a new planned experiment with a new filename.
+
+The existing shell source-first primary command supports this
+staged and bounded GPU workflow by setting
+`PARALLEL_GPU_IDS=0,1 DEVICE=cuda LIMIT=0`. Existing CPU/serial
+workflow behavior is unchanged when the GPU environment variable
+is absent.
+
+See [Dataset preparation](DATASET_PREPARATION.md) and
+[BGD checkpoint integrity and source parity](BGD_SEQUENTIAL_PARITY.md).
