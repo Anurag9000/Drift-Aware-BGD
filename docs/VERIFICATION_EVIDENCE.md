@@ -156,3 +156,18 @@ Exact GitHub source blob and local `git hash-object` matched for:
 Actual executed command: `PYTHONPATH=. python -m pytest -q tests/test_survival_tail_identifiability.py tests/test_adaptation_cluster_bootstrap.py tests/test_adaptation_event_analysis.py`.
 
 **Result: 20 passed in 0.11 seconds.** These cover Kaplan–Meier tail identification, correct refusal after residual censoring, paired seed resampling, matching/missing events, deterministic percentile CIs, and event export safeguards. All tested source/test files had exactly matching Git blobs. The broader repository pytest and GPU/data pipelines remain unverified.
+
+## Exact sign-flip feasibility floor and seed-count verification (2026-11-14)
+
+Critical design audit: the 300-job primary proposal grid represents 4 methods × 5 seeds × 3 severity levels × 5 rates. With one declared treatment-versus-control comparison and two endpoints, this is 15 scientific conditions × 2 endpoints = **30 hypotheses**, not 75×2. With all three treatments versus control, it is **90 hypotheses**. Under the actual two-sided exact sign-flip statistic, five paired seeds have minimum p-value 2/32 = 0.0625. Consequently even a perfect five-seed directional outcome cannot pass nominal 0.05 or Holm 0.05, regardless of effect size.
+
+The standalone `signflip_resolution.py` and its associated tests were reconstructed in a local Python 3.13.5 / pytest 9 CPU checkout. Local `git hash-object` exactly matched the GitHub blobs:
+
+- `src/drift_aware_bgd/signflip_resolution.py`: `1f05c94410e32ba2c20e29118b98578833a922b7`
+- `tests/test_signflip_resolution.py`: `849f104bb518a90188d6882412bb9f72acf35cd9`
+
+Actual command: `PYTHONPATH=src python -m pytest -q tests/test_signflip_resolution.py`.
+
+**Result: 6 passed in 0.03 seconds.** Tested: five-seed p floor, correct 30 vs 150 family counting, 11-seed first-Holm feasibility across 30 hypotheses, 13-seed first-Holm feasibility across 150, invalid inputs, deterministic MC numerical resolution.
+
+Source changes add the feasibility report to single-treatment/multi-treatment inferential JSON; multi-treatment Holm/BH correction across all 90 declared hypotheses; a conservative exact p-value floor for artificially forced MC sign flips on small n; no-training `signflip-resolution` CLI; optional strict preflight before primary GPU script. **Integrated tests for CLI, inference, and shell preflight are authored but not yet full-checkout executed**. This standalone test does not establish any scientific model outcome or GPU availability.
