@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 from typing import Mapping
+from .runtime_manifest import runtime_environment, environment_sha256
 
 
 @dataclass(frozen=True)
@@ -130,8 +131,11 @@ def _expected_receipt_contract(root: Path, stage: Stage,
                 f"Stage {stage.name} requires a successful {name} receipt")
         # Parent validity is checked separately; pin its exact frozen bytes.
         upstream[name] = _hash_file(parent_receipt)
+    runtime = runtime_environment(root)
     return {"schema": "drift-bgd-stage-receipt-v1",
             "stage": stage.name,
+            "runtime_environment": runtime,
+            "runtime_sha256": environment_sha256(runtime),
             "parents": upstream,
             "source_fingerprint": _source_identity(),
             "pipeline_script_sha256": _workflow_identity(root),
