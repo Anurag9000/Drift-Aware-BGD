@@ -33,11 +33,19 @@ def analyze_adaptation_events(path: str | Path, *, output: str | Path,
         runs=list(csv.DictReader(f))
     if not runs or any(r.get("adaptation_status")!="ok" for r in runs):
         raise ValueError("All compared runs require independent adaptation targets")
+    if any("adaptation_total_event_count" not in r
+           for r in runs):
+        raise ValueError("Missing explicit event counts in validated run manifest")
+    # Stationary negative controls have zero TRUE change events: their
+    # absence from event-level CSV is expected and cannot count as failure.
+    relevant_runs=[
+        r for r in runs if int(r["adaptation_total_event_count"])>0
+    ]
     with path.open(newline="") as f:
         records=list(csv.DictReader(f))
     if not records:
         raise ValueError("No adaptation events available")
-    if {r["job_id"] for r in runs}!={r["job_id"] for r in records}:
+    if {r["job_id"] for r in relevant_runs}!={r["job_id"] for r in records}:
         raise ValueError("Missing or foreign adaptation-event run identities")
     grouped=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     for row in records:

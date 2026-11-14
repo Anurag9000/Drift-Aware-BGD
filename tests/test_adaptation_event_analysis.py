@@ -39,10 +39,12 @@ def setup(tmp_path,events,bad=None):
         writer.writeheader()
         writer.writerows(events)
     with (root/"all_validated_runs.csv").open("w",newline="") as out:
-        writer=csv.DictWriter(out,fieldnames=["job_id","adaptation_status"])
+        writer=csv.DictWriter(out,fieldnames=[
+            "job_id","adaptation_status","adaptation_total_event_count"])
         writer.writeheader()
         writer.writerows([
-            {"job_id":key,"adaptation_status":"ok"}
+            {"job_id":key,"adaptation_status":"ok",
+             "adaptation_total_event_count":sum(e["job_id"]==key for e in events)}
             for key in sorted({e["job_id"] for e in events})])
     return root
 
@@ -88,3 +90,16 @@ def test_failed_jobs_cannot_be_dropped_silently(tmp_path):
     with pytest.raises(ValueError,match="Incomplete scientific"):
         analyze_adaptation_events(root/"adaptation_events.csv",
                                   output=tmp_path/"survival.json")
+
+
+def test_no_change_stationary_control_does_not_fabricate_events(tmp_path):
+    root=setup(tmp_path,[row("none",41)])
+    path=root/"all_validated_runs.csv"
+    with path.open("a",newline="") as file:
+        writer=csv.DictWriter(file,fieldnames=[
+            "job_id","adaptation_status","adaptation_total_event_count"])
+        writer.writerow({"job_id":"stationary-none-41","adaptation_status":"ok",
+                         "adaptation_total_event_count":"0"})
+    report=analyze_adaptation_events(
+        root/"adaptation_events.csv",output=tmp_path/"survival.json")
+    assert report["num_strata"]==1
