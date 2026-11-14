@@ -27,6 +27,7 @@ from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
 from .evaluation_targets import canonical_targets
+from .adaptation_survival import adaptation_survival
 from .evaluation_schedule import (first_stable_reference_steps,
                                   required_evaluation_steps)
 from .provenance import source_fingerprint
@@ -542,6 +543,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "wall_seconds": elapsed_previous+time.monotonic()-start,
             "known_task_oracle": config.diffusion.mode == "oracle",
         }
+    report["adaptation_survival"] = adaptation_survival(report["adaptation"])
     report.update({
         "dataset_fingerprints": dataset_hashes,
         "scientific_condition_id": condition_id,

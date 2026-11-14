@@ -190,18 +190,25 @@ def adaptation_delay_metrics(rows: list[dict], transitions: list[dict],
         already = before_score is not None and before_score >= threshold
         following = [r for r in rows if onset_step <= r["step"] <= window_end]
         attained = None
+        confirmed = None
         if not already:
             for j in range(len(following)-consecutive+1):
                 window = following[j:j+consecutive]
                 if all(r["accuracies"][dest] >= threshold for r in window):
                     attained = int(window[0]["step"])
+                    confirmed = int(window[-1]["step"])
                     break
         if already:
             status = "already_at_target"
+        elif not following:
+            # No eligible held-out evaluator observation: neither an
+            # observed failure nor a scientifically valid right censor.
+            status = "not_observed"
         elif attained is not None:
             status = "attained"
         else:
             status = "right_censored"
+        last_measured = int(following[-1]["step"]) if following else None
         result.append({
             "transition": event["index"], "status": status,
             "source_domain": event["from_domain"], "destination_domain": dest,
@@ -210,6 +217,11 @@ def adaptation_delay_metrics(rows: list[dict], transitions: list[dict],
             "accuracy_before_onset": before_score, "already_at_target": already,
             "attainment_step": attained, "right_censored": status=="right_censored",
             "adaptation_delay": attained-onset_step if attained is not None else None,
+            "attainment_confirmed_step": confirmed,
+            "confirmation_delay": (confirmed-onset_step if confirmed is not None else None),
+            "last_measured_step": last_measured,
+            "measured_followup_updates": (
+                last_measured-onset_step if last_measured is not None else None),
             "observed_followup_steps": max(0, window_end-onset_step+1),
             "observation_count": len(following),
             "consecutive_evaluations_required": consecutive,
@@ -217,6 +229,7 @@ def adaptation_delay_metrics(rows: list[dict], transitions: list[dict],
     return {"status": "ok", "events": result,
             "attained_count":sum(r.get("status")=="attained" for r in result),
             "right_censored_count":sum(r.get("status")=="right_censored" for r in result),
+            "not_observed_count":sum(r.get("status")=="not_observed" for r in result),
             "already_at_target_count":sum(r.get("status")=="already_at_target" for r in result)}
 
 

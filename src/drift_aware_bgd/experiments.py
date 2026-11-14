@@ -18,6 +18,7 @@ from .metrics import (detection_metrics, evaluate_retention, adaptation_delay_me
                       recurrence_metrics, rate_tracking_metrics, stable_false_alarm_rate)
 from .drift_truth import DriftTruth
 from .evaluation_targets import canonical_targets, load_canonical_targets
+from .adaptation_survival import adaptation_survival
 from .comparison_protocol import comparison_protocol_sha256
 
 
@@ -315,6 +316,8 @@ def validate_run(path: str | Path) -> dict:
                 evaluations,make_schedule(cfg.stream).transitions(),evaluator_targets)
             if summary.get("adaptation")!=expected_adaptation:
                 problems.append("Adaptation summary does not match frozen evaluator targets")
+            if summary.get("adaptation_survival")!=adaptation_survival(expected_adaptation):
+                problems.append("Censor-aware adaptation survival summary mismatch")
         if summary.get("optimizer") != cfg.bgd.optimizer:
             problems.append("Optimizer identity does not match run configuration")
         if cfg.bgd.optimizer == "foo_vb":
