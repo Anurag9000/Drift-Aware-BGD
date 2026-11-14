@@ -502,3 +502,36 @@ changes full-stack-verified, CUDA-verified or scientifically validated.
 - CI preflight now defines planning and completeness checks for Gaussian
   and detector-ablation manifests. GitHub runners still have not supplied
   complete verified execution evidence; do not mark any experiment executed.
+
+## Implementation continuation: explicit controls and experiment readiness (2026-11-14)
+
+- `bc9507b`: added a true null detector for plain BGD; no gradient
+  conflict/posterior-KL detector processing, with a checkpointable step cursor.
+  The BGD posterior update equations are unchanged.
+- `5a7d177`: added paired original BGD, passive EMA and calibrated passive
+  CUSUM control planners; no diffusion in any of these control methods.
+- `56c7c24`: added independent final held-out replay using the final
+  checkpoint, pre-evaluation Monte Carlo RNG, original dataset bytes and
+  per-domain metric recomputation. Source code exists; complete GPU replay
+  and numerical test evidence remain outstanding.
+- `f1d5b8b`, `aa68ca8`: four separately named exploratory gate algorithms
+  (power/inverse/threshold/tensorwise) and mathematical tests. The original
+  proposal-selective gate is frozen unchanged.
+- `59ae965`: generated explicit gate-shape, gate-floor, diffusion-strength,
+  gate-power and gate-threshold experiments with frozen-CUSUM requirements.
+- `069d675`: implemented per-domain explicit rotation angles and rate by
+  magnitude planning.
+- `5a83b75`: added hardware-free full-plan schedule, source exposure,
+  transition and evaluator-checkpoint preflight.
+- `f3cbd1c`: fixed continuous-rotation evaluator truth in balanced streams:
+  it now uses physical angular change, not source-ID mixture-TV.
+- `ef9afae`, `2022a94`, `8195de9`, `5749ec3`: implemented and tested
+  a detector-only pairing dimension in suite auditing, separate from the
+  legacy diffusion-policy pairing dimension.
+- `96a3000`: updated ordered implementation evidence for these capabilities.
+
+All of these status changes remain `coded_unverified`: the complete
+checkout/CI, historical-paper parity, real-data execution, and GPU validation
+have not passed in this session. GitHub Actions has reported failures with
+no useful executed test-step evidence, so source commits must not be
+interpreted as tested or scientifically validated.
