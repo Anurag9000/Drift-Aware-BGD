@@ -123,3 +123,19 @@ Executed: `PYTHONPATH=. pytest -q tests/test_adaptation_cluster_bootstrap.py`.
 Additionally, an event export completeness bug was fixed: `analyze_adaptation_events` now compares each run's declared `adaptation_total_event_count` with its actual CSV rows, preventing truncation of some events while keeping the job ID present. The aggregator-level and CLI integration regression tests have been committed but not yet executed locally.
 
 **Scope:** This is a narrow, exact-source CPU validation of the pure bootstrap component, not a full repository checkout, GPU experiment, or verified improvement over baseline BGD.
+
+## Exact-source event-analysis integration verification (2026-11-14)
+
+After integrating the new cluster bootstrap into the event analyzer, four Python files were reconstructed byte-for-byte in the local isolated checkout and independently compared using `git hash-object` to the GitHub blob SHA:
+
+- `src/drift_aware_bgd/adaptation_survival.py`: `6e7a48549612e30ed5c1108255b1000758d2f0c2`
+- `src/drift_aware_bgd/adaptation_cluster_bootstrap.py`: `8d338afe86290ac61b1c362de068cf79521d2fee`
+- `src/drift_aware_bgd/adaptation_event_analysis.py`: `33c16f091633aa4eec09778cfdadbe777d577220`
+- `tests/test_adaptation_cluster_bootstrap.py`: `ccd1cfdb2465fc402d85543e9097faf5a61ba8f4`
+- `tests/test_adaptation_event_analysis.py`: `86c88c68ab89627b383364348f30231c931ff77f`
+
+Actual command: `PYTHONPATH=. python -m pytest -q tests/test_adaptation_cluster_bootstrap.py tests/test_adaptation_event_analysis.py`.
+
+**Result: 16 passed in 0.13 seconds (Python 3.13.5 / pytest 9.0.2, CPU).** Tests include truncation of event-level CSV without losing the run ID, duplicate run refusal, matched-seed schedules, source data identities, stationary controls, missing calibration targets, reproducible clustered sampling, inverse seed effects, invalid horizons and missing recovery-at-risk episodes.
+
+These files have no training/GPU dependencies. They validate event-level statistics and matching; they do not imply that `train_run`, the CLI entrypoint, every model, or GitHub Actions passes. The most recent observed GitHub Actions jobs still report failures with no exposed executable steps.
