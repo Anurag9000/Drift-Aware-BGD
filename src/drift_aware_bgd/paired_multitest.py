@@ -141,6 +141,14 @@ def paired_multitest_inference(
             source=(row.get("training_seed"),
                     row.get("transformation_seed"),
                     row.get("dataset_fingerprint_sha256"))
+            if any(v is None or str(v).strip() in {"", "None"}
+                   for v in source):
+                raise ValueError(
+                    "Seed-paired scientific inference requires explicit dataset "
+                    "fingerprint and model/stream seed provenance")
+            if "evaluation_split" not in row or row["evaluation_split"] not in {
+                    "validation","test"}:
+                raise ValueError("Every paired comparison requires explicit evaluation split")
             vals={}
             for metric in metrics:
                 raw=row.get(metric)
