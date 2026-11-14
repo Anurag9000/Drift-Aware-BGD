@@ -57,7 +57,8 @@ def _base_config(args) -> RunConfig:
                       ("paper_beta", "paper_beta"),
                       ("stationary_domain", "stationary_domain"),
                       ("chunk_steps", "chunk_steps"),
-                      ("fixed_hold_steps", "fixed_hold_steps")):
+                      ("fixed_hold_steps", "fixed_hold_steps"),
+                      ("stationary_noise_std", "stationary_noise_std")):
         value = getattr(args, key, None)
         if value is not None:
             changed[attr] = value
@@ -237,13 +238,14 @@ def main(argv=None) -> None:
     common.add_argument("--backbone", choices=("mlp","small_cnn"))
     common.add_argument("--cifar-corruption", choices=("brightness","contrast","blur","color_shift","fixed_noise","none"))
     common.add_argument("--cifar-severity-scale", type=float)
-    common.add_argument("--scenario", choices=("balanced","stationary","stationary_chunks","recurrence","pulse","rapid_switch","trajectory","paper_profile","fixed_hold","custom_visits"))
+    common.add_argument("--scenario", choices=("balanced","stationary","stationary_chunks","recurrence","pulse","rapid_switch","trajectory","paper_profile","fixed_hold","custom_visits","stationary_noise"))
     common.add_argument("--paper-beta", type=float)
     common.add_argument("--stationary-domain", type=int)
     common.add_argument("--chunk-steps", type=int)
     common.add_argument("--pulse-steps", type=int)
     common.add_argument("--switch-count", type=int)
     common.add_argument("--fixed-hold-steps", type=int)
+    common.add_argument("--stationary-noise-std", type=float)
     common.add_argument("--visit-domains", help="Comma-separated domain visit IDs")
     common.add_argument("--visit-holds", help="Comma-separated stable visit durations")
     common.add_argument("--rotation-angles",
@@ -317,7 +319,7 @@ def main(argv=None) -> None:
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
     study_plan.add_argument("--study", required=True,
-                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude","cifar_corruption","rotation_magnitude"))
+                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude","cifar_corruption","rotation_magnitude","stationary_noise"))
     study_plan.add_argument("--seeds", default="901")
     study_plan.add_argument("--methods", default="none,constant,uniform,selective")
     study_plan.add_argument("--plan-path", required=True)
