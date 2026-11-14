@@ -510,6 +510,10 @@ def main(argv=None) -> None:
     passive_audit.add_argument("--min-runs",type=int,default=2)
     passive_audit.add_argument("--min-steps",type=int,default=2000)
     passive_audit.add_argument("--output",required=True)
+    environment_report=sub.add_parser("environment-report",
+        help="Record pinned Python/wheel/CUDA/hardware research environment")
+    environment_report.add_argument("--root",default=".")
+    environment_report.add_argument("--output",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -620,6 +624,13 @@ def main(argv=None) -> None:
                               result["independent_audit_passed"],
                           "false_alarms_per_1000":
                               result["false_alarms_per_1000"]},indent=2))
+        return
+    if args.command == "environment-report":
+        from .runtime_manifest import save_environment
+        report=save_environment(args.root,args.output)
+        print(json.dumps({"output":args.output,
+                          "runtime_sha256":report["runtime_sha256"],
+                          "cuda_available":report["cuda_available"]},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
