@@ -29,7 +29,7 @@ def _config(proposal:bool):
         }
         return replace(cfg,mode="proposal_cusum",enabled=True,
                        warmup_steps=2,calibration=calibration,
-                       cusum_low=.1,cusum_high=2.,cusum_max=100.)
+                       cusum_low=.1,cusum_high=20.,cusum_max=100.)
     return replace(cfg,mode="ema",enabled=True,warmup_steps=2)
 
 
