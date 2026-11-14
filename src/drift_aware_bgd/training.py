@@ -38,7 +38,7 @@ from .exposure_accounting import ExposureCounter
 from .gaussian_benchmark import load_gaussian
 from .trace_integrity import (
     committed_prefix, prefix_record, assert_committed_record,
-    restore_committed_prefix,
+    restore_committed_prefix, file_record,
 )
 from .scientific_identity import (
     scientific_condition_id, stochastic_run_id, execution_artifact_id,
@@ -606,6 +606,11 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         for path in (traces, environment_file, eval_file)
     }
     report["completed_trace_hashes"] = completed_trace_hashes
+    # The final checkpoint has already been atomically published above.
+    # Hash it in streaming chunks so large matrix-FOO covariance states
+    # cannot force a second full checkpoint into host memory.
+    final_checkpoint_record=file_record(checkpoint)
+    report["completed_checkpoint_record"]=final_checkpoint_record
     _atomic_json(out/"summary.json", report)
     _atomic_json(manifest_path, {"config": config.as_dict(), "config_digest": config.digest(),
                  "evaluation_split": eval_split, "method": config.diffusion.mode,
@@ -617,5 +622,6 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                  "stochastic_run_id": run_id,
                  "execution_artifact_id": artifact_id,
                  "completed_trace_hashes": completed_trace_hashes,
+                 "completed_checkpoint_record": final_checkpoint_record,
                  "status": report["status"], "version": "0.1.0"})
     return report
