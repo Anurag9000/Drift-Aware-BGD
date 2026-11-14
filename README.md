@@ -290,6 +290,10 @@ components:
   p-value below 0.0625; run `signflip-resolution --paired-seeds 5 --hypotheses 30`
   before committing GPU time. Eleven paired seeds are the **minimum possible**
   for a first Holm rejection across the 30-hypothesis family, not a power guarantee.
+  Jointly testing all three proposal interventions gives **90 hypotheses**
+  and requires at least **12 paired seeds** for even one Holm rejection
+  to be mathematically possible. Use `analyze-paired-multitest --treatments`
+  to correct that full family rather than three separate p-value families.
 - [Strict or draft research evidence bundles](docs/RESEARCH_EVIDENCE_BUNDLE.md):
   staged create-only publication, immutable artifact hashes, explicit
   readiness blockers, and `verify-research-bundle --bundle <directory>`
