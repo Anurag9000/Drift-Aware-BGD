@@ -171,3 +171,53 @@ pre-registered 12-seed, 90-hypothesis four-method replication would have
 720 jobs. An expanded study needs a separate approved seed policy;
 merely adding seeds 46–52 to `proposal` will be rejected by the existing
 frozen confirmatory seed-role guard.
+
+## Monte Carlo iteration resolution is a separate necessary constraint (2026-11-14)
+
+The exact two-sided sign-flip test enumerates all assignments up to
+`exact_max_n=18` seed pairs. Above that it uses `iterations` randomly
+drawn sign-flips, with an add-one p-value estimator and the conservative
+exact sign-flip minimum:
+
+```text
+p_MC = max((extreme+1)/(iterations+1), 2^(1-n))
+minimum attainable MC p = max(1/(iterations+1), 2^(1-n))
+```
+
+This distinction matters when a future study expands beyond 18 seeds:
+even when the exact-test mathematical bound says a Holm rejection is
+possible, insufficient Monte Carlo iterations can make the implemented
+estimator incapable of reporting a sufficiently small p-value.
+
+For a family of `m` hypotheses, a **necessary** first Holm rejection
+condition for MC mode is
+
+```text
+m × max(1/(iterations+1), 2^(1-n)) <= alpha.
+```
+
+For example, with 20 seeds, 90 hypotheses and 100 MC draws:
+the exact minimum is about 0.0000019, but the minimum reported Monte
+Carlo p-value is 1/101 ≈ 0.0099. A first Holm rejection at alpha=.05
+is then impossible. At least 1,799 Monte Carlo iterations are needed
+to pass the *numerical-resolution* threshold for m=90 at alpha=.05;
+this is not a guarantee of significance, acceptable Monte Carlo
+precision, or adequate statistical power. The normal 50,000-draw
+default exceeds this resolution minimum.
+
+Both `signflip-resolution` and `signflip-plan-preflight` accept
+`--iterations` and `--exact-max-n`; their `--strict-holm` flags
+now reject based on **the implemented estimator's** reachability
+rather than the theoretical exact-test bound alone. The paired
+statistical reports retain both floors separately, preventing a
+Monte Carlo p-value limitation from being mistaken for a lack of
+scientific effect.
+
+```bash
+python -m drift_aware_bgd signflip-resolution \
+  --paired-seeds 20 --hypotheses 90 --iterations 100 \
+  --exact-max-n 18 --strict-holm
+```
+
+This preflight must refuse that configuration without running the
+learner. It is a test-design safety check, not an experimental result.
