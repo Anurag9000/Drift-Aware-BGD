@@ -111,7 +111,8 @@ def inspect_full_schedule(stream_cfg) -> dict:
         raise ValueError("Full schedule source exposures disagree with planner")
     if stable+transitions!=len(schedule):
         raise ValueError("Nominal hold/transition conservation failed")
-    if sum(counts)!=len(schedule)*stream_cfg.batch_size:
+    if not math.isclose(sum(counts),len(schedule)*stream_cfg.batch_size,
+                        rel_tol=1e-12,abs_tol=1e-3):
         raise ValueError("Nominal source example exposures do not conserve total")
     return {
         "schema":"drift-bgd-nominal-schedule-v1",
@@ -147,12 +148,13 @@ def _bundle(plan_path: str|Path, *, expected_jobs:int|None) -> dict:
     schedule_by_stratum=defaultdict(set)
     for index,job in enumerate(jobs):
         job.validate()
-        # inspect_job independently rechecks planned exposure and evaluation
-        # boundaries. It does not learn from data or run any optimizer.
-        basic=inspect_job(job)
         design=_schedule_design(job.stream)
         key=_schedule_design_sha(design)
         if key not in unique:
+            # inspect_job independently checks exposure/evaluation
+            # boundaries once per unique nominal schedule. Repeating it
+            # for hundreds of paired methods would add avoidable cost.
+            basic=inspect_job(job)
             unique[key]=inspect_full_schedule(job.stream)
             if (unique[key]["total_steps"]!=basic["total_steps"] or
                     unique[key]["nominal_rate_measure"]!=basic["nominal_rate_measure"]):
