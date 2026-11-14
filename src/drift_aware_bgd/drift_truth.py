@@ -27,7 +27,11 @@ class DriftTruth:
             raise ValueError("Schedule length must equal the environment's total steps")
         self.cfg = cfg
         self.schedule = schedule
-        self.angle_max = {"mild": 15.0, "medium": 45.0, "strong": 90.0}[cfg.severity]
+        default_max = {"mild": 15.0, "medium": 45.0, "strong": 90.0}[cfg.severity]
+        self.angles = (list(cfg.rotation_angles) if cfg.rotation_angles else
+                       [default_max*d/(cfg.num_domains-1)
+                        for d in range(cfg.num_domains)])
+        self.angle_max = max(self.angles)-min(self.angles)
 
     def _domain_probs(self, index: int) -> list[float]:
         if self.cfg.scenario == "paper_profile":
@@ -42,9 +46,8 @@ class DriftTruth:
 
     def _angle(self, index: int) -> float:
         plan = self.schedule[index]
-        unit = self.angle_max / (self.cfg.num_domains - 1)
-        return unit * ((1-plan.weight)*plan.from_domain +
-                       plan.weight*plan.to_domain)
+        return ((1-plan.weight)*self.angles[plan.from_domain] +
+                plan.weight*self.angles[plan.to_domain])
 
     def at(self, index: int) -> DriftTruthStep:
         if not 0 <= index < self.cfg.total_steps:

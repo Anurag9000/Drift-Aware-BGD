@@ -162,8 +162,9 @@ class DomainTransformer:
             self.gaussian_offsets = [
                 domain_offset(cfg,k) for k in range(cfg.num_domains)]
         max_angle = {"mild": 15.0, "medium": 45.0, "strong": 90.0}[cfg.severity]
-        self.angles = [max_angle*d/(cfg.num_domains-1)
-                       for d in range(cfg.num_domains)]
+        self.angles = (list(cfg.rotation_angles) if cfg.rotation_angles else
+                       [max_angle*d/(cfg.num_domains-1)
+                        for d in range(cfg.num_domains)])
 
     def __call__(self, images: torch.Tensor, domain: int) -> torch.Tensor:
         if self.cfg.name == "cifar10":

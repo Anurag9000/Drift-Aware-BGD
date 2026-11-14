@@ -18,6 +18,7 @@ STUDIES = {
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
     "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
     "cifar_corruption": "CIFAR appearance type, severity and transition duration",
+    "rotation_magnitude": "Explicit degrees of endpoint rotation by temporal rate",
 }
 
 EXPLORATORY_METHODS = ("none", "constant", "uniform", "selective")
@@ -53,6 +54,15 @@ def _study_conditions(base: RunConfig, study: str):
                 s, scenario="custom_visits", visit_domains=sequence,
                 visit_holds=holds, transition_steps=rate,
                 total_steps=horizon, severity="strong"))
+    elif study == "rotation_magnitude":
+        if s.name not in {"rotated","continuous_rotation","synthetic_rotation"}:
+            raise ValueError("Rotation-magnitude study requires rotation dataset")
+        for rate,maximum in product((0,50,200,800),(15.,30.,60.,90.)):
+            angles=tuple(maximum*j/(s.num_domains-1)
+                         for j in range(s.num_domains))
+            yield (f"R{rate}-angle{int(maximum)}",replace(
+                s,scenario="balanced",transition_steps=rate,
+                rotation_angles=angles,severity="strong"))
     elif study == "cifar_corruption":
         if s.name != "cifar10":
             raise ValueError("CIFAR corruption study requires CIFAR dataset/model")

@@ -61,6 +61,10 @@ def _base_config(args) -> RunConfig:
         value = getattr(args, key, None)
         if value is not None:
             changed[attr] = value
+    raw_angles=getattr(args,"rotation_angles",None)
+    if raw_angles is not None:
+        changed["rotation_angles"]=tuple(float(v.strip())
+                                         for v in raw_angles.split(",") if v.strip())
     for option in ("visit_domains", "visit_holds"):
         raw = getattr(args, option, None)
         if raw is not None:
@@ -242,6 +246,8 @@ def main(argv=None) -> None:
     common.add_argument("--fixed-hold-steps", type=int)
     common.add_argument("--visit-domains", help="Comma-separated domain visit IDs")
     common.add_argument("--visit-holds", help="Comma-separated stable visit durations")
+    common.add_argument("--rotation-angles",
+        help="Explicit comma-separated per-domain rotation angles in degrees")
     common.add_argument("--eval-every", type=int)
     common.add_argument("--checkpoint-every", type=int)
     vbs_neural=sub.add_parser("vbs-neural",
@@ -304,7 +310,7 @@ def main(argv=None) -> None:
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
     study_plan.add_argument("--study", required=True,
-                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude","cifar_corruption"))
+                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude","cifar_corruption","rotation_magnitude"))
     study_plan.add_argument("--seeds", default="901")
     study_plan.add_argument("--methods", default="none,constant,uniform,selective")
     study_plan.add_argument("--plan-path", required=True)

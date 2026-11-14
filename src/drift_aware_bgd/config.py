@@ -272,6 +272,7 @@ class StreamConfig:
     transition_steps: int = 200
     ramp: Literal["linear", "cosine", "power"] = "linear"
     ramp_power: float = 2.0
+    rotation_angles: tuple[float, ...] = ()
     severity: Literal["mild", "medium", "strong"] = "strong"
     validation_size: int = 5_000
     training_seed: int = 42
@@ -335,6 +336,15 @@ class StreamConfig:
                 raise ValueError("custom_visits horizon does not match visits")
         if self.cifar_corruption not in {"brightness","contrast","blur","color_shift","fixed_noise","none"} or self.cifar_severity_scale < 0:
             raise ValueError("Invalid CIFAR appearance corruption")
+        if self.rotation_angles:
+            if self.name not in {"rotated","continuous_rotation","synthetic_rotation"}:
+                raise ValueError("Explicit rotation angles require a rotation benchmark")
+            if (not isinstance(self.rotation_angles,(tuple,list)) or
+                    len(self.rotation_angles)!=self.num_domains):
+                raise ValueError("Rotation angles must match the domain count")
+            _finite(*self.rotation_angles)
+            if any(abs(float(a))>360 for a in self.rotation_angles):
+                raise ValueError("Rotation angles outside +/-360 degrees")
         if self.name == "gaussian":
             if (self.gaussian_dim < 10 or self.gaussian_train_size < 10 or
                     self.gaussian_test_size < 10 or self.validation_size < 10 or
