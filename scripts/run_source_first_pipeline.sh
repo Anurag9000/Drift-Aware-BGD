@@ -147,6 +147,29 @@ plan_and_run() {
     --stage "$STAGE" --seeds "$SEEDS" \
     --output "$ROOT/$STAGE" --device "$DEVICE" \
     --plan-path "$PLAN"
+  if [[ "$STAGE" == "proposal" ]]; then
+    # The initial arithmetic check runs before model/source verification.
+    # This second check reads the actual frozen plan, validates matching
+    # method/seed cells and refuses missing whole factor levels.
+    local PRIMARY_TREATMENTS
+    case "${RESOLUTION_HYPOTHESES:-30}" in
+      30) PRIMARY_TREATMENTS="proposal_selective" ;;
+      90) PRIMARY_TREATMENTS="proposal_constant,proposal_global,proposal_selective" ;;
+      *) echo "RESOLUTION_HYPOTHESES must be 30 or 90 for this frozen primary family" >&2
+         exit 2 ;;
+    esac
+    local -a PLAN_RESOLUTION_OPTIONS=(
+      --plan-path "$PLAN" --control none
+      --treatments "$PRIMARY_TREATMENTS"
+      --metrics prequential_nll,final_mean_accuracy
+      --expected-jobs 300 --expected-conditions 15
+      --expected-hypotheses "${RESOLUTION_HYPOTHESES:-30}"
+    )
+    if [[ "${STRICT_HOLM_FEASIBILITY:-0}" == "1" ]]; then
+      PLAN_RESOLUTION_OPTIONS+=(--strict-holm)
+    fi
+    python -m drift_aware_bgd signflip-plan-preflight "${PLAN_RESOLUTION_OPTIONS[@]}"
+  fi
   local EVAL_SPLIT="validation"
   if [[ "$STAGE" == "proposal" ]]; then
     # Confirmatory evaluation is kept separate from calibration/selection.
