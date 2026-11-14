@@ -305,7 +305,7 @@ def main(argv=None) -> None:
         help="Plan frozen-CUSUM exploratory VG-BGD parameter gate studies")
     gate_plan.add_argument("--study",required=True,
         choices=("gate_shapes","gate_floor","gate_strength","gate_power",
-                 "gate_threshold"))
+                 "gate_threshold","temporal_gating"))
     gate_plan.add_argument("--seeds",default="901")
     gate_plan.add_argument("--plan-path",required=True)
     persistence_plan = sub.add_parser("plan-persistence-calibration", parents=[common],
