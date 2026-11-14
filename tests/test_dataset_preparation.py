@@ -113,3 +113,38 @@ def test_raw_dataset_preparation_key_ignores_shift_schedule_not_split_seed():
     c=replace(a,training_seed=cfg.training_seed+1)
     assert prep.dataset_preparation_key(a)==prep.dataset_preparation_key(b)
     assert prep.dataset_preparation_key(a)!=prep.dataset_preparation_key(c)
+
+
+def test_prepared_validation_or_test_cardinality_cannot_be_forged(
+        tmp_path,monkeypatch):
+    monkeypatch.setattr(prep,"source_fingerprint",lambda:"a"*64)
+    plan,_=_synthetic_plan(tmp_path)
+    root=tmp_path/"data"
+    receipt=tmp_path/"prepared_counts.json"
+    prep.prepare_plan_datasets(plan,data_root=root,output=receipt,
+                               download=False)
+    original=json.loads(receipt.read_text())
+    for name in ("validation_examples","test_examples"):
+        forged=json.loads(json.dumps(original))
+        forged["prepared_groups"][0][name]+=100
+        receipt.write_text(json.dumps(forged))
+        with pytest.raises(ValueError,match="split cardinality"):
+            prep.verify_dataset_preparation(plan,receipt,data_root=root)
+        receipt.write_text(json.dumps(original))
+
+
+def test_raw_dataset_split_count_contracts():
+    from drift_aware_bgd.config import StreamConfig
+    assert prep.expected_dataset_split_counts(
+        StreamConfig(name="synthetic"))=={
+        "train":1000,"validation":200,"test":200}
+    assert prep.expected_dataset_split_counts(
+        StreamConfig(name="permuted",validation_size=5000))=={
+        "train":55000,"validation":5000,"test":10000}
+    assert prep.expected_dataset_split_counts(
+        StreamConfig(name="cifar10",validation_size=5000))=={
+        "train":45000,"validation":5000,"test":10000}
+    assert prep.expected_dataset_split_counts(
+        StreamConfig(name="gaussian",validation_size=500,
+                     gaussian_train_size=7000,gaussian_test_size=1400))=={
+        "train":7000,"validation":500,"test":1400}
