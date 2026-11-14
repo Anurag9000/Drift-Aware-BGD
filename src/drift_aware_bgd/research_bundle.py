@@ -264,3 +264,54 @@ def export_research_bundle(root: str | Path, plan_path: str | Path,
             "files_copied":len(included),
             "evidence_records":len(inventory["evidence"]),
             "blockers":inventory["blockers"]}
+
+
+
+def validate_research_bundle(output: str | Path) -> dict:
+    """Verify that a published bundle has a complete, unchanged local handoff.
+
+    Large checkpoint/trace references remain external: this is deliberately
+    NOT a replacement for running the full scientific suite audit.
+    """
+    root=Path(output)
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("Missing or symlinked research bundle directory")
+    for name in ("COMPLETE.json","evidence.json","README.md"):
+        if not (root/name).is_file() or (root/name).is_symlink():
+            raise ValueError(f"Incomplete research bundle: {name}")
+    stamp=json.loads((root/"COMPLETE.json").read_text())
+    if stamp.get("schema")!="drift-bgd-research-bundle-completion-v1":
+        raise ValueError("Unknown or incomplete research bundle publication")
+    if (stamp.get("inventory_sha256")!=_sha256_file(root/"evidence.json") or
+            stamp.get("readme_sha256")!=_sha256_file(root/"README.md")):
+        raise ValueError("Research bundle inventory or README content was modified")
+    inventory=json.loads((root/"evidence.json").read_text())
+    paths=stamp.get("copied_paths")
+    if (not isinstance(paths,list) or len(paths)!=len(set(paths)) or
+            stamp.get("copied_count")!=len(paths)):
+        raise ValueError("Malformed copied evidence listing")
+    by_path={row["path"]:row for row in inventory.get("evidence",[])}
+    if len(by_path)!=len(inventory.get("evidence",[])):
+        raise ValueError("Repeated evidence identity in published inventory")
+    for rel in paths:
+        if not isinstance(rel,str) or rel not in by_path:
+            raise ValueError("Unexpected copied evidence path")
+        expected=by_path[rel]
+        target=root/"artifacts"/rel
+        # The internal record helper also rejects symlinked ancestors and
+        # out-of-bundle paths; copied content must match frozen source SHA.
+        copied=_record_file(root,target)
+        if (copied["sha256"]!=expected["sha256"] or
+                copied["bytes"]!=expected["bytes"]):
+            raise ValueError(f"Copied research artifact hash mismatch: {rel}")
+    if bool(stamp.get("draft"))==bool(inventory.get("strict_readiness")):
+        raise ValueError("Draft/completeness identity contradicts frozen inventory")
+    return {
+        "status":"verified_local_bundle_contents",
+        "draft":stamp["draft"],
+        "strict_readiness":inventory["strict_readiness"],
+        "verified_copied_artifacts":len(paths),
+        "evidence_records":len(by_path),
+        "note":("External run traces/checkpoints are referenced by SHA256 and "
+                "must be revalidated at source before scientific reuse."),
+    }
