@@ -341,3 +341,37 @@ def audit_gate_budget(
     if not passed:
         raise ValueError("Gate-Q independent validation failed frozen variance budget")
     return payload
+
+
+def plan_frozen_gate_budget_audit(
+    base: RunConfig, *, frozen_calibration: str,
+    seeds: tuple[int,...]=(9750,9751),
+) -> list[RunConfig]:
+    """Emit ONLY selected gate strengths with an independent reference per seed.
+
+    This explicitly prevents an audit job from accidentally sweeping new
+    hyperparameters or choosing the best post-audit candidate.
+    """
+    from dataclasses import replace
+    document=json.loads(Path(frozen_calibration).read_text())
+    if (document.get("schema")!="drift-bgd-gate-matched-q-v1" or
+            document.get("status")!="validation_selected_not_yet_independently_audited" or
+            document.get("code_fingerprint")!=source_fingerprint() or
+            document.get("population_protocol")!=_population_protocol(base)):
+        raise ValueError("Cannot plan gate-Q audit from mismatched/unfrozen calibration")
+    if base.diffusion.strength!=document["reference_strength"]:
+        raise ValueError("Audit reference must use exact frozen selective strength")
+    selected=document["selected_strengths"]
+    if set(selected)!=set(document["methods"]) or any(
+            mode not in GATE_METHODS or row["mode"]!=mode or
+            not isinstance(row["strength"],(int,float))
+            for mode,row in selected.items()):
+        raise ValueError("Incomplete/unrecognized selected gate-Q policies")
+    methods=tuple(document["methods"])
+    strengths=tuple(sorted(set(float(selected[m]["strength"]) for m in methods)))
+    planned=plan_gate_budget_sources(base,role="gate_budget_audit",
+          methods=methods,strengths=strengths,seeds=tuple(seeds))
+    return [cfg for cfg in planned
+            if cfg.diffusion.mode=="proposal_selective" or
+            cfg.diffusion.strength==float(
+                selected[cfg.diffusion.mode]["strength"])]
