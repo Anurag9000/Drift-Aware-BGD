@@ -43,6 +43,12 @@ jobs:
             --required-methods none,constant,uniform,selective \
             --expected-jobs 64 --expected-strata 16 --plan-only
           python scripts/roadmap_status.py --status coded_unverified
+          python -m drift_aware_bgd plan-persistence-calibration \
+            --config configs/proposal_stationary_calibration.json \
+            --stage threshold --variants persistent,instantaneous \
+            --plan-path results/ci_persistence_plan.jsonl
+          python -m drift_aware_bgd preflight-plan \
+            --plan-path results/ci_persistence_plan.jsonl --expected-jobs 6
           python -m drift_aware_bgd preflight-plan \
             --plan-path results/ci_gaussian_plan.jsonl --expected-jobs 64
           python -m drift_aware_bgd plan-bgd-controls \
