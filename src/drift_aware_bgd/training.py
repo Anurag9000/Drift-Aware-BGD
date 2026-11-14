@@ -34,6 +34,7 @@ from .evaluation_schedule import (first_stable_reference_steps,
                                   required_evaluation_steps)
 from .provenance import source_fingerprint
 from .data_integrity import dataset_fingerprints
+from .exposure_accounting import ExposureCounter
 from .gaussian_benchmark import load_gaussian
 from .trace_integrity import (
     committed_prefix, prefix_record, assert_committed_record,
@@ -257,6 +258,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     stream = (OriginalPaperStream(config.stream, *train_data)
               if config.stream.scenario == "paper_profile"
               else TaskFreeStream(config.stream, *train_data))
+    exposure_counter = ExposureCounter(
+        dataset_size=len(train_data[1]), num_domains=config.stream.num_domains)
     eval_sets = build_eval_sets(config.stream,
                                 val_data if eval_split == "validation" else test_data)
     if config.model.source_architecture == "original":
@@ -329,6 +332,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         opt.load_state_dict(state["optimizer"])
         detector.load_state_dict(state["detector"])
         stream.load_state_dict(state["stream"])
+        exposure_counter.load_state_dict(state["exposure_counter"])
+        if exposure_counter.total_draws != stream.cursor * config.stream.batch_size:
+            raise ValueError("Checkpoint sample reuse accounting differs from stream cursor")
         rng_train.set_state(state["rng_train"])
         rng_predict.set_state(state["rng_predict"])
         rng_eval.set_state(state["rng_eval"])
@@ -370,6 +376,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     "execution_artifact_id": artifact_id,
                     "model": model.state_dict(), "optimizer": opt.state_dict(),
                     "detector": detector.state_dict(), "stream": stream.state_dict(),
+                    "exposure_counter": exposure_counter.state_dict(),
                     "rng_train": rng_train.get_state(),
                     "rng_predict": rng_predict.get_state(),
                     "rng_eval": rng_eval.get_state(),
@@ -477,6 +484,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 continuous_count = int((known < 0).sum().item())
                 if sum(hist) + continuous_count != len(y):
                     raise AssertionError("Environmental source accounting mismatch")
+                exposure_info = exposure_counter.observe(
+                    envelope.truth.source_domains, envelope.truth.source_indices)
                 true_change = hidden_drift.at(stream.cursor - 1)
                 envp.write(json.dumps({"step": stream.cursor,
                             "true_drift_rate_proxy": true_change.rate,
@@ -491,7 +500,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                             "phase": envelope.truth.phase,
                             "transition_index": envelope.truth.transition_index,
                             "chunk_index": envelope.truth.chunk_index,
-                            "mixture_weight": envelope.truth.mixture_weight})+"\n")
+                            "mixture_weight": envelope.truth.mixture_weight,
+                            **exposure_info})+"\n")
                 if stream.cursor in eval_steps:
                     do_eval(stream.cursor)
                 if stream.cursor % config.checkpoint_interval == 0:
@@ -570,6 +580,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "wall_seconds": elapsed_previous+time.monotonic()-start,
             "known_task_oracle": config.diffusion.mode == "oracle",
         }
+    report["exposure_accounting"] = exposure_counter.summary()
     report["adaptation_survival"] = adaptation_survival(report["adaptation"])
     report.update({
         "dataset_fingerprints": dataset_hashes,
