@@ -468,6 +468,7 @@ def main(argv=None) -> None:
         help="Number of hypotheses, excluding replicated seeds and method cells")
     resolution.add_argument("--alpha",type=float,default=.05)
     resolution.add_argument("--iterations",type=int,default=50000)
+    resolution.add_argument("--exact-max-n",type=int,default=18)
     resolution.add_argument("--strict-holm",action="store_true",
         help="Fail when no rejection is mathematically reachable under Holm")
     plan_resolution = sub.add_parser(
@@ -483,6 +484,8 @@ def main(argv=None) -> None:
     plan_resolution.add_argument("--expected-conditions",type=int)
     plan_resolution.add_argument("--expected-hypotheses",type=int)
     plan_resolution.add_argument("--alpha",type=float,default=.05)
+    plan_resolution.add_argument("--iterations",type=int,default=50000)
+    plan_resolution.add_argument("--exact-max-n",type=int,default=18)
     plan_resolution.add_argument("--allow-unbalanced-seeds",action="store_true")
     plan_resolution.add_argument("--strict-holm",action="store_true")
     multitest = sub.add_parser("analyze-paired-multitest",
@@ -695,9 +698,10 @@ def main(argv=None) -> None:
         from .signflip_resolution import signflip_resolution
         result=signflip_resolution(
             args.paired_seeds,args.hypotheses,
-            alpha=args.alpha,mc_iterations=args.iterations)
+            alpha=args.alpha,mc_iterations=args.iterations,
+            exact_max_n=args.exact_max_n)
         print(json.dumps(result,indent=2,sort_keys=True))
-        if args.strict_holm and not result["holm_any_rejection_possible"]:
+        if args.strict_holm and not result["estimator_holm_any_rejection_possible"]:
             raise RuntimeError(
                 "Prespecified exact paired sign-flip design cannot attain "
                 "Holm-corrected significance for any outcome")
@@ -713,9 +717,10 @@ def main(argv=None) -> None:
             expected_conditions=args.expected_conditions,
             expected_hypotheses=args.expected_hypotheses,
             same_seeds_across_conditions=not args.allow_unbalanced_seeds,
-            alpha=args.alpha)
+            alpha=args.alpha,mc_iterations=args.iterations,
+            exact_max_n=args.exact_max_n)
         print(json.dumps(report,indent=2,sort_keys=True))
-        if args.strict_holm and not report["all_conditions_holm_reachable"]:
+        if args.strict_holm and not report["all_conditions_estimator_holm_reachable"]:
             raise RuntimeError(
                 "Frozen research plan cannot attain Holm-corrected "
                 "two-sided exact sign-flip significance for every condition")
