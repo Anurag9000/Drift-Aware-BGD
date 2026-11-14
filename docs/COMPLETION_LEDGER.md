@@ -636,3 +636,50 @@ ablation families, unified GPU-aware parallel orchestration, broader
 statistical modeling, and exhaustive regression testing. GitHub Actions
 still reports failing runs without usable Python test-step logs in this
 session. Code-level and empirical status must remain separate.
+
+## Continuation: independent experiment accounting and RQ1/RQ2 analysis (2026-11-14)
+
+The following code was pushed directly to `main` as distinct,
+documented source changes, without creating branches/PRs or launching
+scientific GPU jobs:
+
+- `9c33ef8`, `b3c4774`, `abe791e`: evaluator-only exact
+  base/sample-domain reuse counters; checkpointed counters restored with
+  stream state. No source metadata is passed into model training.
+- `2880731`, `1a42cf0`, `768d948`, `111b311`: independent
+  reconstruction of exposure/reuse totals and per-domain arithmetic,
+  and eight exposure-focused test functions.
+- `e377e99`, `e16fb9f`, `378b671`: independent metric consistency
+  recomputation using heldout and prequential traces, including alarm
+  matching, false alarms, recurrence, retention and drift-rate metrics,
+  with six focused test functions.
+- `a8d2b95`, `66e8126`: fix Q-accounting tolerance for tiny injected
+  process noise, with an adversarial numerical regression test.
+- `180a5b7`, `903d957`, `9e16074`: 4 switch-frequency levels by
+  3 transition-duration levels under a fixed, explicitly confounded
+  horizon; planner tests and full provenance/runbook.
+- `379e2b1`, `5556069`, `5f66deb`: read-only detector operating
+  curves and prespecified onset-tolerance sensitivity, with causal
+  per-update signal checks and unit tests.
+- `a18851e`, `d0957b5`, `83ee435`, `f40944c`: optional
+  seed-random-intercept hierarchical RQ1 inference, convergence
+  gating, factorial coverage validation, and hypothesis multiplicity
+  handling. Requires the `stats` dependency group.
+- `ada9026`: formal tracker recorded 66
+  `coded_unverified` entries and 115 further audit/implementation
+  entries. This is a source-code status count, **not** a verified
+  experiment or scientifically completed milestone count.
+
+The specific direct-commit source changes above DO NOT imply passing
+repository-wide unit tests, original-author paper parity, trained
+benchmarks, test-set results or scientific novelty. Github Actions
+still reports failure without useful individual step/log diagnostics
+via the connected API. The full suite, all external baseline
+comparison suites, required source-reproduction checks, independent
+calibration and confirmatory hardware experiments remain incomplete.
+
+The changed exposure checkpoint schema and new source identity
+intentionally refuse silent resume of old unfinished experiments
+from a different implementation. New verified full-suite runs must
+be started from the source-frozen new configuration; old outputs
+must remain preserved with their original source fingerprint.
