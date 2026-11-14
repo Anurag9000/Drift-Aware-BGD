@@ -42,7 +42,13 @@ STAGES: tuple[Stage, ...] = (
     Stage("primary", ("pilot",),
           ("bash", "scripts/run_source_first_pipeline.sh", "primary"),
           ("results/plans/proposal.jsonl",)),
-    Stage("aggregate", ("primary",),
+    Stage("diagnose", ("primary",),
+          (sys.executable, "-m", "drift_aware_bgd", "diagnose-suite",
+           "--plan-path", "results/plans/proposal.jsonl",
+           "--expected-jobs", "300", "--expected-strata", "75",
+           "--output", "results/diagnostics/confirmatory_suite.json"),
+          ("results/diagnostics/confirmatory_suite.json",)),
+    Stage("aggregate", ("diagnose",),
           (sys.executable, "-m", "drift_aware_bgd", "aggregate",
            "--plan-path", "results/plans/proposal.jsonl",
            "--output", "results/aggregated"),
@@ -137,7 +143,7 @@ def _validate_frozen_artifacts(root: Path, stage: Stage) -> dict:
     proof = {}
     for name in stage.outputs:
         proof[name] = _artifact_record(root / name, root)
-    if stage.name in {"pilot", "primary", "aggregate", "analyze"}:
+    if stage.name in {"pilot", "primary", "diagnose", "aggregate", "analyze"}:
         from .experiments import read_plan, validate_run
         plan = (root / "results" / "plans" /
                 ("proposal_pilot.jsonl" if stage.name == "pilot" else "proposal.jsonl"))
@@ -161,6 +167,13 @@ def _validate_frozen_artifacts(root: Path, stage: Stage) -> dict:
                 check_results=True, output_root=root)
             if not result["complete"]:
                 raise ValueError("Confirmatory 300-job matrix not entirely validated")
+    if stage.name == "diagnose":
+        report=json.loads((root/"results/diagnostics/confirmatory_suite.json").read_text())
+        expected_plan=root/"results/plans/proposal.jsonl"
+        if (report.get("evaluated_job_count") != 300 or
+                report.get("integrity_failures") != 0 or
+                report.get("plan_sha256") != _hash_file(expected_plan)):
+            raise ValueError("Frozen 300-job stagewise diagnostic evidence is inconsistent")
     if stage.name == "calibrate":
         revision = _source_identity()
         for name in stage.outputs:
