@@ -21,6 +21,12 @@ def _stable_hash(obj) -> str:
 
 
 def _method(cfg, dimension: str="diffusion") -> str:
+    if dimension == "matched_q":
+        if (cfg.bgd.optimizer!="bgd" or
+                not cfg.diffusion.matched_q_audit_sha256 or
+                not cfg.diffusion.matched_q_calibration_sha256):
+            raise ValueError("Matched-Q study requires pinned BGD variance-audit evidence")
+        return cfg.diffusion.mode
     if dimension == "diffusion":
         return cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd" else cfg.diffusion.mode
     if dimension != "detector":
@@ -48,8 +54,12 @@ def _pairing_identity(cfg, dimension: str="diffusion") -> str:
     definition.pop("output_dir")
     definition.pop("checkpoint_interval")
     definition.pop("device")
-    if dimension == "diffusion":
+    if dimension in {"diffusion","matched_q"}:
         definition["diffusion"].pop("mode")
+        if dimension == "matched_q":
+            # Empirically Q-matched strengths are controlled treatment
+            # parameters, not uncontrolled design variation.
+            definition["diffusion"].pop("strength")
     elif dimension == "detector":
         definition.pop("detector")
     else:
@@ -64,7 +74,7 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
                 expected_pairing_strata: int | None = None,
                 method_dimension: str = "diffusion",
                 output_root: str | Path | None = None) -> dict:
-    if method_dimension not in {"diffusion","detector"}:
+    if method_dimension not in {"diffusion","detector","matched_q"}:
         raise ValueError("Unknown method dimension")
     for name,value in (("expected_total_jobs",expected_total_jobs),
                        ("expected_pairing_strata",expected_pairing_strata)):
