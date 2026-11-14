@@ -22,7 +22,7 @@ from .drift_rate_diagnostics import rate_response_diagnostics
 from .evaluation_targets import canonical_targets, load_canonical_targets
 from .adaptation_survival import adaptation_survival
 from .comparison_protocol import comparison_protocol_sha256,rate_severity_protocol_sha256
-from .exposure_validation import audit_exposure_trace
+from .exposure_validation import audit_exposure_trace, expected_training_pool_size
 from .metric_integrity import audit_metric_consistency
 
 
@@ -272,8 +272,9 @@ def validate_run(path: str | Path) -> dict:
                "truth_measure" not in r for r in environment):
             problems.append("Missing nominal evaluator-only drift-rate annotation")
         exposure_summary=summary.get("exposure_accounting")
-        dataset_size=(exposure_summary.get("dataset_pool_size")
-                      if isinstance(exposure_summary,dict) else None)
+        # Never trust the run summary to specify the capacity against
+        # which that same summary is being validated.
+        dataset_size=expected_training_pool_size(cfg.stream)
         if len(environment)==cfg.stream.total_steps:
             try:
                 exposure_audit=audit_exposure_trace(
