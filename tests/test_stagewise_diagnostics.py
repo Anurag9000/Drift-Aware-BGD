@@ -83,3 +83,69 @@ def test_reject_undeclared_or_invalid_acceptance_rules():
         diag._targets({"min_final_seen_accuracy":2.})
     with pytest.raises(ValueError):
         diag._targets({"max_prequential_nll":float("nan")})
+
+
+
+def test_rate_ranking_and_negative_lag_report_research_warnings(tmp_path,monkeypatch):
+    root=_fake_completed(tmp_path,monkeypatch)
+    path=root/"summary.json"
+    summary=json.loads(path.read_text())
+    summary["latent_rate_diagnostics"]={
+        "status":"ok","average_precision":.3,
+        "positive_truth_fraction":.5,
+        "random_ranking_ap_baseline":.5,
+        "positive_only_correlation":-.1,
+        "truth_measure":"latent_source_id_total_variation_per_batch",
+        "highest_exploratory_correlation_lag":-2,
+    }
+    summary["gaussian_population_rate_diagnostics"]={
+        "status":"not_applicable","reason":"non_gaussian_data"}
+    path.write_text(json.dumps(summary))
+    report=diag.diagnose_run(
+        root,targets={"min_latent_rate_ap":.6})
+    assert report["artifact_valid"]
+    assert report["ready_for_scientific_aggregation"]
+    rate=next(stage for stage in report["stages"]
+              if stage["name"]=="rate_tracking")
+    assert rate["status"]=="passed"
+    assert rate["latent_rate_average_precision"]==.3
+    assert rate["exploratory_peak_signed_lag"]==-2
+    assert not report["all_predeclared_targets_met"]
+    kinds={f["category"] for f in report["flags"]}
+    assert "rate_ranking_not_above_prevalence" in kinds
+    assert "rate_signal_leads_truth" in kinds
+    assert "acceptance_threshold_unmet" in kinds
+
+
+def test_stationary_rate_undefined_not_misreported_as_detector_failure(tmp_path,monkeypatch):
+    root=_fake_completed(tmp_path,monkeypatch)
+    summary_path=root/"summary.json"
+    summary=json.loads(summary_path.read_text())
+    summary["latent_rate_diagnostics"]={
+        "status":"stationary","positive_truth_fraction":0.,
+        "average_precision":None,"random_ranking_ap_baseline":None,
+        "highest_exploratory_correlation_lag":None,
+        "truth_measure":"latent_source_id_total_variation_per_batch"}
+    summary_path.write_text(json.dumps(summary))
+    report=diag.diagnose_run(root)
+    stage=next(s for s in report["stages"] if s["name"]=="rate_tracking")
+    assert stage["status"]=="passed"
+    assert stage["latent_rate_average_precision"] is None
+    assert not any(f["category"]=="rate_ranking_not_above_prevalence"
+                   for f in report["flags"])
+
+
+def test_population_rate_ap_target_requires_actual_population_truth(tmp_path,monkeypatch):
+    root=_fake_completed(tmp_path,monkeypatch)
+    report=diag.diagnose_run(root,targets={"min_population_rate_ap":.7})
+    assert report["artifact_valid"]
+    compare=next(x for x in report["acceptance_comparisons"]
+                 if x["metric"]=="min_population_rate_ap")
+    assert not compare["passed"]
+    assert compare["reason"]=="metric unavailable"
+    assert report["ready_for_scientific_aggregation"]
+
+
+def test_invalid_rate_acceptance_threshold_fails_closed():
+    with pytest.raises(ValueError,match="Out-of-range"):
+        diag._targets({"min_latent_rate_ap":1.1})
