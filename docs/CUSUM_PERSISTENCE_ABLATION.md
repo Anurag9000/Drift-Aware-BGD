@@ -17,3 +17,22 @@ the persistent detector for the instantaneous variant. The frozen
 the variants have distinct calibration identities. Each requires new
 validation-only stationary threshold selection and independent no-retuning
 audits before controlled scientific comparison.
+
+## Independent source planning
+
+Generate identical-seed stationary validation source runs with two distinct
+temporal evidence policies:
+
+```bash
+python -m drift_aware_bgd plan-persistence-calibration \
+  --config configs/proposal_stationary_calibration.json \
+  --stage threshold --variants persistent,instantaneous \
+  --plan-path results/plans/persistence_threshold.jsonl
+```
+
+Separate normalizer, threshold and passive-audit plans use the existing
+reserved seed roles. After source runs are executed on hardware, fit
+thresholds independently with `calibrate-cusum` and audit each policy
+separately with `audit-cusum`. The planner does NOT fit thresholds or
+declare a policy safe; active closed-loop audits remain additional
+requirements for detector-controlled diffusion.
