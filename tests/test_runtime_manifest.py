@@ -32,5 +32,6 @@ def test_runtime_manifest_is_create_only(tmp_path):
     report=save_environment(tmp_path,out)
     saved=json.loads(out.read_text())
     assert saved["runtime_sha256"]==report["runtime_sha256"]
+    assert environment_sha256(saved)==saved["runtime_sha256"]
     with pytest.raises(FileExistsError):
         save_environment(tmp_path,out)
