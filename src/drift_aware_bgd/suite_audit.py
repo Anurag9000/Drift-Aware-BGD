@@ -20,11 +20,23 @@ def _stable_hash(obj) -> str:
     ).encode("utf-8")).hexdigest()
 
 
-def _method(cfg) -> str:
-    return cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd" else cfg.diffusion.mode
+def _method(cfg, dimension: str="diffusion") -> str:
+    if dimension == "diffusion":
+        return cfg.bgd.optimizer if cfg.bgd.optimizer != "bgd" else cfg.diffusion.mode
+    if dimension != "detector":
+        raise ValueError("Unknown method dimension")
+    if cfg.bgd.optimizer != "bgd" or cfg.diffusion.mode != "none":
+        raise ValueError("Detector-only controls require BGD and no diffusion")
+    if cfg.detector.mode == "off" and not cfg.detector.enabled:
+        return "bgd_plain"
+    if cfg.detector.mode == "ema" and cfg.detector.enabled:
+        return "bgd_passive_ema"
+    if cfg.detector.mode == "proposal_cusum" and cfg.detector.enabled:
+        return "bgd_passive_cusum"
+    raise ValueError("Unsupported passive detector control")
 
 
-def _pairing_identity(cfg) -> str:
+def _pairing_identity(cfg, dimension: str="diffusion") -> str:
     """Keep all environment, model, seed and evaluator factors paired.
 
     Only the diffusion *method* is varied. This pairing key deliberately
@@ -36,7 +48,12 @@ def _pairing_identity(cfg) -> str:
     definition.pop("output_dir")
     definition.pop("checkpoint_interval")
     definition.pop("device")
-    definition["diffusion"].pop("mode")
+    if dimension == "diffusion":
+        definition["diffusion"].pop("mode")
+    elif dimension == "detector":
+        definition.pop("detector")
+    else:
+        raise ValueError("Unknown pairing dimension")
     return _stable_hash({"schema":"drift-bgd-pair-stratum-v1",
                          "configuration":definition})
 
@@ -44,7 +61,10 @@ def _pairing_identity(cfg) -> str:
 def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | None = None,
                 check_results: bool = True,
                 expected_total_jobs: int | None = None,
-                expected_pairing_strata: int | None = None) -> dict:
+                expected_pairing_strata: int | None = None,
+                method_dimension: str = "diffusion") -> dict:
+    if method_dimension not in {"diffusion","detector"}:
+        raise ValueError("Unknown method dimension")
     for name,value in (("expected_total_jobs",expected_total_jobs),
                        ("expected_pairing_strata",expected_pairing_strata)):
         if value is not None and (isinstance(value,bool) or
@@ -57,7 +77,7 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
         required_methods = tuple(required_methods)
         if not required_methods or len(set(required_methods)) != len(required_methods):
             raise ValueError("Expected methods must be nonempty and unique")
-    observed_methods = {_method(j) for j in jobs}
+    observed_methods = {_method(j,method_dimension) for j in jobs}
     expected_methods = set(required_methods) if required_methods else observed_methods
     groups = defaultdict(dict)
     repeated_outputs = []
@@ -67,8 +87,8 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
         if path in paths:
             repeated_outputs.append(path)
         paths.add(path)
-        group = groups[_pairing_identity(job)]
-        method = _method(job)
+        group = groups[_pairing_identity(job,method_dimension)]
+        method = _method(job,method_dimension)
         if method in group:
             raise ValueError("Duplicate method within paired experiment condition")
         group[method] = job
@@ -105,6 +125,7 @@ def audit_suite(plan_path: str | Path, *, required_methods: tuple[str,...] | Non
     return {
         "schema":"drift-bgd-suite-audit-v1",
         "plan":str(plan_path), "plan_only":not check_results,
+        "method_dimension":method_dimension,
         "expected_methods":sorted(expected_methods),
         "total_jobs":total, "total_pairing_strata":len(groups),
         "expected_total_jobs":expected_total_jobs,
