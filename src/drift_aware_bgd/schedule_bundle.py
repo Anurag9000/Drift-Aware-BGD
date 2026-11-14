@@ -19,6 +19,7 @@ from .experiments import read_plan
 from .provenance import source_fingerprint
 from .schedule import make_schedule
 from .plan_preflight import inspect_job
+from .comparison_protocol import comparison_protocol_sha256
 
 
 def _canonical(value: object) -> bytes:
@@ -69,8 +70,17 @@ def inspect_full_schedule(stream_cfg) -> dict:
             stable+=1
         else:
             raise ValueError("Unexpected environment schedule phase")
-        counts[step.from_domain]+=step.from_count
-        counts[step.to_domain]+=step.to_count
+        if stream_cfg.scenario=="paper_profile":
+            # Historical multinomial sampling has *expected*, not realized,
+            # domain counts. Its StepPlan uses dominant source only for
+            # visualization, and MUST NOT replace true mixture exposures.
+            if rate.domain_probabilities is None:
+                raise ValueError("Historical sampler has no nominal mixture")
+            for domain,probability in enumerate(rate.domain_probabilities):
+                counts[domain]+=stream_cfg.batch_size*probability
+        else:
+            counts[step.from_domain]+=step.from_count
+            counts[step.to_domain]+=step.to_count
         measurements.add(rate.measure)
         rates.append(rate.rate)
         detail={
@@ -95,8 +105,9 @@ def inspect_full_schedule(stream_cfg) -> dict:
     if len(measurements)!=1:
         raise ValueError("Mixed nominal rate units in one scheduled run")
     if (len(schedule)!=stream_cfg.total_steps or
-            counts!=list(expected_exposure) and
-            any(abs(a-b)>1e-6 for a,b in zip(counts,expected_exposure))):
+            len(counts)!=len(expected_exposure) or
+            any(not math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-3)
+                for a,b in zip(counts,expected_exposure))):
         raise ValueError("Full schedule source exposures disagree with planner")
     if stable+transitions!=len(schedule):
         raise ValueError("Nominal hold/transition conservation failed")
@@ -149,10 +160,11 @@ def _bundle(plan_path: str|Path, *, expected_jobs:int|None) -> dict:
         groups[key].append(index)
         # A stochastic seed + scenario/rate/severity stratum must have
         # one trajectory for all experimental algorithm treatments.
-        pairing_key=(job.seed,job.stream.scenario,
-                     job.stream.transition_steps,job.stream.severity,
-                     job.stream.name,job.stream.ramp,
-                     job.stream.ramp_power,job.stream.total_steps)
+        # Compare within the fully specified scientific comparator
+        # protocol; avoid falsely grouping different rotation angles,
+        # Gaussian shift magnitudes, corruption types or fixed holds.
+        pairing_key=(comparison_protocol_sha256(job),
+                     job.seed,job.stream.transition_steps)
         schedule_by_stratum[pairing_key].add(key)
     if any(len(k)>1 for k in schedule_by_stratum.values()):
         raise ValueError(
