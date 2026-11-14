@@ -128,7 +128,7 @@ plan_and_run() {
     IFS=',' read -r -a PRIMARY_SEEDS <<< "$SEEDS"
     local -a RESOLUTION_OPTIONS=(
       --paired-seeds "${#PRIMARY_SEEDS[@]}"
-      --hypotheses 30 --alpha 0.05
+      --hypotheses "${RESOLUTION_HYPOTHESES:-30}" --alpha 0.05
     )
     if [[ "${STRICT_HOLM_FEASIBILITY:-0}" == "1" ]]; then
       RESOLUTION_OPTIONS+=(--strict-holm)
