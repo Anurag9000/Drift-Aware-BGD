@@ -100,7 +100,10 @@ def inspect_factorial(
         failures.append(
             f"Factorial requires {len(expected)} jobs, got {len(jobs)}")
     by_method=dict(sorted(Counter(cell[3] for cell in observed).items()))
-    by_rate=dict(sorted(Counter(cell[0] for cell in observed).items()))
+    # JSON object keys are strings. Keep in-memory and on-disk reports
+    # identical so --reuse-if-valid can compare full evidence exactly.
+    by_rate={str(k):v for k,v in sorted(
+        Counter(cell[0] for cell in observed).items())}
     by_severity=dict(sorted(Counter(cell[1] for cell in observed).items()))
     return {
         "schema":"drift-bgd-predeclared-factorial-v1",
