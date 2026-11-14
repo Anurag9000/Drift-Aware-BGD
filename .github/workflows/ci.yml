@@ -34,6 +34,16 @@ jobs:
         run: python scripts/smoke_foo_vb_matrix.py --output results/ci_foo_matrix_smoke
       - name: Focused RQ1 Gaussian planning and completeness preflight
         run: |
+          python -m drift_aware_bgd pipeline-status --root . --device cpu
+          python -m drift_aware_bgd study-plan --study stationary_noise \
+            --config configs/reference.json --seeds 901 \
+            --plan-path results/ci_stationary_noise_plan.jsonl
+          python -m drift_aware_bgd preflight-plan \
+            --plan-path results/ci_stationary_noise_plan.jsonl --expected-jobs 12
+          python -m drift_aware_bgd audit-plan \
+            --plan-path results/ci_stationary_noise_plan.jsonl \
+            --required-methods none,constant,uniform,selective \
+            --expected-jobs 12 --expected-strata 3 --plan-only
           python -m drift_aware_bgd study-list
           python -m drift_aware_bgd study-plan --study gaussian_magnitude \
             --config configs/gaussian_reference.json --seeds 901 \
