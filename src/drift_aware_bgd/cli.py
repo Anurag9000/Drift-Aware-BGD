@@ -608,6 +608,17 @@ def main(argv=None) -> None:
     hierarchy_parser.add_argument("--seeds",default="41,42,43,44,45")
     hierarchy_parser.add_argument("--no-severity-interactions",action="store_true")
     hierarchy_parser.add_argument("--allow-fit-failures",action="store_true")
+    operating_curve_parser=sub.add_parser("audit-detector-curve",
+        help="Predeclared post-hoc causal signal threshold/delay/false-alarm curves")
+    operating_curve_parser.add_argument("--run-dir",required=True)
+    operating_curve_parser.add_argument("--signal",required=True,
+        choices=("volatility","rate_proxy","positive_surprise_z",
+                 "applied_volatility","lagged_posterior_kl"))
+    operating_curve_parser.add_argument("--thresholds",required=True)
+    operating_curve_parser.add_argument("--onset-tolerances",default="0,25,100,200")
+    operating_curve_parser.add_argument("--warmup",type=int,default=0)
+    operating_curve_parser.add_argument("--cooldown",type=int,default=0)
+    operating_curve_parser.add_argument("--output",required=True)
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -840,6 +851,21 @@ def main(argv=None) -> None:
         if (not args.allow_fit_failures and
                 result["converged_count"]!=result["model_count"]):
             raise RuntimeError("Some mixed-effects fits failed; report is not a validated inference artifact")
+        return
+    if args.command == "audit-detector-curve":
+        from .detector_operating_curve import audit_completed_detector_curve
+        thresholds=tuple(float(x.strip()) for x in
+                         args.thresholds.split(",") if x.strip())
+        tolerances=tuple(int(x.strip()) for x in
+                         args.onset_tolerances.split(",") if x.strip())
+        result=audit_completed_detector_curve(args.run_dir,args.output,
+            score=args.signal,thresholds=thresholds,
+            onset_tolerances=tolerances,warmup=args.warmup,
+            cooldown=args.cooldown)
+        print(json.dumps({"output":args.output,
+                          "signal":result["signal"],
+                          "operating_points":len(result["operating_points"]),
+                          "threshold_selection_allowed":False},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
