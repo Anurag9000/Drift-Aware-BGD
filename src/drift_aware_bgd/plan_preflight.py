@@ -12,6 +12,7 @@ from .experiments import read_plan
 from .schedule import make_schedule
 from .evaluation_schedule import required_evaluation_steps
 from .drift_truth import DriftTruth
+from .resource_preflight import static_resource_estimate
 
 
 def _sha(payload) -> str:
@@ -80,6 +81,7 @@ def inspect_job(cfg: RunConfig) -> dict:
         "schedule_identity":schedule_identity,
         "required_training_mc_samples":T*cfg.bgd.mc_samples,
         "required_prequential_prediction_mc_samples":T*cfg.bgd.prediction_samples,
+        "static_resources":static_resource_estimate(cfg),
     }
 
 
