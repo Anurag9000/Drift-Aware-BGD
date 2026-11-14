@@ -154,13 +154,20 @@ def audit_requirement_coverage(
 
 def export_requirement_coverage(
     root:str|Path,output:str|Path,*,strict:bool=False,
+    reuse_if_valid:bool=False,
 ) -> dict:
     report=audit_requirement_coverage(root)
     target=Path(output)
     target.parent.mkdir(parents=True,exist_ok=True)
-    with target.open("x",encoding="utf-8") as handle:
-        handle.write(json.dumps(report,sort_keys=True,indent=2,
-                                allow_nan=False)+"\n")
+    if target.exists():
+        if not reuse_if_valid or json.loads(
+                target.read_text(encoding="utf-8"))!=report:
+            raise FileExistsError(
+                "Existing requirement audit is stale or changed; refuse overwrite")
+    else:
+        with target.open("x",encoding="utf-8") as handle:
+            handle.write(json.dumps(report,sort_keys=True,indent=2,
+                                    allow_nan=False)+"\n")
     if not report["structurally_valid"]:
         raise ValueError("Requirement traceability has inconsistent or nonexistent evidence")
     if strict and not report["all_requirement_coverage_complete"]:
