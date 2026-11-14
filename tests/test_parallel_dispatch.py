@@ -50,11 +50,16 @@ def test_cpu_dispatch_runs_isolated_indexed_cli_without_downloads(tmp_path,monke
         stdout.write("validated complete\n")
         return subprocess.CompletedProcess(argv,0)
     monkeypatch.setattr(parallel_dispatch.subprocess,"run",fake_run)
+    validated=[]
+    monkeypatch.setattr(parallel_dispatch,"_validate_child_output",
+                        lambda job:validated.append(job["index"]))
     output=tmp_path/"dispatch"
     report=parallel_dispatch.run_parallel_dispatch(
         path,output=output,device="cpu",expected_jobs=3)
     assert report["complete"] and report["passed_count"]==3
     assert calls==[0,1,2]
+    assert validated==[0,1,2]
+    assert all(job["parent_validated"] for job in report["jobs"])
     assert sorted(int(x["index"]) for x in report["jobs"])==[0,1,2]
     assert (output/"dispatch_plan.json").is_file()
     assert (output/"dispatch_results.json").is_file()
@@ -73,6 +78,7 @@ def test_fail_fast_reports_failed_and_unstarted_jobs(tmp_path,monkeypatch):
         stdout.write("test job\n")
         return subprocess.CompletedProcess(argv,17 if i==1 else 0)
     monkeypatch.setattr(parallel_dispatch.subprocess,"run",fake_run)
+    monkeypatch.setattr(parallel_dispatch,"_validate_child_output",lambda _:None)
     output=tmp_path/"failed_dispatch"
     with pytest.raises(RuntimeError,match="incomplete"):
         parallel_dispatch.run_parallel_dispatch(path,output=output,device="cpu")
@@ -121,3 +127,34 @@ def test_cpu_dry_run_does_not_spawn_processes(tmp_path,monkeypatch):
         output=tmp_path/"not_written",device="cpu",dry_run=True)
     assert report["job_count"]==2
     assert not (tmp_path/"not_written").exists()
+
+
+def test_zero_exit_without_completed_independent_evidence_is_failure(
+        tmp_path,monkeypatch):
+    monkeypatch.setattr(parallel_dispatch,"source_fingerprint",lambda:"a"*64)
+    plan=_plan(tmp_path,3)
+    def zero_without_results(argv,*,stdout,stderr,env,timeout,check):
+        stdout.write("Returned zero without writing results\\n")
+        return subprocess.CompletedProcess(argv,0)
+    monkeypatch.setattr(parallel_dispatch.subprocess,"run",zero_without_results)
+    output=tmp_path/"invalid_success_dispatch"
+    with pytest.raises(RuntimeError,match="incomplete"):
+        parallel_dispatch.run_parallel_dispatch(
+            plan,output=output,device="cpu",expected_jobs=3)
+    reported=json.loads((output/"dispatch_results.json").read_text())
+    assert reported["passed_count"]==0
+    assert reported["jobs"][0]["status"]=="verification_failed"
+    assert not reported["jobs"][0]["parent_validated"]
+    assert "verification_error" in reported["jobs"][0]
+    assert [item["status"] for item in reported["jobs"][1:]]==[
+        "not_started","not_started"]
+
+
+def test_parent_rejects_valid_flag_from_wrong_config_digest(monkeypatch):
+    from drift_aware_bgd import experiments
+    monkeypatch.setattr(experiments,"validate_run",
+        lambda _:{"valid":True,"source_code_matches_current":True,
+                  "config_digest":"0"*64,"problems":[]})
+    with pytest.raises(ValueError,match="without matching validated"):
+        parallel_dispatch._validate_child_output({
+            "output_dir":"nonexistent","config_digest":"1"*64})
