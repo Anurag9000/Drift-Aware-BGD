@@ -48,6 +48,12 @@ jobs:
           python -m drift_aware_bgd study-plan --study gaussian_magnitude \
             --config configs/gaussian_reference.json --seeds 901 \
             --plan-path results/ci_gaussian_plan.jsonl
+          python -m drift_aware_bgd signflip-plan-preflight \
+            --plan-path results/ci_gaussian_plan.jsonl \
+            --control none --treatments constant,uniform,selective \
+            --metrics prequential_nll,final_mean_accuracy \
+            --expected-jobs 64 --expected-conditions 16 \
+            --expected-hypotheses 96
           python -m drift_aware_bgd audit-plan \
             --plan-path results/ci_gaussian_plan.jsonl \
             --required-methods none,constant,uniform,selective \
