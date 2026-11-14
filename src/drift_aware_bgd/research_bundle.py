@@ -12,6 +12,8 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import os
+import tempfile
 
 from .experiments import read_plan
 from .suite_audit import audit_suite
@@ -45,7 +47,27 @@ def _sha256_file(path: Path) -> str:
 
 
 def _record_file(root: Path,path: Path) -> dict:
-    return {"path":str(path.relative_to(root)),
+    """Only inventory real non-symlinked files inside the frozen root.
+
+    This prevents a scientific archive from silently copying credentials or
+    mutable data through an absolute path or a symlinked ancestor.
+    """
+    root=root.resolve(strict=True)
+    path=Path(path).absolute()
+    try:
+        relative=path.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"Evidence path escapes repository root: {path}") from exc
+    if not relative.parts or any(part in ("..", ".") for part in relative.parts):
+        raise ValueError("Invalid evidence path")
+    current=root
+    for part in relative.parts:
+        current=current/part
+        if current.is_symlink():
+            raise ValueError(f"Symlinked evidence path is forbidden: {current}")
+    if not path.is_file():
+        raise ValueError(f"Evidence is not a regular file: {path}")
+    return {"path":relative.as_posix(),
             "sha256":_sha256_file(path),
             "bytes":path.stat().st_size}
 
@@ -59,12 +81,21 @@ def research_bundle_inventory(root: str | Path=".",
         plan=root/plan
     blockers=[]
     evidence=[]
+    def record(path: Path, label: str) -> None:
+        try:
+            record(path,name)
+        except (OSError,ValueError) as exc:
+            blockers.append(f"Invalid or unsafe {label}: {exc}")
     if not plan.is_file():
         blockers.append("Missing frozen source-first proposal plan")
         jobs=[]
         suite=None
     else:
-        jobs=read_plan(plan)
+        try:
+            jobs=read_plan(plan)
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            blockers.append(f"Invalid frozen confirmatory plan: {exc}")
+            jobs=[]
         if len(jobs)!=300:
             blockers.append(
                 f"Frozen confirmatory plan has {len(jobs)} jobs, expected exactly 300")
@@ -76,7 +107,7 @@ def research_bundle_inventory(root: str | Path=".",
             suite={"complete":False,"error":str(exc)}
         if not suite.get("complete"):
             blockers.append("Confirmatory 300-job matrix incomplete or invalid")
-        evidence.append(_record_file(root,plan))
+        record(plan,"frozen plan")
     for name in BASE_ARTIFACTS:
         path=root/name
         if not path.is_file() or path.stat().st_size==0:
@@ -89,7 +120,7 @@ def research_bundle_inventory(root: str | Path=".",
     if not analysis_files:
         blockers.append("Missing nonempty results/analysis publication outcomes")
     for path in analysis_files:
-        evidence.append(_record_file(root,path))
+        record(path,"analysis artifact")
     missing_runs=Counter()
     for cfg in jobs:
         run=Path(cfg.output_dir)
@@ -98,7 +129,7 @@ def research_bundle_inventory(root: str | Path=".",
         for name in RUN_ARTIFACTS:
             file=run/name
             if file.is_file() and file.stat().st_size:
-                evidence.append(_record_file(root,file))
+                record(file,f"run artifact {name}")
             else:
                 missing_runs[name]+=1
     for name,count in sorted(missing_runs.items()):
@@ -159,41 +190,75 @@ def export_research_bundle(root: str | Path, plan_path: str | Path,
         dest=root/dest
     if dest.exists():
         raise FileExistsError(f"Evidence bundle destination already exists: {dest}")
-    dest.mkdir(parents=True)
-    (dest/"evidence.json").write_text(json.dumps(
-        inventory,sort_keys=True,indent=2,allow_nan=False)+"\n")
+    # Prepare and verify everything in a private staging directory. Never
+    # present an incomplete destination as a completed scientific handoff.
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    if dest.is_symlink():
+        raise FileExistsError("Refusing symlinked bundle destination")
     included=[]
-    for file in inventory["evidence"]:
-        rel=Path(file["path"])
-        # Bundle only small, source-of-truth analysis/config/proof files.
-        if (file["bytes"]>32*1024*1024 or
-                not str(rel).startswith(("results/calibration/",
-                     "results/diagnostics/","results/aggregated/",
-                     "results/analysis/","results/plans/"))):
-            continue
-        target=dest/"artifacts"/rel
-        target.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copy2(root/rel,target)
-        if _sha256_file(target)!=file["sha256"]:
-            raise ValueError("Copied evidence bytes failed SHA256 verification")
-        included.append(str(rel))
-    readme=[
-        "# Drift-Aware-BGD research evidence bundle",
-        "",
-        "Status: "+("DRAFT — incomplete sources" if draft
-                    else "COMPLETE SOURCE EVIDENCE INVENTORY"),
-        "",
-        "The JSON records original artifact SHA256 hashes and the full",
-        "source-first stage ledger. Large traces and checkpoints are",
-        "referenced externally rather than copied into this folder.",
-        "",
-        "A full evidence inventory does not guarantee novelty, reproducibility",
-        "on different hardware or scientific publication acceptance.",
-        "",
-        "Missing gates:",
-        *["- "+blocker for blocker in inventory["blockers"]],
-    ]
-    (dest/"README.md").write_text("\n".join(readme)+"\n")
+    with tempfile.TemporaryDirectory(
+            prefix=".research_bundle_pending_",dir=dest.parent) as temp:
+        stage=Path(temp)
+        (stage/"evidence.json").write_text(json.dumps(
+            inventory,sort_keys=True,indent=2,allow_nan=False)+"\n")
+        for file in inventory["evidence"]:
+            rel=Path(file["path"])
+            if (file["bytes"]>32*1024*1024 or
+                    not str(rel).startswith(("results/calibration/",
+                         "results/diagnostics/","results/aggregated/",
+                         "results/analysis/","results/plans/"))):
+                continue
+            source=root/rel
+            # A file replaced after initial inventory must not silently be
+            # copied under its earlier checksum.
+            if _record_file(root,source)!=file:
+                raise ValueError(f"Research evidence changed during export: {rel}")
+            target=stage/"artifacts"/rel
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(source,target)
+            if _sha256_file(target)!=file["sha256"]:
+                raise ValueError(f"Copied evidence failed SHA256 verification: {rel}")
+            included.append(str(rel))
+        readme=[
+            "# Drift-Aware-BGD research evidence bundle",
+            "",
+            "Status: "+("DRAFT — incomplete sources" if draft
+                        else "COMPLETE SOURCE EVIDENCE INVENTORY"),
+            "",
+            "The JSON records original artifact SHA256 hashes and the full",
+            "source-first stage ledger. Large traces and checkpoints are",
+            "referenced externally rather than copied into this folder.",
+            "",
+            "A full evidence inventory does not guarantee novelty, reproducibility",
+            "on different hardware or scientific publication acceptance.",
+            "",
+            "Missing gates:",
+            *["- "+blocker for blocker in inventory["blockers"]],
+        ]
+        (stage/"README.md").write_text("\n".join(readme)+"\n")
+        # Recheck all inventoried sources before publication, not merely those
+        # small enough to copy into the bundle.
+        for file in inventory["evidence"]:
+            if _record_file(root,root/file["path"])!=file:
+                raise ValueError(
+                    f"Research evidence changed during export: {file['path']}")
+        if source_fingerprint()!=inventory["source_fingerprint"]:
+            raise ValueError("Repository source changed during research bundle export")
+        sentinel={
+            "schema":"drift-bgd-research-bundle-completion-v1",
+            "draft":bool(draft),
+            "inventory_sha256":_sha256_file(stage/"evidence.json"),
+            "readme_sha256":_sha256_file(stage/"README.md"),
+            "copied_paths":included,
+            "copied_count":len(included),
+        }
+        (stage/"COMPLETE.json").write_text(
+            json.dumps(sentinel,sort_keys=True,indent=2,allow_nan=False)+"\n")
+        if dest.exists() or dest.is_symlink():
+            raise FileExistsError(f"Bundle was published concurrently: {dest}")
+        # The final directory becomes visible only after all content and
+        # hashes have passed. Rename is atomic on the same filesystem.
+        os.rename(stage,dest)
     return {"bundle":str(dest),
             "draft":draft,"strict_readiness":inventory["strict_readiness"],
             "files_copied":len(included),
