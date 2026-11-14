@@ -34,7 +34,8 @@ def _minimum_pairs_for_threshold(alpha: float, factor: int) -> int:
 
 def signflip_resolution(pairs: int, family_size: int, *,
                         alpha: float = 0.05,
-                        mc_iterations: int = 50000) -> dict:
+                        mc_iterations: int = 50000,
+                        exact_max_n: int = 18) -> dict:
     """Check reachability of nominal and first Holm-adjusted significance.
 
     family_size counts actual confirmatory hypotheses, not seed-by-method
@@ -44,6 +45,9 @@ def signflip_resolution(pairs: int, family_size: int, *,
     _positive_int(pairs, "pairs")
     _positive_int(family_size, "family_size")
     _positive_int(mc_iterations, "mc_iterations")
+    if (isinstance(exact_max_n,bool) or not isinstance(exact_max_n,int)
+            or not 1<=exact_max_n<=18):
+        raise ValueError("exact_max_n must be an integer in [1,18]")
     if isinstance(alpha, bool) or not isinstance(alpha, (int,float)) or not (
             math.isfinite(alpha) and 0 < alpha < 1):
         raise ValueError("alpha must be strictly between zero and one")
@@ -51,6 +55,10 @@ def signflip_resolution(pairs: int, family_size: int, *,
     p_min=min_two_sided_signflip_p(pairs)
     # Holm's smallest adjusted p is at least m*min_i(p_i), capped at one.
     holm_floor=min(1.0,family_size*p_min)
+    estimator_mode=("exact" if pairs<=exact_max_n else "monte_carlo")
+    estimator_floor=(p_min if estimator_mode=="exact"
+                     else max(p_min,1/(mc_iterations+1)))
+    estimator_holm_floor=min(1.0,family_size*estimator_floor)
     return {
         "status": "mathematically_unreachable" if p_min > alpha
                   else "nominally_reachable_not_power_verified",
@@ -59,6 +67,14 @@ def signflip_resolution(pairs: int, family_size: int, *,
         "alpha":alpha,
         "minimal_two_sided_exact_p":p_min,
         "minimal_first_holm_adjusted_p":holm_floor,
+        "estimator_mode":estimator_mode,
+        "exact_enumeration_max_pairs":exact_max_n,
+        "minimal_estimator_p":estimator_floor,
+        "minimal_estimator_first_holm_adjusted_p":estimator_holm_floor,
+        "estimator_nominal_significance_possible":estimator_floor<=alpha,
+        "estimator_holm_any_rejection_possible":family_size*estimator_floor<=alpha,
+        "minimum_mc_iterations_first_holm":max(
+            1,math.ceil(family_size/alpha)-1),
         "nominal_significance_possible":p_min <= alpha,
         "holm_any_rejection_possible":family_size*p_min <= alpha,
         "minimum_pairs_nominal":_minimum_pairs_for_threshold(alpha,1),
@@ -71,5 +87,8 @@ def signflip_resolution(pairs: int, family_size: int, *,
             "statistical power or guaranteed significance. The Holm bound "
             "assumes this many hypotheses and exact two-sided sign-flip "
             "tests; the Monte Carlo estimator must never report below the "
-            "exact minimum for its number of pairs."),
+            "exact minimum for its number of pairs. For Monte Carlo runs, "
+            "the add-one p-value resolution can make a mathematically "
+            "reachable Holm rejection computationally unattainable "
+            "at the specified iteration count."),
     }
