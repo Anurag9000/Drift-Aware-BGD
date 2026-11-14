@@ -305,3 +305,39 @@ python -m drift_aware_bgd pipeline-status --root . --device cuda
 and hardware scientific experiments have not been verified during this
 conversation.** No algorithmic superiority, paper reproduction or
 publishable performance is claimed from source commits alone.
+
+## Additional implementation: parallel execution and matched-Q science
+
+The source tree now also includes these **code-level, not yet
+hardware-verified** workflows:
+
+- [Bounded parallel CPU/multi-GPU dispatch](docs/PARALLEL_GPU_DISPATCH.md)
+  through `dispatch-parallel`. Every subprocess uses the existing
+  source-validated `run-plan --job-index` training and resume path, and
+  receives one explicitly isolated GPU (default one worker per GPU).
+  The job plan is copied and SHA256-checked before dispatch.
+- [Injected-Q amount matching](docs/GATE_Q_MATCHING.md) through
+  `plan-gate-q`, `freeze-gate-q` and `audit-gate-q`.
+  Original selective process noise is the anchor. Other gate strengths
+  are chosen solely from paired validation runs and checked on disjoint
+  reserved audit seeds; failed independent Q-budget audits refuse
+  positive scientific claims.
+- [BDG posterior plasticity and variance diagnostics](docs/POSTERIOR_VARIANCE_DIAGNOSTICS.md)
+  through the original BGD posterior summary and `audit-variance`.
+  The source code now reports `eta*sigma^2` effective mean-update
+  coefficients, normalized uncertainty, Gaussian posterior entropy and
+  independently checks optimizer cumulative Q against per-batch traces.
+
+Example hardware-free exploration:
+
+```bash
+python scripts/roadmap_status.py --status coded_unverified
+python -m drift_aware_bgd dispatch-parallel \
+  --plan-path results/plans/proposal.jsonl --device cuda \
+  --gpu-ids 0,1 --expected-jobs 300 --dry-run \
+  --output results/dispatch_preview
+```
+
+The above dry-run is a *placement preview*, not a GPU run. Real
+confirmatory training still requires frozen CUSUM/audit/Q sources,
+the full 300-job plan, all dependencies and actual capable hardware.
