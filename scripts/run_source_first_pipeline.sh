@@ -175,8 +175,39 @@ plan_and_run() {
     # Confirmatory evaluation is kept separate from calibration/selection.
     EVAL_SPLIT="test"
   fi
-  python -m drift_aware_bgd run-plan \
-    --plan-path "$PLAN" --limit "$STAGE_LIMIT" --eval-split "$EVAL_SPLIT"
+  if [[ -n "${PARALLEL_GPU_IDS:-}" ]]; then
+    if [[ "$STAGE_LIMIT" != "0" ]]; then
+      echo "Parallel research mode requires LIMIT=0 (full predeclared plan)" >&2
+      exit 2
+    fi
+    if [[ "$DEVICE" != "auto" && "$DEVICE" != "cuda" ]]; then
+      echo "Parallel GPU mode requires DEVICE=auto or DEVICE=cuda" >&2
+      exit 2
+    fi
+    # Reuse a receipt only for the same source revision AND exact plan bytes.
+    local CODE_SHA PLAN_SHA PREPARED DISPATCH_OUTPUT
+    CODE_SHA="$(python -c 'from drift_aware_bgd.provenance import source_fingerprint; print(source_fingerprint()[:12])')"
+    PLAN_SHA="$(sha256sum "$PLAN" | cut -c1-12)"
+    mkdir -p "$ROOT/prepared"
+    PREPARED="$ROOT/prepared/${STAGE}_${CODE_SHA}_${PLAN_SHA}.json"
+    if [[ ! -e "$PREPARED" ]]; then
+      python -m drift_aware_bgd prepare-plan-data \
+        --plan-path "$PLAN" --data-root data --output "$PREPARED"
+    fi
+    python -m drift_aware_bgd verify-plan-data \
+      --plan-path "$PLAN" --data-root data --receipt "$PREPARED"
+    DISPATCH_OUTPUT="${PARALLEL_DISPATCH_OUTPUT:-$ROOT/dispatch/${STAGE}_${CODE_SHA}_${PLAN_SHA}}"
+    python -m drift_aware_bgd dispatch-parallel \
+      --plan-path "$PLAN" --data-root data \
+      --dataset-receipt "$PREPARED" \
+      --device cuda --gpu-ids "$PARALLEL_GPU_IDS" \
+      --max-jobs-per-device "${PARALLEL_JOBS_PER_GPU:-1}" \
+      --expected-jobs "$(python -c 'from drift_aware_bgd.experiments import read_plan; import sys; print(len(read_plan(sys.argv[1])))' "$PLAN")" \
+      --eval-split "$EVAL_SPLIT" --output "$DISPATCH_OUTPUT"
+  else
+    python -m drift_aware_bgd run-plan \
+      --plan-path "$PLAN" --limit "$STAGE_LIMIT" --eval-split "$EVAL_SPLIT"
+  fi
 }
 
 case "$MODE" in
