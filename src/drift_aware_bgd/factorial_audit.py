@@ -34,8 +34,10 @@ def inspect_factorial(
     require_source_original:bool=True,
     require_balanced:bool=True,
 ) -> dict:
-    grid={"rates":tuple(rates),"severities":tuple(severities),
-          "seeds":tuple(seeds),"methods":tuple(methods)}
+    rates,severities,seeds,methods=(
+        tuple(rates),tuple(severities),tuple(seeds),tuple(methods))
+    grid={"rates":rates,"severities":severities,
+          "seeds":seeds,"methods":methods}
     for name,levels in grid.items():
         if not levels or len(set(levels))!=len(levels):
             raise ValueError(f"Factorial requires distinct nonempty {name} levels")
