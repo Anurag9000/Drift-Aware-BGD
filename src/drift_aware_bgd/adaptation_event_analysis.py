@@ -1,0 +1,106 @@
+"""Descriptive, seed-matched time-to-adaptation analysis.
+
+Every method must have the same seed set, event sequence, data fingerprint and
+frozen evaluator target definition. Kaplan-Meier is descriptive only:
+multiple events within a continual learner are statistically dependent.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from pathlib import Path
+import csv
+import json
+
+from .adaptation_survival import adaptation_survival
+
+
+GROUP_KEYS=("evaluation_split","comparison_protocol_sha256",
+            "adaptation_targets_sha256","code_fingerprint",
+            "scenario","severity","dataset","R")
+
+
+def analyze_adaptation_events(path: str | Path, *, output: str | Path,
+                              tau: float | None = None,
+                              allow_incomplete: bool = False) -> dict:
+    path=Path(path)
+    audit=json.loads((path.parent/"audit.json").read_text())
+    bad=audit.get("invalid_or_incomplete_jobs")
+    if not isinstance(bad,list):
+        raise ValueError("Malformed scientific completeness audit")
+    if bad and not allow_incomplete:
+        raise ValueError("Incomplete scientific suite: failed seeds cannot be silently excluded")
+    with (path.parent/"all_validated_runs.csv").open(newline="") as f:
+        runs=list(csv.DictReader(f))
+    if not runs or any(r.get("adaptation_status")!="ok" for r in runs):
+        raise ValueError("All compared runs require independent adaptation targets")
+    with path.open(newline="") as f:
+        records=list(csv.DictReader(f))
+    if not records:
+        raise ValueError("No adaptation events available")
+    if {r["job_id"] for r in runs}!={r["job_id"] for r in records}:
+        raise ValueError("Missing or foreign adaptation-event run identities")
+    grouped=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
+    for row in records:
+        group=tuple(row.get(k,"") for k in GROUP_KEYS)
+        if not all(group) or not row.get("method") or not row.get("seed"):
+            raise ValueError("Missing adaptation study identity")
+        grouped[group][row["method"]][row["seed"]].append(row)
+    strata=[]
+    for group,by_method in sorted(grouped.items()):
+        seeds={m:set(rows) for m,rows in by_method.items()}
+        shared=set.intersection(*(x for x in seeds.values()))
+        if not shared:
+            raise ValueError("No common seeds for adaptation methods")
+        if not allow_incomplete and any(x!=shared for x in seeds.values()):
+            raise ValueError("Unmatched/failed seeds invalidate adaptation comparison")
+        for seed in sorted(shared):
+            signatures=[]
+            hashes=set()
+            for method in sorted(by_method):
+                events=by_method[method][seed]
+                identifiers=[r["event_index"] for r in events]
+                if len(set(identifiers))!=len(identifiers):
+                    raise ValueError("Duplicate adaptation transition identity")
+                signatures.append({
+                    (r["event_index"],r["source_domain"],r["destination_domain"],
+                     r["onset"],r["window_end"])
+                    for r in events})
+                these={r["dataset_fingerprint_sha256"] for r in events}
+                if len(these)!=1:
+                    raise ValueError("Inconsistent dataset fingerprint within run")
+                hashes.update(these)
+            if len(set(map(frozenset,signatures)))!=1:
+                raise ValueError("Unequal transition schedules in matched methods")
+            if len(hashes)!=1:
+                raise ValueError("Different dataset contents in matched methods")
+        result={}
+        for method,per_seed in sorted(by_method.items()):
+            events=[]
+            for seed in sorted(shared):
+                for row in per_seed[seed]:
+                    event={"status":row["status"]}
+                    for field in ("confirmation_delay","measured_followup_updates"):
+                        raw=row.get(field)
+                        if raw not in ("",None,"None"):
+                            event[field]=float(raw)
+                    events.append(event)
+            result[method]=adaptation_survival(
+                {"status":"ok","events":events},tau=tau)
+        strata.append({**dict(zip(GROUP_KEYS,group)),
+                       "matched_seeds":sorted(shared),
+                       "matched_seed_count":len(shared),
+                       "methods":result,
+                       "excluded_seeds":{m:sorted(x-shared) for m,x in seeds.items()
+                                         if x-shared}})
+    report={
+        "schema":"drift-bgd-matched-event-survival-v1",
+        "source":str(path),"num_strata":len(strata),"strata":strata,
+        "incomplete_override":bool(allow_incomplete),
+        "warning":("Descriptive Kaplan-Meier only. Repeated transitions of one "
+                   "learner are dependent; use seed-clustered inference for "
+                   "scientific claims. Informative censoring is possible."),
+    }
+    out=Path(output)
+    out.parent.mkdir(parents=True,exist_ok=True)
+    out.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+    return report
