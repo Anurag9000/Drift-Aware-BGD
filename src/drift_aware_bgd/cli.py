@@ -435,8 +435,32 @@ def main(argv=None) -> None:
     plots = sub.add_parser("plots", help="Generate figures from validated aggregate CSV")
     plots.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     plots.add_argument("--output", default="results/plots")
+    pipeline_status_parser = sub.add_parser(
+        "pipeline-status", help="Audit source-first research stage receipts without execution")
+    pipeline_status_parser.add_argument("--root", default=".")
+    pipeline_status_parser.add_argument("--device", choices=("auto","cpu","cuda"),
+                                        default="auto")
+    pipeline_run_parser = sub.add_parser(
+        "pipeline-run", help="Execute one explicitly selected source-first stage")
+    pipeline_run_parser.add_argument("--stage", required=True,
+        choices=("verify","calibrate","pilot","primary","aggregate","analyze"))
+    pipeline_run_parser.add_argument("--root", default=".")
+    pipeline_run_parser.add_argument("--device", choices=("auto","cpu","cuda"),
+                                     default="auto")
+    pipeline_run_parser.add_argument("--no-reuse", action="store_true",
+                                     help="Refuse even a valid existing stage receipt")
     args = parser.parse_args(argv)
 
+    if args.command == "pipeline-status":
+        from .research_pipeline import pipeline_status
+        print(json.dumps(pipeline_status(args.root, device=args.device),indent=2))
+        return
+    if args.command == "pipeline-run":
+        from .research_pipeline import run_stage
+        stage=run_stage(args.root,args.stage,device=args.device,
+                        resume_valid=not args.no_reuse)
+        print(json.dumps(stage,indent=2))
+        return
     if args.command == "plan-detector-calibration":
         from .detector_ablation_plans import (
             plan_detector_calibration, SIGNAL_VARIANTS)
