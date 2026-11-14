@@ -27,6 +27,7 @@ from .foo_vb_matrix import MatrixFOOVB
 from .upstream_adapter import OriginalBGDAdapter, construct_reference_mlp
 from .point import PointOptimizer
 from .drift_truth import DriftTruth
+from .drift_rate_diagnostics import rate_response_diagnostics
 from .evaluation_targets import canonical_targets
 from .adaptation_survival import adaptation_survival
 from .evaluation_schedule import (first_stable_reference_steps,
@@ -546,9 +547,18 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "recurrence": recurrence_metrics(evaluation, stream.schedule.transitions()),
             "rate_tracking": rate_tracking_metrics(records, environment_rows,
                                                    scenario=config.stream.scenario),
+            "latent_rate_diagnostics": rate_response_diagnostics(
+                records, environment_rows),
             "gaussian_population_rate_tracking": (
                 gaussian_population_rate_tracking(records,environment_rows,
                                                   scenario=config.stream.scenario)
+                if config.stream.name=="gaussian"
+                else {"status":"not_applicable","reason":"non_gaussian_data"}),
+            "gaussian_population_rate_diagnostics": (
+                rate_response_diagnostics(
+                    records,environment_rows,
+                    truth_key="gaussian_population_joint_tv_rate",
+                    measure_key="gaussian_population_truth_measure")
                 if config.stream.name=="gaussian"
                 else {"status":"not_applicable","reason":"non_gaussian_data"}),
             "stable_false_alarms": stable_false_alarm_rate(

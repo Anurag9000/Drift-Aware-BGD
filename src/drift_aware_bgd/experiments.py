@@ -18,6 +18,7 @@ from .metrics import (detection_metrics, evaluate_retention, adaptation_delay_me
                       recurrence_metrics, rate_tracking_metrics,
                       gaussian_population_rate_tracking, stable_false_alarm_rate)
 from .drift_truth import DriftTruth
+from .drift_rate_diagnostics import rate_response_diagnostics
 from .evaluation_targets import canonical_targets, load_canonical_targets
 from .adaptation_survival import adaptation_survival
 from .comparison_protocol import comparison_protocol_sha256
@@ -467,9 +468,18 @@ def validate_run(path: str | Path) -> dict:
                 "recurrence":recurrence_metrics(evaluations,true_events),
                 "rate_tracking":rate_tracking_metrics(
                     rows,environment,scenario=cfg.stream.scenario),
+                "latent_rate_diagnostics": rate_response_diagnostics(
+                    rows,environment),
                 "gaussian_population_rate_tracking": (
                     gaussian_population_rate_tracking(
                         rows,environment,scenario=cfg.stream.scenario)
+                    if cfg.stream.name=="gaussian"
+                    else {"status":"not_applicable","reason":"non_gaussian_data"}),
+                "gaussian_population_rate_diagnostics": (
+                    rate_response_diagnostics(
+                        rows,environment,
+                        truth_key="gaussian_population_joint_tv_rate",
+                        measure_key="gaussian_population_truth_measure")
                     if cfg.stream.name=="gaussian"
                     else {"status":"not_applicable","reason":"non_gaussian_data"}),
             }
@@ -605,6 +615,18 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
                 summary.get("gaussian_population_rate_tracking",{}).get("rate_correlation")),
             "gaussian_population_rate_spearman": (
                 summary.get("gaussian_population_rate_tracking",{}).get("rate_spearman")),
+            "latent_rate_average_precision":(
+                summary["latent_rate_diagnostics"].get("average_precision")),
+            "latent_rate_change_prevalence":(
+                summary["latent_rate_diagnostics"].get("positive_truth_fraction")),
+            "latent_rate_positive_only_correlation":(
+                summary["latent_rate_diagnostics"].get("positive_only_correlation")),
+            "latent_rate_exploratory_peak_lag":(
+                summary["latent_rate_diagnostics"].get("highest_exploratory_correlation_lag")),
+            "gaussian_population_rate_average_precision":(
+                summary["gaussian_population_rate_diagnostics"].get("average_precision")),
+            "gaussian_population_rate_change_prevalence":(
+                summary["gaussian_population_rate_diagnostics"].get("positive_truth_fraction")),
             "adaptation_status":summary.get("adaptation",{}).get("status","unavailable"),
             "adaptation_total_event_count":len(summary.get("adaptation",{}).get("events",[])),
             "adaptation_attained_count":summary.get("adaptation",{}).get("attained_count"),
@@ -638,7 +660,13 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "latent_rate_spearman", "latent_true_rate_mean",
             "gaussian_population_rate_mean",
             "gaussian_population_rate_correlation",
-            "gaussian_population_rate_spearman", "adaptation_status", "adaptation_total_event_count",
+            "gaussian_population_rate_spearman",
+            "latent_rate_average_precision", "latent_rate_change_prevalence",
+            "latent_rate_positive_only_correlation",
+            "latent_rate_exploratory_peak_lag",
+            "gaussian_population_rate_average_precision",
+            "gaussian_population_rate_change_prevalence",
+            "adaptation_status", "adaptation_total_event_count",
             "adaptation_attained_count",
             "adaptation_censored_count", "adaptation_unobserved_count",
             "adaptation_preexisting_count", "final_mean_brier", "final_mean_ece",

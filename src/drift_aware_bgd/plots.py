@@ -30,6 +30,9 @@ def create_plots(aggregated_csv: str | Path, output_dir: str | Path) -> list[str
     metrics = (
         ("prequential_nll","Prequential negative log likelihood"),
         ("prequential_brier","Prequential Brier score"),
+        ("latent_rate_average_precision","Rare drift-rate average precision"),
+        ("gaussian_population_rate_average_precision",
+         "Population Gaussian drift-rate average precision"),
         ("final_mean_brier","Final seen-domain Brier score"),
         ("final_forgetting","Final forgetting (fraction)"),
         ("retention_auc","Old-domain retention AUC"),

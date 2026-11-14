@@ -35,6 +35,8 @@ DEFAULTS = {
 METRICS = {
     "prequential_nll", "prequential_accuracy", "prequential_brier",
     "latent_rate_correlation", "latent_rate_spearman",
+    "latent_rate_average_precision", "latent_rate_positive_only_correlation",
+    "gaussian_population_rate_average_precision",
     "gaussian_population_rate_correlation",
     "gaussian_population_rate_spearman",
     "final_mean_brier", "final_mean_ece", "final_mean_accuracy",
@@ -242,6 +244,9 @@ def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
     for field in ("prequential_nll", "prequential_accuracy",
                   "prequential_brier", "final_mean_brier", "final_mean_ece",
                   "latent_rate_correlation", "latent_rate_spearman",
+                  "latent_rate_average_precision",
+                  "latent_rate_positive_only_correlation",
+                  "gaussian_population_rate_average_precision",
                   "gaussian_population_rate_correlation",
                   "gaussian_population_rate_spearman",
                   "final_forgetting", "retention_auc", "wall_seconds"):
