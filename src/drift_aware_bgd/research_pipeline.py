@@ -176,6 +176,11 @@ def validate_receipt(root: Path, name: str, *, device: str) -> dict:
     if name not in STAGE_INDEX:
         raise ValueError("Unknown research stage")
     stage = STAGE_INDEX[name]
+    # Recursively verify dependency proofs, not merely their receipt bytes.
+    # Otherwise changing a grandparent artifact could leave a descendant
+    # apparently valid when all receipt JSON files stayed unmodified.
+    for parent in stage.parents:
+        validate_receipt(root, parent, device=device)
     path = _receipt_path(root, name)
     if not path.is_file():
         raise FileNotFoundError(f"No successful receipt for stage {name}")
