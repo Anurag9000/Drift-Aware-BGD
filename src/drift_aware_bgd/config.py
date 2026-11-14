@@ -217,6 +217,10 @@ class DiffusionConfig:
     constant_budget_sha256: str | None = None  # Frozen validation-derived budget document
     constant_budget_source_runs: int = 0
     constant_budget_source_steps: int = 0
+    matched_q_calibration_sha256: str | None = None
+    matched_q_audit_sha256: str | None = None
+    matched_q_calibration_path: str | None = None
+    matched_q_audit_path: str | None = None
 
     def validate(self) -> None:
         if self.mode not in {"none", "constant", "uniform", "selective", "rate_selective", "oracle",
@@ -246,6 +250,19 @@ class DiffusionConfig:
                     len(self.constant_budget_sha256) != 64 or
                     any(x not in "0123456789abcdef" for x in self.constant_budget_sha256)):
                 raise ValueError("constant_budget_sha256 must be a 64-digit lowercase SHA256")
+        frozen_q=(self.matched_q_calibration_sha256,self.matched_q_audit_sha256,
+                  self.matched_q_calibration_path,self.matched_q_audit_path)
+        if any(x is not None for x in frozen_q):
+            if not all(isinstance(x,str) and x for x in frozen_q):
+                raise ValueError("Matched-Q proofs require both paths and both SHA256 hashes")
+            for digest in frozen_q[:2]:
+                if len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):
+                    raise ValueError("Matched-Q evidence has invalid SHA256")
+            if self.mode not in {"none","proposal_selective",
+                    "proposal_global","proposal_gate_power",
+                    "proposal_gate_inverse","proposal_gate_threshold",
+                    "proposal_gate_tensorwise"}:
+                raise ValueError("Matched-Q proof bound to unsupported diffusion method")
 
 
 @dataclass(frozen=True)
