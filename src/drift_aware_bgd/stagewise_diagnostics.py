@@ -13,6 +13,7 @@ import statistics
 
 from .config import RunConfig
 from .experiments import validate_run
+from .variance_audit import variance_accounting
 
 
 POLICY_LIMITS={
@@ -166,6 +167,21 @@ def diagnose_run(path: str | Path, *, targets: dict | None = None) -> dict:
     if cfg.diffusion.mode=="none" and max_q>1e-12:
         flag("unauthorized_diffusion",
              "Diffusion-none baseline injected process variance",severity="error")
+    variance_proof=None
+    if cfg.bgd.optimizer=="bgd":
+        try:
+            variance_proof=variance_accounting(
+                traces,environments,parameters=int(summary["parameters"]),
+                optimizer_cumulative_q=summary["posterior"]["cumulative_diffusion"],
+                mode=cfg.diffusion.mode)
+            if not variance_proof["cumulative_accounting_passed"]:
+                flag("injected_q_accounting_mismatch",
+                     "Stored optimizer Q counter differs from independent trace sum",
+                     severity="error")
+        except (ValueError,KeyError,TypeError) as exc:
+            flag("injected_q_accounting_mismatch",
+                 "Could not verify posterior process-variance identity: "+str(exc),
+                 severity="error")
     proposed=cfg.diffusion.mode.startswith("proposal_")
     if proposed:
         cap=cfg.bgd.std_init**2*min(
@@ -176,8 +192,14 @@ def diagnose_run(path: str | Path, *, targets: dict | None = None) -> dict:
     stages.append({"name":"diffusion",
                    "status":"failed" if any(x["category"] in {
                         "unauthorized_diffusion","negative_process_noise",
-                        "injected_q_cap"} for x in flags) else "passed",
+                        "injected_q_cap","injected_q_accounting_mismatch"
+                        } for x in flags) else "passed",
                    "mode":cfg.diffusion.mode,
+                   "optimizer_q_accounting":
+                       (None if variance_proof is None else {
+                        "passed":variance_proof["cumulative_accounting_passed"],
+                        "total_injected_q":variance_proof[
+                            "cumulative_injected_q_all_parameters"]}),
                    "mean_added_variance":mean_q,
                    "max_added_variance":max_q,
                    "positive_injection_fraction":sum(x>0 for x in q)/len(q)})
