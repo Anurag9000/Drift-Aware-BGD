@@ -67,7 +67,9 @@ def runtime_environment(root: str | Path = ".") -> dict:
 def environment_sha256(report: dict) -> str:
     if report.get("schema")!="drift-bgd-runtime-environment-v1":
         raise ValueError("Unknown runtime environment manifest schema")
-    payload=json.dumps(report,sort_keys=True,separators=(",",":"),
+    # Ignore the stored digest itself so a saved report is self-verifiable.
+    canonical={k:v for k,v in report.items() if k!="runtime_sha256"}
+    payload=json.dumps(canonical,sort_keys=True,separators=(",",":"),
                        allow_nan=False).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
