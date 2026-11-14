@@ -43,6 +43,22 @@ jobs:
             --required-methods none,constant,uniform,selective \
             --expected-jobs 64 --expected-strata 16 --plan-only
           python scripts/roadmap_status.py --status coded_unverified
+          python -m drift_aware_bgd preflight-plan \
+            --plan-path results/ci_gaussian_plan.jsonl --expected-jobs 64
+          python -m drift_aware_bgd plan-bgd-controls \
+            --config configs/reference.json --seeds 901,902 \
+            --plan-path results/ci_bgd_controls.jsonl
+          python -m drift_aware_bgd audit-plan \
+            --plan-path results/ci_bgd_controls.jsonl \
+            --method-dimension detector \
+            --required-methods bgd_plain,bgd_passive_ema \
+            --expected-jobs 4 --expected-strata 2 --plan-only
+          python -m drift_aware_bgd study-plan --study rotation_magnitude \
+            --config configs/reference.json --dataset rotated \
+            --methods none,selective --seeds 901 \
+            --plan-path results/ci_rotation_plan.jsonl
+          python -m drift_aware_bgd preflight-plan \
+            --plan-path results/ci_rotation_plan.jsonl --expected-jobs 32
           python -m drift_aware_bgd plan-detector-calibration \
             --config configs/proposal_stationary_calibration.json \
             --stage threshold --variants surprise,full \
