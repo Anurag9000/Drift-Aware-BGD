@@ -290,6 +290,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         interval=config.evaluation_interval)
     hidden_drift = DriftTruth(config.stream,stream.schedule)
     elapsed_previous = 0.0
+    final_eval_rng_start = None
     if resume:
         if not checkpoint.exists():
             raise FileNotFoundError("Cannot resume without checkpoint")
@@ -332,6 +333,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         random.setstate(state["python_rng"])
         np.random.set_state(state["numpy_rng"])
         elapsed_previous = float(state.get("elapsed_seconds", 0))
+        final_eval_rng_start = state.get("final_eval_rng_start")
     elif traces.exists() or eval_file.exists() or environment_file.exists() or checkpoint.exists():
         raise FileExistsError("Run contains existing trace/checkpoint; use --resume")
     start = time.monotonic()
@@ -340,8 +342,11 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 environment_file.open("a") as envp:
             already_evaluated = {r["step"] for r in _read_jsonl(eval_file)}
             def do_eval(step: int) -> None:
+                nonlocal final_eval_rng_start
                 if step not in eval_steps or step in already_evaluated:
                     return
+                if step == len(stream.schedule):
+                    final_eval_rng_start = rng_eval.get_state().clone()
                 vals = evaluate_all(model, opt, eval_sets, rng_eval,
                                     config.bgd.prediction_samples, device)
                 vals["step"] = step
@@ -363,6 +368,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                     "rng_train": rng_train.get_state(),
                     "rng_predict": rng_predict.get_state(),
                     "rng_eval": rng_eval.get_state(),
+                    "final_eval_rng_start": final_eval_rng_start,
                     "torch_rng_cpu": torch.get_rng_state(),
                     "torch_rng_cuda": (torch.cuda.get_rng_state_all()
                                         if device.type == "cuda" else None),

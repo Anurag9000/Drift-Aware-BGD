@@ -324,6 +324,9 @@ def main(argv=None) -> None:
     suite.add_argument("--adaptation-targets", default=None)
     audit = sub.add_parser("validate", help="Validate scientific results for one run")
     audit.add_argument("output")
+    audit.add_argument("--replay-heldout", action="store_true")
+    audit.add_argument("--data-root", default="data")
+    audit.add_argument("--replay-atol", type=float, default=1e-6)
     agg = sub.add_parser("aggregate", help="Aggregate only scientifically valid runs")
     agg.add_argument("--plan-path", required=True)
     agg.add_argument("--output", default="results/aggregated")
@@ -494,6 +497,16 @@ def main(argv=None) -> None:
         return
     if args.command == "validate":
         verdict = validate_run(args.output)
+        if args.replay_heldout and verdict["valid"]:
+            from .replay_main import replay_final_evaluation
+            try:
+                replay = replay_final_evaluation(args.output,
+                    data_root=args.data_root,atol=args.replay_atol)
+                verdict["heldout_replay"]=replay
+                verdict["valid"] = verdict["valid"] and replay["valid"]
+            except (ValueError, RuntimeError, FileNotFoundError) as exc:
+                verdict["heldout_replay"]={"valid":False,"error":str(exc)}
+                verdict["valid"]=False
         print(json.dumps(verdict, indent=2))
         if not verdict["valid"]:
             raise SystemExit(2)
