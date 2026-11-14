@@ -68,6 +68,10 @@ def signflip_resolution(pairs: int, family_size: int, *,
         "minimal_two_sided_exact_p":p_min,
         "minimal_first_holm_adjusted_p":holm_floor,
         "estimator_mode":estimator_mode,
+        "estimator_status":(
+            "holm_resolution_reachable_not_power_verified"
+            if family_size*estimator_floor<=alpha
+            else "holm_rejection_impossible_at_current_resolution"),
         "exact_enumeration_max_pairs":exact_max_n,
         "minimal_estimator_p":estimator_floor,
         "minimal_estimator_first_holm_adjusted_p":estimator_holm_floor,
