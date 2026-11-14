@@ -21,9 +21,11 @@ POLICY_LIMITS={
     "max_prequential_nll": (0.,float("inf")),
     "max_false_alarms_per_1000": (0.,float("inf")),
     "max_final_mean_ece": (0.,1.),
+    "min_latent_rate_ap": (0.,1.),
+    "min_population_rate_ap": (0.,1.),
     "max_wall_seconds": (0.,float("inf")),
 }
-STAGES=("artifact","stream","prediction","detector",
+STAGES=("artifact","stream","prediction","detector","rate_tracking",
         "diffusion","posterior","evaluation","compute")
 
 
@@ -121,6 +123,40 @@ def diagnose_run(path: str | Path, *, targets: dict | None = None) -> dict:
                    "status":"failed" if cfg.detector.mode=="off" and alarms else "passed",
                    "alarms":alarms,"false_alarms_per_1000":false_rate,
                    "detector_mode":cfg.detector.mode})
+    latent=summary.get("latent_rate_diagnostics",{})
+    population=summary.get("gaussian_population_rate_diagnostics",{})
+    latent_ap=latent.get("average_precision")
+    population_ap=population.get("average_precision")
+    change_prevalence=latent.get("positive_truth_fraction")
+    if latent.get("status")=="ok" and latent_ap is not None:
+        random_ap=latent.get("random_ranking_ap_baseline")
+        if (random_ap is not None and
+                latent_ap <= random_ap+1e-8):
+            flag("rate_ranking_not_above_prevalence",
+                 "Rate proxy does not rank true changing minibatches above "
+                 "the random-score precision baseline")
+    lag=latent.get("highest_exploratory_correlation_lag")
+    if isinstance(lag,int) and lag<0:
+        flag("rate_signal_leads_truth",
+             "Rate proxy is most correlated before hidden designed changes; "
+             "check schedule predictability and timing, not causal foresight")
+    if latent.get("status")=="unavailable":
+        flag("rate_diagnostics_unavailable",
+             "True-rate diagnostics unavailable for this recorded stream")
+    stages.append({
+        "name":"rate_tracking",
+        "status":("passed" if latent.get("status") in {"ok","stationary"}
+                  else "unavailable"),
+        "truth_measure":latent.get("truth_measure"),
+        "positive_rate_fraction":change_prevalence,
+        "latent_rate_average_precision":latent_ap,
+        "latent_random_average_precision":latent.get(
+            "random_ranking_ap_baseline"),
+        "latent_positive_only_correlation":latent.get("positive_only_correlation"),
+        "exploratory_peak_signed_lag":lag,
+        "gaussian_population_rate_average_precision":population_ap,
+        "population_truth_status":population.get("status"),
+    })
     q=[_number(row.get("added_variance_mean",0.),
                "injected process variance") for row in traces]
     max_q=max(q)
@@ -183,6 +219,8 @@ def diagnose_run(path: str | Path, *, targets: dict | None = None) -> dict:
         "max_prequential_nll":mean_nll,
         "max_false_alarms_per_1000":false_rate,
         "max_final_mean_ece":final_ece,
+        "min_latent_rate_ap":latent_ap,
+        "min_population_rate_ap":population_ap,
         "max_wall_seconds":wall,
     }
     comparisons=[]
