@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .config import RunConfig
+from .foo_vb_feasibility import MAX_FACTOR_DIM, MAX_FACTOR_ELEMENTS
 
 
 def model_parameter_count(cfg: RunConfig) -> int:
@@ -42,6 +43,12 @@ def static_resource_estimate(cfg: RunConfig) -> dict:
         factors=0
     elif method=="foo_vb":
         factors=foo_vb_factor_elements(cfg)
+        factor_dim=max(cfg.model.input_dim+1,cfg.model.hidden_dim+1,
+                       cfg.model.num_classes)
+        if factor_dim>MAX_FACTOR_DIM or factors>MAX_FACTOR_ELEMENTS:
+            raise ValueError(
+                "FOO-VB preflight rejects an impractically large covariance "
+                f"factor: dimension={factor_dim}, elements={factors}")
         optimizer_bytes=(parameters+factors)*4
     elif method=="adam":
         factors=0
