@@ -83,14 +83,17 @@ variance-budget matching.
 python -m drift_aware_bgd plan-gate-q \
  --config results/frozen_proposal_reference.json \
  --role gate_budget_audit \
+ --calibration results/calibration/frozen_gate_q.json \
  --plan-path results/plans/gate_q_audit.jsonl
 ```
 
 The audit uses independent seeds 9750 and 9751. **Only the strengths
-selected in the frozen fitting document** should be executed as
-candidate audit jobs. The planner provides a complete candidate grid
-for convenience; select precisely the predeclared frozen settings
-before running the audit. No retuning is allowed.
+selected in the frozen fitting document** are emitted in the plan.
+The planner verifies the frozen source fingerprint and identical
+non-seed learning/detector/environment protocol before producing jobs.
+For five gate methods this is 2 x (1 reference + 5 selected methods) = 12
+jobs rather than the original exhaustive strength sweep. No post-audit
+selection or retuning is allowed.
 
 ```bash
 python -m drift_aware_bgd audit-gate-q \
