@@ -525,6 +525,9 @@ def main(argv=None) -> None:
     bundle.add_argument("--output",required=True)
     bundle.add_argument("--draft",action="store_true",
                         help="Explicitly label missing evidence; strict is the default")
+    bundle_verify=sub.add_parser("verify-research-bundle",
+        help="Verify completion stamp and all copied research-evidence SHA256 hashes")
+    bundle_verify.add_argument("--bundle",required=True)
     parallel = sub.add_parser("dispatch-parallel",
         help="Bounded parallel CPU/GPU execution of predeclared plan jobs")
     parallel.add_argument("--plan-path",required=True)
@@ -662,6 +665,10 @@ def main(argv=None) -> None:
         result=export_research_bundle(args.root,args.plan_path,
                                       args.output,draft=args.draft)
         print(json.dumps(result,indent=2))
+        return
+    if args.command == "verify-research-bundle":
+        from .research_bundle import validate_research_bundle
+        print(json.dumps(validate_research_bundle(args.bundle),indent=2))
         return
     if args.command == "dispatch-parallel":
         from .parallel_dispatch import run_parallel_dispatch
