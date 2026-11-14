@@ -115,3 +115,59 @@ Nothing here automatically changes the frozen five-seed schedule.
 has six locally executed passing tests. Integrated multi-treatment regression
 tests are authored and committed, but the whole checkout and GPU studies
 remain unverified.
+
+## Automatic plan-derived hypothesis audit (2026-11-14)
+
+The earlier `signflip-resolution` command requires manual inputs for seed
+count and hypothesis count. The complementary `signflip-plan-preflight`
+command reads the **actual frozen planned job configurations**, reconstructs
+every non-treatment scientific condition and its independent seed set, and
+computes the exact hypothesis family:
+
+```text
+m = (# distinct normalized environment conditions, including R)
+    × (# declared treatments versus control)
+    × (# predeclared outcome metrics)
+```
+
+It does **not** mistake multiple training seeds or the four method jobs for
+independent hypotheses. It refuses an absent required treatment in any
+condition-seed cell, duplicated job/output identities, different training
+or transformation RNG streams within a matched comparison, and mismatched
+seed sets across conditions by default.
+
+For the **original** frozen five-seed 300-job plan with all three proposal
+treatments and two primary endpoints, run:
+
+```bash
+python -m drift_aware_bgd signflip-plan-preflight \
+  --plan-path results/plans/proposal.jsonl \
+  --control none \
+  --treatments proposal_constant,proposal_global,proposal_selective \
+  --metrics prequential_nll,final_mean_accuracy \
+  --expected-jobs 300 --expected-conditions 15
+```
+
+The expected result is 90 hypotheses across 15 conditions, five seed pairs
+per condition, and a warning that Holm significance is not mathematically
+attainable. `--strict-holm` turns that warning into a nonzero exit so
+expensive GPU launches can be blocked intentionally.
+
+The matching key includes the normalized non-treatment optimizer, model,
+stream and detector configuration plus transition duration. A mismatch
+across candidate methods is rejected rather than making an unjustified
+paired comparison.
+
+**Important limitation:** even this automatic audit cannot detect an
+entire condition missing from *both* the plan and the input data without
+the **independently declared** `--expected-conditions` and
+`--expected-jobs`. Do not derive those expected values from an
+incomplete plan. This is a no-data mathematical feasibility check, **not
+a training result, statistical power calculation, or verification of
+source artifacts**.
+
+The original five-seed protocol remains frozen. A scientifically
+pre-registered 12-seed, 90-hypothesis four-method replication would have
+720 jobs. An expanded study needs a separate approved seed policy;
+merely adding seeds 46–52 to `proposal` will be rejected by the existing
+frozen confirmatory seed-role guard.
