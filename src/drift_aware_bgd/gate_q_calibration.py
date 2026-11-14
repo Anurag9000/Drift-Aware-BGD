@@ -388,3 +388,109 @@ def plan_frozen_gate_budget_audit(
             if cfg.diffusion.mode=="proposal_selective" or
             cfg.diffusion.strength==float(
                 selected[cfg.diffusion.mode]["strength"])]
+
+
+def _read_frozen_q_pair(calibration_path: str, audit_path: str) -> tuple[dict,dict,str,str]:
+    calibration_file=Path(calibration_path)
+    audit_file=Path(audit_path)
+    cal_raw=calibration_file.read_bytes()
+    audit_raw=audit_file.read_bytes()
+    cal_sha=hashlib.sha256(cal_raw).hexdigest()
+    audit_sha=hashlib.sha256(audit_raw).hexdigest()
+    cal=json.loads(cal_raw)
+    audit=json.loads(audit_raw)
+    revision=source_fingerprint()
+    if (cal.get("schema")!="drift-bgd-gate-matched-q-v1" or
+            cal.get("reference_method")!="proposal_selective" or
+            cal.get("status")!="validation_selected_not_yet_independently_audited" or
+            cal.get("code_fingerprint")!=revision or
+            audit.get("schema")!="drift-bgd-gate-q-audit-v1" or
+            audit.get("code_fingerprint")!=revision or
+            audit.get("frozen_calibration_sha256")!=cal_sha or
+            audit.get("independent_audit_passed") is not True):
+        raise ValueError("Matched-Q comparison requires authentic passed, frozen source-audit pair")
+    if set(cal.get("selected_strengths",{}))!=set(cal.get("methods",[])):
+        raise ValueError("Matched-Q frozen candidate method coverage is incomplete")
+    if set(audit.get("selected_audit_gaps",{}))!=set(cal["methods"]):
+        raise ValueError("Matched-Q independent audit lacks method cells")
+    return cal,audit,cal_sha,audit_sha
+
+
+def verify_gate_q_evidence(cfg: RunConfig) -> dict | None:
+    """Validate proof SHA, independent pass, policy and selected method at runtime."""
+    from .seed_splits import assert_reserved_seed_separation
+    d=cfg.diffusion
+    if d.matched_q_audit_sha256 is None:
+        return None
+    cal,audit,cal_sha,audit_sha=_read_frozen_q_pair(
+        d.matched_q_calibration_path,d.matched_q_audit_path)
+    if (d.matched_q_calibration_sha256!=cal_sha or
+            d.matched_q_audit_sha256!=audit_sha):
+        raise ValueError("Matched-Q source evidence file contents have changed")
+    if _population_protocol(cfg)!=cal["population_protocol"]:
+        raise ValueError("Matched-Q training changed the frozen model/detector/environment")
+    if d.mode in {"none","proposal_selective"}:
+        intended=float(cal["reference_strength"])
+    else:
+        selected=cal["selected_strengths"].get(d.mode)
+        if selected is None:
+            raise ValueError("Uncalibrated gate treatment requested")
+        intended=float(selected["strength"])
+    if not math.isclose(d.strength,intended,rel_tol=0.,abs_tol=1e-15):
+        raise ValueError("Matched-Q treatment strength diverges from independently audited choice")
+    if cfg.bgd.optimizer!="bgd" or cfg.bgd.backend!="original":
+        raise ValueError("Matched-Q evidence requires source-original Bayesian BGD")
+    assert_reserved_seed_separation(cfg.seed,cfg.stream.training_seed,role="engineering")
+    return {"calibration_sha256":cal_sha,"audit_sha256":audit_sha,
+            "audit_passed":True,"policy_id":cal["population_protocol"],
+            "method":d.mode,"strength":d.strength}
+
+
+def plan_frozen_gate_q_treatments(
+    base: RunConfig, *, calibration: str, audit: str,
+    seeds: tuple[int,...]=(901,902),
+) -> list[RunConfig]:
+    """Plan full paired experimental methods ONLY after independent Q audit pass.
+
+    Drifts rates, severities, domain count and detector must match the exact
+    Q-budget calibration protocol. Other R/severity conditions require their
+    OWN separately matched and audited Q evidence.
+    """
+    from dataclasses import replace
+    base.validate()
+    cal,audit_doc,cal_sha,audit_sha=_read_frozen_q_pair(calibration,audit)
+    if (base.bgd.optimizer!="bgd" or base.bgd.backend!="original" or
+            base.model.source_architecture!="original" or
+            base.detector.mode!="proposal_cusum" or
+            not base.detector.enabled or
+            _population_protocol(base)!=cal["population_protocol"]):
+        raise ValueError("Matched-Q treatment planner requires exact calibrated source protocol")
+    if base.diffusion.strength!=cal["reference_strength"]:
+        raise ValueError("Reference BGD selective strength differs from frozen Q budget")
+    seeds=tuple(seeds)
+    if not seeds or len(set(seeds))!=len(seeds):
+        raise ValueError("Matched-Q treatment seeds must be nonempty and distinct")
+    for seed in seeds:
+        assert_reserved_seed_separation(seed,seed,role="engineering")
+    root=Path(base.output_dir)/"matched_gate_q"/audit_sha[:16]
+    methods=("none","proposal_selective",*cal["methods"])
+    planned=[]
+    for seed in seeds:
+        stream=replace(base.stream,training_seed=seed,
+                       transformation_seed=100000+seed)
+        for mode in methods:
+            strength=(cal["reference_strength"] if mode in {"none","proposal_selective"}
+                      else cal["selected_strengths"][mode]["strength"])
+            diffusion=replace(base.diffusion,mode=mode,strength=float(strength),
+                matched_q_calibration_sha256=cal_sha,
+                matched_q_audit_sha256=audit_sha,
+                matched_q_calibration_path=str(Path(calibration).resolve()),
+                matched_q_audit_path=str(Path(audit).resolve()))
+            cfg=replace(base,seed=seed,stream=stream,diffusion=diffusion,
+                output_dir=str(root/mode/f"seed_{seed}"))
+            cfg.validate()
+            verify_gate_q_evidence(cfg)
+            planned.append(cfg)
+    if len({x.digest() for x in planned})!=len(planned):
+        raise AssertionError("Duplicate frozen gate-Q treatment run identity")
+    return planned
