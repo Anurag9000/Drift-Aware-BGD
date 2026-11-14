@@ -40,3 +40,30 @@ def test_monte_carlo_add_one_resolution_is_reported_separately():
     r=signflip_resolution(5,30,mc_iterations=999)
     assert r['smallest_mc_add_one_p']==.001
     assert r['minimal_two_sided_exact_p']==.0625
+
+
+def test_monte_carlo_estimator_resolution_can_be_stricter_than_exact_math():
+    # The exact test could reject with 20 seeds, but 100 random
+    # sign-flips cannot resolve a family of 90 hypotheses at alpha=.05.
+    inadequate=signflip_resolution(20,90,mc_iterations=100)
+    assert inadequate["holm_any_rejection_possible"]
+    assert not inadequate["estimator_holm_any_rejection_possible"]
+    assert inadequate["estimator_mode"]=="monte_carlo"
+    assert inadequate["minimal_estimator_p"]==pytest.approx(1/101)
+    assert inadequate["minimum_mc_iterations_first_holm"]==1799
+    adequate=signflip_resolution(20,90,mc_iterations=50000)
+    assert adequate["estimator_holm_any_rejection_possible"]
+    assert adequate["minimal_estimator_p"]==pytest.approx(1/50001)
+
+
+def test_exact_mode_has_no_monte_carlo_resolution_penalty():
+    exact=signflip_resolution(12,90,mc_iterations=100)
+    assert exact["estimator_mode"]=="exact"
+    assert exact["minimal_estimator_p"]==exact["minimal_two_sided_exact_p"]
+    assert exact["estimator_holm_any_rejection_possible"]
+
+
+def test_invalid_exact_enumeration_control_is_rejected():
+    for threshold in (0,19,True,1.5):
+        with pytest.raises(ValueError,match="exact_max_n"):
+            signflip_resolution(20,90,exact_max_n=threshold)
