@@ -87,3 +87,36 @@ def plan_detector_calibration(
     if len({j.digest() for j in jobs})!=len(jobs):
         raise AssertionError("Duplicate detector calibration jobs")
     return jobs
+
+
+PERSISTENCE_VARIANTS={"persistent":False,"instantaneous":True}
+
+
+def plan_persistence_calibration(
+    base: RunConfig, *, stage: str,
+    variants: tuple[str,...]=tuple(PERSISTENCE_VARIANTS),
+    seeds: tuple[int,...] | None=None,
+) -> list[RunConfig]:
+    """Plan independent surprise-only CUSUM versus one-batch evidence sources.
+
+    Both policies consume identical types of stationary prequential
+    diagnostics. They require separate threshold selection/audit because
+    accumulating and nonaccumulating alarms have different false-alarm laws.
+    """
+    variants=tuple(variants)
+    if (not variants or len(set(variants))!=len(variants) or
+            any(v not in PERSISTENCE_VARIANTS for v in variants)):
+        raise ValueError("Unknown or duplicate detector persistence variants")
+    result=[]
+    for variant in variants:
+        policy=replace(base,detector=replace(base.detector,
+                       cusum_instantaneous=PERSISTENCE_VARIANTS[variant]))
+        planned=plan_detector_calibration(
+            policy,stage=stage,variants=("surprise",),seeds=seeds)
+        for cfg in planned:
+            output=(Path(base.output_dir)/"persistence_calibrations"/
+                    variant/stage/f"seed_{cfg.seed}")
+            result.append(replace(cfg,output_dir=str(output)))
+    if len({cfg.digest() for cfg in result})!=len(result):
+        raise AssertionError("Duplicate persistence calibration configurations")
+    return result
