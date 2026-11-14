@@ -122,3 +122,23 @@ experiment with partial stationary targets cannot be used to claim a
 confirmatory adaptation-survival comparison. The isolated test harness
 passed the additional targeted case, and the active Git blob SHA was
 confirmed against the exact local source.
+
+## Whole-seed paired uncertainty for recovery time (2026-11-14)
+
+The standalone `adaptation_cluster_bootstrap.py` and `analyze-adaptation` support seed-clustered uncertainty. The unit of resampling is the **complete independent training seed**, including every transition in that seed's trajectory. Treatment and control use the **same sampled seeds in every bootstrap replicate**, retaining paired experimental conditions and within-learner dependence.
+
+Set `--paired-control`, `--paired-treatment`, and a **prespecified positive** `--tau` in completed minibatch updates. Each seed in both methods must include at least one measured recovery/censoring episode, with a longest observed follow-up at least as long as `tau`; otherwise the analysis refuses to extrapolate and fails closed. Missing seeds, truncated event rows, duplicate run identities, and `--allow-incomplete` are rejected for paired recovery uncertainty.
+
+```bash
+python -m drift_aware_bgd analyze-adaptation \
+  --csv results/aggregated/adaptation_events.csv \
+  --output results/analysis/paired_recovery.json \
+  --paired-control none --paired-treatment proposal_selective \
+  --tau 100 --bootstrap-samples 2000 --bootstrap-seed 17
+```
+
+Output includes the treatment-minus-control contrast and 95% **seed-cluster percentile** bootstrap intervals for conditional restricted mean unconfirmed update time; fractions already competent before a change; unobserved short transitions; confirmed recoveries across all shifts; and eligibility for the censoring-risk set. The pre-existing and unobserved fractions remain separate from conditional recovery-time endpoints.
+
+**Statistical limitations:** A 5-seed interval can be highly unstable; informative censoring is not removed by clustering; KM assumes noninformative censoring conditional on design; no adjustment for multiple hypotheses or post-selection is supplied. All bootstrap contrasts are explicitly labeled exploratory and must not be interpreted as publication-ready confirmatory significance claims without a frozen protocol and suitable sensitivity analyses.
+
+**Implementation status:** The core module, event-row completeness audit, CLI, and regression tests are pushed to main. Full checkout pytest and GPU scientific execution have not yet been verified.
