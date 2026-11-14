@@ -125,6 +125,16 @@ def freeze_passive_alarm_threshold(
     if detector not in {"page_hinkley","adwin","bocpd"}:
         raise ValueError("Unsupported passive-detector calibration method")
     parameters=dict(parameters or {})
+    allowed={
+        "page_hinkley":{"ph_delta","cooldown"},
+        "adwin":set(),
+        "bocpd":{"hazard","prior_mean","prior_kappa","prior_alpha",
+                 "prior_beta","max_hypotheses","cooldown"},
+    }[detector]
+    if set(parameters)-allowed:
+        raise ValueError("Unrecognized passive detector hyperparameter")
+    if detector in {"adwin","bocpd"} and any(x>=1 for x in candidates):
+        raise ValueError("ADWIN delta and Bayesian alarm threshold must be below one")
     if (not candidates or len(set(candidates))!=len(candidates) or
             any(isinstance(x,bool) or not isinstance(x,(float,int)) or
                 not math.isfinite(x) or x<=0 for x in candidates)):
