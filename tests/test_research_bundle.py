@@ -129,3 +129,35 @@ def test_bad_plan_is_blocker_in_draft_not_hidden_from_scientific_record(tmp_path
     assert not inventory["strict_readiness"]
     assert any("Invalid frozen confirmatory plan" in reason
                for reason in inventory["blockers"])
+
+
+
+def test_published_bundle_does_not_accept_unlisted_artifacts(tmp_path,monkeypatch):
+    monkeypatch.setattr(research_bundle,"source_fingerprint",lambda:"a"*64)
+    calibration=tmp_path/"results/calibration/proposal_cusum.json"
+    calibration.parent.mkdir(parents=True)
+    calibration.write_text('{"threshold": 1}\n')
+    destination=tmp_path/"bundle"
+    research_bundle.export_research_bundle(
+        tmp_path,"results/plans/proposal.jsonl",destination,draft=True)
+    extra=destination/"artifacts/results/calibration/undeclared.txt"
+    extra.write_text("unapproved contents")
+    with pytest.raises(ValueError,match="missing or undeclared"):
+        research_bundle.validate_research_bundle(destination)
+    extra.unlink()
+    assert research_bundle.validate_research_bundle(destination)["verified_copied_artifacts"]==1
+
+
+def test_bundle_verifier_rejects_symlinked_copied_artifact(tmp_path,monkeypatch):
+    monkeypatch.setattr(research_bundle,"source_fingerprint",lambda:"a"*64)
+    calibration=tmp_path/"results/calibration/proposal_cusum.json"
+    calibration.parent.mkdir(parents=True)
+    calibration.write_text('{"threshold": 1}\n')
+    destination=tmp_path/"bundle"
+    research_bundle.export_research_bundle(
+        tmp_path,"results/plans/proposal.jsonl",destination,draft=True)
+    copied=destination/"artifacts/results/calibration/proposal_cusum.json"
+    copied.unlink()
+    copied.symlink_to(calibration)
+    with pytest.raises(ValueError,match="Symlink"):
+        research_bundle.validate_research_bundle(destination)
