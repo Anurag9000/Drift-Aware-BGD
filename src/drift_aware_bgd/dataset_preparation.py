@@ -52,6 +52,30 @@ def dataset_preparation_key(stream) -> dict:
     return {"family":family,"options":options}
 
 
+def expected_dataset_split_counts(stream) -> dict[str,int]:
+    """Independent public source and synthetic-generator sample counts."""
+    group=dataset_preparation_key(stream)["family"]
+    if group=="synthetic":
+        train,validation,test=1000,200,200
+    elif group=="gaussian":
+        train=stream.gaussian_train_size
+        validation=stream.validation_size
+        test=stream.gaussian_test_size
+    elif group=="mnist":
+        train=60000-stream.validation_size
+        validation=stream.validation_size
+        test=10000
+    elif group=="cifar10":
+        train=50000-stream.validation_size
+        validation=stream.validation_size
+        test=10000
+    else:
+        raise ValueError("Unknown dataset split-cardinality source contract")
+    if train!=expected_training_pool_size(stream):
+        raise AssertionError("Training count disagrees with independently declared pool")
+    return {"train":train,"validation":validation,"test":test}
+
+
 def _load_dataset(stream,root:Path,*,download:bool):
     key=dataset_preparation_key(stream)
     family=key["family"]
@@ -96,23 +120,24 @@ def prepare_plan_datasets(
     results=[]
     for key,(desc,stream) in sorted(groups.items()):
         train,validation,test=_load_dataset(stream,root,download=download)
-        actual=len(train[1])
-        expected=expected_training_pool_size(stream)
-        if actual!=expected:
+        expected=expected_dataset_split_counts(stream)
+        observed={"train":len(train[1]),
+                  "validation":len(validation[1]),
+                  "test":len(test[1])}
+        if observed!=expected:
             raise ValueError(
-                f"Source dataset cardinality does not match source protocol: "
-                f"{desc['family']} {actual} != {expected}")
+                f"Source dataset split cardinalities disagree with protocol: "
+                f"{desc['family']} observed={observed}, expected={expected}")
         if any(len(x)!=len(y) for x,y in (train,validation,test)):
-            # Each dataset is a tuple (images,labels), so len(tensor)
-            # consistency is enforced independently from byte fingerprints.
+            # Each dataset is (images,labels); check both tensor dimensions.
             raise ValueError("Images and labels have inconsistent split sizes")
         fingerprints=dataset_fingerprints(train,validation,test)
         results.append({
             "dataset_group_sha256":key,
             "dataset":desc,
-            "train_examples":actual,
-            "validation_examples":len(validation[1]),
-            "test_examples":len(test[1]),
+            "train_examples":observed["train"],
+            "validation_examples":observed["validation"],
+            "test_examples":observed["test"],
             "dataset_fingerprints":fingerprints,
             "planned_job_indices":membership[key],
         })
@@ -173,9 +198,11 @@ def verify_dataset_preparation(
         if group.get("dataset")!=dataset_preparation_key(
                 jobs[indices[0]].stream):
             raise ValueError("Dataset preparation group metadata mismatch")
-        expected_train=expected_training_pool_size(jobs[indices[0]].stream)
-        if group.get("train_examples")!=expected_train:
-            raise ValueError("Dataset preparation source cardinality mismatch")
+        expected_counts=expected_dataset_split_counts(
+            jobs[indices[0]].stream)
+        if any(group.get(name+"_examples")!=size
+               for name,size in expected_counts.items()):
+            raise ValueError("Dataset preparation split cardinality mismatch")
         fingerprints=group.get("dataset_fingerprints")
         if (not isinstance(fingerprints,dict) or
                 set(fingerprints)!={"train","validation","test"} or
