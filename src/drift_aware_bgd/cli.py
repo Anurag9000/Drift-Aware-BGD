@@ -647,6 +647,12 @@ def main(argv=None) -> None:
     sequential_parity.add_argument("--batch-size",type=int,default=7)
     sequential_parity.add_argument("--atol",type=float,default=2e-6)
     sequential_parity.add_argument("--rtol",type=float,default=2e-5)
+    prepare_dataset=sub.add_parser("prepare-plan-data",
+        help="Prepare and fingerprint all unique source datasets before parallel runs")
+    prepare_dataset.add_argument("--plan-path",required=True)
+    prepare_dataset.add_argument("--data-root",default="data")
+    prepare_dataset.add_argument("--output",required=True)
+    prepare_dataset.add_argument("--no-download",action="store_true")
     pipeline_status_parser = sub.add_parser(
         "pipeline-status", help="Audit source-first research stage receipts without execution")
     pipeline_status_parser.add_argument("--root", default=".")
@@ -927,6 +933,16 @@ def main(argv=None) -> None:
                           "all_steps_passed":report["all_steps_passed"],
                           "updates":report["updates"],
                           "backbone":report["backbone"]},indent=2))
+        return
+    if args.command == "prepare-plan-data":
+        from .dataset_preparation import prepare_plan_datasets
+        receipt=prepare_plan_datasets(
+            args.plan_path,data_root=args.data_root,output=args.output,
+            download=not args.no_download)
+        print(json.dumps({"output":args.output,
+                          "job_count":receipt["plan_job_count"],
+                          "prepared_groups":receipt["prepared_group_count"],
+                          "training_executed":False},indent=2))
         return
     if args.command == "pipeline-status":
         from .research_pipeline import pipeline_status
