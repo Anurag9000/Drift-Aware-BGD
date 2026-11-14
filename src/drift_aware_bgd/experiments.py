@@ -636,6 +636,18 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "final_mean_brier": summary["final_mean_brier"],
             "final_mean_ece": summary["final_mean_ece"],
             "final_mean_accuracy": retain["final_mean_accuracy"],
+            "final_posterior_variance_mean":summary.get("posterior",{}).get(
+                "mean_posterior_variance"),
+            "final_plasticity_ratio_mean":summary.get("posterior",{}).get(
+                "plasticity_ratio_mean"),
+            "final_plasticity_fraction_below_10pct":summary.get(
+                "posterior",{}).get("plasticity_fraction_below_10pct"),
+            "final_effective_mean_update_coeff":summary.get(
+                "posterior",{}).get("effective_mean_update_coeff_mean"),
+            "final_posterior_entropy_nats":summary.get(
+                "posterior",{}).get("posterior_entropy_nats_per_parameter"),
+            "final_gradient_rms":summary.get("posterior",{}).get(
+                "last_gradient_rms"),
             "final_forgetting": retain["mean_final_forgetting"],
             "retention_auc": retain["mean_retention_auc"],
             "false_alarms_per_1000": summary["detection"][
@@ -671,6 +683,10 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "adaptation_censored_count", "adaptation_unobserved_count",
             "adaptation_preexisting_count", "final_mean_brier", "final_mean_ece",
             "final_mean_accuracy", "final_forgetting", "retention_auc",
+            "final_posterior_variance_mean","final_plasticity_ratio_mean",
+            "final_plasticity_fraction_below_10pct",
+            "final_effective_mean_update_coeff",
+            "final_posterior_entropy_nats","final_gradient_rms",
             "false_alarms_per_1000", "detection_delay", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=keys)
