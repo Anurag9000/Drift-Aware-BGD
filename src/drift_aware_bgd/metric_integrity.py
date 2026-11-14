@@ -14,6 +14,7 @@ from .metrics import (
     evaluate_retention,
 )
 from .drift_rate_diagnostics import rate_response_diagnostics
+from .transient_recovery import transient_recovery_metrics
 
 
 def _differences(expected,observed,path:str,problems:list[str]):
@@ -72,6 +73,10 @@ def audit_metric_consistency(
             prequential,environment),
         "retention":evaluate_retention(
             evaluations,hold_reference_steps,num_domains),
+        "transient_recovery":(
+            transient_recovery_metrics(evaluations,transitions)
+            if scenario=="pulse"
+            else {"status":"not_applicable","reason":"non_pulse_stream"}),
     }
     if dataset=="gaussian":
         expected["gaussian_population_rate_tracking"]=(
