@@ -47,16 +47,18 @@ def _trace_source(path: str | Path, *, role: str) -> dict:
         if not math.isfinite(value):
             raise ValueError("Nonfinite source surprise")
         vals.append(value)
+    # Preserve the full learning/probabilistic protocol, dropping only
+    # deliberate independent stream seeds and observed run length.
     protocol={
         "model":cfg.model.__dict__,
         "bgd":cfg.bgd.__dict__,
-        "dataset":cfg.stream.name,
-        "scenario":cfg.stream.scenario,
-        "noise_std":cfg.stream.stationary_noise_std,
-        "num_domains":cfg.stream.num_domains,
-        "batch_size":cfg.stream.batch_size,
-        "stationary_domain":cfg.stream.stationary_domain,
-        "validation_size":cfg.stream.validation_size,
+        "detector":cfg.detector.__dict__,
+        "diffusion":cfg.diffusion.__dict__,
+        "stream":{k:v for k,v in cfg.stream.__dict__.items()
+                  if k not in {"total_steps","training_seed",
+                               "transformation_seed"}},
+        "prediction_interval":cfg.prediction_interval,
+        "evaluation_interval":cfg.evaluation_interval,
     }
     return {
         "path":str(root),"seed":cfg.seed,
@@ -183,10 +185,14 @@ def audit_passive_alarm_threshold(
         minimum_runs=minimum_runs,minimum_steps=minimum_steps)
     if sources[0]["protocol"]!=calibration["stationary_source_protocol"]:
         raise ValueError("Independent audit changes stationary source protocol")
-    calibration_seeds={s["seed"] for s in calibration["sources"]}
-    audit_seeds={s["seed"] for s in sources}
+    calibration_seeds={
+        seed for s in calibration["sources"]
+        for seed in (s["seed"],s["training_seed"])}
+    audit_seeds={
+        seed for s in sources
+        for seed in (s["seed"],s["training_seed"])}
     if calibration_seeds & audit_seeds:
-        raise ValueError("Passive detector audit reused calibration seeds")
+        raise ValueError("Passive detector audit reused calibration random streams")
     target=float(calibration["stationary_max_false_alarms_per_1000"])
     threshold=float(calibration["selected"]["threshold"])
     count=sum(len(_simulate(s["values"],calibration["detector"],threshold,
