@@ -143,3 +143,44 @@ def test_duplicate_run_identity_fails_even_with_matching_event_rows(tmp_path):
     with pytest.raises(ValueError,match="Duplicate validated-run"):
         analyze_adaptation_events(root/"adaptation_events.csv",
                                   output=tmp_path/"survival.json")
+
+
+
+def test_seed_cluster_bootstrap_uses_complete_paired_transitions(tmp_path):
+    events=[]
+    for seed in (41,42):
+        for method,confirm in (("none",8),("selective",3)):
+            first=row(method,seed,status="attained")
+            first["confirmation_delay"]=str(confirm)
+            second=row(method,seed,status="right_censored")
+            second["event_index"]="1"
+            second["onset"]="111"
+            second["window_end"]="200"
+            second["confirmation_delay"]=""
+            second["measured_followup_updates"]="10"
+            events.extend((first,second))
+    root=setup(tmp_path,events)
+    report=analyze_adaptation_events(
+        root/"adaptation_events.csv",
+        output=tmp_path/"clustered.json",
+        tau=6,paired_control="none",paired_treatment="selective",
+        bootstrap_samples=250,bootstrap_seed=11)
+    paired=report["strata"][0]["paired_seed_cluster_contrast"]
+    assert paired["matched_seed_count"]==2
+    rmst=paired["contrasts"]["restricted_mean_unconfirmed_updates"]
+    assert rmst["treatment_minus_control"]<0
+    assert rmst["cluster_percentile_95_high"]<0
+
+
+def test_cluster_bootstrap_needs_explicit_horizon_and_complete_study(tmp_path):
+    events=[row("none",41),row("selective",41)]
+    root=setup(tmp_path,events)
+    with pytest.raises(ValueError,match="prespecified --tau"):
+        analyze_adaptation_events(
+            root/"adaptation_events.csv",output=tmp_path/"no-tau.json",
+            paired_control="none",paired_treatment="selective")
+    with pytest.raises(ValueError,match="cannot use --allow-incomplete"):
+        analyze_adaptation_events(
+            root/"adaptation_events.csv",output=tmp_path/"incomplete.json",
+            tau=4,allow_incomplete=True,
+            paired_control="none",paired_treatment="selective")
