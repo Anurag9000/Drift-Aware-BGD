@@ -88,6 +88,16 @@ def _read_source(path: str | Path, *, role: str) -> dict:
         q.append(float(value))
     if cfg.diffusion.mode not in {"proposal_selective",*GATE_METHODS}:
         raise ValueError("Unsupported gate intervention in injected-Q source")
+    from .variance_audit import variance_accounting
+    summary=json.loads((root/"summary.json").read_text())
+    environment=[json.loads(line) for line in
+        (root/"environment_truth.jsonl").read_text().splitlines() if line.strip()]
+    variance_proof=variance_accounting(rows,environment,
+        parameters=int(summary["parameters"]),
+        optimizer_cumulative_q=summary["posterior"]["cumulative_diffusion"],
+        mode=cfg.diffusion.mode)
+    if not variance_proof["cumulative_accounting_passed"]:
+        raise ValueError("Gate-Q source trace does not match optimizer variance counter")
     return {
         "path":str(root),"seed":cfg.seed,
         "mode":cfg.diffusion.mode,
