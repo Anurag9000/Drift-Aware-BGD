@@ -535,3 +535,29 @@ checkout/CI, historical-paper parity, real-data execution, and GPU validation
 have not passed in this session. GitHub Actions has reported failures with
 no useful executed test-step evidence, so source commits must not be
 interpreted as tested or scientifically validated.
+
+## Additional implementation continuation (2026-11-14): CUSUM persistence and resource gates
+
+- `597ad34`, `f0717ee`, `2ffc946`: introduced explicit CUSUM
+  instantaneous-evidence mode and placed its boolean in the frozen stationary
+  calibration policy. The default cumulative CUSUM calculation is unchanged.
+- `a01aa1f`, `73bfa92`: added numerical regression tests and mathematical
+  documentation for persistent versus one-minibatch detection.
+- `f282442`, `3d1d395`, `1c0108`, `cfb4164`: implemented independent
+  normalizer/threshold/audit SOURCE plan generation for persistent and
+  instantaneous variants, with CLI, tests and documentation. These are
+  planning artifacts, not completed calibration or audit evidence.
+- `9f86e46`, `1071e8f`, `50ad4f3`, `1ce25c7`: added conservative
+  FP32 parameter/state lower-bound and FOO-VB covariance-factor estimates to
+  hardware-free preflight. These estimates exclude runtime activations,
+  gradients, temporary matrices and allocator overhead.
+- `ff0fe15`, `abd5e07`: extended CI planning/preflight declarations.
+- `a27e570`: marked implemented detector variants as `coded_unverified` in
+  the 181-step registry, not as scientifically demonstrated.
+- `76b9f27`: updated top-level usage instructions.
+
+**Verification boundary:** Neither the complete repository pytest suite
+nor actual GPU/research training has been independently verified in this
+session. The GitHub Actions runs report failed status without usable test
+steps/logs. Do not promote `coded_unverified` to parity-verified or
+hardware-verified without the missing execution evidence.
