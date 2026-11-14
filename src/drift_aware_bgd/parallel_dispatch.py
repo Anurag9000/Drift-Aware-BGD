@@ -13,6 +13,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -115,6 +116,10 @@ def _available_cuda_ids() -> tuple[int,...]:
 
 def _verify_device_availability(spec: dict) -> None:
     if spec["device"]=="cuda":
+        if os.environ.get("CUDA_VISIBLE_DEVICES") not in (None,""):
+            raise ValueError(
+                "Unset parent CUDA_VISIBLE_DEVICES before specifying physical "
+                "--gpu-ids; masked device indices are ambiguous")
         available=set(_available_cuda_ids())
         missing=set(spec["gpu_ids"])-available
         if missing:
@@ -126,7 +131,7 @@ def _run_worker(assignment: dict, *, spec: dict, logs_dir: Path,
     index=assignment["index"]
     log=logs_dir/f"job_{index:05d}_{assignment['config_digest'][:12]}.log"
     argv=[sys.executable,"-m","drift_aware_bgd","run-plan",
-          "--plan-path",spec["plan_path"],
+          "--plan-path",spec["frozen_plan_path"],
           "--job-index",str(index),
           "--data-root",data_root,
           "--eval-split",eval_split,
@@ -197,6 +202,12 @@ def run_parallel_dispatch(
         if out.exists():
             raise FileExistsError("Dispatch output claimed while acquiring lock")
         out.mkdir()
+        copied_plan=out/"frozen_plan.jsonl"
+        shutil.copyfile(spec["plan_path"],copied_plan)
+        copied_sha=hashlib.sha256(copied_plan.read_bytes()).hexdigest()
+        if copied_sha!=spec["plan_sha256"]:
+            raise ValueError("Experiment plan changed during immutable dispatch preparation")
+        spec["frozen_plan_path"]=str(copied_plan.resolve())
         logs_dir=out/"logs"
         logs_dir.mkdir()
         (out/"dispatch_plan.json").write_text(
