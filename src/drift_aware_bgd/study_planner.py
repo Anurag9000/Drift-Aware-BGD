@@ -17,6 +17,7 @@ STUDIES = {
     "recurrence": "Explicit A-B-A and A-B-C-A visits with controlled dwell and return",
     "transients": "Short-lived return-to-source pulses at fixed total stream length",
     "transient_recovery": "A-B-A source pulse length, ramp rate and severity with censored home recovery",
+    "multi_pulse_recovery": "Multiple independent home-return excursions with controlled event censoring",
     "gaussian_magnitude": "Analytic Gaussian shift size by transition duration",
     "stationary_noise": "Constant distribution with seeded iid observation-noise controls",
     "switch_frequency": "Fixed-horizon switch count x transition duration, with explicit dwell confounding",
@@ -99,6 +100,22 @@ def _study_conditions(base: RunConfig, study: str):
             yield (f"R{rate}-shift{magnitude}", replace(
                 s, scenario="balanced", transition_steps=rate,
                 gaussian_shift_scale=magnitude, severity="strong"))
+    elif study == "multi_pulse_recovery":
+        if s.num_domains<3:
+            raise ValueError("Repeated A-B-A-C-A study requires >=3 source domains")
+        for sequence,pulse,rate,severity in product(
+                ((0,1,0,1,0),(0,1,0,2,0)),
+                (50,200),(0,50,200),("mild","strong")):
+            stable_home=s.total_steps-2*pulse-4*rate
+            if stable_home<3:
+                raise ValueError("Insufficient fixed horizon for repeated home visits")
+            home_a=stable_home//3
+            holds=(home_a,pulse,home_a,pulse,stable_home-2*home_a)
+            name="".join(str(domain) for domain in sequence)
+            yield (f"path{name}-H{pulse}-R{rate}-{severity}",replace(
+                s,scenario="custom_visits",num_domains=max(3,s.num_domains),
+                visit_domains=sequence,visit_holds=holds,
+                transition_steps=rate,severity=severity))
     elif study == "transients":
         for pulse in (1,10,50,200):
             yield (f"pulse{pulse}", replace(
