@@ -242,6 +242,7 @@ class TaskFreeStream:
         self.queues = [DomainQueue(len(train_labels),
                       cfg.training_seed + 7919*d) for d in range(cfg.num_domains)]
         self.mix_generator = torch.Generator().manual_seed(cfg.training_seed + 34871)
+        self.noise_generator = torch.Generator().manual_seed(cfg.training_seed + 54601)
         self.cursor = 0
 
     def next_batch(self) -> StreamEnvelope:
@@ -283,6 +284,16 @@ class TaskFreeStream:
             indices.append(idx_b)
         order = torch.randperm(self.cfg.batch_size, generator=self.mix_generator)
         batch = LearnerBatch(torch.cat(xs)[order], torch.cat(ys)[order])
+        if self.cfg.scenario == "stationary_noise":
+            # Fresh iid observation noise from a private, checkpointable RNG.
+            # Its distribution is stationary in time and independent of the
+            # generating domain; labels and task-free metadata are unchanged.
+            perturbation = torch.randn(
+                batch.inputs.shape, generator=self.noise_generator,
+                dtype=batch.inputs.dtype, device=batch.inputs.device)
+            batch = LearnerBatch(
+                batch.inputs + self.cfg.stationary_noise_std * perturbation,
+                batch.labels)
         truth = EnvironmentTruth(torch.cat(ids)[order], torch.cat(indices)[order],
                                  plan.phase, plan.transition_index, plan.weight,
                                  chunk_index=chunk_id)
@@ -292,7 +303,8 @@ class TaskFreeStream:
     def state_dict(self) -> dict:
         return {"cursor": self.cursor,
                 "queues": [queue.state_dict() for queue in self.queues],
-                "mix_rng_state": self.mix_generator.get_state()}
+                "mix_rng_state": self.mix_generator.get_state(),
+                "noise_rng_state": self.noise_generator.get_state()}
 
     def load_state_dict(self, state: dict) -> None:
         if not 0 <= state["cursor"] <= len(self.schedule):
@@ -302,6 +314,7 @@ class TaskFreeStream:
         for queue, saved in zip(self.queues, state["queues"]):
             queue.load_state_dict(saved)
         self.mix_generator.set_state(state["mix_rng_state"])
+        self.noise_generator.set_state(state["noise_rng_state"])
         self.cursor = int(state["cursor"])
 
 
