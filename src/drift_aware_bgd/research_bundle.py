@@ -65,6 +65,9 @@ def research_bundle_inventory(root: str | Path=".",
         suite=None
     else:
         jobs=read_plan(plan)
+        if len(jobs)!=300:
+            blockers.append(
+                f"Frozen confirmatory plan has {len(jobs)} jobs, expected exactly 300")
         try:
             suite=audit_suite(plan,required_methods=REQUIRED_METHODS,
                 check_results=True,expected_total_jobs=300,
