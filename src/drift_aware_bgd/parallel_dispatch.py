@@ -126,6 +126,20 @@ def _verify_device_availability(spec: dict) -> None:
             raise RuntimeError(f"Unavailable CUDA devices: {sorted(missing)}")
 
 
+def _validate_child_output(assignment: dict) -> None:
+    """Independent parent-side result integrity, never trust exit code alone."""
+    from .experiments import validate_run
+    output=Path(assignment["output_dir"])
+    audit=validate_run(output)
+    if (audit.get("valid") is not True or
+            audit.get("source_code_matches_current") is not True or
+            audit.get("config_digest")!=assignment["config_digest"]):
+        details="; ".join(str(x) for x in audit.get("problems",[]))
+        raise ValueError(
+            f"Worker returned success without matching validated evidence: "
+            f"{output} ({details})")
+
+
 def _run_worker(assignment: dict, *, spec: dict, logs_dir: Path,
                 data_root: str, eval_split: str, timeout: int | None) -> dict:
     index=assignment["index"]
@@ -147,11 +161,25 @@ def _run_worker(assignment: dict, *, spec: dict, logs_dir: Path,
         with log.open("x",encoding="utf-8") as handle:
             completed=subprocess.run(argv,stdout=handle,stderr=subprocess.STDOUT,
                                      env=env,timeout=timeout,check=False)
-        return {"index":index,"status":"passed" if completed.returncode==0 else "failed",
+        verified=False
+        verification_error=None
+        if completed.returncode==0:
+            try:
+                _validate_child_output(assignment)
+                verified=True
+            except (ValueError,KeyError,TypeError,OSError) as exc:
+                verification_error=str(exc)
+        status=("passed" if completed.returncode==0 and verified else
+                "verification_failed" if completed.returncode==0 else "failed")
+        result={"index":index,"status":status,
                 "returncode":completed.returncode,"assigned_device":
                     assignment["visible_gpu"],"log":str(log),
                 "started_at":started,"finished_at":_utc(),
-                "elapsed_seconds":time.monotonic()-elapsed}
+                "elapsed_seconds":time.monotonic()-elapsed,
+                "parent_validated":verified}
+        if verification_error is not None:
+            result["verification_error"]=verification_error
+        return result
     except subprocess.TimeoutExpired:
         return {"index":index,"status":"timeout","returncode":None,
                 "assigned_device":assignment["visible_gpu"],"log":str(log),
