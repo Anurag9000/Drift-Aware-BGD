@@ -752,3 +752,43 @@ pytest/CPU acceptance or GPU experiment pass can be claimed.
 
 The modified source and checkpoint identities intentionally refuse
 silent reuse of artifacts from prior incompatible source revisions.
+
+## 2026-11-14 continuation: full nominal design and RQ4 transient recovery
+
+The following additional source capabilities have been committed to
+`main` without PRs or branches:
+
+- `b11dc2e`, `f56045e`, `a4a2bc7`, `0133bbd`,
+  `542589c`, `11ae43c`, `a398b96`, `c894d34`:
+  complete per-minibatch source schedule and evaluator-only true-rate
+  fingerprint, seed/method deduplication, historical multinomial
+  expected-exposure handling, create-only freeze/verify receipts,
+  and bounded parallel GPU enforcement.
+- `006900e`, `c746f5e`, `09eebb1`, `aaf74eb`,
+  `985a74f`, `51dc0b2`, `899dd90`, `2ba8bc9`:
+  independent exact R x severity x seed x method factorial audit,
+  fixed complete-cell refusal, one normalized protocol ID,
+  paired RNG checks and source-bound repeat-safe audit evidence.
+- `8c0d80d`, `bd73c36`, `ad8973b`, `fb52bce`,
+  `4fc7eab`, `0a40d49`, `76e1fa4`, `a017264`:
+  evaluator-only pulse damage and home-domain recovery outcomes,
+  pre-return proficiency, censoring semantics, source-trace
+  revalidation, 18-condition RQ4 experimental design and tests.
+- `3200ce8`, `a68ec0f`: analytic golden equations for
+  original BGD mean/std updates and exact VG-BGD gate/cap behavior.
+- `41f0e94`, `f202401`: implementation-status tracker now
+  recognizes 78 entries with committed-but-unverified code; 103
+  items remain to audit or implement further.
+
+**Integration boundary:** None of these source commits is proof of
+passing full-checkout tests or completed hardware experiments.
+GitHub Actions is currently reporting failed runs that appear to
+terminate before useful step logs become available through the
+connected API. Source-first training, parity checks, full CUDA runs,
+original-paper reproduction, all ablations, held-out results,
+effect sizes and publication claims are not certified in this chat.
+
+The next execution verification is to run the pinned source integrity,
+complete Python tests, source parity and synthetic smoke suite on a
+working clone, inspect exact failing tests if any, then finish frozen
+calibration and perform GPU pilot/confirmatory experiments.
