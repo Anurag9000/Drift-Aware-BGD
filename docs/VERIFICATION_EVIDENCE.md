@@ -179,3 +179,14 @@ The exact currently committed `src/drift_aware_bgd/signflip_plan_preflight.py` s
 In `/mnt/data/signflip_plan_audit`, the module was imported with **minimal analytical stubs** for comparison protocol and suite method names and tested with deterministic mock `RunConfig`-shaped configurations. `PYTHONPATH=src python -m pytest -q tests/test_plan_isolated.py`: **8 passed in 0.04 seconds**. Coverage: 32-job/24-hypothesis counting, 12-seed reachability without any power claim, absent methods, omitted whole conditions when expected counts are pinned, mismatched RNG streams, unbalanced condition seeds, duplicate jobs, unexpected methods, predeclared hypothesis count and metric registry.
 
 These checks exercise the exact plan-audit source code, **not** the whole GitHub checkout or exact repository `tests/test_signflip_plan_preflight.py` against the actual `RunConfig` / `study_planner`. Integrated regression tests are committed but await a full-source checkout. No GPU training or science performance data was generated.
+
+## Distinguishing exact-test and Monte Carlo p-value resolution (2026-11-14)
+
+Source files reconstructed locally and confirmed byte-for-byte via `git hash-object` against the latest GitHub blob IDs:
+
+- `src/drift_aware_bgd/signflip_resolution.py`: `28da2bb6b69077f176a16fdedc5ea62296e64162`
+- `src/drift_aware_bgd/signflip_plan_preflight.py`: `9940e6c49cf588ff95fa80ced478f046811faa1d`
+
+Both compiled successfully. In `/mnt/data/signflip_plan_audit`, `PYTHONPATH=src python -m pytest -q tests/test_signflip_resolution.py tests/test_plan_isolated.py` produced **17 passed in 0.06 seconds**. The local test files are focused reconstructions, not SHA-identical copies of the repository's committed `tests/` files. Additional platform-specific modules `analysis`, `comparison_protocol` and `suite_audit` were replaced by minimal stubs for the plan-only checks; hence these are unit-component results, not full checkout results.
+
+Verified mathematical cases include: five-seed exact p floor 0.0625; Holm feasibility under 30/90/150 hypotheses; exact-test reachable but MC-estimator unreachable for 20 paired seeds, 90 hypotheses and only 100 random permutations; estimator reachability with 50,000 permutations; strict seed/method and plan-dimension matching. A full real configuration-plan/CLI integration test remains pending.
