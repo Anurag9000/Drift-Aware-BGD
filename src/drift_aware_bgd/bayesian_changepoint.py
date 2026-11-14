@@ -95,6 +95,8 @@ class BayesianPredictiveReset:
         x=float(value)
         self.count+=1
         prior_logpdf=self.prior.predictive_logpdf(x)
+        if not math.isfinite(prior_logpdf):
+            raise FloatingPointError("Nonfinite Bayesian reset predictive density")
         # Latent switch variable: prior predictive for a brand-new regime;
         # continuation predictive under each previous regime hypothesis.
         cp_log=math.log(self.hazard)+prior_logpdf
@@ -102,6 +104,8 @@ class BayesianPredictiveReset:
              math.log1p(-self.hazard)+
              h.posterior.predictive_logpdf(x)
              for h in self.hypotheses]
+        if any(not math.isfinite(y) for y in old):
+            raise FloatingPointError("Nonfinite Bayesian continuation density")
         denominator=max(cp_log,*old)
         normalizer=denominator+math.log(
             math.exp(cp_log-denominator)+
@@ -151,6 +155,10 @@ class BayesianPredictiveReset:
         rebuilt=[]
         for entry in state["hypotheses"]:
             posterior=NormalInverseGamma(**entry["posterior"])
+            if (any(not math.isfinite(v) for v in vars(posterior).values()) or
+                    posterior.kappa<=0 or posterior.alpha<=0 or
+                    posterior.beta<=0):
+                raise ValueError("Invalid saved Bayesian posterior parameters")
             prob=float(entry["probability"])
             length=entry["length"]
             if (isinstance(length,bool) or not isinstance(length,int) or
