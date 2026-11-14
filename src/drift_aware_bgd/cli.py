@@ -318,6 +318,11 @@ def main(argv=None) -> None:
     plan.add_argument("--stage", choices=("main","pilot","baseline","baselines","stress","mc_ablation","batch_ablation","rate_policy","proposal","proposal_pilot"), default="main")
     plan.add_argument("--plan-path", default="results/plans/main.jsonl")
     plan.add_argument("--seeds", default="41,42,43,44,45")
+    preflight = sub.add_parser("preflight-plan",
+        help="Validate stream/evaluator designs without training or downloading data")
+    preflight.add_argument("--plan-path",required=True)
+    preflight.add_argument("--expected-jobs",type=int,default=None)
+    preflight.add_argument("--output",default=None)
     suite_audit = sub.add_parser("audit-plan",
         help="Audit paired treatment coverage and validation status of a job plan")
     suite_audit.add_argument("--plan-path", required=True)
@@ -543,6 +548,19 @@ def main(argv=None) -> None:
         print(json.dumps(verdict, indent=2))
         if not verdict["valid"]:
             raise SystemExit(2)
+        return
+    if args.command == "preflight-plan":
+        from .plan_preflight import preflight_plan
+        report=preflight_plan(args.plan_path,expected_jobs=args.expected_jobs)
+        if args.output:
+            destination=Path(args.output)
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            destination.write_text(json.dumps(report,indent=2)+"\n")
+        print(json.dumps({"plan":report["plan"],"job_count":report["job_count"],
+                          "scenario_counts":report["scenario_counts"],
+                          "dataset_counts":report["dataset_counts"],
+                          "method_counts":report["method_counts"],
+                          "hardware_execution":False},indent=2))
         return
     if args.command == "audit-plan":
         from .suite_audit import audit_suite
