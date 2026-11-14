@@ -59,8 +59,6 @@ def adaptation_survival(adaptation: dict, *, tau: float | None = None) -> dict:
                 "median_confirmed_delay":None,"restricted_mean_delay":None,
                 "restricted_horizon":tau}
     maximum=max(t for t,_ in observations)
-    if tau is not None and tau>maximum:
-        raise ValueError("Restricted mean horizon exceeds observed event follow-up")
     times=sorted({t for t,_ in observations})
     at_risk=len(observations)
     survival=1.0
@@ -77,6 +75,13 @@ def adaptation_survival(adaptation: dict, *, tau: float | None = None) -> dict:
         at_risk-=recovered+censored
     median=next((p["time"] for p in curve
                  if p["survival_probability"]<=.5),None)
+    # When every still-at-risk episode has recovered, S(t) is identically
+    # zero thereafter. A longer prespecified RMST horizon is then valid.
+    # After residual censoring, positive survival beyond final follow-up
+    # would be extrapolation and must remain forbidden.
+    if tau is not None and tau>maximum and survival>0.0:
+        raise ValueError(
+            "Restricted mean horizon exceeds unresolved censored follow-up")
     rmst=None
     if tau is not None:
         # Time zero events are processed before positive-time exposure.
