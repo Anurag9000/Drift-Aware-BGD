@@ -411,3 +411,39 @@ contracts:
 The 181-step ledger distinguishes committed code from successful unit
 tests and actual trained benchmark evidence. Source commits are not
 scientific results or a completed historical author reproduction.
+
+## New source-level RQ1/RQ4 safeguards (2026-11-14)
+
+The newest implementation increment adds:
+
+- [Full nominal environment schedule evidence](docs/FROZEN_ENVIRONMENT_COVERAGE.md):
+  exact per-minibatch source-mixture/transition/rate hashes,
+  deduplicated across paired methods and seeds, freeze/verify commands,
+  and optional `--schedule-receipt` enforcement at GPU dispatch.
+- [Predeclared primary factorial audit](docs/FROZEN_ENVIRONMENT_COVERAGE.md):
+  verifies every one of the 300 expected R × severity × seed × method
+  cells (not merely a matching total job count), and rejects modified
+  source/model/detector/RNG protocol.
+- [Transient damage and recovery experiments](docs/TRANSIENT_RECOVERY_STUDY.md):
+  18 rate × pulse-length × severity environmental conditions, separate
+  pre-return competence from new post-return recovery, and preserve
+  censored/unobserved outcomes in scientifically audited summaries.
+- The source-first primary launcher now automatically freezes and
+  verifies schedule receipts and audits exact factorial completeness
+  before bounded GPU training.
+
+```bash
+python -m drift_aware_bgd freeze-schedules \
+  --plan-path results/plans/proposal.jsonl --expected-jobs 300 \
+  --output results/schedules/proposal_nominal.json
+python -m drift_aware_bgd audit-factorial \
+  --plan-path results/plans/proposal.jsonl \
+  --output results/factorial/proposal_300_primary.json \
+  --reuse-if-valid
+```
+
+All new source components have accompanying tests and are committed
+to `main`, but still require full-checkout execution verification.
+GitHub Actions reports immediate failures without executed-step
+evidence exposed to this session. No GPU-derived research results
+are claimed by these commits.
