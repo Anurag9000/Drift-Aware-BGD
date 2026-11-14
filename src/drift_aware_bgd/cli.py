@@ -384,6 +384,12 @@ def main(argv=None) -> None:
     adaptation_analysis.add_argument(
         "--allow-incomplete", action="store_true",
         help="Explicit exploratory override for missing/incomplete paired seeds")
+    adaptation_analysis.add_argument("--paired-control",
+        help="Control method for paired whole-seed recovery uncertainty")
+    adaptation_analysis.add_argument("--paired-treatment",
+        help="Treatment method for paired whole-seed recovery uncertainty")
+    adaptation_analysis.add_argument("--bootstrap-samples",type=int,default=2000)
+    adaptation_analysis.add_argument("--bootstrap-seed",type=int,default=17)
     analysis = sub.add_parser("analyze", help="Bootstrap paired comparisons and Pareto trade-offs")
     analysis.add_argument("--csv", default="results/aggregated/all_validated_runs.csv")
     analysis.add_argument("--output", default="results/analysis")
@@ -1006,7 +1012,11 @@ def main(argv=None) -> None:
         from .adaptation_event_analysis import analyze_adaptation_events
         result=analyze_adaptation_events(
             args.csv,output=args.output,tau=args.tau,
-            allow_incomplete=args.allow_incomplete)
+            allow_incomplete=args.allow_incomplete,
+            paired_control=args.paired_control,
+            paired_treatment=args.paired_treatment,
+            bootstrap_samples=args.bootstrap_samples,
+            bootstrap_seed=args.bootstrap_seed)
         print(json.dumps({"strata":result["num_strata"],
                           "output":args.output},indent=2))
         return
