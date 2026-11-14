@@ -319,7 +319,7 @@ def main(argv=None) -> None:
     study_plan = sub.add_parser("study-plan", parents=[common],
         help="Generate focused RQ1 study jobs without executing training")
     study_plan.add_argument("--study", required=True,
-                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude","cifar_corruption","rotation_magnitude","stationary_noise","switch_frequency"))
+                            choices=("ramp_shapes","fixed_hold","recurrence","transients","gaussian_magnitude","cifar_corruption","rotation_magnitude","stationary_noise","switch_frequency","transient_recovery"))
     study_plan.add_argument("--seeds", default="901")
     study_plan.add_argument("--methods", default="none,constant,uniform,selective")
     study_plan.add_argument("--plan-path", required=True)
