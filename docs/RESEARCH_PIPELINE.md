@@ -11,11 +11,12 @@ python -m drift_aware_bgd pipeline-run --root . --device cuda --stage verify
 python -m drift_aware_bgd pipeline-run --root . --device cuda --stage calibrate
 python -m drift_aware_bgd pipeline-run --root . --device cuda --stage pilot
 python -m drift_aware_bgd pipeline-run --root . --device cuda --stage primary
+python -m drift_aware_bgd pipeline-run --root . --device cuda --stage diagnose
 python -m drift_aware_bgd pipeline-run --root . --device cuda --stage aggregate
 python -m drift_aware_bgd pipeline-run --root . --device cuda --stage analyze
 ```
 
-The stage graph is `verify -> calibrate -> pilot -> primary -> aggregate ->
+The stage graph is `verify -> calibrate -> pilot -> primary -> diagnose -> aggregate ->
 analyze`. The existing source-first shell script remains the underlying
 executor for verification, calibration and training. It is not replaced or
 modified by this orchestrator.
@@ -63,3 +64,20 @@ provenance must be frozen before confirmatory experiments.
 - This orchestrator is code, not evidence that the 300 experimental runs,
   numerical reference parity, GPU benchmarks or the publication claims
   have been completed.
+
+## Mandatory diagnostic stage before confirmatory aggregation
+
+The `diagnose` stage runs `diagnose-suite` on all 300 predeclared jobs.
+It requires the full 75-stratum, four-method suite to pass independent
+scientific validation and checks predictive, detector, diffusion,
+posterior and compute stages for each run. It writes
+`results/diagnostics/confirmatory_suite.json` with exact plan SHA256,
+every valid job, and the count of each diagnostic warning.
+
+**Weak-performing valid jobs are retained.** Unexpected numerical or
+artifact integrity errors fail the stage. Warning-level performance
+flags are reported, not silently used to select or discard methods.
+
+The aggregate stage now depends on the recorded diagnostic receipt.
+The top-level workflow still does not automatically tune hyperparameters
+using confirmatory test outcomes.
