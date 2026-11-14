@@ -28,6 +28,11 @@ def comparison_protocol_sha256(cfg: RunConfig) -> str:
     d["stream"].pop("transition_steps")
     # The method family is the treatment; all *other* knobs stay fixed.
     d["diffusion"].pop("mode")
+    if cfg.diffusion.matched_q_audit_sha256 is not None:
+        # ONLY passed, frozen Q-matched suites intentionally compare
+        # different strengths as part of the same controlled allocation
+        # treatment; the shared audit SHA remains in the protocol.
+        d["diffusion"].pop("strength")
     d["bgd"].pop("optimizer")
     encoded=json.dumps(d,sort_keys=True,separators=(",",":"),allow_nan=False)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
