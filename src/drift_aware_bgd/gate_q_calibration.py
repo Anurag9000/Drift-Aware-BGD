@@ -52,6 +52,7 @@ def _read_source(path: str | Path, *, role: str) -> dict:
     manifest=json.loads((root/"manifest.json").read_text())
     cfg=RunConfig.from_dict(manifest["config"])
     if (cfg.bgd.optimizer!="bgd" or cfg.bgd.backend!="original" or
+            cfg.model.source_architecture!="original" or
             cfg.detector.mode!="proposal_cusum" or not cfg.detector.enabled or
             cfg.stream.scenario!="balanced"):
         raise ValueError("Gate budget requires original BGD with balanced frozen CUSUM")
@@ -106,6 +107,8 @@ def _match_cells(
         raise ValueError("Gate budget requires one reference per seed")
     if any(x["mode"]!="proposal_selective" for x in references):
         raise ValueError("Gate budget reference must use frozen proposal_selective")
+    if len({x["strength"] for x in references})!=1:
+        raise ValueError("Gate budget references must use one frozen selective strength")
     reference={x["seed"]:x for x in references}
     if len(reference)<minimum_seeds or sum(x["total_steps"] for x in references)<minimum_steps:
         raise ValueError("Gate budget has insufficient independent source evidence")
@@ -170,10 +173,13 @@ def plan_gate_budget_sources(base: RunConfig, *, role: str,
         raise ValueError("Gate-Q plan role must be fit or independent audit")
     base.validate()
     if (base.bgd.optimizer!="bgd" or base.bgd.backend!="original" or
+            base.model.source_architecture!="original" or
             base.detector.mode!="proposal_cusum" or
             not base.detector.enabled or not base.detector.calibration_sha256 or
             not base.detector.audit_empirically_passed or
-            not base.detector.closed_loop_empirically_passed):
+            not base.detector.audit_sha256 or
+            not base.detector.closed_loop_empirically_passed or
+            not base.detector.closed_loop_audit_sha256):
         raise ValueError("Gate budget sources require audited source-original BGD and CUSUM")
     if seeds is None:
         seeds=(9740,9741,9742) if role=="gate_budget_fit" else (9750,9751)
@@ -218,9 +224,16 @@ def freeze_gate_budget(
     maximum_mean_gap: float=.15,maximum_worst_gap: float=.30,
 ) -> dict:
     if (not math.isfinite(maximum_mean_gap) or maximum_mean_gap<0 or
-            not math.isfinite(maximum_worst_gap) or maximum_worst_gap<0):
-        raise ValueError("Invalid matching tolerance")
+            not math.isfinite(maximum_worst_gap) or maximum_worst_gap<0 or
+            minimum_seeds<2 or minimum_steps<1):
+        raise ValueError("Invalid matching tolerance or evidence requirements")
     methods,strengths=tuple(methods),tuple(strengths)
+    if (not methods or not strengths or len(set(methods))!=len(methods) or
+            len(set(strengths))!=len(strengths) or
+            any(mode not in GATE_METHODS for mode in methods) or
+            any(isinstance(x,bool) or not isinstance(x,(int,float)) or
+                not math.isfinite(x) or x<=0 for x in strengths)):
+        raise ValueError("Invalid, unsupported or repeated gate candidate grid")
     references=_read_collection(reference_dirs,role="gate_budget_fit")
     candidates=_read_collection(candidate_dirs,role="gate_budget_fit")
     matched=_match_cells(references,candidates,methods=methods,
