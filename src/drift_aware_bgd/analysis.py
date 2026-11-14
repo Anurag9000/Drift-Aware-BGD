@@ -41,6 +41,10 @@ METRICS = {
     "gaussian_population_rate_spearman",
     "final_mean_brier", "final_mean_ece", "final_mean_accuracy",
     "final_forgetting", "retention_auc", "wall_seconds",
+    "final_posterior_variance_mean","final_plasticity_ratio_mean",
+    "final_plasticity_fraction_below_10pct",
+    "final_effective_mean_update_coeff",
+    "final_posterior_entropy_nats","final_gradient_rms",
 }
 
 
