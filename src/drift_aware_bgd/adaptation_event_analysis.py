@@ -12,6 +12,7 @@ import csv
 import json
 
 from .adaptation_survival import adaptation_survival
+from .adaptation_cluster_bootstrap import seed_clustered_adaptation_contrast
 
 
 GROUP_KEYS=("evaluation_split","comparison_protocol_sha256",
@@ -21,7 +22,19 @@ GROUP_KEYS=("evaluation_split","comparison_protocol_sha256",
 
 def analyze_adaptation_events(path: str | Path, *, output: str | Path,
                               tau: float | None = None,
-                              allow_incomplete: bool = False) -> dict:
+                              allow_incomplete: bool = False,
+                              paired_control: str | None = None,
+                              paired_treatment: str | None = None,
+                              bootstrap_samples: int = 2000,
+                              bootstrap_seed: int = 17) -> dict:
+    if (paired_control is None) != (paired_treatment is None):
+        raise ValueError("Specify both a paired control and treatment method")
+    if paired_control is not None:
+        if tau is None:
+            raise ValueError("Paired recovery-time bootstrap needs prespecified --tau")
+        if allow_incomplete:
+            raise ValueError("Paired bootstrap cannot use --allow-incomplete")
+
     path=Path(path)
     audit=json.loads((path.parent/"audit.json").read_text())
     bad=audit.get("invalid_or_incomplete_jobs")
@@ -111,19 +124,28 @@ def analyze_adaptation_events(path: str | Path, *, output: str | Path,
                     events.append(event)
             result[method]=adaptation_survival(
                 {"status":"ok","events":events},tau=tau)
+        cluster_contrast=(
+            seed_clustered_adaptation_contrast(
+                by_method,control=paired_control,treatment=paired_treatment,
+                tau=tau,bootstrap_samples=bootstrap_samples,
+                bootstrap_seed=bootstrap_seed)
+            if paired_control is not None else None
+        )
         strata.append({**dict(zip(GROUP_KEYS,group)),
                        "matched_seeds":sorted(shared),
                        "matched_seed_count":len(shared),
                        "methods":result,
+                       "paired_seed_cluster_contrast":cluster_contrast,
                        "excluded_seeds":{m:sorted(x-shared) for m,x in seeds.items()
                                          if x-shared}})
     report={
         "schema":"drift-bgd-matched-event-survival-v1",
         "source":str(path),"num_strata":len(strata),"strata":strata,
         "incomplete_override":bool(allow_incomplete),
-        "warning":("Descriptive Kaplan-Meier only. Repeated transitions of one "
-                   "learner are dependent; use seed-clustered inference for "
-                   "scientific claims. Informative censoring is possible."),
+        "warning":("Descriptive Kaplan-Meier plus optional paired whole-seed "
+                   "bootstrap. Informative censoring is possible; small numbers "
+                   "of seeds yield unstable intervals. Neither approach "
+                   "establishes multiplicity-adjusted confirmatory significance."),
     }
     out=Path(output)
     out.parent.mkdir(parents=True,exist_ok=True)
