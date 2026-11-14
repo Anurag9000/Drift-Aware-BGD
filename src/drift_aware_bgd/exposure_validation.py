@@ -69,7 +69,8 @@ def audit_exposure_trace(
             if sum(counts)+continuous!=batch_size:
                 issues.append(f"Step {i}: source-domain draws do not conserve batch")
             for domain,count in enumerate(counts):
-                per_domain[domain]+=count
+                if count:
+                    per_domain[domain]+=count
             if continuous:
                 per_domain[-1]+=continuous
     if not isinstance(summary,dict):
