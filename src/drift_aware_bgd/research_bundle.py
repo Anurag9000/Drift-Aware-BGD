@@ -293,6 +293,21 @@ def validate_research_bundle(output: str | Path) -> dict:
     by_path={row["path"]:row for row in inventory.get("evidence",[])}
     if len(by_path)!=len(inventory.get("evidence",[])):
         raise ValueError("Repeated evidence identity in published inventory")
+    artifact_dir=root/"artifacts"
+    if artifact_dir.exists():
+        if artifact_dir.is_symlink() or not artifact_dir.is_dir():
+            raise ValueError("Unsafe copied evidence directory")
+        for entry in artifact_dir.rglob("*"):
+            if entry.is_symlink():
+                raise ValueError("Symlink inside published evidence bundle")
+        observed={
+            entry.relative_to(artifact_dir).as_posix()
+            for entry in artifact_dir.rglob("*") if entry.is_file()
+        }
+    else:
+        observed=set()
+    if observed!=set(paths):
+        raise ValueError("Published evidence contains missing or undeclared copied files")
     for rel in paths:
         if not isinstance(rel,str) or rel not in by_path:
             raise ValueError("Unexpected copied evidence path")
