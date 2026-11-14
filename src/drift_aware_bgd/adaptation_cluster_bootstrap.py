@@ -57,9 +57,10 @@ def seed_clustered_adaptation_contrast(
 ) -> dict:
     """Seed-paired cluster bootstrap of a prespecified recovery-time endpoint.
 
-    tau must be observable within EACH matched seed for EACH method, so that
-    no bootstrap sample can extrapolate beyond its longest followup. Every
-    seed must have at least one recovery-eligible event in both arms.
+    Each matched seed must identify recovery through tau: either provide
+    sufficient follow-up of unrecovered episodes or have fully resolved its
+    at-risk population. Every seed needs an observed recovery-eligible event
+    in both arms. No bootstrap replicate extrapolates censored survival.
     """
     if not control or not treatment or control==treatment:
         raise ValueError("Control and treatment must identify different methods")
@@ -103,9 +104,12 @@ def seed_clustered_adaptation_contrast(
             if not observed:
                 raise ValueError(
                     f"No measured recovery event for {method} on seed {seed}")
-            if max(observed)<tau:
+            try:
+                adaptation_survival({"status":"ok","events":parsed},tau=tau)
+            except ValueError as exc:
                 raise ValueError(
-                    f"Prespecified tau exceeds measured followup for {method} on seed {seed}")
+                    f"Prespecified tau exceeds identifiable recovery followup "
+                    f"for {method} on seed {seed}") from exc
             per_seed[seed]=parsed
         translated[method]=per_seed
 
