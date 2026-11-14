@@ -171,3 +171,11 @@ Actual command: `PYTHONPATH=src python -m pytest -q tests/test_signflip_resoluti
 **Result: 6 passed in 0.03 seconds.** Tested: five-seed p floor, correct 30 vs 150 family counting, 11-seed first-Holm feasibility across 30 hypotheses, 13-seed first-Holm feasibility across 150, invalid inputs, deterministic MC numerical resolution.
 
 Source changes add the feasibility report to single-treatment/multi-treatment inferential JSON; multi-treatment Holm/BH correction across all 90 declared hypotheses; a conservative exact p-value floor for artificially forced MC sign flips on small n; no-training `signflip-resolution` CLI; optional strict preflight before primary GPU script. **Integrated tests for CLI, inference, and shell preflight are authored but not yet full-checkout executed**. This standalone test does not establish any scientific model outcome or GPU availability.
+
+## Automatic frozen-plan sign-flip preflight, exact-source isolated checks (2026-11-14)
+
+The exact currently committed `src/drift_aware_bgd/signflip_plan_preflight.py` source blob `4044cc57d1db536f3631633833d0599aa0a0843f` was reconstructed in the container. `git hash-object` matched the connector-returned GitHub SHA exactly; `python -m py_compile` succeeded.
+
+In `/mnt/data/signflip_plan_audit`, the module was imported with **minimal analytical stubs** for comparison protocol and suite method names and tested with deterministic mock `RunConfig`-shaped configurations. `PYTHONPATH=src python -m pytest -q tests/test_plan_isolated.py`: **8 passed in 0.04 seconds**. Coverage: 32-job/24-hypothesis counting, 12-seed reachability without any power claim, absent methods, omitted whole conditions when expected counts are pinned, mismatched RNG streams, unbalanced condition seeds, duplicate jobs, unexpected methods, predeclared hypothesis count and metric registry.
+
+These checks exercise the exact plan-audit source code, **not** the whole GitHub checkout or exact repository `tests/test_signflip_plan_preflight.py` against the actual `RunConfig` / `study_planner`. Integrated regression tests are committed but await a full-source checkout. No GPU training or science performance data was generated.
