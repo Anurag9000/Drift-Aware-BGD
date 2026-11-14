@@ -581,7 +581,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "known_task_oracle": config.diffusion.mode == "oracle",
         }
     report["exposure_accounting"] = exposure_counter.summary()
-    report["adaptation_survival"] = adaptation_survival(report["adaptation"])
+    if complete:
+        report["adaptation_survival"] = adaptation_survival(report["adaptation"])
+    else:
+        report["adaptation_survival"] = {
+            "status":"not_available_partial",
+            "reason":"Online stream has not reached its planned end"}
     report.update({
         "dataset_fingerprints": dataset_hashes,
         "scientific_condition_id": condition_id,
