@@ -48,7 +48,7 @@ def test_all_declared_rq1_cells_complete_and_paired(tmp_path):
     assert report["missing_cells"]==[]
     assert report["unique_protocol_count"]==1
     assert report["observed_by_method"]=={"none":8,"selective":8}
-    assert report["observed_by_R"]=={0:8,8:8}
+    assert report["observed_by_R"]=={"0":8,"8":8}
     plan=tmp_path/"factorial.jsonl"
     write_plan(jobs,plan)
     frozen=audit_predeclared_factorial(plan,
@@ -57,6 +57,8 @@ def test_all_declared_rq1_cells_complete_and_paired(tmp_path):
         require_source_original=False)
     assert frozen["complete"]
     assert len(frozen["plan_sha256"])==64
+    # Crucial for source-first pipeline idempotence.
+    assert json.loads((tmp_path/"factorial_audit.json").read_text())==frozen
 
 
 def test_missing_entire_rate_or_severity_is_detected_not_just_pairing(tmp_path):
