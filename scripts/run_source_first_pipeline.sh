@@ -120,6 +120,21 @@ plan_and_run() {
     echo "LIMIT must be a nonnegative integer (0 means all planned jobs)" >&2
     exit 2
   fi
+  if [[ "$STAGE" == "proposal" ]]; then
+    # This is a scientific feasibility check only: no model training or
+    # held-out test outcome is consulted. The five-seed registered design
+    # cannot attain an exact two-sided p<=.05 under sign-flip inference.
+    local -a PRIMARY_SEEDS
+    IFS=',' read -r -a PRIMARY_SEEDS <<< "$SEEDS"
+    local -a RESOLUTION_OPTIONS=(
+      --paired-seeds "${#PRIMARY_SEEDS[@]}"
+      --hypotheses 30 --alpha 0.05
+    )
+    if [[ "${STRICT_HOLM_FEASIBILITY:-0}" == "1" ]]; then
+      RESOLUTION_OPTIONS+=(--strict-holm)
+    fi
+    python -m drift_aware_bgd signflip-resolution "${RESOLUTION_OPTIONS[@]}"
+  fi
   verify
   test -s "$CUSUM" || { echo "Missing frozen CUSUM: run calibrate"; exit 2; }
   test -s "$BUDGET" || { echo "Missing frozen injected-Q budget: run calibrate"; exit 2; }
