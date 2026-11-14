@@ -259,3 +259,46 @@ This repository distinguishes source implementation from numerical
 verification, GPU execution and publishable scientific results. Current
 GitHub Actions failures do not establish successful integration testing.
 Track open requirements with `python scripts/roadmap_status.py`.
+
+## Additional research controls and evidence closure
+
+The research programme now has additional **source-level, unverified**
+components:
+
+- [Dependency-aware research stages](docs/RESEARCH_PIPELINE.md):
+  explicit `pipeline-status` and `pipeline-run`, immutable transitive
+  prerequisite receipts, and a mandatory full-suite diagnostic step
+  before aggregation. Does not run anything in the background.
+- [Frozen CUSUM policy treatment matrices](docs/DETECTOR_TREATMENT_MATRIX.md):
+  detector-weight, KL-basis and temporal-persistence variants must be
+  independently calibrated/audited before planned drift interventions.
+- [Paired multiple-testing inference](docs/PAIRED_MULTITEST.md):
+  exact sign-flip p-values, seed bootstrap CIs, Holm/FDR corrections.
+- [Stationary noise controls](docs/STATIONARY_NOISE_CONTROL.md):
+  time-stationary iid observation noise with private checkpointed RNG.
+- [FOO-VB feasibility](docs/FOO_VB_FEASIBILITY.md):
+  reject unsupported modules or oversized dense covariance factors
+  before allocating matrices.
+- [Stagewise run diagnostics](docs/STAGEWISE_DIAGNOSTICS.md):
+  artifact, prediction, detector, diffusion, posterior and compute checks.
+- [Bayesian change-point passive comparator](docs/BAYESIAN_CHANGEPOINT.md)
+  and [validation-only passive alarm calibration](docs/PASSIVE_ALARM_CALIBRATION.md).
+- [Runtime environment provenance](docs/RUNTIME_PROVENANCE.md):
+  Python/wheels/CUDA/GPU identity bound into pipeline receipts.
+- [Strict or draft research evidence bundles](docs/RESEARCH_EVIDENCE_BUNDLE.md):
+  immutable artifact hashes and explicit readiness blockers.
+
+A minimal implementation inspection is:
+
+```bash
+python -m pip install -e ".[test,plot]"
+python -m compileall -q src tests scripts
+python -m pytest -q
+python scripts/roadmap_status.py
+python -m drift_aware_bgd pipeline-status --root . --device cuda
+```
+
+**Source code and tests have been committed, but the full checkout tests
+and hardware scientific experiments have not been verified during this
+conversation.** No algorithmic superiority, paper reproduction or
+publishable performance is claimed from source commits alone.
