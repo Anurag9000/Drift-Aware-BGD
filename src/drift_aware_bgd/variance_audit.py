@@ -82,10 +82,16 @@ def variance_accounting(
     cumulative_total=cumulative_per_parameter*parameters
     recorded=(_finite_scalar(optimizer_cumulative_q,"optimizer cumulative Q")
               if optimizer_cumulative_q is not None else None)
+    # A relative tolerance is NOT an absolute tolerance. The previous
+    # fallback max(1e-10,relative_tolerance) could silently accept an
+    # arbitrary mismatch when cumulative Q is very small.
+    discrepancy=(abs(recorded-cumulative_total)
+                 if recorded is not None else None)
+    magnitude=(max(abs(recorded),abs(cumulative_total))
+               if recorded is not None else None)
     identity_pass=(recorded is not None and
         math.isclose(recorded,cumulative_total,
-                     rel_tol=relative_tolerance,
-                     abs_tol=max(1e-10,relative_tolerance)))
+                     rel_tol=relative_tolerance,abs_tol=1e-15))
     if mode=="none" and any(x>1e-12 for x in q):
         raise ValueError("No-diffusion control injected nonzero Q")
     if recorded is not None and recorded < -1e-12:
@@ -98,7 +104,7 @@ def variance_accounting(
         "cumulative_injected_q_all_parameters":cumulative_total,
         "optimizer_recorded_cumulative_q":recorded,
         "relative_accounting_discrepancy":
-            (abs(recorded-cumulative_total)/max(1.,abs(recorded),abs(cumulative_total))
+            (discrepancy/max(1e-30,magnitude)
              if recorded is not None else None),
         "cumulative_accounting_passed":identity_pass,
         "mean_injected_q_per_batch":statistics.fmean(q),
