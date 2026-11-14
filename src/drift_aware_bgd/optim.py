@@ -198,23 +198,63 @@ class DiagonalBGD:
         return total / nparams if per_parameter else total
 
     def state_dict(self) -> dict:
-        return {"mean": self.mean, "std": self.std, "initial_variance": self.initial_variance,
-                "acc_g": self.acc_g, "acc_h": self.acc_h, "last_g": self.last_g,
-                "mc_taken": self.mc_taken, "last_diffusion": self.last_diffusion,
-                "cumulative_diffusion": self.cumulative_diffusion}
+        """Return a snapshot, not aliases into live trainable posterior tensors."""
+        fields=("mean","std","initial_variance","acc_g","acc_h","last_g")
+        return {
+            **{field:{n:v.detach().clone()
+                      for n,v in getattr(self,field).items()}
+               for field in fields},
+            "mc_taken":self.mc_taken,
+            "last_diffusion":self.last_diffusion,
+            "cumulative_diffusion":self.cumulative_diffusion,
+        }
 
     @torch.no_grad()
     def load_state_dict(self, state: dict) -> None:
-        for field in ("mean", "std", "initial_variance", "acc_g", "acc_h", "last_g"):
-            if set(state[field]) != set(getattr(self, field)):
+        """Validate every tensor and scalar before changing ANY optimizer state.
+
+        A failed load must leave the previous posterior intact, including
+        its stochastic-gradient accumulators and the model's parameters.
+        This is especially important for partial/replayed scientific jobs.
+        """
+        fields=("mean","std","initial_variance","acc_g","acc_h","last_g")
+        scalars=("mc_taken","last_diffusion","cumulative_diffusion")
+        if not isinstance(state,dict) or set(state)!=set(fields+scalars):
+            raise ValueError("BGD checkpoint has missing or unexpected fields")
+        candidate={}
+        for field in fields:
+            reference=getattr(self,field)
+            recorded=state[field]
+            if not isinstance(recorded,dict) or set(recorded)!=set(reference):
                 raise ValueError(f"BGD state parameter mismatch: {field}")
-            for n, v in getattr(self, field).items():
-                incoming = state[field][n].to(v.device)
-                if incoming.shape != v.shape:
-                    raise ValueError(f"BGD shape mismatch: {field}/{n}")
-                v.copy_(incoming)
-        self.mc_taken = int(state["mc_taken"])
-        self.last_diffusion = float(state["last_diffusion"])
-        self.cumulative_diffusion = float(state["cumulative_diffusion"])
+            candidate[field]={}
+            for name,stored in recorded.items():
+                target=reference[name]
+                if not isinstance(stored,torch.Tensor):
+                    raise ValueError(f"BGD checkpoint requires a tensor: {field}/{name}")
+                if stored.shape!=target.shape or stored.dtype!=target.dtype:
+                    raise ValueError(f"BGD shape/dtype mismatch: {field}/{name}")
+                if not bool(torch.isfinite(stored).all()):
+                    raise ValueError(f"BGD nonfinite checkpoint tensor: {field}/{name}")
+                if field in {"std","initial_variance"} and not bool((stored>0).all()):
+                    raise ValueError(f"BGD nonpositive posterior scale: {field}/{name}")
+                candidate[field][name]=stored.detach().to(
+                    device=target.device).clone()
+        mc=state["mc_taken"]
+        if (type(mc) is not int or mc<0 or mc>self.cfg.mc_samples):
+            raise ValueError("BGD checkpoint has invalid Monte Carlo sample count")
+        numerical=[]
+        for field in scalars[1:]:
+            value=state[field]
+            if (isinstance(value,bool) or
+                    not isinstance(value,(int,float)) or
+                    not math.isfinite(value) or value<0):
+                raise ValueError(f"BGD checkpoint has invalid {field}")
+            numerical.append(float(value))
+        for field in fields:
+            target=getattr(self,field)
+            for name,value in candidate[field].items():
+                target[name].copy_(value)
+        self.mc_taken=mc
+        self.last_diffusion,self.cumulative_diffusion=numerical
         self.set_to_mean()
-        self.assert_finite()
