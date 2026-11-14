@@ -683,3 +683,19 @@ intentionally refuse silent resume of old unfinished experiments
 from a different implementation. New verified full-suite runs must
 be started from the source-frozen new configuration; old outputs
 must remain preserved with their original source fingerprint.
+
+## Statistical feasibility of five-seed confirmatory sign-flip designs (2026-11-14)
+
+**IMPORTANT: DOCUMENTED MATHEMATICAL DESIGN LIMITATION.** The five-seed primary proposal matrix (300 execution jobs, 75 seed-level method pairing cells) produces 15 distinct rate/severity conditions and 30 hypotheses for one control-vs-treatment contrast with two outcomes. The exact two-sided paired sign-flip test has p>=2/32=0.0625 even when all five effects align. Therefore nominal p<=0.05 is unattainable, and Holm/BH adjustment cannot make it attainable. For the 30-hypothesis family, at least 11 paired seeds would be needed to permit even the first Holm rejection (necessary, not sufficient). For all three proposal treatments across both outcomes and all 15 conditions, the family contains 90 hypotheses and needs at least 12 paired seeds for the same minimum possible Holm rejection. A five-seed result may remain useful for pilot effect-size estimates, protocol verification and exploratory outcomes; it must never be described as proving p<0.05 under the exact test.
+
+**Code implemented:**
+
+- `signflip_resolution.py`: robust pre-run p-value resolution and Holm lower-bound audit; 6 exact-source local CPU tests passed; GitHub blobs independently matched.
+- `paired_multitest.py`: full-family mathematical resolution report, conservative MC p floor, multi-treatment inference that re-adjusts all treatment × metric × condition tests together rather than three separate p-value families.
+- `cli.py`: `signflip-resolution --paired-seeds N --hypotheses M [--strict-holm]` and `analyze-paired-multitest --treatments method1,method2,...`.
+- `scripts/run_source_first_pipeline.sh`: primary mode preflights before heavy execution; `RESOLUTION_HYPOTHESES=30` (default single primary contrast) or `RESOLUTION_HYPOTHESES=90` (all three treatments); `STRICT_HOLM_FEASIBILITY=1` opt-in fail-fast.
+- Regression tests for standalone feasibility, CLI, MC floor, 30-/90-hypothesis families, and incomplete multi-method results; detailed documentation in `docs/SIGNFLIP_RESOLUTION_AND_POWER.md`.
+
+**Scientific protocol change NOT made:** The frozen confirmatory seeds 41–45, workloads and hypotheses have NOT been silently altered. If a statistically powered exact-test campaign is required, formally re-register and validate the expanded seed set, family, variance assumptions and computational budget **before observing confirmatory results**. An 11-seed full four-method matrix would have 660 training jobs; a 12-seed matrix would have 720. Statistical power is not guaranteed at either lower bound.
+
+**Verification status:** 6/6 exact-source isolated sign-flip resolution tests PASSED; inference/CLI/shell integration tests authored but not whole-checkout verified; GitHub Actions continues failing before any usable executed job steps. No GPU training or final experimental outcomes were produced in this pass.
