@@ -191,8 +191,9 @@ class DiagonalBGD:
         for n in self.mean:
             v0 = old["std"][n].square().clamp_min(1e-24)
             v1 = self.std[n].square().clamp_min(1e-24)
-            kl = 0.5 * (torch.log(v1 / v0) + (v0 + (old["mean"][n] -
-                self.mean[n]).square()) / v1 - 1.0)
+            # PDF Eq. (12): KL(q_current || q_previous), not the reverse.
+            kl = 0.5 * (torch.log(v0 / v1) + (v1 + (old["mean"][n] -
+                self.mean[n]).square()) / v0 - 1.0)
             total += float(kl.sum().item())
             nparams += kl.numel()
         return total / nparams if per_parameter else total

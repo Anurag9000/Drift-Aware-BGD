@@ -356,6 +356,10 @@ def main():
             freeze(int(job.id[1:3]))
         print(f"[{index}/67] {job.id} validated after {time.monotonic()-start:.1f}s",
               flush=True)
+    if args.through_job == 67:
+        # Pure analysis (no additional model jobs) and no silent omissions.
+        call([sys.executable, str(ROOT / "scripts" / "analyze_essential_67.py")],
+             "compile all 67 independently validated results and primary figures")
 
 if __name__ == "__main__":
     main()
