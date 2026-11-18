@@ -1,5 +1,7 @@
 # B/C Scientific Repair and Fresh Rerun Protocol
 
+**Current fresh protocol:** bc-fresh-b512-sum-v2. This supersedes the earlier v1 plan without modifying any old files.
+
 **Scope:** original research proposal (5 November 2026), hypotheses H1–H4, method families M1–M8. **Status: proposed fixes; all training and scientific outcomes remain unverified until actually run.**
 
 The old 67-job results are on branch codex/mtech-verification-fixes. Different source fingerprints occur, checkpoints were not pushed, and some manifests specify mean-gradient BGD while the committed original implementation uses summed likelihood gradients. Do not merge those old outcomes into the new experiment and call them independently reproduced. Old reports remain immutable.
@@ -12,7 +14,7 @@ The old 67-job results are on branch codex/mtech-verification-fixes. Different s
 4. **False alarms versus unnecessary process noise:** A detector can inject nonzero Q even when no alarm is declared. All accepted policies must satisfy independent empirical stationary false-alarm, active-occupancy and closed-loop normalized-Q audits.
 5. **Three-signal/persistence confounding:** Immediate and persistent policies have different calibrated thresholds, so raw false alarm differences do not identify one mechanism. They must be compared at matched false-alarm budgets and each independently audited in active feedback before supporting H2/H4.
 6. **Gate non-identifiability:** The posterior variance ratio remained about 0.94 for many old runs, close to unprotected. Global and selective Q therefore nearly coincide, and the floor changes do not bind. New per-step gate-at-floor, near-unit and protected fractions and posterior-ratio p01/p10/p90/p99 reveal whether selectivity is a real intervention. The proposal's Q equation is NOT changed.
-7. **Grossly unmatched constant Q:** Across old R200 treatments, constant diffusion injected about 1,500 times the cumulative selective Q. The new protocol fits constant diffusion separately for each rate using independent validation selective-Q traces, and refuses the target condition unless independent paired validation confirms a cumulative-Q relative gap at most 10%.
+7. **Grossly unmatched constant Q:** Across old R200 treatments, constant diffusion injected about 1,500 times the cumulative selective Q. The new protocol fits constant diffusion separately for each rate using independent validation selective-Q traces. It also analytically fits global-diffusion strength to the same validation Q trajectory, and independently checks closed-loop realized Q for **both** controls. The target is refused if either control differs from selective cumulative Q by more than 10%.
 8. **Exposure and evaluation confounds:** B512 and 20,000 updates give 10.24 million example presentations, four times the original proposal budget. The old stream recycles examples heavily and varying rate introduces additional event checkpoints. Report equalized exposure, common-checkpoint sensitivity, event alignment and separate batch effects; never infer a population trend from one realization.
 9. **Weak transfer baselines:** Old Rotated MNIST and CIFAR adaptive pilots used legacy EMA, not proposed CUSUM VG-BGD, and the CIFAR baseline accuracy was very low. FOO-VB ran only 200 steps and VBS was incomplete. None of these supports the promised Bayesian generalization or superiority comparison.
 10. **Source and metric integrity:** Old summaries reference multiple source fingerprints absent from main and no shared checkpoints; full replay is not available. The read-only audit verifies recorded SHA256s and source identities and recomputes Eq20 directly from unmodified JSONL accuracy histories. It does not upgrade old evidence to source-reproduced evidence.
@@ -27,6 +29,8 @@ The old 67-job results are on branch codex/mtech-verification-fixes. Different s
 - Legacy read-only verifier: scripts/audit_bc_evidence.py.
 - Independent drift validation threshold selector: scripts/select_bc_detector.py.
 - Staged rerun launcher: scripts/bc_rerun.py.
+- Rate-wise validation-only global Q strength solver: scripts/fit_global_q.py.
+- Optional post-core H4 and passive detector campaign: scripts/bc_followup.py.
 - Go/no-go validator: scripts/analyze_bc_rerun.py.
 - Semantic and campaign tests: tests/test_bc_repair_semantics.py and tests/test_bc_detector_campaign.py.
 
@@ -51,12 +55,12 @@ python -u scripts/bc_rerun.py all --device cuda 2>&1 | tee bc_fresh_b512.log
 
 # Independent 12-cell comparison and a fail-closed verdict.
 python scripts/analyze_bc_rerun.py \
-  --root results/bc_fresh_b512_original_sum
+  --root results/bc_fresh_b512_original_sum_v2
 ~~~
 
 Detach tmux with Ctrl+B then D. Reattach with tmux attach -t bgd-bc-repair. The launcher resumes/reuses source-identical artifacts where supported and never silently overwrites a changed config.
 
-### Inventory: 35 new training runs, B512 and sum-gradient BGD
+### Inventory: 38 new training runs, B512 and sum-gradient BGD
 
 | Category | Count | Gate |
 |---|---:|---|
@@ -64,9 +68,9 @@ Detach tmux with Ctrl+B then D. Reattach with tmux attach -t bgd-bc-repair. The 
 | Active stationary feedback audits | 2 | Normalized unnecessary Q and alarms |
 | Detector drift fitting and disjoint audit R=0,200,3200 | 6 | Holdout macro detection recall >= 0.5 |
 | Per-rate VG-BGD selective Q fit | 3 | Validation-only, independent from scientific seed |
-| Per-rate paired independent selective/constant Q audit | 6 | Cumulative Q relative mismatch <= 10% |
+| Per-rate paired independent selective/constant/global Q audit | 9 | Both constant and global Q relative mismatch <= 10% |
 | Research target: BGD, constant, global, selective at R=0,200,3200 | 12 | Both primary endpoints and exact Eq20 |
-| **Total** | **35** | Strict staging; stop at any failed gate |
+| **Total** | **38** | Strict staging; stop at any failed gate |
 
 Scientific target filenames use primary_R{rate}_{mode}, rate in {0,200,3200}, mode in {none,proposal_constant,proposal_global,proposal_selective}. All 12 use training seed 902, batch 512, 20,000 minibatch updates, 10 posterior MC gradients, shared one-head classifier, no task IDs and original source BGD sum loss.
 
@@ -76,6 +80,42 @@ The result parser refuses mixed source fingerprints, non-512 batches, mean-gradi
 
 ### Important limitation
 
-This fresh 35-job suite is the **necessary targeted core repair**, not an assertion that all the proposal's B/C/D items will become A. If the detector and algorithm fail, report this as a scientific negative result. Following a successful go/no-go, separately preregister and run M4/M7 isolated active-audited detector ablations, H4 matched transient/recurrence experiments, reliable Rotated MNIST/CIFAR baselines, full FOO-VB and VBS comparisons, independent final test evaluation and actual multi-seed confirmation. Do not expand GPU work before the core gate passes.
+This fresh 38-job suite is the **necessary targeted core repair**, not an assertion that all the proposal's B/C/D items will become A. If the detector and algorithm fail, report this as a scientific negative result. Following a successful go/no-go, separately preregister and run M4/M7 isolated active-audited detector ablations, H4 matched transient/recurrence experiments, reliable Rotated MNIST/CIFAR baselines, full FOO-VB and VBS comparisons, independent final test evaluation and actual multi-seed confirmation. Do not expand GPU work before the core gate passes.
 
 Never rewrite published historical results, fabricate missing checkpoint artifacts, cherry-pick method variants based on scientific test outcomes, or force-push main.
+
+
+## Optional post-core M2/H4 experiment stage: 10 further fresh runs
+
+This stage is deliberately separate from the 38-run mechanism go/no-go. It
+reuses only its PASSED source-matched detector stationary/closed-loop evidence,
+not any historical old-branch result. Use it to create descriptive H4
+evidence, not to claim isolated persistence superiority.
+
+~~~bash
+# Only after the 38-run core and its independent audits have completed.
+python scripts/bc_followup.py plan
+python -u scripts/bc_followup.py run --device cuda \
+  2>&1 | tee bc_h4_followup.log
+python scripts/bc_followup.py analyze
+~~~
+
+Ten jobs: one BGD + passive-CUSUM detector at R200; three pulse durations
+(10, 50, 200 minibatches) each with original BGD and selective VG-BGD;
+an A-B-A recurrence pair; and one stationary-chunks VG-BGD negative control.
+All are B512, original-source summed-loss BGD, one research realization and
+independently validated. The analytic report is stored in the new root's
+analysis/h4_followup.json.
+
+The full proposal additionally demands independent policy-specific active
+audits for instantaneous, surprise-only, no-KL and no-gradient detectors;
+new posterior-gate floor/power sensitivity under equalized Q; corrupted-label
+negative controls; longer recurrence A-B-C-A; robust Rotated MNIST and CIFAR
+learning; full comparable FOO-VB and VBS benchmarks; and repeated final-test
+science seeds. **None is automatically certified by the fresh 38+10 runs.**
+H2/H3/H4 become strong claims only if those experiments actually succeed and
+independent confirmation is subsequently completed.
+
+**Practical meaning of A:** code and scientific effect both independently
+verified, not merely that a training program exits successfully. A scientifically
+valid negative result remains negative, and must never be relabeled success.

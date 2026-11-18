@@ -40,7 +40,7 @@ def test_fresh_campaign_plan_contains_disjoint_protocol_stages(tmp_path):
     root = tmp_path/"fresh"
     camp = obj["Campaign"](root, "cpu")
     records = camp.freeze_plan()
-    assert len(records) == 35
+    assert len(records) == 38
     ids = [j["name"] for j in records]
     assert len(set(ids)) == len(ids)
     primary = [j for j in records if j["kind"] == "primary"]

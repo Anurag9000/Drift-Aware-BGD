@@ -31,7 +31,7 @@ from drift_aware_bgd.config import RunConfig
 from drift_aware_bgd.provenance import source_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RESULTS = ROOT / "results" / "bc_fresh_b512_original_sum"
+DEFAULT_RESULTS = ROOT / "results" / "bc_fresh_b512_original_sum_v2"
 BATCH = 512
 RESEARCH_SEED = 902
 RATES = (0, 200, 3200)
@@ -53,7 +53,8 @@ class Campaign:
         subprocess.run(cmd, cwd=ROOT, check=True)
 
     def build(self, name, seed, *, rate=0, scenario="balanced", steps=20000,
-              detector="proposal_cusum", model_method="none"):
+              detector="proposal_cusum", model_method="none",
+              diffusion_strength=None):
         base = json.loads((ROOT / "configs" /
                            "original_bgd_balanced_reference.json").read_text())
         base["stream"].update(
@@ -65,6 +66,8 @@ class Campaign:
         base["output_dir"] = str(self.runs / name)
         base.setdefault("bgd", {})["gradient_reduction"] = "sum"
         base["diffusion"]["mode"] = "none"
+        if diffusion_strength is not None:
+            base["diffusion"]["strength"] = float(diffusion_strength)
         base["detector"].update(
             mode=detector, enabled=False,
             record_full_posterior_kl=(detector=="proposal_cusum"))
@@ -89,9 +92,11 @@ class Campaign:
 
     def run(self, name, seed, *, rate=0, scenario="balanced", steps=20000,
             detector="proposal_cusum", method="none", active=False,
-            constant_budget=None, require_closed_loop=True):
+            constant_budget=None, require_closed_loop=True,
+            diffusion_strength=None):
         cfg = self.build(name, seed, rate=rate, scenario=scenario,
-                         steps=steps, detector=detector)
+                         steps=steps, detector=detector,
+                         diffusion_strength=diffusion_strength)
         path = self.freeze_config(name, cfg)
         flags = []
         if active:
@@ -129,7 +134,8 @@ class Campaign:
                                 "steps": 20000})
             for role, base_seed in (("q_fit", 9840),
                                     ("q_audit_selective", 9850),
-                                    ("q_audit_constant", 9850)):
+                                    ("q_audit_constant", 9850),
+                                    ("q_audit_global", 9850)):
                 records.append({"name": f"{role}_R{rate}", "kind": role,
                                 "rate": rate, "seed": base_seed+suffix,
                                 "steps": 20000})
@@ -139,7 +145,7 @@ class Campaign:
                                 "rate": rate, "seed": RESEARCH_SEED,
                                 "steps": 20000})
         plan = {
-            "schema": "bc-fresh-b512-sum-v1",
+            "schema": "bc-fresh-b512-sum-v2",
             "purpose": "Fix semantic and calibration flaws; not a guarantee of positive result",
             "source_fingerprint": self.fingerprint,
             "batch_size": BATCH, "gradient_reduction": "sum",
@@ -280,6 +286,43 @@ class Campaign:
                 raise RuntimeError(
                     f"STOP: R={rate} independent cumulative-Q gap "
                     f"{gap:.1%} > 10%; not a fair constant treatment")
+            # Independently match global Q as well; equal alpha does not
+            # imply equal injected variance for a parameter-selective gate.
+            global_fit = self.evidence/f"global_R{rate}.json"
+            cmd = [sys.executable, str(ROOT/"scripts"/"fit_global_q.py"),
+                   "--reference", str(fit), "--rate", str(rate),
+                   "--output", str(global_fit)]
+            print("EXEC:", " ".join(cmd), flush=True)
+            subprocess.run(cmd, cwd=ROOT, check=True)
+            global_strength = json.loads(global_fit.read_text())[
+                "selected_strength"]
+            global_run = self.run(f"q_audit_global_R{rate}", 9850+ix,
+                                  rate=rate, active=True,
+                                  method="proposal_global",
+                                  diffusion_strength=global_strength)
+            q_global = self._actual_q(global_run)
+            global_gap = abs(q_global/q_ref-1.)
+            global_proof = {
+                "schema": "bc-independent-global-Q-audit-v1",
+                "rate": rate, "source_fingerprint": self.fingerprint,
+                "global_strength": global_strength,
+                "selective_q": q_ref, "global_q": q_global,
+                "relative_gap": global_gap, "required_relative_gap": .1,
+                "passed": global_gap <= .1,
+                "fit_sha256": hashlib.sha256(
+                    global_fit.read_bytes()).hexdigest(),
+            }
+            global_path = self.evidence/f"global_R{rate}_audit.json"
+            serialized = json.dumps(
+                global_proof, sort_keys=True, indent=2)+"\n"
+            if global_path.exists() and global_path.read_text() != serialized:
+                raise RuntimeError(f"Global Q audit changed: {global_path}")
+            if not global_path.exists():
+                global_path.write_text(serialized)
+            if not global_proof["passed"]:
+                raise RuntimeError(
+                    f"STOP: R={rate} independent GLOBAL Q mismatch "
+                    f"{global_gap:.1%} > 10%; selective-vs-global unfair")
 
     def primary(self):
         self.freeze_plan()
@@ -289,6 +332,10 @@ class Campaign:
                 (self.evidence/f"constant_R{rate}_audit.json").read_text())
             if not audited.get("passed") or audited.get("source_fingerprint")!=self.fingerprint:
                 raise RuntimeError(f"Cannot run R={rate} without matched Q audit")
+            gproof = json.loads(
+                (self.evidence/f"global_R{rate}_audit.json").read_text())
+            if not gproof.get("passed") or gproof.get("source_fingerprint") != self.fingerprint:
+                raise RuntimeError(f"R={rate} global-Q matching audit not passed")
             for method in METHODS:
                 active = method != "none"
                 self.run(f"primary_R{rate}_{method}", RESEARCH_SEED,
@@ -296,7 +343,10 @@ class Campaign:
                              "proposal_cusum" if active else "off"),
                          active=active, constant_budget=(
                              self.evidence/f"constant_R{rate}.json"
-                             if method=="proposal_constant" else None))
+                             if method=="proposal_constant" else None),
+                         diffusion_strength=(
+                             gproof["global_strength"] if
+                             method=="proposal_global" else None))
 
     def status(self):
         for j in self.freeze_plan():

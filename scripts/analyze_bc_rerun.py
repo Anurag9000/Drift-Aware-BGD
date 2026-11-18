@@ -108,6 +108,11 @@ def assess(rows, root, problems):
                     if q > 0 else math.inf)
         if mismatch > .10:
             problems.append(f"primary_constant_Q_not_matched_R{rate}:gap={mismatch:.4g}")
+        global_mismatch = (
+            abs(globalq["cumulative_q"]/q-1) if q>0 else math.inf)
+        if global_mismatch > .10:
+            problems.append(
+                f"primary_global_Q_not_matched_R{rate}:gap={global_mismatch:.4g}")
         delta_nll = selected["nll"] - base["nll"]
         delta_ret = selected["retention_auc"] - base["retention_auc"]
         detector_helped = (selected["nll"] <= .99*base["nll"] and
@@ -159,7 +164,7 @@ def main():
     root = args.root.resolve()
     plan = json.loads((root/"plan.json").read_text())
     if (plan["source_fingerprint"] != source_fingerprint() or
-            plan["schema"] != "bc-fresh-b512-sum-v1"):
+            plan["schema"] != "bc-fresh-b512-sum-v2"):
         raise RuntimeError("Plan source was changed or is from another campaign")
     rows, problems = scan(root)
     report = assess(rows,root,problems)
