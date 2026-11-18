@@ -106,7 +106,12 @@ def bgd_train_step(model: torch.nn.Module, optimizer,
         if not torch.isfinite(loss):
             raise FloatingPointError("Nonfinite BGD training loss")
         loss.backward()
-        optimizer.accumulate(eps, len(labels), gradients_are_means=True)
+        # Cross-entropy supplies a mean gradient. Multiply by batch size
+        # for the original BGD summed-loss convention; the explicit "mean"
+        # ablation is a different update and must not be mixed with source BGD.
+        use_sum = getattr(getattr(optimizer, "cfg", None),
+                          "gradient_reduction", "sum") == "sum"
+        optimizer.accumulate(eps, len(labels), gradients_are_means=use_sum)
     optimizer.step()
 
 
@@ -546,6 +551,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "total_steps": len(stream.schedule), "device": str(device),
             "parameters": count_parameters(model),
             "optimizer": config.bgd.optimizer,
+            "gradient_reduction": config.bgd.gradient_reduction,
             "bgd_backend": (
                 config.bgd.backend if config.bgd.optimizer == "bgd" else
                 "matrix_foo_vb" if config.bgd.optimizer == "foo_vb" else "point"),

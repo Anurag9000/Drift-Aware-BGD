@@ -1,0 +1,81 @@
+# B/C Scientific Repair and Fresh Rerun Protocol
+
+**Scope:** original research proposal (5 November 2026), hypotheses H1–H4, method families M1–M8. **Status: proposed fixes; all training and scientific outcomes remain unverified until actually run.**
+
+The old 67-job results are on branch codex/mtech-verification-fixes. Different source fingerprints occur, checkpoints were not pushed, and some manifests specify mean-gradient BGD while the committed original implementation uses summed likelihood gradients. Do not merge those old outcomes into the new experiment and call them independently reproduced. Old reports remain immutable.
+
+## Root causes, architectural findings, and fixes
+
+1. **BGD loss reduction:** PyTorch cross-entropy returns a mean loss. The source BGD optimizer multiplies mean gradients by batch size, implementing the summed loss. The legacy experiment manifests instead record mean-gradient updates; with B=512, this fundamentally changes contraction and which parameters may be protected by the gate. The new configuration makes the two conventions explicit, defaults to source-original sum, and labels mean as a non-source ablation. There is no silent conversion of old results.
+2. **Wrong forgetting equation:** The proposal defines final forgetting as the best historical post-acquisition accuracy minus the final accuracy. Previously the code used acquisition-reference minus final and could understate the true result. New summaries compute Eq. 20 and separately preserve the reference-to-final diagnostic.
+3. **Detector suppresses gradual drift:** Stationary-only CUSUM threshold selection reached an upper threshold of 100 and could match abrupt events while missing smooth changes. The new offline selector searches ONLY stationary-safe threshold candidates using three independent R=0,200,3200 validation drift traces, choosing macro recall followed by normalized latency, then audits against three disjoint validation shift traces. No target scientific outcomes or test labels are used.
+4. **False alarms versus unnecessary process noise:** A detector can inject nonzero Q even when no alarm is declared. All accepted policies must satisfy independent empirical stationary false-alarm, active-occupancy and closed-loop normalized-Q audits.
+5. **Three-signal/persistence confounding:** Immediate and persistent policies have different calibrated thresholds, so raw false alarm differences do not identify one mechanism. They must be compared at matched false-alarm budgets and each independently audited in active feedback before supporting H2/H4.
+6. **Gate non-identifiability:** The posterior variance ratio remained about 0.94 for many old runs, close to unprotected. Global and selective Q therefore nearly coincide, and the floor changes do not bind. New per-step gate-at-floor, near-unit and protected fractions and posterior-ratio p01/p10/p90/p99 reveal whether selectivity is a real intervention. The proposal's Q equation is NOT changed.
+7. **Grossly unmatched constant Q:** Across old R200 treatments, constant diffusion injected about 1,500 times the cumulative selective Q. The new protocol fits constant diffusion separately for each rate using independent validation selective-Q traces, and refuses the target condition unless independent paired validation confirms a cumulative-Q relative gap at most 10%.
+8. **Exposure and evaluation confounds:** B512 and 20,000 updates give 10.24 million example presentations, four times the original proposal budget. The old stream recycles examples heavily and varying rate introduces additional event checkpoints. Report equalized exposure, common-checkpoint sensitivity, event alignment and separate batch effects; never infer a population trend from one realization.
+9. **Weak transfer baselines:** Old Rotated MNIST and CIFAR adaptive pilots used legacy EMA, not proposed CUSUM VG-BGD, and the CIFAR baseline accuracy was very low. FOO-VB ran only 200 steps and VBS was incomplete. None of these supports the promised Bayesian generalization or superiority comparison.
+10. **Source and metric integrity:** Old summaries reference multiple source fingerprints absent from main and no shared checkpoints; full replay is not available. The read-only audit verifies recorded SHA256s and source identities and recomputes Eq20 directly from unmodified JSONL accuracy histories. It does not upgrade old evidence to source-reproduced evidence.
+11. **H4 and remaining controls:** Corrupted-label/normal sampling disturbances, A-B-C-A recurrence, independent drift-frequency tests and fully isolated persistence comparisons remain mandatory for the full proposal after the core algorithmic gate passes.
+12. **One-run statistics:** One scientific seed is exploratory only, despite the independent calibration streams. Publication-level statistical confirmation still requires the original PDF's separate scientific seeds and test evaluation.
+
+## Files and tests
+
+- Source BGD gradient reduction: config.py and training.py. Sum = source default; mean = explicitly different algorithmic ablation. The upstream author code is unchanged.
+- Exact Eq. 20: metrics.py includes best-post-acquisition forgetting plus a separately named reference-to-final alternative.
+- Parameter evidence: optim.py and prior_dynamics.py log the posterior variance-ratio distribution, the protected parameter fraction and the fraction clamped to the floor.
+- Legacy read-only verifier: scripts/audit_bc_evidence.py.
+- Independent drift validation threshold selector: scripts/select_bc_detector.py.
+- Staged rerun launcher: scripts/bc_rerun.py.
+- Go/no-go validator: scripts/analyze_bc_rerun.py.
+- Semantic and campaign tests: tests/test_bc_repair_semantics.py and tests/test_bc_detector_campaign.py.
+
+## Fresh staged run on mtechdeserver
+
+~~~bash
+git checkout main
+git pull --ff-only origin main
+python -m pip install -e ".[test,stats,plot]"
+python -m pytest -q tests/test_bc_repair_semantics.py tests/test_bc_detector_campaign.py
+bash scripts/run_source_first_pipeline.sh verify
+
+# Optional, when old branch results are available in your local working tree:
+python scripts/audit_bc_evidence.py \
+  --legacy-root results/essential_67_b512 \
+  --report results/bc_legacy_evidence_audit.json
+
+python scripts/bc_rerun.py plan
+tmux new -s bgd-bc-repair
+set -o pipefail
+python -u scripts/bc_rerun.py all --device cuda 2>&1 | tee bc_fresh_b512.log
+
+# Independent 12-cell comparison and a fail-closed verdict.
+python scripts/analyze_bc_rerun.py \
+  --root results/bc_fresh_b512_original_sum
+~~~
+
+Detach tmux with Ctrl+B then D. Reattach with tmux attach -t bgd-bc-repair. The launcher resumes/reuses source-identical artifacts where supported and never silently overwrites a changed config.
+
+### Inventory: 35 new training runs, B512 and sum-gradient BGD
+
+| Category | Count | Gate |
+|---|---:|---|
+| Stationary normalizer, threshold and passive audit sources | 6 | Independent stationary false alarms |
+| Active stationary feedback audits | 2 | Normalized unnecessary Q and alarms |
+| Detector drift fitting and disjoint audit R=0,200,3200 | 6 | Holdout macro detection recall >= 0.5 |
+| Per-rate VG-BGD selective Q fit | 3 | Validation-only, independent from scientific seed |
+| Per-rate paired independent selective/constant Q audit | 6 | Cumulative Q relative mismatch <= 10% |
+| Research target: BGD, constant, global, selective at R=0,200,3200 | 12 | Both primary endpoints and exact Eq20 |
+| **Total** | **35** | Strict staging; stop at any failed gate |
+
+Scientific target filenames use primary_R{rate}_{mode}, rate in {0,200,3200}, mode in {none,proposal_constant,proposal_global,proposal_selective}. All 12 use training seed 902, batch 512, 20,000 minibatch updates, 10 posterior MC gradients, shared one-head classifier, no task IDs and original source BGD sum loss.
+
+The detector calibration chooses thresholds only from candidates that satisfy the existing stationary false-alarm/occupancy budget, then independently audits its gradual-drift recall and stationary closed-loop Q. **A failed gate means stop and investigate; not that one should lower the gate until the result seems better.**
+
+The result parser refuses mixed source fingerprints, non-512 batches, mean-gradient methods misreported as original, invalid traces, missing Eq20, unacceptable variance-budget mismatches and missing runs. It reports descriptive treatment effects and assesses whether >=2/3 rates exhibit >=1% NLL reduction with <=1 percentage-point retention loss. That is merely a provisional go/no-go condition, NOT publication-level statistical significance.
+
+### Important limitation
+
+This fresh 35-job suite is the **necessary targeted core repair**, not an assertion that all the proposal's B/C/D items will become A. If the detector and algorithm fail, report this as a scientific negative result. Following a successful go/no-go, separately preregister and run M4/M7 isolated active-audited detector ablations, H4 matched transient/recurrence experiments, reliable Rotated MNIST/CIFAR baselines, full FOO-VB and VBS comparisons, independent final test evaluation and actual multi-seed confirmation. Do not expand GPU work before the core gate passes.
+
+Never rewrite published historical results, fabricate missing checkpoint artifacts, cherry-pick method variants based on scientific test outcomes, or force-push main.

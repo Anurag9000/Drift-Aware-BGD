@@ -46,6 +46,9 @@ class ModelConfig:
 class BGDConfig:
     std_init: float = 0.06
     mean_eta: float = 1.0
+    # Source BGD sums the likelihood over the minibatch; mean is an
+    # explicitly named non-source-parity ablation, never the default.
+    gradient_reduction: Literal["sum", "mean"] = "sum"
     mc_samples: int = 10
     prediction_samples: int = 10
     min_std: float = 1e-8
@@ -58,6 +61,8 @@ class BGDConfig:
     def validate(self) -> None:
         _finite(self.std_init, self.mean_eta, self.min_std, self.point_lr,
                 self.foo_alpha, self.foo_eta)
+        if self.gradient_reduction not in {"sum", "mean"}:
+            raise ValueError("BGD gradient reduction must be sum or mean")
         _positive_int("mc_samples", self.mc_samples)
         _positive_int("prediction_samples", self.prediction_samples)
         if not (0 < self.std_init < 10 and 0 < self.mean_eta <= 100):
@@ -479,6 +484,8 @@ class RunConfig:
                 self.bgd.mc_samples != 1 or self.bgd.prediction_samples != 1 or
                 self.diffusion.mode != "none"):
             raise ValueError("Point-estimate baselines require K=1 and no posterior diffusion")
+        if self.bgd.optimizer == "foo_vb" and self.bgd.gradient_reduction != "sum":
+            raise ValueError("FOO-VB must use its source-defined gradient reduction")
         if self.bgd.optimizer == "foo_vb" and (
                 self.bgd.backend != "independent" or
                 self.diffusion.mode != "none"):

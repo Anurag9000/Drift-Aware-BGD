@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""Fail-closed B/C repair campaign (fresh B512, source SUM-loss BGD).
+
+This is a *new* exploratory protocol. Old mean-gradient evidence is immutable
+and cannot be resumed under this source. Stop whenever any required detector
+or process-Q validation gate fails. Do not tune against primary trajectories.
+
+Stages:
+  plan       freeze inventory without running
+  calibrate  stationary + gradual-drift detector calibration and audit
+  match-q    independent, rate-specific constant-Q fit and audit
+  primary    3 rates x 4 algorithms, 12 full trajectories
+  status     enumerate stage results
+  all        run all stages, stop on first failed scientific gate
+
+The protocol has ONE research seed (902), not a scientific seed sweep.
+Separate calibration/audit seeds are necessary for independence.
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import replace
+from pathlib import Path
+import hashlib
+import json
+import math
+import subprocess
+import sys
+
+from drift_aware_bgd.config import RunConfig
+from drift_aware_bgd.provenance import source_fingerprint
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_RESULTS = ROOT / "results" / "bc_fresh_b512_original_sum"
+BATCH = 512
+RESEARCH_SEED = 902
+RATES = (0, 200, 3200)
+METHODS = ("none", "proposal_constant", "proposal_global", "proposal_selective")
+
+
+class Campaign:
+    def __init__(self, directory: Path, device: str):
+        self.root = directory.resolve()
+        self.device = device
+        self.fingerprint = source_fingerprint()
+        self.evidence = self.root / "evidence"
+        self.runs = self.root / "runs"
+        self.cfgs = self.root / "configs"
+
+    def call(self, *args):
+        cmd = [sys.executable, "-m", "drift_aware_bgd", *map(str, args)]
+        print("EXEC:", " ".join(cmd), flush=True)
+        subprocess.run(cmd, cwd=ROOT, check=True)
+
+    def build(self, name, seed, *, rate=0, scenario="balanced", steps=20000,
+              detector="proposal_cusum", model_method="none"):
+        base = json.loads((ROOT / "configs" /
+                           "original_bgd_balanced_reference.json").read_text())
+        base["stream"].update(
+            batch_size=BATCH, scenario=scenario, total_steps=steps,
+            transition_steps=rate, severity="strong",
+            training_seed=seed, transformation_seed=100000+seed)
+        base["seed"] = seed
+        base["device"] = self.device
+        base["output_dir"] = str(self.runs / name)
+        base.setdefault("bgd", {})["gradient_reduction"] = "sum"
+        base["diffusion"]["mode"] = "none"
+        base["detector"].update(
+            mode=detector, enabled=False,
+            record_full_posterior_kl=(detector=="proposal_cusum"))
+        if scenario == "stationary":
+            base["evaluation_interval"] = 200
+            base["checkpoint_interval"] = 200
+        if model_method != "none":
+            raise ValueError("Base config must remain nonadaptive; CLI provides frozen proofs")
+        RunConfig.from_dict(base)
+        return base
+
+    def freeze_config(self, name, data):
+        self.cfgs.mkdir(parents=True, exist_ok=True)
+        path = self.cfgs / (name + ".json")
+        payload = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        if path.exists() and path.read_text() != payload:
+            raise RuntimeError(f"Frozen run config changed; use new campaign root: {path}")
+        if not path.exists():
+            with path.open("x") as f:
+                f.write(payload)
+        return path
+
+    def run(self, name, seed, *, rate=0, scenario="balanced", steps=20000,
+            detector="proposal_cusum", method="none", active=False,
+            constant_budget=None, require_closed_loop=True):
+        cfg = self.build(name, seed, rate=rate, scenario=scenario,
+                         steps=steps, detector=detector)
+        path = self.freeze_config(name, cfg)
+        flags = []
+        if active:
+            flags = ["--cusum-calibration", self.evidence / "rate_cusum.json",
+                     "--cusum-audit", self.evidence / "stationary_audit.json"]
+            if require_closed_loop:
+                flags += ["--closed-loop-audit", self.evidence / "closed_loop.json"]
+            flags += ["--method", method]
+        if constant_budget is not None:
+            if not active or method != "proposal_constant":
+                raise ValueError("Constant budget requires active, calibrated treatment")
+            flags += ["--constant-budget", constant_budget]
+        self.call("ensure-run", "--config", path, "--device", self.device,
+                  "--eval-split", "validation", *flags)
+        self.call("validate", self.runs/name)
+        return self.runs / name
+
+    def freeze_plan(self):
+        root = self.root
+        records = []
+        for name, seed in (
+            ("s_normalizer_9701", 9701),
+            ("s_thresh_9703", 9703), ("s_thresh_9704", 9704),
+            ("s_thresh_9705", 9705), ("s_audit_9706", 9706),
+            ("s_audit_9707", 9707),
+            ("s_closed_9720", 9720), ("s_closed_9721", 9721),
+        ):
+            records.append({"name": name, "kind": "stationary",
+                            "seed": seed, "steps": 1000})
+        for rate, suffix in zip(RATES, range(3)):
+            for role, base_seed in (("drift_fit", 9800),
+                                    ("drift_audit", 9810)):
+                records.append({"name": f"{role}_R{rate}", "kind": role,
+                                "rate": rate, "seed": base_seed+suffix,
+                                "steps": 20000})
+            for role, base_seed in (("q_fit", 9840),
+                                    ("q_audit_selective", 9850),
+                                    ("q_audit_constant", 9850)):
+                records.append({"name": f"{role}_R{rate}", "kind": role,
+                                "rate": rate, "seed": base_seed+suffix,
+                                "steps": 20000})
+            for method in METHODS:
+                records.append({"name": f"primary_R{rate}_{method}",
+                                "kind": "primary", "method": method,
+                                "rate": rate, "seed": RESEARCH_SEED,
+                                "steps": 20000})
+        plan = {
+            "schema": "bc-fresh-b512-sum-v1",
+            "purpose": "Fix semantic and calibration flaws; not a guarantee of positive result",
+            "source_fingerprint": self.fingerprint,
+            "batch_size": BATCH, "gradient_reduction": "sum",
+            "research_seed": RESEARCH_SEED,
+            "primary_rates": list(RATES), "primary_methods": list(METHODS),
+            "jobs": records,
+            "independent_audit_required": True,
+            "scientific_replication_count": 1,
+        }
+        self.root.mkdir(parents=True, exist_ok=True)
+        path = root / "plan.json"
+        data = json.dumps(plan, indent=2, sort_keys=True) + "\n"
+        if path.exists() and path.read_text() != data:
+            raise RuntimeError("Source fingerprint or protocol changed; use fresh output directory")
+        if not path.exists():
+            with path.open("x") as file:
+                file.write(data)
+        return records
+
+    def _static_refs(self):
+        return [
+            ("s_normalizer_9701", 9701),
+            ("s_thresh_9703", 9703), ("s_thresh_9704", 9704),
+            ("s_thresh_9705", 9705), ("s_audit_9706", 9706),
+            ("s_audit_9707", 9707),
+        ]
+
+    def calibrate(self):
+        self.freeze_plan()
+        self.evidence.mkdir(parents=True, exist_ok=True)
+        for name, seed in self._static_refs():
+            self.run(name, seed, scenario="stationary", steps=1000)
+        self.call(
+            "calibrate-cusum",
+            "--run-dir", self.runs/"s_normalizer_9701",
+            "--threshold-run-dir", self.runs/"s_thresh_9703",
+            "--threshold-run-dir", self.runs/"s_thresh_9704",
+            "--threshold-run-dir", self.runs/"s_thresh_9705",
+            "--min-observations", 500, "--target-fpr", 1,
+            "--output", self.evidence/"stationary_cusum.json",
+            "--reuse-if-valid")
+        # Detector tuning does not use any of the 12 research streams.
+        for ix, rate in enumerate(RATES):
+            self.run(f"drift_fit_R{rate}", 9800+ix, rate=rate)
+            self.run(f"drift_audit_R{rate}", 9810+ix, rate=rate)
+        tool = ROOT / "scripts" / "select_bc_detector.py"
+        cmd = [
+            sys.executable, str(tool),
+            "--original-calibration", str(self.evidence/"stationary_cusum.json"),
+            "--drift-fit", *[str(self.runs/f"drift_fit_R{r}") for r in RATES],
+            "--drift-audit", *[str(self.runs/f"drift_audit_R{r}") for r in RATES],
+            "--output-calibration", str(self.evidence/"rate_cusum.json"),
+            "--output-audit", str(self.evidence/"drift_audit.json"),
+        ]
+        subprocess.run(cmd, cwd=ROOT, check=True)
+        # The complete frozen calibration, now selected for shift sensitivity,
+        # must *still* pass independent stationary false-alarm checks.
+        self.call("audit-cusum", "--calibration", self.evidence/"rate_cusum.json",
+                  "--run-dir", self.runs/"s_audit_9706",
+                  "--run-dir", self.runs/"s_audit_9707",
+                  "--min-runs", 2, "--min-steps", 2000,
+                  "--output", self.evidence/"stationary_audit.json",
+                  "--reuse-if-valid")
+        for seed in (9720,9721):
+            self.run(f"s_closed_{seed}", seed, scenario="stationary",
+                     steps=1000, active=True, method="proposal_selective",
+                     require_closed_loop=False)
+        self.call("audit-closed-loop",
+                  "--calibration", self.evidence/"rate_cusum.json",
+                  "--passive-audit", self.evidence/"stationary_audit.json",
+                  "--run-dir", self.runs/"s_closed_9720",
+                  "--run-dir", self.runs/"s_closed_9721",
+                  "--min-runs", 2, "--min-steps", 2000,
+                  "--max-normalized-q", .05,
+                  "--output", self.evidence/"closed_loop.json",
+                  "--reuse-if-valid")
+
+    def _require_proofs(self):
+        import hashlib
+        from drift_aware_bgd.provenance import source_fingerprint
+        for name in ("rate_cusum.json", "drift_audit.json",
+                     "stationary_audit.json", "closed_loop.json"):
+            path = self.evidence/name
+            if not path.is_file():
+                raise RuntimeError(f"Missing calibration or audit gate: {path}")
+            data = json.loads(path.read_text())
+            if data.get("code_fingerprint") not in (None, source_fingerprint()):
+                raise RuntimeError(f"Wrong code revision for evidence: {path}")
+            if name in ("stationary_audit.json", "closed_loop.json") and (
+                    not data.get("passed")):
+                raise RuntimeError(f"Failed stationary/closed-loop audit: {path}")
+        if json.loads((self.evidence/"drift_audit.json").read_text())[
+                "independent_audit"]["macro_recall"] < .5:
+            raise RuntimeError("Drift detector holdout recall is below frozen gate")
+
+    @staticmethod
+    def _actual_q(path):
+        summary = json.loads((path/"summary.json").read_text())
+        if summary.get("status") != "completed":
+            raise RuntimeError(f"Incomplete Q audit source: {path}")
+        return float(summary["posterior"]["cumulative_diffusion"])
+
+    def match_q(self):
+        self.freeze_plan()
+        self._require_proofs()
+        for ix, rate in enumerate(RATES):
+            fit = self.run(f"q_fit_R{rate}", 9840+ix, rate=rate,
+                           active=True, method="proposal_selective")
+            frozen = self.evidence/f"constant_R{rate}.json"
+            self.call("calibrate-proposal-constant",
+                      "--run-dir", fit, "--min-steps", 20000,
+                      "--output", frozen, "--reuse-if-valid")
+            ref = self.run(f"q_audit_selective_R{rate}", 9850+ix,
+                           rate=rate, active=True, method="proposal_selective")
+            candidate = self.run(f"q_audit_constant_R{rate}", 9850+ix,
+                                 rate=rate, active=True,
+                                 method="proposal_constant", constant_budget=frozen)
+            q_ref = self._actual_q(ref)
+            q_const = self._actual_q(candidate)
+            if q_ref <= 0:
+                raise RuntimeError(
+                    f"Selective process Q is zero at rate {rate}; "
+                    "cannot meaningfully compare Q allocation")
+            gap = abs(q_const/q_ref - 1.)
+            proof = {"schema":"bc-q-independent-audit-v1", "rate":rate,
+                     "validation_only":True, "source_fingerprint":self.fingerprint,
+                     "selective_q":q_ref, "constant_q":q_const,
+                     "relative_gap":gap, "required_relative_gap":.1,
+                     "passed": gap <= .1, "budget_sha256":
+                     hashlib.sha256(frozen.read_bytes()).hexdigest()}
+            path = self.evidence/f"constant_R{rate}_audit.json"
+            value = json.dumps(proof, sort_keys=True, indent=2)+"\n"
+            if path.exists() and path.read_text() != value:
+                raise RuntimeError(f"Q audit changed: {path}")
+            if not path.exists():
+                path.write_text(value)
+            if not proof["passed"]:
+                raise RuntimeError(
+                    f"STOP: R={rate} independent cumulative-Q gap "
+                    f"{gap:.1%} > 10%; not a fair constant treatment")
+
+    def primary(self):
+        self.freeze_plan()
+        self._require_proofs()
+        for ix, rate in enumerate(RATES):
+            audited = json.loads(
+                (self.evidence/f"constant_R{rate}_audit.json").read_text())
+            if not audited.get("passed") or audited.get("source_fingerprint")!=self.fingerprint:
+                raise RuntimeError(f"Cannot run R={rate} without matched Q audit")
+            for method in METHODS:
+                active = method != "none"
+                self.run(f"primary_R{rate}_{method}", RESEARCH_SEED,
+                         rate=rate, method=method, detector=(
+                             "proposal_cusum" if active else "off"),
+                         active=active, constant_budget=(
+                             self.evidence/f"constant_R{rate}.json"
+                             if method=="proposal_constant" else None))
+
+    def status(self):
+        for j in self.freeze_plan():
+            path = self.runs/j["name"]
+            status = "complete" if (path/"summary.json").is_file() else (
+                "partial" if path.exists() else "pending")
+            print(f"{status:9} {j['name']:48} {j['kind']}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("action", choices=(
+        "plan", "calibrate", "match-q", "primary", "status", "all"))
+    ap.add_argument("--root", type=Path, default=DEFAULT_RESULTS)
+    ap.add_argument("--device", choices=("auto", "cpu", "cuda"), default="cuda")
+    args = ap.parse_args()
+    c = Campaign(args.root, args.device)
+    if args.action == "plan":
+        for i, job in enumerate(c.freeze_plan(), 1):
+            print(f"{i:02d} {job}")
+    elif args.action == "status":
+        c.status()
+    else:
+        actions = (("calibrate", "match-q", "primary")
+                   if args.action == "all" else (args.action,))
+        for action in actions:
+            print(f"=== B/C repair phase {action} ===",flush=True)
+            getattr(c, action.replace("-", "_"))()
+        if args.action in ("all", "primary"):
+            print(
+                "Primary trajectories complete; this is a single-realization "
+                "go/no-go campaign, NOT a guarantee of algorithmic benefit. "
+                "Run scripts/analyze_bc_rerun.py to check evidence.",
+                flush=True)
+
+
+if __name__ == "__main__":
+    main()

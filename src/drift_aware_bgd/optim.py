@@ -169,6 +169,12 @@ class DiagonalBGD:
                 "mean_posterior_variance":float(variance.mean()),
                 "plasticity_ratio_mean":float(ratio.mean()),
                 "plasticity_ratio_median":float(ratio.median()),
+                "plasticity_ratio_p01":float(torch.quantile(ratio, .01)),
+                "plasticity_ratio_p10":float(torch.quantile(ratio, .10)),
+                "plasticity_ratio_p90":float(torch.quantile(ratio, .90)),
+                "plasticity_ratio_p99":float(torch.quantile(ratio, .99)),
+                "plasticity_fraction_below_50pct":float((ratio < .5).float().mean()),
+                "plasticity_fraction_below_90pct":float((ratio < .9).float().mean()),
                 "plasticity_fraction_below_10pct":
                     float((ratio<.1).float().mean()),
                 "effective_mean_update_coeff_mean":float(eta_sigma2.mean()),
