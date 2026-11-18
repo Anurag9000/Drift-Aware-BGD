@@ -1,0 +1,39 @@
+{
+  "bgd": {
+    "gradient_reduction": "mean"
+  },
+  "checkpoint_interval": 1000,
+  "detector": {
+    "enabled": true,
+    "mode": "ema"
+  },
+  "device": "cuda",
+  "diffusion": {
+    "mode": "selective"
+  },
+  "evaluation_interval": 500,
+  "model": {
+    "backbone": "small_cnn",
+    "hidden_dim": 200,
+    "input_dim": 3072,
+    "num_classes": 10,
+    "source_architecture": "modern"
+  },
+  "output_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/runs/x_cifar10_selective",
+  "seed": 902,
+  "stream": {
+    "batch_size": 512,
+    "cifar_corruption": "brightness",
+    "cifar_severity_scale": 0.3,
+    "max_eval_examples": 1000,
+    "name": "cifar10",
+    "num_domains": 5,
+    "scenario": "balanced",
+    "severity": "strong",
+    "total_steps": 20000,
+    "training_seed": 902,
+    "transformation_seed": 100902,
+    "transition_steps": 200,
+    "validation_size": 5000
+  }
+}

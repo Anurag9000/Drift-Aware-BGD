@@ -1,0 +1,38 @@
+{
+  "checkpoint_interval": 1000,
+  "detector": {
+    "enabled": false,
+    "mode": "off"
+  },
+  "device": "cuda",
+  "diffusion": {
+    "mode": "none"
+  },
+  "evaluation_interval": 500,
+  "model": {
+    "hidden_dim": 200,
+    "input_dim": 16,
+    "num_classes": 10
+  },
+  "output_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/runs/f_gaussian_R800_mag4p0",
+  "seed": 902,
+  "stream": {
+    "batch_size": 512,
+    "gaussian_class_separation": 3,
+    "gaussian_dim": 16,
+    "gaussian_shift_scale": 4.0,
+    "gaussian_std": 1,
+    "gaussian_test_size": 10000,
+    "gaussian_train_size": 10000,
+    "max_eval_examples": 1000,
+    "name": "gaussian",
+    "num_domains": 5,
+    "scenario": "balanced",
+    "severity": "strong",
+    "total_steps": 20000,
+    "training_seed": 902,
+    "transformation_seed": 100902,
+    "transition_steps": 800,
+    "validation_size": 5000
+  }
+}

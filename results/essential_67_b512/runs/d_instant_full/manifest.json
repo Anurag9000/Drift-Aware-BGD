@@ -1,0 +1,185 @@
+{
+  "adaptation_target_values": null,
+  "adaptation_targets_sha256": null,
+  "code_fingerprint": "c41d50fa26713efabb97cde5f13a5c36e0c19d578bffc419193d0fbf87ce8623",
+  "completed_checkpoint_record": {
+    "bytes": 14911026,
+    "sha256": "b9059f5e1f7f732c5d15433bde3021924b1fb8c81401cf1e5ac713c50663659d"
+  },
+  "completed_trace_hashes": {
+    "environment_truth.jsonl": {
+      "bytes": 15077548,
+      "sha256": "c9efd254869ac6d062231ef6c0b7f1eab44f0034e1c6e4b9172be399017fc5a6"
+    },
+    "evaluations.jsonl": {
+      "bytes": 26153,
+      "sha256": "d56b222459e16061bb83bdcede09d0eff7a9651aa3a01ee29b5eea6d22cd63cb"
+    },
+    "prequential.jsonl": {
+      "bytes": 16006787,
+      "sha256": "baddd313ddd172d197f27b9827e5e26acc3fdf32e966504d21f0436a36f27d0c"
+    }
+  },
+  "config": {
+    "bgd": {
+      "backend": "original",
+      "foo_alpha": 0.5,
+      "foo_eta": 1.0,
+      "gradient_reduction": "mean",
+      "mc_samples": 10,
+      "mean_eta": 1,
+      "min_std": 1e-08,
+      "optimizer": "bgd",
+      "point_lr": 0.03,
+      "prediction_samples": 10,
+      "std_init": 0.06
+    },
+    "checkpoint_interval": 1000,
+    "detector": {
+      "alarm_consecutive": 3,
+      "alarm_high": 0.6,
+      "alarm_low": 0.25,
+      "audit_empirically_passed": true,
+      "audit_sha256": "047907e0b57a2bec8e779ca410d25c203ef83aff930d7ace726f1b372ed4bfa3",
+      "calibration": {
+        "conflict": {
+          "mad": 0.038501433050017575,
+          "median": 0.21518264574818247,
+          "scale_floor": 0.00021518264574818248
+        },
+        "kl": {
+          "mad": 4.642319608856322e-09,
+          "median": 8.149858016970859e-09,
+          "scale_floor": 1e-06
+        },
+        "surprise": {
+          "mad": 0.16069695353507996,
+          "median": 0.9342590868473053,
+          "scale_floor": 0.0009342590868473053
+        }
+      },
+      "calibration_sha256": "6b5aa39cbd70c856cc5e431102dc3b8c7822bc9ecef6cd5b5f156308fb5a5cd5",
+      "closed_loop_audit_sha256": null,
+      "closed_loop_empirically_passed": false,
+      "cooldown_steps": 30,
+      "cusum_fast_decay": 0.7,
+      "cusum_high": 3.0,
+      "cusum_instantaneous": true,
+      "cusum_kappa": 0.1,
+      "cusum_low": 1.0,
+      "cusum_max": 100.0,
+      "cusum_slow_decay": 0.98,
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "enabled": true,
+      "excess_threshold": 0.5,
+      "fast_decay": 0.85,
+      "fast_high": 1.5,
+      "fast_low": 0.15,
+      "gradient_decay": 0.99,
+      "gradient_weight": 0.25,
+      "kl_evidence_basis": "total",
+      "mode": "proposal_cusum",
+      "persistent_decay": 0.98,
+      "persistent_high": 0.8,
+      "persistent_low": 0.08,
+      "quiet_consecutive": 5,
+      "record_full_posterior_kl": true,
+      "reference_rate": 0.003,
+      "threshold_holdout_runs": 3,
+      "threshold_holdout_steps": 3000,
+      "thresholds_calibrated": true,
+      "use_gradient_conflict": false,
+      "warmup_steps": 200,
+      "z_clip": 10
+    },
+    "device": "cuda",
+    "diffusion": {
+      "constant_budget_sha256": null,
+      "constant_budget_source_runs": 0,
+      "constant_budget_source_steps": 0,
+      "constant_level": 0.5,
+      "exponent": 1,
+      "gate_threshold": 0.5,
+      "matched_q_audit_path": null,
+      "matched_q_audit_sha256": null,
+      "matched_q_calibration_path": null,
+      "matched_q_calibration_sha256": null,
+      "max_added_variance_ratio": 0.5,
+      "max_std_multiplier": 2,
+      "min_gate": 0.05,
+      "mode": "proposal_global",
+      "rate_gain": 1.0,
+      "strength": 0.001,
+      "temporal_burst_steps": 20,
+      "temporal_delay_steps": 10,
+      "temporal_ema_decay": 0.9,
+      "temporal_gate": "identity",
+      "temporal_off_threshold": 0.25,
+      "temporal_on_threshold": 0.65
+    },
+    "evaluation_interval": 500,
+    "model": {
+      "backbone": "mlp",
+      "hidden_dim": 200,
+      "initialization": "legacy_xavier",
+      "input_dim": 1024,
+      "num_classes": 10,
+      "source_architecture": "original"
+    },
+    "output_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/runs/d_instant_full",
+    "prediction_interval": 1,
+    "seed": 902,
+    "stream": {
+      "batch_size": 512,
+      "chunk_steps": 100,
+      "cifar_corruption": "brightness",
+      "cifar_severity_scale": 0.3,
+      "fixed_hold_steps": 0,
+      "gaussian_class_separation": 3.0,
+      "gaussian_dim": 16,
+      "gaussian_shift_scale": 2.0,
+      "gaussian_std": 1.0,
+      "gaussian_test_size": 10000,
+      "gaussian_train_size": 10000,
+      "max_eval_examples": 1000,
+      "name": "permuted",
+      "num_domains": 5,
+      "paper_beta": 3,
+      "paper_sampler_backend": "torch",
+      "pulse_steps": 200,
+      "ramp": "linear",
+      "ramp_power": 2,
+      "rotation_angles": [],
+      "scenario": "balanced",
+      "severity": "strong",
+      "stationary_domain": 0,
+      "stationary_noise_std": 0.0,
+      "switch_count": 8,
+      "total_steps": 20000,
+      "training_seed": 902,
+      "transformation_seed": 100902,
+      "transition_steps": 200,
+      "validation_size": 5000,
+      "visit_domains": [],
+      "visit_holds": []
+    },
+    "strict_determinism": false
+  },
+  "config_digest": "d3c0f1ded8660257197c6aaf9bfc4ccd9af9fb0fabb120c4390a270f98011cc5",
+  "dataset_fingerprints": {
+    "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+    "train": "6adb540293580df0691701f07c89aba00f28b688cc35803b076c07c359d37ad8",
+    "validation": "1caf9cc6de4001c1cbeaebd0cfc05f895149b603de11cf065e9a03d26dd5e0d7"
+  },
+  "evaluation_split": "validation",
+  "execution_artifact_id": "57be5a4b86db2288c5a173b8961245b0abceb42fa89af3184437d9c5959c1b75",
+  "method": "proposal_global",
+  "scientific_condition_id": "d9b261f591726d31bd57a3eb48ba544cdc49796df0481712e5b5b43155d3a013",
+  "status": "completed",
+  "stochastic_run_id": "861e1dd4733ec2529f537cad55defa5795d204ec7b0c715299365260525bf984",
+  "version": "0.1.0"
+}

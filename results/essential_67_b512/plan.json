@@ -1,0 +1,946 @@
+{
+  "batch_size": 512,
+  "catalog_sha256": "e83031f904eec5efe9c67be95b6361b2528277c2712b71b2a4f07b8b125c6afc",
+  "jobs": [
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "reproduction",
+      "id": "h01_historical_bgd",
+      "kind": "historical",
+      "method": "none",
+      "question": "Source 10-domain BGD, B512 with matched example presentations (not exact original-paper reproduction)",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c01_normalizer",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_calibration"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c02_threshold_9703",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_threshold"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c03_threshold_9704",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_threshold_9704"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c04_threshold_9705",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_threshold_9705"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c05_audit_9706",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_audit_9706"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c06_audit_9707",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_audit_9707"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c07_closed_9720",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_closed_loop_9720"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c08_closed_9721",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_stationary_closed_loop_9721"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c09_q_9702",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_budget_validation"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c10_q_9710",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_budget_validation_9710"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "calibration",
+      "id": "c11_q_9711",
+      "kind": "calibration",
+      "method": "none",
+      "question": "Independent stationary CUSUM / diffusion-Q evidence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "template": "proposal_budget_validation_9711"
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "primary",
+      "id": "p_R0_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 0,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R0_proposal_constant",
+      "kind": "bgd",
+      "method": "proposal_constant",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 0,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R0_proposal_global",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 0,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R0_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 0,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "primary",
+      "id": "p_R50_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 50,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R50_proposal_constant",
+      "kind": "bgd",
+      "method": "proposal_constant",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 50,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R50_proposal_global",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 50,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R50_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 50,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "primary",
+      "id": "p_R200_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R200_proposal_constant",
+      "kind": "bgd",
+      "method": "proposal_constant",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R200_proposal_global",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R200_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "primary",
+      "id": "p_R800_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R800_proposal_constant",
+      "kind": "bgd",
+      "method": "proposal_constant",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R800_proposal_global",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R800_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "primary",
+      "id": "p_R3200_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 3200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R3200_proposal_constant",
+      "kind": "bgd",
+      "method": "proposal_constant",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 3200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R3200_proposal_global",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 3200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "primary",
+      "id": "p_R3200_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H1/H3: rate-response and adaptation-retention versus simpler posterior diffusion",
+      "rate": 3200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "detector",
+      "id": "d_passive_full",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H2/H4/M2/M4/M7: online evidence and persistence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "surprise_immediate",
+      "group": "detector",
+      "id": "d_surprise_immediate",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H2/H4/M2/M4/M7: online evidence and persistence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "surprise_persistent",
+      "group": "detector",
+      "id": "d_surprise_persistent",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H2/H4/M2/M4/M7: online evidence and persistence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "instant_full",
+      "group": "detector",
+      "id": "d_instant_full",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H2/H4/M2/M4/M7: online evidence and persistence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "no_kl",
+      "group": "detector",
+      "id": "d_no_kl",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H2/H4/M2/M4/M7: online evidence and persistence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "no_gradient",
+      "group": "detector",
+      "id": "d_no_gradient",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H2/H4/M2/M4/M7: online evidence and persistence",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "gate",
+      "id": "g_floor_zero",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "M7: selective plasticity floor / diffusion strength",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "diffusion": {
+          "min_gate": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "gate",
+      "id": "g_floor_large",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "M7: selective plasticity floor / diffusion strength",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "diffusion": {
+          "min_gate": 0.2
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "gate",
+      "id": "g_alpha_half",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "M7: selective plasticity floor / diffusion strength",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "diffusion": {
+          "strength": 0.0005
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "gate",
+      "id": "g_alpha_double",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "M7: selective plasticity floor / diffusion strength",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {
+        "diffusion": {
+          "strength": 0.002
+        }
+      }
+    },
+    {
+      "dataset": "gaussian",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_gaussian_R0_mag0p5",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: analytic shift magnitude \u00d7 transition duration",
+      "rate": 0,
+      "scenario": "balanced",
+      "settings": {
+        "stream": {
+          "gaussian_shift_scale": 0.5
+        }
+      }
+    },
+    {
+      "dataset": "gaussian",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_gaussian_R0_mag4p0",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: analytic shift magnitude \u00d7 transition duration",
+      "rate": 0,
+      "scenario": "balanced",
+      "settings": {
+        "stream": {
+          "gaussian_shift_scale": 4.0
+        }
+      }
+    },
+    {
+      "dataset": "gaussian",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_gaussian_R800_mag0p5",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: analytic shift magnitude \u00d7 transition duration",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {
+        "stream": {
+          "gaussian_shift_scale": 0.5
+        }
+      }
+    },
+    {
+      "dataset": "gaussian",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_gaussian_R800_mag4p0",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: analytic shift magnitude \u00d7 transition duration",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {
+        "stream": {
+          "gaussian_shift_scale": 4.0
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_fixedH_R0",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: fixed dwell versus fixed exposure",
+      "rate": 0,
+      "scenario": "fixed_hold",
+      "settings": {
+        "stream": {
+          "fixed_hold_steps": 2000,
+          "total_steps": 10000
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_fixedH_R800",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: fixed dwell versus fixed exposure",
+      "rate": 800,
+      "scenario": "fixed_hold",
+      "settings": {
+        "stream": {
+          "fixed_hold_steps": 2000,
+          "total_steps": 13200
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_ramp_cosine",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: acceleration and ramp-shape control",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {
+        "stream": {
+          "ramp": "cosine"
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "drift_factors",
+      "id": "f_ramp_power4",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: acceleration and ramp-shape control",
+      "rate": 800,
+      "scenario": "balanced",
+      "settings": {
+        "stream": {
+          "ramp": "power",
+          "ramp_power": 4.0
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "transient",
+      "id": "t_pulse10_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H4: A-B-A pulse damage and within-event recovery",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 10
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "transient",
+      "id": "t_pulse10_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H4: A-B-A pulse damage and within-event recovery",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 10
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "transient",
+      "id": "t_pulse50_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H4: A-B-A pulse damage and within-event recovery",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 50
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "transient",
+      "id": "t_pulse50_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H4: A-B-A pulse damage and within-event recovery",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 50
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "transient",
+      "id": "t_pulse200_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "H4: A-B-A pulse damage and within-event recovery",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 200
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "transient",
+      "id": "t_pulse200_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H4: A-B-A pulse damage and within-event recovery",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 200
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "surprise_immediate",
+      "group": "transient",
+      "id": "t_pulse10_immediate",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H4: immediate surprise-only global response during a short pulse",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 10
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "surprise_immediate",
+      "group": "transient",
+      "id": "t_pulse200_immediate",
+      "kind": "bgd",
+      "method": "proposal_global",
+      "question": "H4: immediate surprise-only global response during a short pulse",
+      "rate": 0,
+      "scenario": "pulse",
+      "settings": {
+        "stream": {
+          "pulse_steps": 200
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "off",
+      "group": "transient",
+      "id": "t_ABA_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ1: previous-domain recurrence A-B-A",
+      "rate": 200,
+      "scenario": "custom_visits",
+      "settings": {
+        "stream": {
+          "total_steps": 5400,
+          "visit_domains": [
+            0,
+            1,
+            0
+          ],
+          "visit_holds": [
+            2000,
+            1000,
+            2000
+          ]
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "transient",
+      "id": "t_ABA_proposal_selective",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "RQ1: previous-domain recurrence A-B-A",
+      "rate": 200,
+      "scenario": "custom_visits",
+      "settings": {
+        "stream": {
+          "total_steps": 5400,
+          "visit_domains": [
+            0,
+            1,
+            0
+          ],
+          "visit_holds": [
+            2000,
+            1000,
+            2000
+          ]
+        }
+      }
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "transient",
+      "id": "t_stationary_chunks",
+      "kind": "bgd",
+      "method": "proposal_selective",
+      "question": "H2 false-positive control: sampler resets without changes to P(x,y)",
+      "rate": 0,
+      "scenario": "stationary_chunks",
+      "settings": {}
+    },
+    {
+      "dataset": "rotated",
+      "detector": "off",
+      "group": "external",
+      "id": "x_rotated_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ4 preliminary stream/integration check, EMA not proposal CUSUM",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "rotated",
+      "detector": "legacy_ema",
+      "group": "external",
+      "id": "x_rotated_selective",
+      "kind": "bgd",
+      "method": "selective",
+      "question": "RQ4 preliminary stream/integration check, EMA not proposal CUSUM",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "cifar10",
+      "detector": "off",
+      "group": "external",
+      "id": "x_cifar10_none",
+      "kind": "bgd",
+      "method": "none",
+      "question": "RQ4 preliminary stream/integration check, EMA not proposal CUSUM",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "cifar10",
+      "detector": "legacy_ema",
+      "group": "external",
+      "id": "x_cifar10_selective",
+      "kind": "bgd",
+      "method": "selective",
+      "question": "RQ4 preliminary stream/integration check, EMA not proposal CUSUM",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "external",
+      "id": "x_foo_vb_pilot",
+      "kind": "foo",
+      "method": "none",
+      "question": "M8 experimental FOO-VB integration only",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    },
+    {
+      "dataset": "permuted",
+      "detector": "full",
+      "group": "external",
+      "id": "x_vbs_pilot",
+      "kind": "vbs",
+      "method": "none",
+      "question": "M8 experimental neural VBS integration only",
+      "rate": 200,
+      "scenario": "balanced",
+      "settings": {}
+    }
+  ],
+  "one_realization": true,
+  "research_seed": 902,
+  "schema": "essential-67-b512-v1"
+}

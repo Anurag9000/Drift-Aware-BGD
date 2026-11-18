@@ -1,0 +1,367 @@
+2026-11-17T14:40:17+05:30 waiting for existing independent tail PID 18078 to finish
+2026-11-17T17:30:20+05:30 prior tail exited; starting independently audited variant jobs
+2026-11-17T17:30:21+05:30 starting independently audited job 34
+[34/67] d_surprise_immediate START
+[34/67] d_surprise_immediate START
+[essential-67] d_surprise_immediate: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_immediate.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json --method proposal_global
+[essential-67] d_surprise_immediate: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_immediate.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json --method proposal_global
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1518, in main
+    raise RuntimeError(
+RuntimeError: ensure-run completed but fails scientific validation: []
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1518, in main
+    raise RuntimeError(
+RuntimeError: ensure-run completed but fails scientific validation: []
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 375, in <module>
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 375, in <module>
+    parser.add_argument("--through-job", type=int, default=67)    parser.add_argument("--through-job", type=int, default=67)
+
+       ^^^^^^
+ ^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 364, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 364, in main
+    content = json.dumps(document, indent=2, sort_keys=True) + "\n"    content = json.dumps(document, indent=2, sort_keys=True) + "\n"
+
+           ^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 276, in run
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 276, in run
+    from drift_aware_bgd.experiments import validate_run    from drift_aware_bgd.experiments import validate_run
+^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)    subprocess.run(args, cwd=ROOT, check=True)
+
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError
+subprocess.CalledProcessError: : Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_immediate.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_immediate.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+
+2026-11-17T19:08:39+05:30 job 34 ended rc=1 state=completed
+2026-11-17T19:08:39+05:30 starting independently audited job 35
+[35/67] d_surprise_persistent START
+[35/67] d_surprise_persistent START
+[essential-67] d_surprise_persistent: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_persistent.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_passive_audit.json --method proposal_global
+[essential-67] d_surprise_persistent: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_persistent.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_passive_audit.json --method proposal_global
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()    main()
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+        run(job, args.device)
+run(job, args.device)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,    call(cli("ensure-run", "--config", file, "--device", device,
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)    subprocess.run(args, cwd=ROOT, check=True)
+
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,    raise CalledProcessError(retcode, process.args,
+
+subprocess.CalledProcessErrorsubprocess.CalledProcessError: Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_persistent.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.: Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_surprise_persistent.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_persistent_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+
+2026-11-17T19:09:20+05:30 job 35 ended rc=1 state=pending
+2026-11-17T19:09:20+05:30 starting independently audited job 36
+[36/67] d_instant_full START
+[36/67] d_instant_full START
+[essential-67] d_instant_full: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_instant_full.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_passive_audit.json --method proposal_global
+[essential-67] d_instant_full: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_instant_full.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_passive_audit.json --method proposal_global
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+    run(job, args.device)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_instant_full.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+    run(job, args.device)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_instant_full.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/instant_full_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+2026-11-17T19:09:29+05:30 job 36 ended rc=1 state=pending
+2026-11-17T19:09:29+05:30 starting independently audited job 37
+[37/67] d_no_kl START
+[37/67] d_no_kl START
+[essential-67] d_no_kl: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_kl.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_passive_audit.json --method proposal_selective
+[essential-67] d_no_kl: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_kl.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_passive_audit.json --method proposal_selective
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+    run(job, args.device)
+    run(job, args.device)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,    call(cli("ensure-run", "--config", file, "--device", device,
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)
+    subprocess.run(args, cwd=ROOT, check=True)
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+    raise CalledProcessError(retcode, process.args,
+subprocess.subprocess.CalledProcessErrorCalledProcessError: : Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_kl.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_passive_audit.json', '--method', 'proposal_selective']' returned non-zero exit status 1.
+Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_kl.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_kl_passive_audit.json', '--method', 'proposal_selective']' returned non-zero exit status 1.
+2026-11-17T19:09:43+05:30 job 37 ended rc=1 state=pending
+2026-11-17T19:09:43+05:30 starting independently audited job 38
+[38/67] d_no_gradient START
+[38/67] d_no_gradient START
+[essential-67] d_no_gradient: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_gradient.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_passive_audit.json --method proposal_selective
+[essential-67] d_no_gradient: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_gradient.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_passive_audit.json --method proposal_selective
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()    main()
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+    run(job, args.device)    run(job, args.device)
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,    call(cli("ensure-run", "--config", file, "--device", device,
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)    subprocess.run(args, cwd=ROOT, check=True)
+
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,    raise CalledProcessError(retcode, process.args,
+
+subprocess.CalledProcessErrorsubprocess.CalledProcessError: : Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_gradient.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_passive_audit.json', '--method', 'proposal_selective']' returned non-zero exit status 1.Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/d_no_gradient.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/no_gradient_passive_audit.json', '--method', 'proposal_selective']' returned non-zero exit status 1.
+
+2026-11-17T19:09:54+05:30 job 38 ended rc=1 state=pending
+2026-11-17T19:09:54+05:30 starting independently audited job 57
+[57/67] t_pulse10_immediate START
+[57/67] t_pulse10_immediate START
+[essential-67] t_pulse10_immediate: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse10_immediate.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json --method proposal_global
+[essential-67] t_pulse10_immediate: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse10_immediate.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json --method proposal_global
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()    main()
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+    run(job, args.device)    run(job, args.device)
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,    call(cli("ensure-run", "--config", file, "--device", device,
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)    subprocess.run(args, cwd=ROOT, check=True)
+
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,    raise CalledProcessError(retcode, process.args,
+
+subprocess.CalledProcessErrorsubprocess.CalledProcessError: : Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse10_immediate.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse10_immediate.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+2026-11-17T19:09:59+05:30 job 57 ended rc=1 state=pending
+2026-11-17T19:10:03+05:30 starting independently audited job 58
+[58/67] t_pulse200_immediate START
+[58/67] t_pulse200_immediate START
+[essential-67] t_pulse200_immediate: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse200_immediate.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json --method proposal_global
+[essential-67] t_pulse200_immediate: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse200_immediate.json --device cuda --eval-split validation --cusum-calibration /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json --cusum-audit /home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json --method proposal_global
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1452, in main
+    cfg = _base_config(args)
+    cfg = _base_config(args)
+          ^^^^^^^^^^^^^^^^^^
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 107, in _base_config
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+    raise ValueError("CUSUM calibration belongs to a different code revision")
+ValueError: CUSUM calibration belongs to a different code revision
+ValueError: CUSUM calibration belongs to a different code revision
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 409, in <module>
+    main()    main()
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 398, in main
+    run(job, args.device)    run(job, args.device)
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 310, in run
+    call(cli("ensure-run", "--config", file, "--device", device,    call(cli("ensure-run", "--config", file, "--device", device,
+
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/essential_67.py", line 151, in call
+    subprocess.run(args, cwd=ROOT, check=True)    subprocess.run(args, cwd=ROOT, check=True)
+
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,    raise CalledProcessError(retcode, process.args,
+
+subprocess.CalledProcessErrorsubprocess.CalledProcessError: : Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse200_immediate.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/configs/t_pulse200_immediate.json', '--device', 'cuda', '--eval-split', 'validation', '--cusum-calibration', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_cusum.json', '--cusum-audit', '/home/anurag24092/Projects/Drift-Aware-BGD/results/essential_67_b512/calibration/variants/surprise_immediate_passive_audit.json', '--method', 'proposal_global']' returned non-zero exit status 1.
+2026-11-17T19:10:08+05:30 job 58 ended rc=1 state=pending
+2026-11-17T19:10:08+05:30 independently audited variant continuation complete
