@@ -144,7 +144,22 @@ class Campaign:
                                 "kind": "primary", "method": method,
                                 "rate": rate, "seed": RESEARCH_SEED,
                                 "steps": 20000})
+        # Hash orchestration sources as well as the underlying learning code.
+        # The package source fingerprint alone excludes scripts/, so otherwise
+        # changing the launcher could silently reinterpret frozen plans.
+        orchestration = {}
+        for relative in (
+            "scripts/bc_rerun.py",
+            "scripts/select_bc_detector.py",
+            "scripts/fit_global_q.py",
+            "scripts/analyze_bc_rerun.py",
+            "scripts/bc_followup.py",
+            "configs/original_bgd_balanced_reference.json",
+        ):
+            f = ROOT / relative
+            orchestration[relative] = hashlib.sha256(f.read_bytes()).hexdigest()
         plan = {
+            "orchestration_file_sha256": orchestration,
             "schema": "bc-fresh-b512-sum-v2",
             "purpose": "Fix semantic and calibration flaws; not a guarantee of positive result",
             "source_fingerprint": self.fingerprint,

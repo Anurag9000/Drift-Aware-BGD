@@ -52,6 +52,10 @@ def test_fresh_campaign_plan_contains_disjoint_protocol_stages(tmp_path):
     frozen = (root/"plan.json").read_text()
     assert "gradient_reduction" in frozen
     assert len(camp.fingerprint) == 64
+    import json
+    plan = json.loads((root/"plan.json").read_text())
+    assert len(plan["orchestration_file_sha256"]) == 6
+    assert all(len(digest) == 64 for digest in plan["orchestration_file_sha256"].values())
     # Planning cannot cause training, and must be idempotent.
     assert camp.freeze_plan() == records
     assert (root/"plan.json").read_text() == frozen
