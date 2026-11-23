@@ -1,0 +1,103 @@
+{
+  "active_artifacts_sha256": {
+    "drift_audit.json": "9a043f5617e7bc1ff15ef6ba57803d8ef0a28cd27d2b62d27e6ee562f731dc6b",
+    "rate_cusum.json": "489048797b5b7d9dd156d8525f59430088d0f8dcf1a9cf1aa23f3db29d522749",
+    "stationary_audit.json": "3b811049b1962c34adb6b2ab2084e60165fd8b00929e7c9205a2d388f26bebe4",
+    "stationary_cusum.json": "78999cc49a81d5a8242a785e0ab79a30e08b65d1fff77aabd8a11de419ea8732"
+  },
+  "batch_size": 512,
+  "campaign_plan": {
+    "plan_schema": "bc-fresh-b512-sum-v5-stable-mean",
+    "plan_sha256": "2c86be5086da1bcebebfca347b642384877913b779fff5d635d69c1fecdeee9c"
+  },
+  "drift_validation_sources": [
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R0",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R200",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R3200"
+  ],
+  "fit_trace_sources": [
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_9706",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_9707",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_extension_9712",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_extension_9713",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_validation_9714",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_validation_9715"
+  ],
+  "fresh_drift_audit": {
+    "artifact": "drift_audit_supplemental3.json",
+    "macro_recall": 0.6666666666666666,
+    "passed": true,
+    "per_rate": [
+      {
+        "matched": 4,
+        "rate": 0,
+        "recall": 1.0,
+        "total": 4
+      },
+      {
+        "matched": 4,
+        "rate": 200,
+        "recall": 1.0,
+        "total": 4
+      },
+      {
+        "matched": 0,
+        "rate": 3200,
+        "recall": 0.0,
+        "total": 4
+      }
+    ],
+    "runs": 3,
+    "steps_per_run": 20000
+  },
+  "fresh_stationary_audit": {
+    "active_fraction": 0.0,
+    "alarms": 0,
+    "artifact": "stationary_audit_supplemental3.json",
+    "eligible_steps": 1600,
+    "false_alarms_per_1000": 0.0,
+    "passed": true,
+    "runs": 2,
+    "steps": 2000
+  },
+  "gradient_reduction": "sum",
+  "mean_eta": 0.1,
+  "new_detector_thresholds": {
+    "high": 3.0,
+    "kappa": 1.5,
+    "low": 1.0
+  },
+  "old_artifacts_sha256": {
+    "drift_audit.json": "d6c6f61ebe73250dbb5a3a4cb760647dd7a4d9dd7ffab0e0b6a212e2353de81a",
+    "rate_cusum.json": "da35c913bec5213b9b4dac418c2c3ac32a3e5713d27c9acc094109bda76847fb",
+    "stationary_audit.json": "c9c18b2c3e005c3456a28570f6faad3437fa5d825aca0eeebd39866f3e3b7ff0",
+    "stationary_cusum.json": "c7d0ce5ac8bb838f72c5c7e332599d03d31f0bf83ec71f5b466f9907ff135554"
+  },
+  "old_detector_thresholds": {
+    "high": 10.0,
+    "kappa": 1.0,
+    "low": 1.0
+  },
+  "preserved_failed_audit": {
+    "alarms": 4,
+    "eligible_steps": 3200,
+    "false_alarms_per_1000": 1.25,
+    "limit_per_1000": 1.0
+  },
+  "preserved_initial_artifacts_directory": "results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/superseded_initial_failed_calibration",
+  "reason": "Initial detector failed the independent stationary false-alarm gate; supplemental calibration kept the false-alarm limit at 1.0 per 1000, occupancy limit at 0.05, and drift-recall gate at 0.5. A stricter predeclared-grid candidate was calibrated and evaluated on fresh independent drift and stationary traces.",
+  "schema": "bc-campaign-calibration-amendment-v1",
+  "source_backend": "original",
+  "stationary_audit_sources": [
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_validation_9716",
+    "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_validation_9717"
+  ],
+  "supplemental_stationary_fit": {
+    "active_fraction": 0.0,
+    "eligible_steps": 4800,
+    "false_alarms_per_1000": 0.0,
+    "runs": 6,
+    "selected_candidate_alarms": 0,
+    "steps": 6000
+  }
+}

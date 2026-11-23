@@ -1,0 +1,47 @@
+{
+  "schema": "bc-campaign-failure-diagnostic-v1",
+  "campaign_root": "results/bc_fresh_b512_original_sum_v2_kl64",
+  "git_head": "6779b37",
+  "source_fingerprint": "7433832989502f2a7916bf260dc56928e79a1af25fbf66415dea5bef9e6d50cb",
+  "job": "s_normalizer_9701",
+  "planned_jobs": 38,
+  "job_config": {
+    "batch_size": 512,
+    "gradient_reduction": "sum",
+    "backend": "original",
+    "std_init": 0.06,
+    "mean_eta": 1.0,
+    "mc_samples": 10,
+    "seed": 9701
+  },
+  "failure": {
+    "completed_steps": 6,
+    "type": "FloatingPointError",
+    "error": "Nonfinite prequential surprise"
+  },
+  "last_logged_training_step": {
+    "step": 5,
+    "posterior_kl": 2.6434360497466433e28,
+    "prequential_nll": 21.014095306396484
+  },
+  "diagnostic_reproduction": {
+    "output_dir": "/tmp/bc-b512-diagnostic",
+    "code_fingerprint_matches_campaign": true,
+    "first_prediction_mc_sample_nonfinite_logits": true,
+    "nonfinite_logit_count": 2986,
+    "layer1_weight_mean_abs_max": 8.688404073818224e21,
+    "layer1_weight_std_max": 5.32848447665828e19,
+    "layer2_weight_mean_abs_max": 6.675792125192483e21,
+    "last_layer_weight_mean_abs_max": 2.789975184081418e21
+  },
+  "implementation_audit": {
+    "mean_loss_batch_multiplier_applied_once": true,
+    "input_normalization": "prepare_mnist: x/255 then (x-0.1)/0.2752",
+    "pinned_source_default_batch_size": 128,
+    "pinned_continuous_permuted_mnist_std_init": 0.06,
+    "pinned_mean_eta_default": 1.0,
+    "batch_update_scale_ratio_vs_source_example_at_same_std_and_eta": 4.0
+  },
+  "interpretation": "The configured B512 summed-gradient trajectory develops extreme but finite posterior means and scales, then overflows float32 logits during prediction. The campaign's first calibration job failed before any detector calibration gate or primary comparison. This is not evidence for or against VG-BGD treatment effects.",
+  "action": "Stopped at the fail-closed gate. No threshold, BGD hyperparameter, batch size, gradient reduction, or scientific gate was changed."
+}

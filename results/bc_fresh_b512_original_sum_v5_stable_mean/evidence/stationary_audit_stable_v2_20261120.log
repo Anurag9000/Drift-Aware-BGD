@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1313, in main
+    report = write_or_revalidate(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/frozen_artifacts.py", line 35, in write_or_revalidate
+    result = producer(str(candidate))
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1314, in <lambda>
+    lambda target: audit_frozen_cusum(
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_audit.py", line 99, in audit_frozen_cusum
+    assert_reserved_seed_separation(
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/seed_splits.py", line 35, in assert_reserved_seed_separation
+    raise ValueError(
+ValueError: Experiment for passive_audit reused a random seed reserved for gate_budget_fit: model=9741, training_stream=9741

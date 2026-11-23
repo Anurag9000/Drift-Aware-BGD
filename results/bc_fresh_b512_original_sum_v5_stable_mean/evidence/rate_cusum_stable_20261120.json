@@ -1,0 +1,2761 @@
+{
+  "calibration": {
+    "conflict": {
+      "mad": 0.05000995246754669,
+      "median": 0.5369374249892033,
+      "scale_floor": 0.0005369374249892033
+    },
+    "kl": {
+      "mad": 1.9571255210175125e-07,
+      "median": 5.285451536237899e-07,
+      "scale_floor": 1e-06
+    },
+    "surprise": {
+      "mad": 0.027137089520692825,
+      "median": 0.11160602420568466,
+      "scale_floor": 0.00011160602420568466
+    }
+  },
+  "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "method": "proposal_cusum",
+  "n_observations": 19800,
+  "signal_policy": {
+    "cusum_fast_decay": 0.7,
+    "cusum_instantaneous": false,
+    "cusum_low": 1.0,
+    "cusum_max": 100.0,
+    "cusum_slow_decay": 0.98,
+    "cusum_weights": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "kl_evidence_basis": "total",
+    "warmup_steps": 1800,
+    "z_clip": 10
+  },
+  "sources": [
+    {
+      "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+      "config_digest": "d9030917df6411930352d5eea399cada2725f3b6ccd2ac9383ab71469bcff285",
+      "excluded_warmup_steps": 200,
+      "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_normalizer_stable_9730",
+      "seed": 9730,
+      "trace_sha256": "0146136cdc7fe39ca4b6c2901b86416015cbbde935097c5f37149dfaa57d6954",
+      "training_seed": 9730,
+      "usable_steps": 19800
+    }
+  ],
+  "stationary_reference_protocol": {
+    "bgd": {
+      "backend": "original",
+      "foo_alpha": 0.5,
+      "foo_eta": 1.0,
+      "gradient_reduction": "sum",
+      "mc_samples": 10,
+      "mean_eta": 0.1,
+      "min_std": 1e-08,
+      "optimizer": "bgd",
+      "point_lr": 0.03,
+      "prediction_samples": 10,
+      "std_init": 0.015
+    },
+    "kl_evidence_basis": "total",
+    "model": {
+      "backbone": "mlp",
+      "hidden_dim": 200,
+      "initialization": "legacy_xavier",
+      "input_dim": 1024,
+      "num_classes": 10,
+      "source_architecture": "original"
+    },
+    "prediction_interval": 1,
+    "stream": {
+      "batch_size": 512,
+      "max_eval_examples": 1000,
+      "name": "permuted",
+      "num_domains": 5,
+      "scenario": "stationary",
+      "severity": "strong",
+      "stationary_domain": 0,
+      "validation_size": 5000
+    }
+  },
+  "threshold_calibration": {
+    "all_candidates": [
+      {
+        "active_fraction": 0.4782967032967033,
+        "active_steps": 17410,
+        "alarms": 53,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 1.456043956043956,
+        "iid_binomial_95pct_upper_per_1000": 1.8301086537646793,
+        "per_run": [
+          {
+            "active_fraction": 0.4686813186813187,
+            "active_steps": 8530,
+            "alarms": 26,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 1.4285714285714286,
+            "iid_binomial_95pct_upper_per_1000": 1.9816823907101788,
+            "longest_active_streak": 8396,
+            "mean_volatility": 0.4711779329031429,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4879120879120879,
+            "active_steps": 8880,
+            "alarms": 27,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 1.4835164835164836,
+            "iid_binomial_95pct_upper_per_1000": 2.0452577866453066,
+            "longest_active_streak": 8718,
+            "mean_volatility": 0.4905951082871556,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.47225274725274724,
+        "active_steps": 17190,
+        "alarms": 13,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.35714285714285715,
+        "iid_binomial_95pct_upper_per_1000": 0.567758018570804,
+        "per_run": [
+          {
+            "active_fraction": 0.4626923076923077,
+            "active_steps": 8421,
+            "alarms": 4,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.21978021978021978,
+            "iid_binomial_95pct_upper_per_1000": 0.5028694027451762,
+            "longest_active_streak": 8391,
+            "mean_volatility": 0.46637414206258154,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4818131868131868,
+            "active_steps": 8769,
+            "alarms": 9,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.4945054945054945,
+            "iid_binomial_95pct_upper_per_1000": 0.8627650224862735,
+            "longest_active_streak": 8716,
+            "mean_volatility": 0.4849250795437669,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.46923076923076923,
+        "active_steps": 17080,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.46054945054945057,
+            "active_steps": 8382,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 8382,
+            "mean_volatility": 0.46232530627436264,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4779120879120879,
+            "active_steps": 8698,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 8694,
+            "mean_volatility": 0.48053403744020223,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.46554945054945057,
+        "active_steps": 16946,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.4563736263736264,
+            "active_steps": 8306,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 8301,
+            "mean_volatility": 0.4579513313314624,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4747252747252747,
+            "active_steps": 8640,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 8639,
+            "mean_volatility": 0.47671272561430617,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.4595879120879121,
+        "active_steps": 16729,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.4506043956043956,
+            "active_steps": 8201,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 8201,
+            "mean_volatility": 0.45136212990599894,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4685714285714286,
+            "active_steps": 8528,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 8519,
+            "mean_volatility": 0.47064414491305495,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.44920329670329673,
+        "active_steps": 16351,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.4378021978021978,
+            "active_steps": 7968,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 7968,
+            "mean_volatility": 0.43786850831765634,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4606043956043956,
+            "active_steps": 8383,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 8383,
+            "mean_volatility": 0.45778815346378215,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.4423076923076923,
+        "active_steps": 16100,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 0.1,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.43137362637362636,
+            "active_steps": 7851,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 7847,
+            "mean_volatility": 0.42735242558531655,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4532417582417582,
+            "active_steps": 8249,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 8249,
+            "mean_volatility": 0.44686117449951923,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.4078296703296703,
+        "active_steps": 14845,
+        "alarms": 37,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 1.0164835164835164,
+        "iid_binomial_95pct_upper_per_1000": 1.3370241125924296,
+        "per_run": [
+          {
+            "active_fraction": 0.39972527472527475,
+            "active_steps": 7275,
+            "alarms": 20,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 1.098901098901099,
+            "iid_binomial_95pct_upper_per_1000": 1.5964166493937386,
+            "longest_active_streak": 7143,
+            "mean_volatility": 0.4019240840187814,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.41593406593406596,
+            "active_steps": 7570,
+            "alarms": 17,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.9340659340659341,
+            "iid_binomial_95pct_upper_per_1000": 1.400729438291344,
+            "longest_active_streak": 7505,
+            "mean_volatility": 0.4174674807393105,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.4036263736263736,
+        "active_steps": 14692,
+        "alarms": 11,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.3021978021978022,
+        "iid_binomial_95pct_upper_per_1000": 0.5001569127428167,
+        "per_run": [
+          {
+            "active_fraction": 0.395,
+            "active_steps": 7189,
+            "alarms": 8,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.43956043956043955,
+            "iid_binomial_95pct_upper_per_1000": 0.7929724210763928,
+            "longest_active_streak": 7141,
+            "mean_volatility": 0.39764124281614616,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.41225274725274724,
+            "active_steps": 7503,
+            "alarms": 3,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.16483516483516483,
+            "iid_binomial_95pct_upper_per_1000": 0.42596945009615733,
+            "longest_active_streak": 7493,
+            "mean_volatility": 0.41439616021591064,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.4011263736263736,
+        "active_steps": 14601,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.39164835164835166,
+            "active_steps": 7128,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 7128,
+            "mean_volatility": 0.3939469821627195,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4106043956043956,
+            "active_steps": 7473,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 7473,
+            "mean_volatility": 0.41179769599044336,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.39906593406593405,
+        "active_steps": 14526,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.3893956043956044,
+            "active_steps": 7087,
+            "alarms": 3,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.16483516483516483,
+            "iid_binomial_95pct_upper_per_1000": 0.42596945009615733,
+            "longest_active_streak": 7078,
+            "mean_volatility": 0.39055305190370404,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.40873626373626376,
+            "active_steps": 7439,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 7439,
+            "mean_volatility": 0.40874610949129725,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.3939835164835165,
+        "active_steps": 14341,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.38543956043956046,
+            "active_steps": 7015,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 7014,
+            "mean_volatility": 0.3850265396423821,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.4025274725274725,
+            "active_steps": 7326,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 7321,
+            "mean_volatility": 0.40340626810285524,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.3828846153846154,
+        "active_steps": 13937,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.37461538461538463,
+            "active_steps": 6818,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 6778,
+            "mean_volatility": 0.37300528997753724,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.39115384615384613,
+            "active_steps": 7119,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 7116,
+            "mean_volatility": 0.3906938337225244,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.3772802197802198,
+        "active_steps": 13733,
+        "alarms": 10,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 0.2,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.27472527472527475,
+        "iid_binomial_95pct_upper_per_1000": 0.4659504686448703,
+        "per_run": [
+          {
+            "active_fraction": 0.36851648351648353,
+            "active_steps": 6707,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 6706,
+            "mean_volatility": 0.36342716245355683,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.386043956043956,
+            "active_steps": 7026,
+            "alarms": 8,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.43956043956043955,
+            "iid_binomial_95pct_upper_per_1000": 0.7929724210763928,
+            "longest_active_streak": 6998,
+            "mean_volatility": 0.3804133803167552,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.32326923076923075,
+        "active_steps": 11767,
+        "alarms": 24,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.6593406593406593,
+        "iid_binomial_95pct_upper_per_1000": 0.9271396005169268,
+        "per_run": [
+          {
+            "active_fraction": 0.31642857142857145,
+            "active_steps": 5759,
+            "alarms": 12,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.6593406593406593,
+            "iid_binomial_95pct_upper_per_1000": 1.0680546113778637,
+            "longest_active_streak": 5706,
+            "mean_volatility": 0.3174573126762744,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.3301098901098901,
+            "active_steps": 6008,
+            "alarms": 12,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.6593406593406593,
+            "iid_binomial_95pct_upper_per_1000": 1.0680546113778637,
+            "longest_active_streak": 5967,
+            "mean_volatility": 0.33105267783960457,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.32060439560439563,
+        "active_steps": 11670,
+        "alarms": 5,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.13736263736263737,
+        "iid_binomial_95pct_upper_per_1000": 0.28879776891753756,
+        "per_run": [
+          {
+            "active_fraction": 0.31373626373626373,
+            "active_steps": 5710,
+            "alarms": 3,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.16483516483516483,
+            "iid_binomial_95pct_upper_per_1000": 0.42596945009615733,
+            "longest_active_streak": 5695,
+            "mean_volatility": 0.31512767445377277,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.3274725274725275,
+            "active_steps": 5960,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 5959,
+            "mean_volatility": 0.32912511562642394,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.31945054945054946,
+        "active_steps": 11628,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.312032967032967,
+            "active_steps": 5679,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 5670,
+            "mean_volatility": 0.3127290857974396,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.32686813186813185,
+            "active_steps": 5949,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 5949,
+            "mean_volatility": 0.3276046319122399,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.3175,
+        "active_steps": 11557,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.3091758241758242,
+            "active_steps": 5627,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 5625,
+            "mean_volatility": 0.31009656240935124,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.32582417582417583,
+            "active_steps": 5930,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 5930,
+            "mean_volatility": 0.3252146098994334,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.31282967032967035,
+        "active_steps": 11387,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.30554945054945054,
+            "active_steps": 5561,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 5561,
+            "mean_volatility": 0.30512061573375354,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.3201098901098901,
+            "active_steps": 5826,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 5825,
+            "mean_volatility": 0.32049733900294375,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.3033241758241758,
+        "active_steps": 11041,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.2948351648351648,
+            "active_steps": 5366,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 5355,
+            "mean_volatility": 0.29376949397844565,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.3118131868131868,
+            "active_steps": 5675,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 5675,
+            "mean_volatility": 0.3098364057344416,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.2973901098901099,
+        "active_steps": 10825,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 0.35,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.2887362637362637,
+            "active_steps": 5255,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 5255,
+            "mean_volatility": 0.28488620623591027,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.30604395604395607,
+            "active_steps": 5570,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 5567,
+            "mean_volatility": 0.3011954759078711,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.25769230769230766,
+        "active_steps": 9380,
+        "alarms": 17,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.46703296703296704,
+        "iid_binomial_95pct_upper_per_1000": 0.7004465115027624,
+        "per_run": [
+          {
+            "active_fraction": 0.2519230769230769,
+            "active_steps": 4585,
+            "alarms": 9,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.4945054945054945,
+            "iid_binomial_95pct_upper_per_1000": 0.8627650224862735,
+            "longest_active_streak": 4550,
+            "mean_volatility": 0.2526692154113617,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.26346153846153847,
+            "active_steps": 4795,
+            "alarms": 8,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.43956043956043955,
+            "iid_binomial_95pct_upper_per_1000": 0.7929724210763928,
+            "longest_active_streak": 4736,
+            "mean_volatility": 0.26376039127209466,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.2559340659340659,
+        "active_steps": 9316,
+        "alarms": 10,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.27472527472527475,
+        "iid_binomial_95pct_upper_per_1000": 0.4659504686448703,
+        "per_run": [
+          {
+            "active_fraction": 0.25054945054945055,
+            "active_steps": 4560,
+            "alarms": 4,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.21978021978021978,
+            "iid_binomial_95pct_upper_per_1000": 0.5028694027451762,
+            "longest_active_streak": 4546,
+            "mean_volatility": 0.25122509688183153,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.2613186813186813,
+            "active_steps": 4756,
+            "alarms": 6,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.32967032967032966,
+            "iid_binomial_95pct_upper_per_1000": 0.6505766455438243,
+            "longest_active_streak": 4733,
+            "mean_volatility": 0.2618318010279489,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.25392857142857145,
+        "active_steps": 9243,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.24928571428571428,
+            "active_steps": 4537,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4537,
+            "mean_volatility": 0.24974377692637797,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.25857142857142856,
+            "active_steps": 4706,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4706,
+            "mean_volatility": 0.25958860802617245,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.25173076923076926,
+        "active_steps": 9163,
+        "alarms": 6,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.16483516483516483,
+        "iid_binomial_95pct_upper_per_1000": 0.32531443089293943,
+        "per_run": [
+          {
+            "active_fraction": 0.246978021978022,
+            "active_steps": 4495,
+            "alarms": 5,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.27472527472527475,
+            "iid_binomial_95pct_upper_per_1000": 0.5775517967376387,
+            "longest_active_streak": 4477,
+            "mean_volatility": 0.24698197496695123,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.25648351648351647,
+            "active_steps": 4668,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4668,
+            "mean_volatility": 0.2572589308158341,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.24744505494505495,
+        "active_steps": 9007,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.24263736263736263,
+            "active_steps": 4416,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 4415,
+            "mean_volatility": 0.2428624722730596,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.25225274725274727,
+            "active_steps": 4591,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 4590,
+            "mean_volatility": 0.25264218983047526,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.23873626373626375,
+        "active_steps": 8690,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.23483516483516484,
+            "active_steps": 4274,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4274,
+            "mean_volatility": 0.2330772376211157,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.24263736263736263,
+            "active_steps": 4416,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4416,
+            "mean_volatility": 0.24231054600706653,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.23313186813186812,
+        "active_steps": 8486,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 0.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.22939560439560439,
+            "active_steps": 4175,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4175,
+            "mean_volatility": 0.22593289135077488,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.23686813186813188,
+            "active_steps": 4311,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 4311,
+            "mean_volatility": 0.23462497124118542,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.17574175824175825,
+        "active_steps": 6397,
+        "alarms": 5,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.13736263736263737,
+        "iid_binomial_95pct_upper_per_1000": 0.28879776891753756,
+        "per_run": [
+          {
+            "active_fraction": 0.1748901098901099,
+            "active_steps": 3183,
+            "alarms": 4,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.21978021978021978,
+            "iid_binomial_95pct_upper_per_1000": 0.5028694027451762,
+            "longest_active_streak": 3164,
+            "mean_volatility": 0.17515560151028498,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.17659340659340658,
+            "active_steps": 3214,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 3214,
+            "mean_volatility": 0.1769175914341445,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.1753021978021978,
+        "active_steps": 6381,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.17417582417582417,
+            "active_steps": 3170,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 3160,
+            "mean_volatility": 0.17440907874329495,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.17642857142857143,
+            "active_steps": 3211,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 3211,
+            "mean_volatility": 0.17651282852311773,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.17442307692307693,
+        "active_steps": 6349,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.17296703296703297,
+            "active_steps": 3148,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 3148,
+            "mean_volatility": 0.17329130718617175,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.1758791208791209,
+            "active_steps": 3201,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 3190,
+            "mean_volatility": 0.17549790285121558,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.1727747252747253,
+        "active_steps": 6289,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.17175824175824175,
+            "active_steps": 3126,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 3120,
+            "mean_volatility": 0.171477505538548,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.1737912087912088,
+            "active_steps": 3163,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 3161,
+            "mean_volatility": 0.17355450339609343,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.16857142857142857,
+        "active_steps": 6136,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.1670879120879121,
+            "active_steps": 3041,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 3041,
+            "mean_volatility": 0.16764682471752188,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.17005494505494506,
+            "active_steps": 3095,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 3095,
+            "mean_volatility": 0.169576990968674,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.1601098901098901,
+        "active_steps": 5828,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.15967032967032968,
+            "active_steps": 2906,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2906,
+            "mean_volatility": 0.15920696953557942,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.16054945054945055,
+            "active_steps": 2922,
+            "alarms": 3,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.16483516483516483,
+            "iid_binomial_95pct_upper_per_1000": 0.42596945009615733,
+            "longest_active_streak": 2917,
+            "mean_volatility": 0.16030582006587293,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.15645604395604396,
+        "active_steps": 5695,
+        "alarms": 4,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 0.75,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.10989010989010989,
+        "iid_binomial_95pct_upper_per_1000": 0.251452501738101,
+        "per_run": [
+          {
+            "active_fraction": 0.15582417582417582,
+            "active_steps": 2836,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 2811,
+            "mean_volatility": 0.15323715441453212,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.1570879120879121,
+            "active_steps": 2859,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 2825,
+            "mean_volatility": 0.15418532859497022,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.11857142857142858,
+        "active_steps": 4316,
+        "alarms": 8,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.21978021978021978,
+        "iid_binomial_95pct_upper_per_1000": 0.3965212603613267,
+        "per_run": [
+          {
+            "active_fraction": 0.1176923076923077,
+            "active_steps": 2142,
+            "alarms": 4,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.21978021978021978,
+            "iid_binomial_95pct_upper_per_1000": 0.5028694027451762,
+            "longest_active_streak": 2129,
+            "mean_volatility": 0.11777449122941665,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.11945054945054945,
+            "active_steps": 2174,
+            "alarms": 4,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.21978021978021978,
+            "iid_binomial_95pct_upper_per_1000": 0.5028694027451762,
+            "longest_active_streak": 2167,
+            "mean_volatility": 0.11977809179126207,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.1176098901098901,
+        "active_steps": 4281,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.11653846153846154,
+            "active_steps": 2121,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 2120,
+            "mean_volatility": 0.11701818751401079,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.11868131868131868,
+            "active_steps": 2160,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2160,
+            "mean_volatility": 0.11905064594679993,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.11645604395604396,
+        "active_steps": 4239,
+        "alarms": 6,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.16483516483516483,
+        "iid_binomial_95pct_upper_per_1000": 0.32531443089293943,
+        "per_run": [
+          {
+            "active_fraction": 0.11532967032967033,
+            "active_steps": 2099,
+            "alarms": 5,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.27472527472527475,
+            "iid_binomial_95pct_upper_per_1000": 0.5775517967376387,
+            "longest_active_streak": 2083,
+            "mean_volatility": 0.11556043730813266,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.11758241758241758,
+            "active_steps": 2140,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2140,
+            "mean_volatility": 0.11775152803769738,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.11436813186813187,
+        "active_steps": 4163,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.1137912087912088,
+            "active_steps": 2071,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2071,
+            "mean_volatility": 0.11393014036649023,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.11494505494505494,
+            "active_steps": 2092,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2092,
+            "mean_volatility": 0.11558836588596938,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.11134615384615384,
+        "active_steps": 4053,
+        "alarms": 2,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.054945054945054944,
+        "iid_binomial_95pct_upper_per_1000": 0.17295115739199005,
+        "per_run": [
+          {
+            "active_fraction": 0.11060439560439561,
+            "active_steps": 2013,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2013,
+            "mean_volatility": 0.1105696731472381,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.11208791208791209,
+            "active_steps": 2040,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 2040,
+            "mean_volatility": 0.11174451629043795,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.10368131868131868,
+        "active_steps": 3774,
+        "alarms": 3,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.08241758241758242,
+        "iid_binomial_95pct_upper_per_1000": 0.21299863315441311,
+        "per_run": [
+          {
+            "active_fraction": 0.10384615384615385,
+            "active_steps": 1890,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 1889,
+            "mean_volatility": 0.10245413763884388,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.10351648351648352,
+            "active_steps": 1884,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 1884,
+            "mean_volatility": 0.10311966997983019,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.09936813186813187,
+        "active_steps": 3617,
+        "alarms": 5,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 1.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.13736263736263737,
+        "iid_binomial_95pct_upper_per_1000": 0.28879776891753756,
+        "per_run": [
+          {
+            "active_fraction": 0.09917582417582417,
+            "active_steps": 1805,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 1804,
+            "mean_volatility": 0.09664233716869272,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.09956043956043956,
+            "active_steps": 1812,
+            "alarms": 3,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.16483516483516483,
+            "iid_binomial_95pct_upper_per_1000": 0.42596945009615733,
+            "longest_active_streak": 1809,
+            "mean_volatility": 0.09737460973216926,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.018901098901098902,
+        "active_steps": 688,
+        "alarms": 16,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.43956043956043955,
+        "iid_binomial_95pct_upper_per_1000": 0.6675388081649068,
+        "per_run": [
+          {
+            "active_fraction": 0.023021978021978022,
+            "active_steps": 419,
+            "alarms": 9,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.4945054945054945,
+            "iid_binomial_95pct_upper_per_1000": 0.8627650224862735,
+            "longest_active_streak": 399,
+            "mean_volatility": 0.02392136091390142,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.01478021978021978,
+            "active_steps": 269,
+            "alarms": 7,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.38461538461538464,
+            "iid_binomial_95pct_upper_per_1000": 0.7223018181398174,
+            "longest_active_streak": 217,
+            "mean_volatility": 0.01546810372347514,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.017335164835164837,
+        "active_steps": 631,
+        "alarms": 10,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.27472527472527475,
+        "iid_binomial_95pct_upper_per_1000": 0.4659504686448703,
+        "per_run": [
+          {
+            "active_fraction": 0.021593406593406594,
+            "active_steps": 393,
+            "alarms": 5,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.27472527472527475,
+            "iid_binomial_95pct_upper_per_1000": 0.5775517967376387,
+            "longest_active_streak": 371,
+            "mean_volatility": 0.02208533373477792,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.013076923076923076,
+            "active_steps": 238,
+            "alarms": 5,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.27472527472527475,
+            "iid_binomial_95pct_upper_per_1000": 0.5775517967376387,
+            "longest_active_streak": 174,
+            "mean_volatility": 0.012704655052372995,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.012335164835164836,
+        "active_steps": 449,
+        "alarms": 7,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.19230769230769232,
+        "iid_binomial_95pct_upper_per_1000": 0.3611814129509569,
+        "per_run": [
+          {
+            "active_fraction": 0.019175824175824176,
+            "active_steps": 349,
+            "alarms": 2,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.10989010989010989,
+            "iid_binomial_95pct_upper_per_1000": 0.34588190421864423,
+            "longest_active_streak": 328,
+            "mean_volatility": 0.019447075441012034,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.005494505494505495,
+            "active_steps": 100,
+            "alarms": 5,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.27472527472527475,
+            "iid_binomial_95pct_upper_per_1000": 0.5775517967376387,
+            "longest_active_streak": 48,
+            "mean_volatility": 0.007162872323458363,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.006593406593406593,
+        "active_steps": 240,
+        "alarms": 9,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.24725274725274726,
+        "iid_binomial_95pct_upper_per_1000": 0.43142225020598285,
+        "per_run": [
+          {
+            "active_fraction": 0.013131868131868132,
+            "active_steps": 239,
+            "alarms": 8,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.43956043956043955,
+            "iid_binomial_95pct_upper_per_1000": 0.7929724210763928,
+            "longest_active_streak": 140,
+            "mean_volatility": 0.01094324625478815,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 5.4945054945054945e-05,
+            "active_steps": 1,
+            "alarms": 1,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.054945054945054944,
+            "iid_binomial_95pct_upper_per_1000": 0.2606250892128534,
+            "longest_active_streak": 1,
+            "mean_volatility": 0.0033954418295478583,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.00533132509848654,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0016541896092669064,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0026319199853287985,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0008166252501444214,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 1.5,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.00210021897819167,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0006516504521354467,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 3.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 5.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 10.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 20.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 40.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 80.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "cusum_high": 100.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "eligible_steps": 36400,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+        "per_run": [
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          },
+          {
+            "active_fraction": 0.0,
+            "active_steps": 0,
+            "alarms": 0,
+            "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+            "eligible_steps": 18200,
+            "excluded_warmup_steps": 1800,
+            "false_alarms_per_1000": 0.0,
+            "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+            "longest_active_streak": 0,
+            "mean_volatility": 0.0,
+            "steps": 20000
+          }
+        ],
+        "steps": 40000
+      }
+    ],
+    "calibrated": true,
+    "candidate_count": 56,
+    "candidate_grid": {
+      "high": [
+        3.0,
+        5.0,
+        10.0,
+        20.0,
+        40.0,
+        80.0,
+        100.0
+      ],
+      "kappa": [
+        0.1,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "claim_scope": "Empirical stationary holdout threshold selection only",
+    "drift_validation_provenance": {
+      "candidate_count": 14,
+      "fit_ratewise_recall_passed": true,
+      "fit_score": {
+        "by_rate": [
+          {
+            "alarms": 4,
+            "horizon": 100,
+            "matched_changes": 4,
+            "mean_delay": 0.0,
+            "onsets": [
+              4001,
+              8001,
+              12001,
+              16001
+            ],
+            "rate": 0,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R0",
+            "trace_sha256": "30d2e05fe113a96104da8f67b21ed1aa5f26833e418c4e9da74368f23d5feb93",
+            "true_changes": 4,
+            "unmatched_alarms": 0
+          },
+          {
+            "alarms": 4,
+            "horizon": 200,
+            "matched_changes": 4,
+            "mean_delay": 11.5,
+            "onsets": [
+              3901,
+              7901,
+              11901,
+              15901
+            ],
+            "rate": 200,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R200",
+            "trace_sha256": "febdeb4cfa3c8d0e3ef45517fcb99f2b93105339e9860e56cb74069590dfec16",
+            "true_changes": 4,
+            "unmatched_alarms": 0
+          },
+          {
+            "alarms": 17,
+            "horizon": 1600,
+            "matched_changes": 4,
+            "mean_delay": 115.0,
+            "onsets": [
+              2401,
+              6401,
+              10401,
+              14401
+            ],
+            "rate": 3200,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R3200",
+            "trace_sha256": "a08069080a4a8e62eb5ea3bda5e7aaebb7f43b36d4665576522fc1450ebaf4ae",
+            "true_changes": 4,
+            "unmatched_alarms": 13
+          }
+        ],
+        "macro_recall": 1.0,
+        "normalized_mean_detected_delay": 0.043125,
+        "overall_recall": 1.0
+      },
+      "fitting_objective": "max macro recall among stationary-safe candidates meeting per-rate recall floor; if none do, retain the best candidate for diagnosis and fail closed",
+      "horizon_rule": "min(1600, max(100, R))",
+      "independent_audit": {
+        "by_rate": [
+          {
+            "alarms": 5,
+            "horizon": 100,
+            "matched_changes": 4,
+            "mean_delay": 0.0,
+            "onsets": [
+              4001,
+              8001,
+              12001,
+              16001
+            ],
+            "rate": 0,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R0",
+            "trace_sha256": "8ceef788e694312bb56d0b055a2bb8f0e2e0f76e5803e507b3cbda9dce5823b4",
+            "true_changes": 4,
+            "unmatched_alarms": 1
+          },
+          {
+            "alarms": 4,
+            "horizon": 200,
+            "matched_changes": 4,
+            "mean_delay": 10.0,
+            "onsets": [
+              3901,
+              7901,
+              11901,
+              15901
+            ],
+            "rate": 200,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R200",
+            "trace_sha256": "5676b91b0b2397b80f4e5d5964dd8e2258a2a1a9480257dd186742ed89464f0f",
+            "true_changes": 4,
+            "unmatched_alarms": 0
+          },
+          {
+            "alarms": 14,
+            "horizon": 1600,
+            "matched_changes": 4,
+            "mean_delay": 140.5,
+            "onsets": [
+              2401,
+              6401,
+              10401,
+              14401
+            ],
+            "rate": 3200,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R3200",
+            "trace_sha256": "e21d1b9229bdfe3aefaa8f61f233db22f8882c41c49460221cc9142addbe7fc0",
+            "true_changes": 4,
+            "unmatched_alarms": 10
+          }
+        ],
+        "macro_recall": 1.0,
+        "normalized_mean_detected_delay": 0.0459375,
+        "overall_recall": 1.0
+      },
+      "minimum_fit_recall_per_rate": 0.5,
+      "onset_rule": "first_nonzero_environment_drift; validation_only",
+      "original_calibration_sha256": "6991ae00ba1e0ab3819e22e62b4c5728cd396afafb23f0614bcf9b4b1ffb8a50",
+      "schema": "bc-detector-drift-validation-v1",
+      "selected": {
+        "cusum_high": 3.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0
+      },
+      "selection_scope": "Independent validation streams, NEVER scientific test",
+      "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa"
+    },
+    "max_stationary_active_fraction": 0.05,
+    "selected": {
+      "active_fraction": 0.0,
+      "active_steps": 0,
+      "alarms": 0,
+      "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+      "cusum_high": 3.0,
+      "cusum_kappa": 2.0,
+      "cusum_low": 1.0,
+      "eligible_steps": 36400,
+      "false_alarms_per_1000": 0.0,
+      "iid_binomial_95pct_upper_per_1000": 0.08229695060570497,
+      "per_run": [
+        {
+          "active_fraction": 0.0,
+          "active_steps": 0,
+          "alarms": 0,
+          "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+          "eligible_steps": 18200,
+          "excluded_warmup_steps": 1800,
+          "false_alarms_per_1000": 0.0,
+          "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+          "longest_active_streak": 0,
+          "mean_volatility": 0.0,
+          "steps": 20000
+        },
+        {
+          "active_fraction": 0.0,
+          "active_steps": 0,
+          "alarms": 0,
+          "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+          "eligible_steps": 18200,
+          "excluded_warmup_steps": 1800,
+          "false_alarms_per_1000": 0.0,
+          "iid_binomial_95pct_upper_per_1000": 0.16458712842333093,
+          "longest_active_streak": 0,
+          "mean_volatility": 0.0,
+          "steps": 20000
+        }
+      ],
+      "steps": 40000
+    },
+    "selection_rule": "stationary-feasible_maximum_validation_drift_macro_recall",
+    "sources": [
+      {
+        "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "config_digest": "7264cbc1c2a545f270aa932eef365af96736bcac8d4975201c0ddf6013b4bdac",
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9731",
+        "seed": 9731,
+        "trace_sha256": "94554595c93aebf5a5e595d8550f1f6c0a9c8d732888de095609883496e9601a",
+        "training_seed": 9731
+      },
+      {
+        "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "config_digest": "7134767ba265d606e1331fd092029dc75b3685cc0153e271be59945d0371e986",
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9732",
+        "seed": 9732,
+        "trace_sha256": "22c588912fbd05339a9126f9e31a38c93e76fb90b6742328f6e697c636709c1a",
+        "training_seed": 9732
+      }
+    ],
+    "stationary_holdout_eligible_steps": 36400,
+    "stationary_holdout_run_count": 2,
+    "stationary_holdout_total_steps": 40000,
+    "target_false_alarms_per_1000": 1.0
+  },
+  "warmup_selection_provenance": {
+    "candidate_count_tested": 448,
+    "drift_fit_sources": [
+      {
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R0",
+        "trace_sha256": "30d2e05fe113a96104da8f67b21ed1aa5f26833e418c4e9da74368f23d5feb93"
+      },
+      {
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R200",
+        "trace_sha256": "febdeb4cfa3c8d0e3ef45517fcb99f2b93105339e9860e56cb74069590dfec16"
+      },
+      {
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R3200",
+        "trace_sha256": "a08069080a4a8e62eb5ea3bda5e7aaebb7f43b36d4665576522fc1450ebaf4ae"
+      }
+    ],
+    "fit_qualified_count": 38,
+    "max_stationary_active_fraction": 0.05,
+    "minimum_fit_recall_per_rate": 0.5,
+    "normalizer_source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_normalizer_stable_9730",
+    "schema": "bc-validation-warmup-selection-v1",
+    "selected": {
+      "candidate": {
+        "active_fraction": 0.0,
+        "cusum_high": 3.0,
+        "cusum_kappa": 2.0,
+        "cusum_low": 1.0,
+        "false_alarms_per_1000": 0.0
+      },
+      "fit_score": {
+        "by_rate": [
+          {
+            "alarms": 4,
+            "horizon": 100,
+            "matched_changes": 4,
+            "mean_delay": 0.0,
+            "onsets": [
+              4001,
+              8001,
+              12001,
+              16001
+            ],
+            "rate": 0,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R0",
+            "trace_sha256": "30d2e05fe113a96104da8f67b21ed1aa5f26833e418c4e9da74368f23d5feb93",
+            "true_changes": 4,
+            "unmatched_alarms": 0
+          },
+          {
+            "alarms": 4,
+            "horizon": 200,
+            "matched_changes": 4,
+            "mean_delay": 11.5,
+            "onsets": [
+              3901,
+              7901,
+              11901,
+              15901
+            ],
+            "rate": 200,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R200",
+            "trace_sha256": "febdeb4cfa3c8d0e3ef45517fcb99f2b93105339e9860e56cb74069590dfec16",
+            "true_changes": 4,
+            "unmatched_alarms": 0
+          },
+          {
+            "alarms": 17,
+            "horizon": 1600,
+            "matched_changes": 4,
+            "mean_delay": 115.0,
+            "onsets": [
+              2401,
+              6401,
+              10401,
+              14401
+            ],
+            "rate": 3200,
+            "recall": 1.0,
+            "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R3200",
+            "trace_sha256": "a08069080a4a8e62eb5ea3bda5e7aaebb7f43b36d4665576522fc1450ebaf4ae",
+            "true_changes": 4,
+            "unmatched_alarms": 13
+          }
+        ],
+        "macro_recall": 1.0,
+        "normalized_mean_detected_delay": 0.043125,
+        "overall_recall": 1.0
+      },
+      "stationary_active_fraction": 0.0,
+      "stationary_false_alarms_per_1000": 0.0,
+      "warmup_steps": 1800
+    },
+    "selection_rule": "max macro recall, then minimum normalized delay, then stationary FPR, occupancy, warmup, kappa, high",
+    "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+    "stationary_feasible_count": 55,
+    "target_false_alarms_per_1000": 1.0,
+    "threshold_grid": {
+      "high": [
+        3.0,
+        5.0,
+        10.0,
+        20.0,
+        40.0,
+        80.0,
+        100.0
+      ],
+      "kappa": [
+        0.1,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "threshold_sources": [
+      {
+        "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "config_digest": "7264cbc1c2a545f270aa932eef365af96736bcac8d4975201c0ddf6013b4bdac",
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9731",
+        "seed": 9731,
+        "trace_sha256": "94554595c93aebf5a5e595d8550f1f6c0a9c8d732888de095609883496e9601a",
+        "training_seed": 9731
+      },
+      {
+        "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "config_digest": "7134767ba265d606e1331fd092029dc75b3685cc0153e271be59945d0371e986",
+        "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9732",
+        "seed": 9732,
+        "trace_sha256": "22c588912fbd05339a9126f9e31a38c93e76fb90b6742328f6e697c636709c1a",
+        "training_seed": 9732
+      }
+    ],
+    "validation_only": true,
+    "warmup_grid": [
+      200,
+      500,
+      800,
+      1000,
+      1200,
+      1500,
+      1800,
+      2000
+    ]
+  }
+}

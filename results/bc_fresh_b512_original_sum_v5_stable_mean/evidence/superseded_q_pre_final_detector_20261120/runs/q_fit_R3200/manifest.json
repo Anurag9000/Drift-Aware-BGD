@@ -1,0 +1,185 @@
+{
+  "adaptation_target_values": null,
+  "adaptation_targets_sha256": null,
+  "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "completed_checkpoint_record": {
+    "bytes": 14911026,
+    "sha256": "4c2587c999a835e8ad87a513422acd43e914caa1fd1bb728e04029b244dccdff"
+  },
+  "completed_trace_hashes": {
+    "environment_truth.jsonl": {
+      "bytes": 15498038,
+      "sha256": "c2133cf822d4d355129269fde9ce64e2842e2160cd46ccc5765bee64310ef776"
+    },
+    "evaluations.jsonl": {
+      "bytes": 26370,
+      "sha256": "a5a10033d9762b99c56713513105777f0b72fba7f315fc7cac03b5d943c37411"
+    },
+    "prequential.jsonl": {
+      "bytes": 18161923,
+      "sha256": "5c78d2dadb2a2f9bd89b7b871d299589eb5ba7596307dfeba4266b5effe769c0"
+    }
+  },
+  "config": {
+    "bgd": {
+      "backend": "original",
+      "foo_alpha": 0.5,
+      "foo_eta": 1.0,
+      "gradient_reduction": "sum",
+      "mc_samples": 10,
+      "mean_eta": 0.1,
+      "min_std": 1e-08,
+      "optimizer": "bgd",
+      "point_lr": 0.03,
+      "prediction_samples": 10,
+      "std_init": 0.015
+    },
+    "checkpoint_interval": 1000,
+    "detector": {
+      "alarm_consecutive": 3,
+      "alarm_high": 0.6,
+      "alarm_low": 0.25,
+      "audit_empirically_passed": true,
+      "audit_sha256": "3b811049b1962c34adb6b2ab2084e60165fd8b00929e7c9205a2d388f26bebe4",
+      "calibration": {
+        "conflict": {
+          "mad": 0.03906481131097134,
+          "median": 0.4494498046977426,
+          "scale_floor": 0.0004494498046977426
+        },
+        "kl": {
+          "mad": 9.729244210003168e-07,
+          "median": 4.021980028786149e-06,
+          "scale_floor": 1e-06
+        },
+        "surprise": {
+          "mad": 0.038925930857658386,
+          "median": 0.32141639292240143,
+          "scale_floor": 0.0003214163929224014
+        }
+      },
+      "calibration_sha256": "489048797b5b7d9dd156d8525f59430088d0f8dcf1a9cf1aa23f3db29d522749",
+      "closed_loop_audit_sha256": "3b08f21001b9e6b02c8d48ff2b180a796b4d653777220d7942db28b651b363bb",
+      "closed_loop_empirically_passed": true,
+      "cooldown_steps": 30,
+      "cusum_fast_decay": 0.7,
+      "cusum_high": 3.0,
+      "cusum_instantaneous": false,
+      "cusum_kappa": 1.5,
+      "cusum_low": 1.0,
+      "cusum_max": 100.0,
+      "cusum_slow_decay": 0.98,
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "enabled": true,
+      "excess_threshold": 0.5,
+      "fast_decay": 0.85,
+      "fast_high": 1.5,
+      "fast_low": 0.15,
+      "gradient_decay": 0.99,
+      "gradient_weight": 0.25,
+      "kl_evidence_basis": "total",
+      "mode": "proposal_cusum",
+      "persistent_decay": 0.98,
+      "persistent_high": 0.8,
+      "persistent_low": 0.08,
+      "quiet_consecutive": 5,
+      "record_full_posterior_kl": true,
+      "reference_rate": 0.003,
+      "threshold_holdout_runs": 6,
+      "threshold_holdout_steps": 6000,
+      "thresholds_calibrated": true,
+      "use_gradient_conflict": false,
+      "warmup_steps": 200,
+      "z_clip": 10
+    },
+    "device": "cuda",
+    "diffusion": {
+      "constant_budget_sha256": null,
+      "constant_budget_source_runs": 0,
+      "constant_budget_source_steps": 0,
+      "constant_level": 0.5,
+      "exponent": 1,
+      "gate_threshold": 0.5,
+      "matched_q_audit_path": null,
+      "matched_q_audit_sha256": null,
+      "matched_q_calibration_path": null,
+      "matched_q_calibration_sha256": null,
+      "max_added_variance_ratio": 0.5,
+      "max_std_multiplier": 2,
+      "min_gate": 0.05,
+      "mode": "proposal_selective",
+      "rate_gain": 1.0,
+      "strength": 0.001,
+      "temporal_burst_steps": 20,
+      "temporal_delay_steps": 10,
+      "temporal_ema_decay": 0.9,
+      "temporal_gate": "identity",
+      "temporal_off_threshold": 0.25,
+      "temporal_on_threshold": 0.65
+    },
+    "evaluation_interval": 500,
+    "model": {
+      "backbone": "mlp",
+      "hidden_dim": 200,
+      "initialization": "legacy_xavier",
+      "input_dim": 1024,
+      "num_classes": 10,
+      "source_architecture": "original"
+    },
+    "output_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/q_fit_R3200",
+    "prediction_interval": 1,
+    "seed": 9842,
+    "stream": {
+      "batch_size": 512,
+      "chunk_steps": 100,
+      "cifar_corruption": "brightness",
+      "cifar_severity_scale": 0.3,
+      "fixed_hold_steps": 0,
+      "gaussian_class_separation": 3.0,
+      "gaussian_dim": 16,
+      "gaussian_shift_scale": 2.0,
+      "gaussian_std": 1.0,
+      "gaussian_test_size": 10000,
+      "gaussian_train_size": 10000,
+      "max_eval_examples": 1000,
+      "name": "permuted",
+      "num_domains": 5,
+      "paper_beta": 3,
+      "paper_sampler_backend": "torch",
+      "pulse_steps": 200,
+      "ramp": "linear",
+      "ramp_power": 2,
+      "rotation_angles": [],
+      "scenario": "balanced",
+      "severity": "strong",
+      "stationary_domain": 0,
+      "stationary_noise_std": 0.0,
+      "switch_count": 8,
+      "total_steps": 20000,
+      "training_seed": 9842,
+      "transformation_seed": 109842,
+      "transition_steps": 3200,
+      "validation_size": 5000,
+      "visit_domains": [],
+      "visit_holds": []
+    },
+    "strict_determinism": false
+  },
+  "config_digest": "9991acb6b704b985cf04b0912a9638d379599b07f5368edb08fd13973b23b7da",
+  "dataset_fingerprints": {
+    "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+    "train": "49bbabf0571220e18d6e04d091c7495664f29a2d59a65fc31579eb51dbb57e76",
+    "validation": "fa7202c9cb60632865e1200198cac1dd35057840e7e706dae3ac6808cfb6c370"
+  },
+  "evaluation_split": "validation",
+  "execution_artifact_id": "f6990026f5aa3fcb280bde0b30618f9a96a1f44906f8b35baefbbf2534fe500e",
+  "method": "proposal_selective",
+  "scientific_condition_id": "e19fd64658b7474944cb4aae67b5d2208404c71359ea8c028ce087022d022f21",
+  "status": "completed",
+  "stochastic_run_id": "0cabd3e81a817b946a33309f096cfcdbaf95a714948ae7d321b8829e0b25b928",
+  "version": "0.1.0"
+}

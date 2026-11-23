@@ -1,0 +1,42 @@
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 0 / 5
+STABLECAL_STATUS 1 / 5
+STABLECAL_STATUS 5 / 5
+EXEC /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd calibrate-cusum --run-dir /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_normalizer_stable_9730 --threshold-run-dir /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9731 --threshold-run-dir /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9732 --min-observations 500 --target-fpr 1 --output /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/stationary_cusum_stable_20261120.json --reuse-if-valid
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1301, in main
+    result=write_or_revalidate(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/frozen_artifacts.py", line 35, in write_or_revalidate
+    result = producer(str(candidate))
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1302, in <lambda>
+    lambda target: fit_cusum_calibration(
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_calibration.py", line 242, in fit_cusum_calibration
+    result["threshold_calibration"] = fit_disjoint_cusum_thresholds(
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_thresholds.py", line 215, in fit_disjoint_cusum_thresholds
+    raise ValueError("No stationary CUSUM candidate meets alarm and occupancy budgets")
+ValueError: No stationary CUSUM candidate meets alarm and occupancy budgets
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/post_stablecal_detector.py", line 33, in <module>
+    call([sys.executable,"-m","drift_aware_bgd","calibrate-cusum",
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/post_stablecal_detector.py", line 31, in call
+    subprocess.run(list(map(str,args)),cwd=ROOT,check=True)
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'calibrate-cusum', '--run-dir', '/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_normalizer_stable_9730', '--threshold-run-dir', '/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9731', '--threshold-run-dir', '/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9732', '--min-observations', '500', '--target-fpr', '1', '--output', '/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/stationary_cusum_stable_20261120.json', '--reuse-if-valid']' returned non-zero exit status 1.

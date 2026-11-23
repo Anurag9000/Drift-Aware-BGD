@@ -1,0 +1,147 @@
+{
+  "archived_old_canonical": "results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/pre_final_detector_proof_promotion_20261120",
+  "batch_size": 512,
+  "bgd_backend": "original",
+  "fit_ratewise_recall_passed": true,
+  "gradient_reduction": "sum",
+  "independent_ratewise_recall": [
+    {
+      "alarms": 5,
+      "horizon": 100,
+      "matched_changes": 4,
+      "mean_delay": 0.0,
+      "onsets": [
+        4001,
+        8001,
+        12001,
+        16001
+      ],
+      "rate": 0,
+      "recall": 1.0,
+      "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R0",
+      "trace_sha256": "8ceef788e694312bb56d0b055a2bb8f0e2e0f76e5803e507b3cbda9dce5823b4",
+      "true_changes": 4,
+      "unmatched_alarms": 1
+    },
+    {
+      "alarms": 4,
+      "horizon": 200,
+      "matched_changes": 4,
+      "mean_delay": 10.0,
+      "onsets": [
+        3901,
+        7901,
+        11901,
+        15901
+      ],
+      "rate": 200,
+      "recall": 1.0,
+      "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R200",
+      "trace_sha256": "5676b91b0b2397b80f4e5d5964dd8e2258a2a1a9480257dd186742ed89464f0f",
+      "true_changes": 4,
+      "unmatched_alarms": 0
+    },
+    {
+      "alarms": 14,
+      "horizon": 1600,
+      "matched_changes": 4,
+      "mean_delay": 140.5,
+      "onsets": [
+        2401,
+        6401,
+        10401,
+        14401
+      ],
+      "rate": 3200,
+      "recall": 1.0,
+      "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R3200",
+      "trace_sha256": "e21d1b9229bdfe3aefaa8f61f233db22f8882c41c49460221cc9142addbe7fc0",
+      "true_changes": 4,
+      "unmatched_alarms": 10
+    }
+  ],
+  "independent_stationary_passed": true,
+  "promoted_sha256": {
+    "drift_audit.json": "ce061cec804c6146e7d77c09ca4e9bd224ed7c3d5d33d698f11d4e78e0dec029",
+    "rate_cusum.json": "7aa26428f76e753c8cc7d1d85f892b62753183f6f0b954be27505403d21dfae7",
+    "stationary_audit.json": "cbab689f2857f2753f7dba858d1031982e29b70ef5a09ac5efce9a13ead26f8d",
+    "stationary_cusum.json": "10116728367b2f972dfde7c25e3cfc892dd1dc7fccd8b4e94aaee9916237b4c9"
+  },
+  "schema": "bc-stable-detector-promotion-v2",
+  "selected_signal_policy": {
+    "cusum_fast_decay": 0.7,
+    "cusum_instantaneous": false,
+    "cusum_low": 1.0,
+    "cusum_max": 100.0,
+    "cusum_slow_decay": 0.98,
+    "cusum_weights": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "kl_evidence_basis": "total",
+    "warmup_steps": 2000,
+    "z_clip": 10
+  },
+  "selected_thresholds": {
+    "active_fraction": 0.0,
+    "active_steps": 0,
+    "alarms": 0,
+    "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+    "cusum_high": 3.0,
+    "cusum_kappa": 2.0,
+    "cusum_low": 1.0,
+    "eligible_steps": 54000,
+    "false_alarms_per_1000": 0.0,
+    "iid_binomial_95pct_upper_per_1000": 0.05547498479045444,
+    "per_run": [
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "eligible_steps": 18000,
+        "excluded_warmup_steps": 2000,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.16641572212027364,
+        "longest_active_streak": 0,
+        "mean_volatility": 0.0,
+        "steps": 20000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "eligible_steps": 18000,
+        "excluded_warmup_steps": 2000,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.16641572212027364,
+        "longest_active_streak": 0,
+        "mean_volatility": 0.0,
+        "steps": 20000
+      },
+      {
+        "active_fraction": 0.0,
+        "active_steps": 0,
+        "alarms": 0,
+        "confidence_interpretation": "IID-Bernoulli benchmark only; dependent CUSUM alarms invalidate a distribution-free coverage guarantee. Empirical holdout rate is not a population false-alarm guarantee.",
+        "eligible_steps": 18000,
+        "excluded_warmup_steps": 2000,
+        "false_alarms_per_1000": 0.0,
+        "iid_binomial_95pct_upper_per_1000": 0.16641572212027364,
+        "longest_active_streak": 0,
+        "mean_volatility": 0.0,
+        "steps": 20000
+      }
+    ],
+    "steps": 60000
+  },
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "stationary_active_fraction": 0.0,
+  "stationary_alarms": 0,
+  "stationary_audited_runs": 3,
+  "stationary_steps": 60000,
+  "threshold_holdout_run_count": 3,
+  "timestamp_utc": "2026-11-19T23:25:24.101071+00:00"
+}

@@ -1,0 +1,103 @@
+{
+  "independent_of_threshold_fit": true,
+  "macro_recall": 0.6666666666666666,
+  "method": "proposal_cusum",
+  "minimum_macro_recall": 0.5,
+  "overall_recall": 0.6666666666666666,
+  "passed": true,
+  "schema": "bc-detector-independent-audit-v1",
+  "selected_thresholds": {
+    "cusum_high": 3.0,
+    "cusum_kappa": 1.5,
+    "cusum_low": 1.0
+  },
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "sources": [
+    {
+      "config_digest": "f06fc2da648dad3107be5c1117b5d7e17a66a71d7c2e010d97d2aea64ac07cec",
+      "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R0",
+      "seed": 9813,
+      "trace_sha256": "b28454078870aff79803554aba9f24e401fd970a962e6a21f5d45d200327af1b",
+      "training_seed": 9813,
+      "truth_sha256": "03ac437bcf8f4b60fafffbc11020d04fd4c95aa975a9940ae2d33fa2f9944a48"
+    },
+    {
+      "config_digest": "4dfd7653f7da66db0728ee2a88eafa1e5dded1ccc080bedc7e2410ee279544a3",
+      "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R200",
+      "seed": 9814,
+      "trace_sha256": "74eee78004929a3cc510e2f25e9dd831ad6fe87ae76596b48552ff6a4b728898",
+      "training_seed": 9814,
+      "truth_sha256": "c9efd254869ac6d062231ef6c0b7f1eab44f0034e1c6e4b9172be399017fc5a6"
+    },
+    {
+      "config_digest": "dde9ebc3a922e0e109c79953b147e61ab1950e1b315eada73fa5f5e557a5f19c",
+      "run_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R3200",
+      "seed": 9815,
+      "trace_sha256": "dcc346aa655aa4d1c2351d21c5fce7b9e376e6d4048f66cadd5b5524263f255f",
+      "training_seed": 9815,
+      "truth_sha256": "c2133cf822d4d355129269fde9ce64e2842e2160cd46ccc5765bee64310ef776"
+    }
+  ],
+  "validation_only": true,
+  "validation_score": {
+    "by_rate": [
+      {
+        "alarms": 4,
+        "horizon": 100,
+        "matched_changes": 4,
+        "mean_delay": 0.0,
+        "onsets": [
+          4001,
+          8001,
+          12001,
+          16001
+        ],
+        "rate": 0,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R0",
+        "trace_sha256": "b28454078870aff79803554aba9f24e401fd970a962e6a21f5d45d200327af1b",
+        "true_changes": 4,
+        "unmatched_alarms": 0
+      },
+      {
+        "alarms": 5,
+        "horizon": 200,
+        "matched_changes": 4,
+        "mean_delay": 46.25,
+        "onsets": [
+          3901,
+          7901,
+          11901,
+          15901
+        ],
+        "rate": 200,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R200",
+        "trace_sha256": "74eee78004929a3cc510e2f25e9dd831ad6fe87ae76596b48552ff6a4b728898",
+        "true_changes": 4,
+        "unmatched_alarms": 1
+      },
+      {
+        "alarms": 0,
+        "horizon": 1600,
+        "matched_changes": 0,
+        "mean_delay": null,
+        "onsets": [
+          2401,
+          6401,
+          10401,
+          14401
+        ],
+        "rate": 3200,
+        "recall": 0.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_supp_R3200",
+        "trace_sha256": "dcc346aa655aa4d1c2351d21c5fce7b9e376e6d4048f66cadd5b5524263f255f",
+        "true_changes": 4,
+        "unmatched_alarms": 0
+      }
+    ],
+    "macro_recall": 0.6666666666666666,
+    "normalized_mean_detected_delay": 0.115625,
+    "overall_recall": 0.6666666666666666
+  }
+}

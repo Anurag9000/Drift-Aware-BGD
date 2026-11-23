@@ -1,0 +1,28 @@
+{
+  "status": "validation_detector_selected_pending_independent_stationary_and_closed_loop_audits",
+  "calibration_path": "results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/rate_cusum_stable_20261120.json",
+  "drift_audit_path": "results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/drift_audit_stable_20261120.json",
+  "selected": {
+    "cusum_kappa": 2.0,
+    "cusum_low": 1.0,
+    "cusum_high": 3.0
+  },
+  "heldout_macro_recall": 1.0
+}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1313, in main
+    report = write_or_revalidate(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/frozen_artifacts.py", line 35, in write_or_revalidate
+    result = producer(str(candidate))
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1314, in <lambda>
+    lambda target: audit_frozen_cusum(
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_audit.py", line 38, in audit_frozen_cusum
+    raise ValueError("Original CUSUM selection lacks sufficient independent holdouts")
+ValueError: Original CUSUM selection lacks sufficient independent holdouts

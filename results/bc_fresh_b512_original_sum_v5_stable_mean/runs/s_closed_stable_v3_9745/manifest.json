@@ -1,0 +1,185 @@
+{
+  "adaptation_target_values": null,
+  "adaptation_targets_sha256": null,
+  "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "completed_checkpoint_record": {
+    "bytes": 12051570,
+    "sha256": "ca1d7743fdbb2e91eeea6c996ad4856a73bacad4fda371297e1fe2c71603f609"
+  },
+  "completed_trace_hashes": {
+    "environment_truth.jsonl": {
+      "bytes": 2249689,
+      "sha256": "1c8a4928bb3a1762c1dc793922b42597714d4736d90eb7571cdd4577238ab39c"
+    },
+    "evaluations.jsonl": {
+      "bytes": 6385,
+      "sha256": "1ac51d742b9599b99f07a853817a3b68320be676675fbba0db292b746e61a80c"
+    },
+    "prequential.jsonl": {
+      "bytes": 2678036,
+      "sha256": "0b40853168bb0cf4b225e8a27f8d4f7478fc3ebf0d1995b0938688babc6fdc2c"
+    }
+  },
+  "config": {
+    "bgd": {
+      "backend": "original",
+      "foo_alpha": 0.5,
+      "foo_eta": 1.0,
+      "gradient_reduction": "sum",
+      "mc_samples": 10,
+      "mean_eta": 0.1,
+      "min_std": 1e-08,
+      "optimizer": "bgd",
+      "point_lr": 0.03,
+      "prediction_samples": 10,
+      "std_init": 0.015
+    },
+    "checkpoint_interval": 200,
+    "detector": {
+      "alarm_consecutive": 3,
+      "alarm_high": 0.6,
+      "alarm_low": 0.25,
+      "audit_empirically_passed": true,
+      "audit_sha256": "cbab689f2857f2753f7dba858d1031982e29b70ef5a09ac5efce9a13ead26f8d",
+      "calibration": {
+        "conflict": {
+          "mad": 0.05000995246754669,
+          "median": 0.5369374249892033,
+          "scale_floor": 0.0005369374249892033
+        },
+        "kl": {
+          "mad": 1.9571255210175125e-07,
+          "median": 5.285451536237899e-07,
+          "scale_floor": 1e-06
+        },
+        "surprise": {
+          "mad": 0.027137089520692825,
+          "median": 0.11160602420568466,
+          "scale_floor": 0.00011160602420568466
+        }
+      },
+      "calibration_sha256": "7aa26428f76e753c8cc7d1d85f892b62753183f6f0b954be27505403d21dfae7",
+      "closed_loop_audit_sha256": null,
+      "closed_loop_empirically_passed": false,
+      "cooldown_steps": 30,
+      "cusum_fast_decay": 0.7,
+      "cusum_high": 3.0,
+      "cusum_instantaneous": false,
+      "cusum_kappa": 2.0,
+      "cusum_low": 1.0,
+      "cusum_max": 100.0,
+      "cusum_slow_decay": 0.98,
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "enabled": true,
+      "excess_threshold": 0.5,
+      "fast_decay": 0.85,
+      "fast_high": 1.5,
+      "fast_low": 0.15,
+      "gradient_decay": 0.99,
+      "gradient_weight": 0.25,
+      "kl_evidence_basis": "total",
+      "mode": "proposal_cusum",
+      "persistent_decay": 0.98,
+      "persistent_high": 0.8,
+      "persistent_low": 0.08,
+      "quiet_consecutive": 5,
+      "record_full_posterior_kl": true,
+      "reference_rate": 0.003,
+      "threshold_holdout_runs": 3,
+      "threshold_holdout_steps": 60000,
+      "thresholds_calibrated": true,
+      "use_gradient_conflict": false,
+      "warmup_steps": 2000,
+      "z_clip": 10
+    },
+    "device": "cuda",
+    "diffusion": {
+      "constant_budget_sha256": null,
+      "constant_budget_source_runs": 0,
+      "constant_budget_source_steps": 0,
+      "constant_level": 0.5,
+      "exponent": 1,
+      "gate_threshold": 0.5,
+      "matched_q_audit_path": null,
+      "matched_q_audit_sha256": null,
+      "matched_q_calibration_path": null,
+      "matched_q_calibration_sha256": null,
+      "max_added_variance_ratio": 0.5,
+      "max_std_multiplier": 2,
+      "min_gate": 0.05,
+      "mode": "proposal_selective",
+      "rate_gain": 1.0,
+      "strength": 0.001,
+      "temporal_burst_steps": 20,
+      "temporal_delay_steps": 10,
+      "temporal_ema_decay": 0.9,
+      "temporal_gate": "identity",
+      "temporal_off_threshold": 0.25,
+      "temporal_on_threshold": 0.65
+    },
+    "evaluation_interval": 200,
+    "model": {
+      "backbone": "mlp",
+      "hidden_dim": 200,
+      "initialization": "legacy_xavier",
+      "input_dim": 1024,
+      "num_classes": 10,
+      "source_architecture": "original"
+    },
+    "output_dir": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_closed_stable_v3_9745",
+    "prediction_interval": 1,
+    "seed": 9745,
+    "stream": {
+      "batch_size": 512,
+      "chunk_steps": 100,
+      "cifar_corruption": "brightness",
+      "cifar_severity_scale": 0.3,
+      "fixed_hold_steps": 0,
+      "gaussian_class_separation": 3.0,
+      "gaussian_dim": 16,
+      "gaussian_shift_scale": 2.0,
+      "gaussian_std": 1.0,
+      "gaussian_test_size": 10000,
+      "gaussian_train_size": 10000,
+      "max_eval_examples": 1000,
+      "name": "permuted",
+      "num_domains": 5,
+      "paper_beta": 3,
+      "paper_sampler_backend": "torch",
+      "pulse_steps": 200,
+      "ramp": "linear",
+      "ramp_power": 2,
+      "rotation_angles": [],
+      "scenario": "stationary",
+      "severity": "strong",
+      "stationary_domain": 0,
+      "stationary_noise_std": 0.0,
+      "switch_count": 8,
+      "total_steps": 3000,
+      "training_seed": 9745,
+      "transformation_seed": 109745,
+      "transition_steps": 0,
+      "validation_size": 5000,
+      "visit_domains": [],
+      "visit_holds": []
+    },
+    "strict_determinism": false
+  },
+  "config_digest": "11a06017d50da9ad7750b20f73199c70940c1280d962f62680e84f85efcb5e3c",
+  "dataset_fingerprints": {
+    "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+    "train": "74d3ef8825dcbc36cbd497f29a799cab64895267c7c7901af42fb9e3d9a10942",
+    "validation": "ecc518b993ca77b934382ecf5d9579251044e30d934f8ddf43fc44f8bb3fa828"
+  },
+  "evaluation_split": "validation",
+  "execution_artifact_id": "d8f23bb0b589c65101d27addfadb1197ef00865f3febecba53106599f99271c7",
+  "method": "proposal_selective",
+  "scientific_condition_id": "a1f5f64bd724912fe38900d151c24a9ee29f7b6434ed0ce378e6aa4e30640a36",
+  "status": "completed",
+  "stochastic_run_id": "c08397b5e34e8d5c88cb8b359e5a26afb5af29e040dda010feab724b72ec1011",
+  "version": "0.1.0"
+}

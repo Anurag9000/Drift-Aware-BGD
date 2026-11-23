@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-11-19T18:13:37.290506+05:30",
+  "gate_thresholds_changed": false,
+  "plan_backup": "results/bc_fresh_b512_original_sum_v5_stable_mean/evidence/plan_before_detector_onset_fix.json",
+  "pre_resume_selector_output_backup": {
+    "drift_audit.json": "d6c6f61ebe73250dbb5a3a4cb760647dd7a4d9dd7ffab0e0b6a212e2353de81a",
+    "rate_cusum.json": "da35c913bec5213b9b4dac418c2c3ac32a3e5713d27c9acc094109bda76847fb"
+  },
+  "reason": "Correct gradual-transition onset extraction: use contiguous evaluator-known transition phase spans because the rate proxy may contain brief zero minibatches inside one event; retain proxy rising edges for abrupt rate zero.",
+  "schema": "bc-plan-orchestration-amendment-v1",
+  "scientific_methodology_changed": false,
+  "selector_result": {
+    "cusum_high": 10.0,
+    "cusum_kappa": 1.0,
+    "cusum_low": 1.0,
+    "heldout_macro_recall": 0.6666666666666666,
+    "status": "validation_detector_selected_pending_independent_stationary_and_closed_loop_audits"
+  },
+  "selector_sha256_after": "f3b6ac6dcee1106e40b6580808959de7e15aa5f3e2fae8b017dda697680b8055",
+  "selector_sha256_before": "a399781976447d07454df0039381fd53a840f4a5bfe1253b6391565897086958",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "validated_detector_sources": [
+    {
+      "name": "drift_fit_R0",
+      "summary_sha256": "19ee316e69d8d5c385a8429d893969184dd0945d685495d8cea88aa6286f755e"
+    },
+    {
+      "name": "drift_audit_R0",
+      "summary_sha256": "9e900fe95abcdf4541cf402cc11f4e85128cbb9b36c8b7c6cdfa96fa053d7bcf"
+    },
+    {
+      "name": "drift_fit_R200",
+      "summary_sha256": "cb958ae19b268bafd98e4bd78a8f570e729d6a6a082f64e0da7d589c9c14cb36"
+    },
+    {
+      "name": "drift_audit_R200",
+      "summary_sha256": "9c85c24be2e56b8c37c6b91b3ee0d23dca492a2e4c41883e83712482f79157ca"
+    },
+    {
+      "name": "drift_fit_R3200",
+      "summary_sha256": "1ee74e01d5bd82d252b41556c439d11041a7a4c04ffcd5fc133c9952a8dcd167"
+    },
+    {
+      "name": "drift_audit_R3200",
+      "summary_sha256": "29f57174f908552fd7d33b8d70df2d56961200776f9bc6905faae11d65e761f2"
+    }
+  ]
+}

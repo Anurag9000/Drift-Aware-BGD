@@ -1,0 +1,139 @@
+{
+  "candidate_count": 14,
+  "fit_ratewise_recall_passed": true,
+  "fit_score": {
+    "by_rate": [
+      {
+        "alarms": 4,
+        "horizon": 100,
+        "matched_changes": 4,
+        "mean_delay": 0.0,
+        "onsets": [
+          4001,
+          8001,
+          12001,
+          16001
+        ],
+        "rate": 0,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R0",
+        "trace_sha256": "30d2e05fe113a96104da8f67b21ed1aa5f26833e418c4e9da74368f23d5feb93",
+        "true_changes": 4,
+        "unmatched_alarms": 0
+      },
+      {
+        "alarms": 4,
+        "horizon": 200,
+        "matched_changes": 4,
+        "mean_delay": 11.5,
+        "onsets": [
+          3901,
+          7901,
+          11901,
+          15901
+        ],
+        "rate": 200,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R200",
+        "trace_sha256": "febdeb4cfa3c8d0e3ef45517fcb99f2b93105339e9860e56cb74069590dfec16",
+        "true_changes": 4,
+        "unmatched_alarms": 0
+      },
+      {
+        "alarms": 17,
+        "horizon": 1600,
+        "matched_changes": 4,
+        "mean_delay": 115.0,
+        "onsets": [
+          2401,
+          6401,
+          10401,
+          14401
+        ],
+        "rate": 3200,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_fit_R3200",
+        "trace_sha256": "a08069080a4a8e62eb5ea3bda5e7aaebb7f43b36d4665576522fc1450ebaf4ae",
+        "true_changes": 4,
+        "unmatched_alarms": 13
+      }
+    ],
+    "macro_recall": 1.0,
+    "normalized_mean_detected_delay": 0.043125,
+    "overall_recall": 1.0
+  },
+  "fitting_objective": "max macro recall among stationary-safe candidates meeting per-rate recall floor; if none do, retain the best candidate for diagnosis and fail closed",
+  "horizon_rule": "min(1600, max(100, R))",
+  "independent_audit": {
+    "by_rate": [
+      {
+        "alarms": 5,
+        "horizon": 100,
+        "matched_changes": 4,
+        "mean_delay": 0.0,
+        "onsets": [
+          4001,
+          8001,
+          12001,
+          16001
+        ],
+        "rate": 0,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R0",
+        "trace_sha256": "8ceef788e694312bb56d0b055a2bb8f0e2e0f76e5803e507b3cbda9dce5823b4",
+        "true_changes": 4,
+        "unmatched_alarms": 1
+      },
+      {
+        "alarms": 4,
+        "horizon": 200,
+        "matched_changes": 4,
+        "mean_delay": 10.0,
+        "onsets": [
+          3901,
+          7901,
+          11901,
+          15901
+        ],
+        "rate": 200,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R200",
+        "trace_sha256": "5676b91b0b2397b80f4e5d5964dd8e2258a2a1a9480257dd186742ed89464f0f",
+        "true_changes": 4,
+        "unmatched_alarms": 0
+      },
+      {
+        "alarms": 14,
+        "horizon": 1600,
+        "matched_changes": 4,
+        "mean_delay": 140.5,
+        "onsets": [
+          2401,
+          6401,
+          10401,
+          14401
+        ],
+        "rate": 3200,
+        "recall": 1.0,
+        "source": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/drift_audit_R3200",
+        "trace_sha256": "e21d1b9229bdfe3aefaa8f61f233db22f8882c41c49460221cc9142addbe7fc0",
+        "true_changes": 4,
+        "unmatched_alarms": 10
+      }
+    ],
+    "macro_recall": 1.0,
+    "normalized_mean_detected_delay": 0.0459375,
+    "overall_recall": 1.0
+  },
+  "minimum_fit_recall_per_rate": 0.5,
+  "onset_rule": "first_nonzero_environment_drift; validation_only",
+  "original_calibration_sha256": "10116728367b2f972dfde7c25e3cfc892dd1dc7fccd8b4e94aaee9916237b4c9",
+  "schema": "bc-detector-drift-validation-v1",
+  "selected": {
+    "cusum_high": 3.0,
+    "cusum_kappa": 2.0,
+    "cusum_low": 1.0
+  },
+  "selection_scope": "Independent validation streams, NEVER scientific test",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa"
+}

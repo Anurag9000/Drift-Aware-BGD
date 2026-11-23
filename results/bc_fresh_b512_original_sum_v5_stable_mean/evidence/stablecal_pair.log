@@ -1,0 +1,31 @@
+START s_thresh_stable_9737 seed 9737 batch 512 steps 20000
+START s_audit_stable_9738 seed 9738 batch 512 steps 20000
+EXEC: EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_thresh_stable_9737.json --device cuda --eval-split validation/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_audit_stable_9738.json --device cuda --eval-split validation
+
+{"status": "completed_validated", "config_digest": "16af13ac28370e41a900e8c8bf94469224eb28c9e57865ada3fc9feea89b3e91", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9737"}
+{"status": "completed_validated", "config_digest": "2f2f5e3d70e3f7b29c9c832f4dab0b63bc3dfcbf855b55ce8556c5ede9805521", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_stable_9738"}
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9737
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_stable_9738
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "16af13ac28370e41a900e8c8bf94469224eb28c9e57865ada3fc9feea89b3e91",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "2f2f5e3d70e3f7b29c9c832f4dab0b63bc3dfcbf855b55ce8556c5ede9805521",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+DONE s_thresh_stable_9737
+COMPLETE s_thresh_stable_9737
+DONE s_audit_stable_9738
+COMPLETE s_audit_stable_9738
+SUMMARY {"completed": 2, "expected": 2, "errors": []}

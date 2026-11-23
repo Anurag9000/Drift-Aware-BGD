@@ -1,0 +1,27 @@
+{
+  "schema": "bc-calibration-gate-failure-ledger-v1",
+  "date": "2026-11-20",
+  "failures": [
+    {
+      "gate": "stationary warmup selection input cardinality",
+      "evidence": "the frozen CUSUM audit requires at least 3 stationary threshold holdouts; the first helper accepted 2",
+      "correction": "updated fit_bc_stationary_warmup.py to require at least 3 independent holdouts; prior helper preserved under evidence/pre_threshold_holdout_count_fix_20261120"
+    },
+    {
+      "gate": "independent stationary policy match",
+      "evidence": "audit-cusum rejected runs s_audit_stable_9733, s_audit_stable_9734, and s_audit_stable_9738 because their detector warmup was 200 while the selected calibration warmup was 2000",
+      "correction": "prepared fresh policy-matched B512 traces; first attempted seeds 9741-9743 are preserved but ineligible because the seed-role registry reserves them for gate_budget_fit"
+    },
+    {
+      "gate": "independent stationary seed separation",
+      "evidence": "audit-cusum rejected seeds 9741-9743 because they are reserved for gate_budget_fit",
+      "correction": "replaced them with fresh seeds 9746-9748; these are policy-matched to the frozen calibration and distinct from threshold, detector-fit, Q, and closed-loop seed sets"
+    },
+    {
+      "gate": "active run config signal policy",
+      "evidence": "Campaign.run originally froze default warmup 200 configs while the promoted CUSUM calibration selected warmup 2000",
+      "correction": "Campaign.run now copies the frozen signal_policy into every active config before freezing it; regression test added and passing"
+    }
+  ],
+  "no_thresholds_or_research_methodology_relaxed": true
+}

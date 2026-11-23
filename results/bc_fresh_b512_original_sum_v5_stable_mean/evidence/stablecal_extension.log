@@ -1,0 +1,76 @@
+START s_normalizer_stable_9730 seed 9730 batch 512 steps 20000
+START s_thresh_stable_9731 STARTseed  s_thresh_stable_9732 9731 batchseed 9732 512 steps 20000
+START batch  s_audit_stable_9733 512seed 9733  batch 512 STARTsteps 20000
+steps  s_audit_stable_9734 20000
+seed 9734 batch 512 stepsEXEC:  /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_normalizer_stable_9730.json --device cuda --eval-split validationEXEC:
+ 20000/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_thresh_stable_9731.json --device cuda --eval-split validation
+
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_audit_stable_9733.json --device cuda --eval-split validation
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_thresh_stable_9732.json --device cuda --eval-split validation
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/configs/s_audit_stable_9734.json --device cuda --eval-split validation
+{"status": "completed_validated", "config_digest": "82aa06bc709cbe860b457e05619c682a4950b17d68facfba6cf961cff694f7a3", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_stable_9733"}
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_stable_9733
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "82aa06bc709cbe860b457e05619c682a4950b17d68facfba6cf961cff694f7a3",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+DONE s_audit_stable_9733
+COMPLETE s_audit_stable_9733
+{"status": "completed_validated", "config_digest": "7264cbc1c2a545f270aa932eef365af96736bcac8d4975201c0ddf6013b4bdac", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9731"}
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9731
+{"status": "completed_validated", "config_digest": "d9030917df6411930352d5eea399cada2725f3b6ccd2ac9383ab71469bcff285", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_normalizer_stable_9730"}
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_normalizer_stable_9730
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "7264cbc1c2a545f270aa932eef365af96736bcac8d4975201c0ddf6013b4bdac",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+{"status": "completed_validated", "config_digest": "7134767ba265d606e1331fd092029dc75b3685cc0153e271be59945d0371e986", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9732"}
+DONE s_thresh_stable_9731
+COMPLETE s_thresh_stable_9731
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_thresh_stable_9732
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "d9030917df6411930352d5eea399cada2725f3b6ccd2ac9383ab71469bcff285",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+DONE s_normalizer_stable_9730
+COMPLETE s_normalizer_stable_9730
+{"status": "completed_validated", "config_digest": "fb1d4ce9cdcafc67a5ebf664579db5dbff2e9f669bc7c6377fe006b319541c47", "output": "/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_stable_9734"}
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd validate /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v5_stable_mean/runs/s_audit_stable_9734
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "7134767ba265d606e1331fd092029dc75b3685cc0153e271be59945d0371e986",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+DONE s_thresh_stable_9732
+COMPLETE s_thresh_stable_9732
+{
+  "valid": true,
+  "problems": [],
+  "config_digest": "fb1d4ce9cdcafc67a5ebf664579db5dbff2e9f669bc7c6377fe006b319541c47",
+  "source_code_matches_current": true,
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "steps": 20000,
+  "evaluations": 101
+}
+DONE s_audit_stable_9734
+COMPLETE s_audit_stable_9734
+SUMMARY {"completed": 5, "expected": 5, "errors": []}
