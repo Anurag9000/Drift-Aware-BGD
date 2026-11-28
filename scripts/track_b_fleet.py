@@ -576,6 +576,18 @@ def main():
     if a.action=="audit":
         from drift_aware_bgd.track_b_plan import audit_ledger
         print(json.dumps(audit_ledger(LEDGER,MANIFEST),indent=2));return
+    if a.action=="status":
+        # Read the atomically published snapshot without taking the exclusive
+        # scheduler lock; status never triggers an SSH or GPU query.
+        path=Path(a.state)
+        state=json.loads(path.read_text()) if path.exists() else fresh_state(jobs)
+        if state["ledger_sha256"]!=sha(LEDGER) or set(state["jobs"])!=set(jobs):
+            raise ValueError("Ledger identity mismatch")
+        counts={}
+        for rec in state["jobs"].values():counts[rec["state"]]=counts.get(rec["state"],0)+1
+        print(json.dumps({"logical_jobs":len(jobs),"states":counts,"attempts":sum(len(r["attempts"]) for r in state["jobs"].values()),
+                          "last_event":state.get("events",[])[-1] if state.get("events") else None,"snapshot_only":True},indent=2))
+        return
     c=Controller(fleet,jobs,a.state)
     if a.action=="prepare":
         out={}
@@ -589,8 +601,6 @@ def main():
     elif a.action=="profile":
         result=profile(fleet,jobs,c.path.with_name("profile_receipts.json"))
         print(json.dumps(result,indent=2))
-    elif a.action=="status":
-        print(json.dumps(c.summary(),indent=2))
     elif a.action=="retry":
         if not a.job_id or not a.reason:
             raise ValueError("A verified infrastructure correction and exact reason are required")

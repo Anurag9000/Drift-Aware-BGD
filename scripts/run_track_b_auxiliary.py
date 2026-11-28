@@ -218,8 +218,31 @@ def main():
             b={x["step"]:x["accuracies"][0] for x in clean["evaluations"]}
             pairs.append({"job_id":j,"reference":ref,"accuracy_difference_by_step":[{"step":t,"difference":a[t]-b[t]} for t in sorted(a.keys()&b.keys())],
                           "realized_corrupted_labels":sum(x.get("track_b_corrupted_labels") or 0 for x in r["environment"])})
+        return_pairs=[]
+        for jid,events in result.items():
+            r=records[jid];cfg=r["manifest"]["config"]
+            ref=next((j for j in records if jobs[j]["block"]=="B13" and
+                      records[j]["manifest"]["config"]["seed"]==cfg["seed"]),None)
+            if ref is None:continue
+            clean=records[ref];cc=clean["manifest"]["config"]
+            if (r["manifest"]["dataset_fingerprints"]!=clean["manifest"]["dataset_fingerprints"] or
+                r["manifest"]["code_fingerprint"]!=clean["manifest"]["code_fingerprint"] or
+                canonical(cfg["model"])!=canonical(cc["model"]) or canonical(cfg["bgd"])!=canonical(cc["bgd"]) or
+                any(cfg["stream"].get(k)!=cc["stream"].get(k) for k in ("name","num_domains","training_seed","transformation_seed","severity","batch_size","max_eval_examples"))):
+                continue
+            fresh={x["step"]:x["accuracies"][0] for x in clean["evaluations"]}
+            for e in events.get("recurrence") or []:
+                if not e["returning_domain"] or e["destination"]!=0:continue
+                start=e["return_start"];end=e["window_end"]
+                samples=[{"elapsed_updates":x["step"]-start,"return_accuracy":x["accuracies"][0],
+                          "fresh_accuracy":fresh[x["step"]-start],
+                          "difference":x["accuracies"][0]-fresh[x["step"]-start]}
+                         for x in r["evaluations"] if start<x["step"]<=end and x["step"]-start in fresh]
+                return_pairs.append({"job_id":jid,"reference":ref,"return_event":e["transition"],
+                                     "accuracy_before_return":e["accuracy_before_return"],"matched_samples":samples})
         return {"status":"EVALUATED" if result else "INCONCLUSIVE","recurrence_transient":result,"corruption_clean_pairs":pairs,
-                "scope":"Return-before vs return-window measures; fresh-acquisition comparisons require compatible independent targets (A05), no unpaired savings claim."}
+                "return_vs_fresh_domain0":return_pairs,
+                "scope":"Return-before vs return-window; exact compatible fresh controls where available, matched elapsed updates not exposure. No universal or unpaired savings claim."}
     def paper(aux):
         reports={}
         for j in aux["depends_on"]:
