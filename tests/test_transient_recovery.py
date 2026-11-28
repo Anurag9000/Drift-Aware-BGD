@@ -118,7 +118,8 @@ def test_full_transient_recovery_factorial_and_fixed_horizon(tmp_path):
 
 def test_transient_recovery_grid_fails_on_insufficient_horizon():
     cfg=RunConfig()
-    cfg=replace(cfg,stream=replace(cfg.stream,total_steps=100))
+    cfg=replace(cfg,stream=replace(cfg.stream,total_steps=100,
+                                   transition_steps=0))
     with pytest.raises(ValueError,match="exceeds fixed horizon"):
         plan_study(cfg,study="transient_recovery",
                    seeds=(901,),methods=("none",))

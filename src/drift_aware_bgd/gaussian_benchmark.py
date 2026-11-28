@@ -23,7 +23,10 @@ def domain_offset(cfg, domain: int):
         raise ValueError("Unknown generating domain")
     sev={"mild":.2,"medium":.5,"strong":1.}[cfg.severity]
     delta=torch.zeros(cfg.gaussian_dim,dtype=torch.float32)
-    delta[0]=cfg.gaussian_shift_scale*sev*domain/(cfg.num_domains-1)
+    if cfg.track_b_gaussian_kind == "conditional_cycle":
+        return delta
+    coordinate = 10 if cfg.track_b_gaussian_kind == "nuisance_covariate" else 0
+    delta[coordinate]=cfg.gaussian_shift_scale*sev*domain/(cfg.num_domains-1)
     return delta
 
 
@@ -54,6 +57,11 @@ def gaussian_joint_kl_tv(cfg, a: int, b: int) -> dict:
     cfg.validate()
     delta=float(torch.linalg.vector_norm(
         domain_offset(cfg,a)-domain_offset(cfg,b)).item())
+    # Cyclic permutation of uniform labels: identical input marginal,
+    # but p(y|x) changes. Equal-covariance class means are equidistant.
+    if cfg.track_b_gaussian_kind == "conditional_cycle":
+        delta = (math.sqrt(2)*cfg.gaussian_class_separation
+                 if (a-b) % 10 else 0.0)
     standardized=delta/cfg.gaussian_std
     return {"joint_kl":standardized**2/2,
             "joint_total_variation":math.erf(standardized/(2*math.sqrt(2))),

@@ -86,7 +86,7 @@ def test_recovery_threshold_and_persistence_are_prespecified():
 def test_complete_multi_pulse_study_has_alternating_return_events(tmp_path):
     base=RunConfig()
     base=replace(base,stream=replace(base.stream,
-        total_steps=1000),output_dir=str(tmp_path))
+        total_steps=2000),output_dir=str(tmp_path))
     jobs=plan_study(base,study="multi_pulse_recovery",
         seeds=(901,902),methods=("none","selective"))
     assert len(jobs)==24*2*2
@@ -95,12 +95,12 @@ def test_complete_multi_pulse_study_has_alternating_return_events(tmp_path):
     assert {cfg.stream.severity for cfg in jobs}=={"mild","strong"}
     assert {tuple(cfg.stream.visit_domains) for cfg in jobs}=={
         (0,1,0,1,0),(0,1,0,2,0)}
-    assert all(cfg.stream.total_steps==1000 for cfg in jobs)
+    assert all(cfg.stream.total_steps==2000 for cfg in jobs)
     assert all(cfg.stream.scenario=="custom_visits" for cfg in jobs)
     for cfg in jobs:
         schedule=make_schedule(cfg.stream)
         edges=schedule.transitions()
-        assert len(schedule)==1000
+        assert len(schedule)==2000
         assert len(edges)==4
         assert [x["from_domain"] for x in edges]==[
             0,cfg.stream.visit_domains[1],0,cfg.stream.visit_domains[3]]
@@ -110,7 +110,8 @@ def test_complete_multi_pulse_study_has_alternating_return_events(tmp_path):
 
 def test_multi_pulse_study_fails_when_horizon_is_too_short():
     cfg=RunConfig()
-    cfg=replace(cfg,stream=replace(cfg.stream,total_steps=100))
+    cfg=replace(cfg,stream=replace(cfg.stream,total_steps=100,
+                                   transition_steps=0))
     with pytest.raises(ValueError,match="Insufficient fixed horizon"):
         plan_study(cfg,study="multi_pulse_recovery",
                    seeds=(901,),methods=("none",))

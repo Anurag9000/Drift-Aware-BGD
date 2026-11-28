@@ -195,11 +195,18 @@ class DiagonalBGD:
     def kl_from(self, old: dict, *, per_parameter: bool = True) -> float:
         total, nparams = 0.0, 0
         for n in self.mean:
-            v0 = old["std"][n].square().clamp_min(1e-24)
-            v1 = self.std[n].square().clamp_min(1e-24)
+            # Evaluate in float64: float32 squaring, variance ratios, or
+            # squared mean displacement can overflow even when every
+            # posterior tensor is finite and the resulting KL is representable.
+            old_std = old["std"][n].to(torch.float64)
+            new_std = self.std[n].to(torch.float64)
+            old_mean = old["mean"][n].to(torch.float64)
+            new_mean = self.mean[n].to(torch.float64)
+            v0 = old_std.square().clamp_min(1e-24)
+            v1 = new_std.square().clamp_min(1e-24)
             # PDF Eq. (12): KL(q_current || q_previous), not the reverse.
-            kl = 0.5 * (torch.log(v0 / v1) + (v1 + (old["mean"][n] -
-                self.mean[n]).square()) / v0 - 1.0)
+            kl = 0.5 * (torch.log(v0) - torch.log(v1) +
+                        (v1 + (old_mean - new_mean).square()) / v0 - 1.0)
             total += float(kl.sum().item())
             nparams += kl.numel()
         return total / nparams if per_parameter else total

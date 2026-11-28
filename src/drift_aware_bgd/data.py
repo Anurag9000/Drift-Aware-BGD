@@ -28,6 +28,7 @@ class EnvironmentTruth:
     transition_index: int | None
     mixture_weight: float
     chunk_index: int | None = None
+    corrupted_labels: int = 0
 
 
 @dataclass(frozen=True)
@@ -274,12 +275,13 @@ class TaskFreeStream:
         idx_a = self.queues[plan.from_domain].take(plan.from_count)
         idx_b = self.queues[plan.to_domain].take(plan.to_count)
         xs = [self.transforms(self.images[idx_a], plan.from_domain)]
-        ys = [self.labels[idx_a]]
+        from .track_b_mechanisms import domain_labels, corrupt_labels
+        ys = [domain_labels(self.cfg, self.labels[idx_a], plan.from_domain)]
         ids = [torch.full((len(idx_a),), plan.from_domain, dtype=torch.long)]
         indices = [idx_a]
         if plan.to_count:
             xs.append(self.transforms(self.images[idx_b], plan.to_domain))
-            ys.append(self.labels[idx_b])
+            ys.append(domain_labels(self.cfg, self.labels[idx_b], plan.to_domain))
             ids.append(torch.full((len(idx_b),), plan.to_domain, dtype=torch.long))
             indices.append(idx_b)
         order = torch.randperm(self.cfg.batch_size, generator=self.mix_generator)
@@ -294,9 +296,11 @@ class TaskFreeStream:
             batch = LearnerBatch(
                 batch.inputs + self.cfg.stationary_noise_std * perturbation,
                 batch.labels)
+        labels, corrupted = corrupt_labels(self.cfg, batch.labels, self.cursor)
+        batch = LearnerBatch(batch.inputs, labels)
         truth = EnvironmentTruth(torch.cat(ids)[order], torch.cat(indices)[order],
                                  plan.phase, plan.transition_index, plan.weight,
-                                 chunk_index=chunk_id)
+                                 chunk_index=chunk_id, corrupted_labels=corrupted)
         self.cursor += 1
         return StreamEnvelope(batch, truth)
 
@@ -334,4 +338,6 @@ def build_eval_sets(cfg: StreamConfig, data: tuple,
     else:
         images, labels = images[:n], labels[:n]
     transform = DomainTransformer(cfg)
-    return [(transform(images, j), labels.clone()) for j in range(cfg.num_domains)]
+    from .track_b_mechanisms import domain_labels
+    return [(transform(images, j), domain_labels(cfg, labels.clone(), j))
+            for j in range(cfg.num_domains)]

@@ -57,10 +57,27 @@ class BGDConfig:
     foo_eta: float = 1.0
     backend: Literal["independent", "original"] = "independent"
     point_lr: float = 0.03
+    # Track B diagnostics; defaults preserve legacy configuration identity.
+    track_b_variant: Literal["standard", "frozen_std", "uniform_mean", "mean_only"] = "standard"
+    track_b_sampling: Literal["independent", "antithetic"] = "independent"
+    track_b_precision: Literal["float32", "float64"] = "float32"
 
     def validate(self) -> None:
         _finite(self.std_init, self.mean_eta, self.min_std, self.point_lr,
                 self.foo_alpha, self.foo_eta)
+        if self.track_b_variant not in {"standard", "frozen_std", "uniform_mean", "mean_only"}:
+            raise ValueError("Unknown Track B diagnostic variant")
+        if self.track_b_sampling not in {"independent", "antithetic"}:
+            raise ValueError("Unknown Track B MC sampling")
+        if self.track_b_precision not in {"float32", "float64"}:
+            raise ValueError("Unknown Track B precision")
+        if (self.track_b_variant != "standard" or self.track_b_sampling != "independent") and (
+                self.optimizer != "bgd" or self.backend != "original"):
+            raise ValueError("Track B BGD diagnostics require original-source backend")
+        if self.track_b_sampling == "antithetic" and self.mc_samples % 2:
+            raise ValueError("Antithetic sampling requires an even K")
+        if self.track_b_variant == "mean_only" and self.track_b_sampling != "independent":
+            raise ValueError("Mean-only training cannot also be antithetic")
         if self.gradient_reduction not in {"sum", "mean"}:
             raise ValueError("BGD gradient reduction must be sum or mean")
         _positive_int("mc_samples", self.mc_samples)
@@ -306,6 +323,10 @@ class StreamConfig:
     gaussian_class_separation: float = 3.0
     gaussian_std: float = 1.0
     gaussian_shift_scale: float = 2.0
+    track_b_gaussian_kind: Literal["translated", "nuisance_covariate", "conditional_cycle"] = "translated"
+    track_b_label_rate: float = 0.0
+    track_b_label_start: int = 0  # zero-based update, inclusive
+    track_b_label_steps: int = 0
     fixed_hold_steps: int = 0
     visit_domains: tuple[int, ...] = ()
     visit_holds: tuple[int, ...] = ()
@@ -345,6 +366,24 @@ class StreamConfig:
                 self.stationary_noise_std,
                 self.gaussian_class_separation,
                 self.gaussian_std, self.gaussian_shift_scale)
+        _finite(self.track_b_label_rate)
+        _positive_int("track_b_label_start", self.track_b_label_start, minimum=0)
+        _positive_int("track_b_label_steps", self.track_b_label_steps, minimum=0)
+        if not 0 <= self.track_b_label_rate <= 1:
+            raise ValueError("Invalid Track B label corruption rate")
+        if self.track_b_label_rate:
+            if (self.scenario != "stationary" or self.name == "continuous_rotation" or
+                    self.track_b_label_steps < 1 or
+                    self.track_b_label_start + self.track_b_label_steps > self.total_steps):
+                raise ValueError("Label-corruption window requires a valid stationary stream")
+        elif self.track_b_label_start or self.track_b_label_steps:
+            raise ValueError("Inactive label corruption must have zero window")
+        if self.track_b_gaussian_kind not in {"translated", "nuisance_covariate", "conditional_cycle"}:
+            raise ValueError("Unknown Track B Gaussian construction")
+        if self.track_b_gaussian_kind != "translated" and self.name != "gaussian":
+            raise ValueError("Track B Gaussian construction requires Gaussian data")
+        if self.track_b_gaussian_kind == "nuisance_covariate" and self.gaussian_dim < 11:
+            raise ValueError("Nuisance shift requires a coordinate outside ten class coordinates")
         if self.stationary_noise_std < 0:
             raise ValueError("Stationary noise standard deviation must be nonnegative")
         if self.scenario == "stationary_noise" and self.stationary_noise_std <= 0:
@@ -468,6 +507,12 @@ class RunConfig:
             raise ValueError("MNIST/synthetic requires 1024-input MLP")
         if self.detector.mode == "proposal_cusum" and self.bgd.optimizer != "bgd":
             raise ValueError("Three-signal posterior CUSUM requires Bayesian BGD")
+        if (self.bgd.track_b_variant != "standard" or
+                self.bgd.track_b_sampling != "independent" or
+                self.bgd.track_b_precision != "float32" or
+                self.stream.track_b_label_rate or
+                self.stream.track_b_gaussian_kind != "translated") and self.diffusion.mode != "none":
+            raise ValueError("Track B diagnostics must never inject process variance")
         if self.diffusion.temporal_gate!="identity" and (
                 self.diffusion.mode not in {"proposal_selective","proposal_global"} or
                 self.bgd.optimizer!="bgd" or
@@ -496,7 +541,9 @@ class RunConfig:
             raise ValueError("device must be auto, cpu, or cuda")
 
     def as_dict(self) -> dict:
-        return asdict(self)
+        payload = asdict(self)
+        omit_track_b_defaults(payload)
+        return payload
 
     def digest(self) -> str:
         payload = json.dumps(self.as_dict(), sort_keys=True, separators=(",", ":"))
@@ -529,3 +576,15 @@ class RunConfig:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(self.as_dict(), indent=2, sort_keys=True) + "\n")
+
+def omit_track_b_defaults(payload: dict) -> None:
+    """Keep legacy JSON/digests byte-compatible for unchanged default fields."""
+    for section, defaults in (
+        ("bgd", {"track_b_variant": "standard", "track_b_sampling": "independent",
+                 "track_b_precision": "float32"}),
+        ("stream", {"track_b_gaussian_kind": "translated", "track_b_label_rate": 0.0,
+                    "track_b_label_start": 0, "track_b_label_steps": 0}),
+    ):
+        for key, value in defaults.items():
+            if payload.get(section, {}).get(key) == value:
+                payload[section].pop(key, None)

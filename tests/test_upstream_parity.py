@@ -90,3 +90,18 @@ def test_disabled_diffusion_is_exactly_inactive():
     for name in before["mean"]:
         assert torch.equal(original.mean[name], before["mean"][name])
         assert torch.equal(original.std[name], before["std"][name])
+
+
+def test_original_adapter_keeps_positive_scale_when_direct_float32_formula_cancels():
+    model = torch.nn.Linear(1, 1, bias=False)
+    opt = OriginalBGDAdapter(
+        model, BGDConfig(std_init=0.06, mean_eta=1, mc_samples=1))
+    name = next(iter(opt.std))
+    # z=1e5 makes sqrt(1+z^2)-z round to zero in float32, while the exact
+    # positive update remains representable.
+    z = torch.tensor(1e5, dtype=opt.std[name].dtype)
+    opt.acc_h[name].copy_(2 * z / opt.std[name])
+    opt.mc_taken = 1
+    opt.step()
+    assert bool(torch.isfinite(opt.std[name]).all())
+    assert bool((opt.std[name] > 0).all())

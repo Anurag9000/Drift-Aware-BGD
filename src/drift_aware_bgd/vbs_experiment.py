@@ -89,6 +89,8 @@ class VBSRunConfig:
         self.model.validate()
         self.stream.validate()
         self.vbs.validate()
+        if self.stream.track_b_gaussian_kind != "translated" or self.stream.track_b_label_rate:
+            raise ValueError("Track B synthetic and label interventions are BGD-runner only")
         if (self.model.input_dim!=1024 or self.model.num_classes!=10):
             raise ValueError("Current neural VBS shared classifier requires 1024 inputs/10 classes")
         if (self.model.source_architecture!="modern" or
@@ -109,7 +111,10 @@ class VBSRunConfig:
             raise ValueError("Neural VBS output directory must be nonempty")
 
     def as_dict(self):
-        return asdict(self)
+        from .config import omit_track_b_defaults
+        payload = asdict(self)
+        omit_track_b_defaults(payload)
+        return payload
 
     def digest(self):
         s=json.dumps(self.as_dict(),sort_keys=True,separators=(",",":"))

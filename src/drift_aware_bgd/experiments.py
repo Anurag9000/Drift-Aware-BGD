@@ -41,6 +41,15 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
     severities = ("mild", "medium", "strong") if stage == "main" else ("strong",)
     methods = ("none", "constant", "uniform", "selective")
     if stage in {"proposal", "proposal_pilot"}:
+        # The scientific seed partition is a stage invariant. Check it before
+        # calibration prerequisites so role-confused seeds fail explicitly.
+        if stage == "proposal":
+            for seed in seeds:
+                assert_reserved_seed_separation(seed, seed, role="confirmatory")
+                if seed not in SEED_ROLES["confirmatory"]:
+                    raise ValueError(
+                        "Confirmatory proposal must use predeclared scientific seeds 41-45; "
+                        "use proposal_pilot for engineering or exploratory seeds")
         if (base.bgd.optimizer != "bgd" or base.bgd.backend != "original" or
                 base.model.source_architecture != "original" or
                 base.model.initialization != "legacy_xavier" or
@@ -98,13 +107,6 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             if seed in SEED_ROLES["confirmatory"]:
                 raise ValueError("Engineering pilots cannot use frozen scientific seeds 41-45")
             assert_reserved_seed_separation(seed, seed, role="engineering")
-    if stage == "proposal":
-        for seed in seeds:
-            assert_reserved_seed_separation(seed, seed, role="confirmatory")
-            if seed not in SEED_ROLES["confirmatory"]:
-                raise ValueError(
-                    "Confirmatory proposal must use predeclared scientific seeds 41-45; "
-                    "use proposal_pilot for engineering or exploratory seeds")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
         "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
@@ -216,7 +218,7 @@ def read_plan(path: str | Path) -> list[RunConfig]:
                 raise ValueError("Job manifest hash mismatch")
             result.append(cfg)
     if len(set(x.digest() for x in result)) != len(result):
-        raise ValueError("Duplicate manifests")
+        raise ValueError("Duplicate manifests or jobs claim the same output directory")
     return result
 
 
@@ -325,6 +327,12 @@ def validate_run(path: str | Path) -> dict:
                 problems.extend(exposure_audit["problems"])
             except (ValueError,TypeError,KeyError) as exc:
                 problems.append("Invalid evaluator-only sample reuse evidence: "+str(exc))
+        if cfg.stream.track_b_label_rate:
+            from .track_b_mechanisms import corruption_count
+            if any(row.get("track_b_corrupted_labels") !=
+                   corruption_count(cfg.stream, i, cfg.stream.batch_size)
+                   for i, row in enumerate(environment)):
+                problems.append("Track B realized label-corruption counts differ from seeded schedule")
         if len(rows) != cfg.stream.total_steps:
             problems.append("Prequential trace length mismatch")
         else:

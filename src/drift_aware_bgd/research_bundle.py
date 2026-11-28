@@ -83,7 +83,7 @@ def research_bundle_inventory(root: str | Path=".",
     evidence=[]
     def record(path: Path, label: str) -> None:
         try:
-            record(path,name)
+            evidence.append(_record_file(root,path))
         except (OSError,ValueError) as exc:
             blockers.append(f"Invalid or unsafe {label}: {exc}")
     if not plan.is_file():
@@ -113,7 +113,7 @@ def research_bundle_inventory(root: str | Path=".",
         if not path.is_file() or path.stat().st_size==0:
             blockers.append(f"Missing frozen artifact {name}")
         else:
-            evidence.append(_record_file(root,path))
+            record(path,"base artifact")
     analysis=root/"results"/"analysis"
     analysis_files=(sorted(x for x in analysis.rglob("*") if x.is_file())
                     if analysis.is_dir() else [])

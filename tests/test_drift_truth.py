@@ -44,8 +44,8 @@ def test_hidden_rate_not_part_of_learner_batch():
     assert set(LearnerBatch.__dataclass_fields__)=={"inputs","labels"}
 
 
-def test_balanced_continuous_rotation_uses_angular_change_rate():
-    cfg=StreamConfig(name="continuous_rotation",scenario="balanced",
+def test_continuous_rotation_trajectory_uses_angular_change_rate():
+    cfg=StreamConfig(name="continuous_rotation",scenario="trajectory",
                      num_domains=3,total_steps=30,batch_size=8,
                      transition_steps=4,rotation_angles=(0.,20.,70.))
     target=DriftTruth(cfg,make_schedule(cfg))
