@@ -203,6 +203,9 @@ def prepare(root,data_root,download=False):
     from drift_aware_bgd.training import train_run
     from drift_aware_bgd.experiments import validate_run
     import torch
+    if command(["git","rev-parse","--abbrev-ref","HEAD"],capture_output=True).stdout.strip()!="main":
+        raise ValueError("Production checkout must be on main")
+    command(["git","diff","--quiet","HEAD","--","src","upstream","scripts","configs/track_b","tests"])
     result=audit_ledger(LEDGER,MANIFEST)
     log=root/"prepare.log"
     commands=[[sys.executable,"scripts/verify_upstream_integrity.py"],

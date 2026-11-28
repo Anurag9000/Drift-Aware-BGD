@@ -253,7 +253,10 @@ class Controller:
         for name,p in self.probes.items():
             if p["identity"]["ledger"]!=self.state["ledger_sha256"]:
                 raise ValueError("Host ledger mismatch: "+name)
+        local_head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         identities=[p["identity"] for p in self.probes.values()]
+        if any(i["commit"]!=local_head for i in identities):
+            raise ValueError("Remote commit differs from coordinator checkout")
         if identities and any(i!=identities[0] for i in identities):
             raise ValueError("Fleet source/worker identity mismatch")
         return self.probes
@@ -318,6 +321,8 @@ class Controller:
 
     def await_event(self,seconds):
         events=[]
+        if not self.watchers:
+            time.sleep(max(0,seconds));return events
         # One monotonic timeout, not repeated passive status queries.
         deadline=time.monotonic()+max(0,seconds)
         while time.monotonic()<deadline:
@@ -451,9 +456,20 @@ class Controller:
             # If a family has no measured profile on any of the five GPUs, fail
             # closed for that block rather than stall the rest of the campaign.
             for job in pending:
-                if not any(k.endswith("|"+job["profile"]) for k in self.profiles):
+                keys=[k for k in self.profiles if k.endswith("|"+job["profile"])]
+                if not keys:
                     self.states[job["job_id"]].update(state="BLOCKED_PROFILE",
                         reason="No valid measured profile for this family")
+                elif len(self.probes)==4:
+                    fits=False
+                    for name,p in self.probes.items():
+                        for d in p["gpus"]:
+                            if d["index"] not in self.hosts[name]["gpu_indices"]:continue
+                            k=reserve_key(name,d["uuid"],job["profile"])
+                            if k not in self.profiles:continue
+                            margin=max(self.fleet.get("minimum_gpu_headroom_mib",512),math.ceil(d["total_mib"]*.02))
+                            fits |= max(self.profiles[k]["reserve_mib"],self.state["reserve_overrides"].get(k,0))<=d["total_mib"]-margin
+                    if not fits:self.states[job["job_id"]].update(state="BLOCKED_CAPACITY",reason="Measured reservation cannot fit any authorized GPU even when empty")
             self.save()
             if not active and not self.ready_jobs():
                 return self.summary()

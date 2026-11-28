@@ -146,7 +146,7 @@ def quadratic_dynamics(seed=234):
                                 g=float((a*(m+s*eps)).mean());h=float((a*(m+s*eps)*eps).mean())
                             negative+=int(h<0)
                             m=m-eta*s*s*g;s=s*math.exp(-math.asinh(s*h/2))
-                            if not math.isfinite(m+s) or s<=0:raise FloatingPointError()
+                            if not (math.isfinite(m) and math.isfinite(s)) or s<=0:raise FloatingPointError()
                             max_std=max(max_std,s);max_abs_mean=max(max_abs_mean,abs(m))
                         except (OverflowError,FloatingPointError,ValueError):
                             failure=t+1;break

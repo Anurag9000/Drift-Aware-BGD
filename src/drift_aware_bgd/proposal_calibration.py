@@ -18,7 +18,7 @@ def stationary_reference_protocol(cfg) -> dict:
     from dataclasses import asdict
     return {
         "model": asdict(cfg.model),
-        "bgd": asdict(cfg.bgd),
+        "bgd": cfg.as_dict()["bgd"],
         "stream": {
             "name": cfg.stream.name,
             "scenario": cfg.stream.scenario,
