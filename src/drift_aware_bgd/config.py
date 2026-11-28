@@ -61,10 +61,13 @@ class BGDConfig:
     track_b_variant: Literal["standard", "frozen_std", "uniform_mean", "mean_only"] = "standard"
     track_b_sampling: Literal["independent", "antithetic"] = "independent"
     track_b_precision: Literal["float32", "float64"] = "float32"
+    track_b_record_updates: bool = False
 
     def validate(self) -> None:
         _finite(self.std_init, self.mean_eta, self.min_std, self.point_lr,
                 self.foo_alpha, self.foo_eta)
+        if not isinstance(self.track_b_record_updates, bool):
+            raise ValueError("Track B update recording must be boolean")
         if self.track_b_variant not in {"standard", "frozen_std", "uniform_mean", "mean_only"}:
             raise ValueError("Unknown Track B diagnostic variant")
         if self.track_b_sampling not in {"independent", "antithetic"}:
@@ -581,7 +584,7 @@ def omit_track_b_defaults(payload: dict) -> None:
     """Keep legacy JSON/digests byte-compatible for unchanged default fields."""
     for section, defaults in (
         ("bgd", {"track_b_variant": "standard", "track_b_sampling": "independent",
-                 "track_b_precision": "float32"}),
+                 "track_b_precision": "float32", "track_b_record_updates": False}),
         ("stream", {"track_b_gaussian_kind": "translated", "track_b_label_rate": 0.0,
                     "track_b_label_start": 0, "track_b_label_steps": 0}),
     ):

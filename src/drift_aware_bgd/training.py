@@ -492,7 +492,12 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                 # the latter is a named diagnostic/ablation.
                 prior_after_diffusion = (opt.copy_posterior()
                     if config.detector.mode == "proposal_cusum" else None)
+                if config.bgd.track_b_record_updates:
+                    from .track_b_update_stats import snapshot, update_statistics
+                    update_before = snapshot(model)
                 bgd_train_step(model, opt, x, y, rng_train)
+                track_b_update = (update_statistics(model, opt, update_before, len(y))
+                                  if config.bgd.track_b_record_updates else {})
                 if config.detector.mode != "off":
                     detector.update_gradient(opt.last_g)
                 kl = opt.kl_from(before) if before is not None else None
@@ -523,7 +528,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                        "posterior_kl": kl,
                        "posterior_kl_likelihood_only": kl_likelihood,
                        "kl_evidence_basis": config.detector.kl_evidence_basis,
-                       **diffusion}
+                       **diffusion, **track_b_update}
                 if stream.cursor % config.evaluation_interval == 0:
                     row["posterior"] = opt.posterior_summary()
                 tp.write(json.dumps(row, allow_nan=False)+"\n")

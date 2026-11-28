@@ -1,0 +1,76 @@
+[
+  {
+    "job_id": "A01-exact-bayes",
+    "kind": "cpu",
+    "description": "Exact Gaussian posterior, diagonal coordinate-optimal VI, single-step exact-expectation BGD and finite-MC BGD; quadratic stability, antithetic estimator, order and recurrence"
+  },
+  {
+    "job_id": "A02-passive-detection",
+    "kind": "trace_replay",
+    "depends_on": [
+      "B10-independent-stationary-s10301",
+      "B10-independent-stationary-s10302",
+      "B10-independent-stationary-s10303",
+      "B10-independent-stationary-s10304",
+      "B10-independent-stationary-s10305",
+      "B10-independent-drift-s10311",
+      "B10-independent-drift-s10312",
+      "B10-independent-drift-s10313",
+      "B10-independent-drift-s10314",
+      "B10-independent-drift-s10315"
+    ],
+    "description": "Independent normalizer fit, threshold fit, audit and persistent drift comparison; no process noise"
+  },
+  {
+    "job_id": "A03-checkpoint-probes",
+    "kind": "checkpoint",
+    "description": "Parameter variance/importance, equal-norm perturbations, old/new gradients, scaled updates, inference budgets and calibration; representative validated original BGD checkpoints"
+  },
+  {
+    "job_id": "A04-recurrence",
+    "kind": "analysis",
+    "description": "Recompute recurrence and transient summaries; compare first acquisition against clean stationary references, report censoring and compatible target identities"
+  },
+  {
+    "job_id": "A05-adaptation-targets",
+    "kind": "analysis",
+    "depends_on": [
+      "B16-target-domain0-s10501",
+      "B16-target-domain1-s10502",
+      "B16-target-domain2-s10503",
+      "B16-target-domain3-s10504",
+      "B16-target-domain4-s10505"
+    ],
+    "description": "Freeze independent validation target at 90% of domain-specific stationary reference for exact 9711 environment; never apply unmatched targets"
+  },
+  {
+    "job_id": "A06-aggregate",
+    "kind": "analysis",
+    "description": "Validate, deduplicate, failure-aware seed-level results, paired descriptive contrasts and computational costs"
+  },
+  {
+    "job_id": "A07-foundational-limits",
+    "kind": "cpu",
+    "description": "Compatible/incompatible Bayes risks, label-prior shift, repeated-data precision and exact Gaussian examples"
+  },
+  {
+    "job_id": "A08-historical-inference",
+    "kind": "checkpoint",
+    "depends_on": [
+      "B03-s2019",
+      "B03-s2020",
+      "B03-s2021"
+    ],
+    "description": "Published inference-rule audit on source-original paper-profile checkpoint"
+  },
+  {
+    "job_id": "A09-profile",
+    "kind": "engineering",
+    "description": "Measure peak process VRAM for each GPU/memory family; no GPU utilization; run only isolated partial profiles"
+  },
+  {
+    "job_id": "A10-offline-references",
+    "kind": "cpu",
+    "description": "Analytic separate/joint Bayes risk, linear/logistic toy reference; report neural joint/offline reference absent unless covered by contingency"
+  }
+]
