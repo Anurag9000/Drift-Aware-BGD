@@ -1,0 +1,81 @@
+{
+  "schema": "calibration-checkpoint-recovery-plan-v1",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "host": "MtechDEServer1",
+  "device": "cuda",
+  "admission": "launch all six independent calibration/audit jobs within measured available V100 VRAM; no scientific settings changed",
+  "jobs": [
+    {
+      "source_config": "configs/proposal_stationary_calibration.json",
+      "source_sha256": "731fe2aa1c39cdac0269034aeea393a798984ddce81671c2a333282b563c3294",
+      "recovery_config": "configs/research_recovery/calibration_checkpoint_recovery_v1/proposal_stationary_calibration_checkpoint_recovery_v1.json",
+      "recovery_config_sha256": "6cf20a45b2969cce1ff3678d9362eec7d32f00b43f0c6c7760dc6cdd02af35d9",
+      "only_change": {
+        "output_dir_from": "results/proposal_stationary_calibration",
+        "output_dir_to": "results/proposal_stationary_calibration_checkpoint_recovery_v1"
+      },
+      "planned_steps": 1000,
+      "output_dir": "results/proposal_stationary_calibration_checkpoint_recovery_v1"
+    },
+    {
+      "source_config": "configs/proposal_stationary_threshold.json",
+      "source_sha256": "197cb43231e3517bf33f8b4c116e9f3b83037dfb4c34c0c6afb885da8a49e7ed",
+      "recovery_config": "configs/research_recovery/calibration_checkpoint_recovery_v1/proposal_stationary_threshold_checkpoint_recovery_v1.json",
+      "recovery_config_sha256": "1e8a4c53dbf6b889fe262ecd571292daca669c51dc5b541fd986fe7f95c18a61",
+      "only_change": {
+        "output_dir_from": "results/proposal_stationary_threshold_validation",
+        "output_dir_to": "results/proposal_stationary_threshold_validation_checkpoint_recovery_v1"
+      },
+      "planned_steps": 1000,
+      "output_dir": "results/proposal_stationary_threshold_validation_checkpoint_recovery_v1"
+    },
+    {
+      "source_config": "configs/proposal_stationary_threshold_9704.json",
+      "source_sha256": "b47cd6c11a850a5ddd2a905f5f31a83830fd1a47a81ca7dd264d252491c0b4d6",
+      "recovery_config": "configs/research_recovery/calibration_checkpoint_recovery_v1/proposal_stationary_threshold_9704_checkpoint_recovery_v1.json",
+      "recovery_config_sha256": "f2c0481601e20518c6011617dee4109b70144b58f62feea544c8b296c3bfe667",
+      "only_change": {
+        "output_dir_from": "results/proposal_stationary_threshold_9704",
+        "output_dir_to": "results/proposal_stationary_threshold_9704_checkpoint_recovery_v1"
+      },
+      "planned_steps": 1000,
+      "output_dir": "results/proposal_stationary_threshold_9704_checkpoint_recovery_v1"
+    },
+    {
+      "source_config": "configs/proposal_stationary_threshold_9705.json",
+      "source_sha256": "e9103d8d465cc4f03b9d52df87f807a844d86c5794120f977345b96ea6a8df92",
+      "recovery_config": "configs/research_recovery/calibration_checkpoint_recovery_v1/proposal_stationary_threshold_9705_checkpoint_recovery_v1.json",
+      "recovery_config_sha256": "adee5e61ed7e0148213ffa2dd26e0d22a27912b5d05c052933888c5f1b99ffc9",
+      "only_change": {
+        "output_dir_from": "results/proposal_stationary_threshold_9705",
+        "output_dir_to": "results/proposal_stationary_threshold_9705_checkpoint_recovery_v1"
+      },
+      "planned_steps": 1000,
+      "output_dir": "results/proposal_stationary_threshold_9705_checkpoint_recovery_v1"
+    },
+    {
+      "source_config": "configs/proposal_stationary_audit_9706.json",
+      "source_sha256": "cfc21fd507e15ac84c0fa45e4a8ecd1aa4f1084b59b99eebba538516152b0103",
+      "recovery_config": "configs/research_recovery/calibration_checkpoint_recovery_v1/proposal_stationary_audit_9706_checkpoint_recovery_v1.json",
+      "recovery_config_sha256": "b08ebd8167e5ba7c406374dbb2f2ad02d8459b7c91bd01e827feceb7edeafe50",
+      "only_change": {
+        "output_dir_from": "results/proposal_stationary_audit_9706",
+        "output_dir_to": "results/proposal_stationary_audit_9706_checkpoint_recovery_v1"
+      },
+      "planned_steps": 1000,
+      "output_dir": "results/proposal_stationary_audit_9706_checkpoint_recovery_v1"
+    },
+    {
+      "source_config": "configs/proposal_stationary_audit_9707.json",
+      "source_sha256": "96828f0c1c27a011fba7dc34f86cf6fa44bedf021c685da5c50ee8c29b226241",
+      "recovery_config": "configs/research_recovery/calibration_checkpoint_recovery_v1/proposal_stationary_audit_9707_checkpoint_recovery_v1.json",
+      "recovery_config_sha256": "6bcc9e8b15bfa463a4ece8e0a76553f535d886f8e76cf941664123424c5fe7f9",
+      "only_change": {
+        "output_dir_from": "results/proposal_stationary_audit_9707",
+        "output_dir_to": "results/proposal_stationary_audit_9707_checkpoint_recovery_v1"
+      },
+      "planned_steps": 1000,
+      "output_dir": "results/proposal_stationary_audit_9707_checkpoint_recovery_v1"
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "completed_before_failure": [
+    {
+      "artifact": "results/proposal_stationary_calibration",
+      "scope": "stationary calibration stream",
+      "state": "completed_validated"
+    },
+    {
+      "artifact": "results/proposal_stationary_threshold_validation",
+      "scope": "stationary threshold validation",
+      "state": "completed_validated"
+    },
+    {
+      "artifact": "results/proposal_stationary_threshold_9704",
+      "scope": "independent stationary threshold run",
+      "state": "completed_validated"
+    },
+    {
+      "artifact": "results/proposal_stationary_threshold_9705",
+      "scope": "independent stationary threshold run",
+      "state": "completed_validated"
+    },
+    {
+      "artifact": "results/calibration/proposal_cusum.json",
+      "scope": "candidate CUSUM calibration; not yet independently audited",
+      "state": "generated"
+    },
+    {
+      "artifact": "results/proposal_stationary_audit_9706",
+      "scope": "first independent stationary audit run",
+      "state": "completed_validated"
+    }
+  ],
+  "config_digest": "9de2f1946ae3f20daceb5ecba38e7a92e3c0b48c4a5480f8895134ea64fd519e",
+  "configuration": "configs/proposal_stationary_audit_9707.json",
+  "diagnostic_outcome": {
+    "artifact": "results/research_recovery/calibration_diagnostic_comparison_20261124.json",
+    "diagnostic_summary": {
+      "final_mean_accuracy_all_domains": 0.2462,
+      "final_mean_accuracy_domain0": 0.854,
+      "mean_prequential_accuracy": 0.7330390625,
+      "mean_prequential_nll": 0.9835367253422738,
+      "validation": "completed_validated"
+    },
+    "eta_0p1": {
+      "eta": 0.1,
+      "failed_at_step": 11,
+      "notes": "Historical B512 eta; this B128 one-seed diagnostic still diverged.",
+      "status": "failed_numerically",
+      "step_10_posterior_kl_per_parameter": 5.533387615780551e+28
+    },
+    "exact_replay": "failed at same step 17; first 17 prequential and environment trace hashes exactly match original failure",
+    "interpretation": "Exact replay confirms deterministic failure for the registered seed/config. The ten-stream RNG factorial observed 12 numerical failures and 28 validated runs. A separate queue-order by within-batch-mix 2x2 at the exact registered failure seed shows queue seed 9707 fails with either mix seed, while queue seed 9706 passes with either; the official failing trace is byte-identical to the queue9707/mix9707 replay. The failure is stream-order-sensitive. No source code defect or protocol-preserving repair has been demonstrated; the registered calibration remains failed.",
+    "scale_intervention": "same seed/data/batch/reduction completed 1000 steps when mean_eta changed from 1.0 to 1/128",
+    "initial_std_factorial": {
+      "artifact": "results/research_recovery/calibration_stability_factorial_20261124.json",
+      "metrics_csv": "results/research_recovery/calibration_stability_factorial_metrics_20261124.csv",
+      "status": "completed_exploratory",
+      "interpretation": "In this single fixed B128 seed-9707 stationary TaskFreeStream, both eta values tested fail at std_init=0.06 and both complete at std_init=0.015. This is intervention evidence that initial posterior scale is a causal contributor to this stream-specific numerical failure. It does not establish general stability, does not authorize changing the original std_init=0.06 protocol, and cannot pass detector calibration."
+    },
+    "crossed_rng_stream_campaign": {
+      "manifest": "results/research_recovery/calibration_seed_cross_manifest_20261124.json",
+      "status": "completed_validated_one_of_four",
+      "factors": {
+        "global_seed": [
+          9706,
+          9707
+        ],
+        "training_seed": [
+          9706,
+          9707
+        ]
+      },
+      "fixed": {
+        "std_init": 0.06,
+        "mean_eta": 1.0,
+        "batch_size": 128,
+        "mc_samples": 10,
+        "diffusion": "none",
+        "detector_enabled": false
+      },
+      "classification": "exploratory diagnostic only; cannot pass the registered gate",
+      "results": "results/research_recovery/calibration_seed_cross_results_20261124_v2.json",
+      "outcome": "9706/9706 passed; 9706/9707 failed after 14 completed steps; 9707/9706 and 9707/9707 failed after 17 completed steps"
+    },
+    "scale_replication": {
+      "manifest": "results/research_recovery/calibration_scale_replication_manifest_20261124.json",
+      "results_json": "results/research_recovery/calibration_scale_replication_results_20261124.json",
+      "results_csv": "results/research_recovery/calibration_scale_replication_results_20261124.csv",
+      "status": "completed_validated",
+      "seeds": [
+        9708,
+        9709,
+        9710,
+        9711,
+        9712
+      ],
+      "outcome": "all 5 seeds completed at both std_init values; 0.06 had lower prequential NLL in every pair and median NLL 0.23177 versus 0.29841 at 0.015",
+      "classification": "diagnostic only; does not pass the registered calibration gate"
+    },
+    "stream_factor_split": {
+      "manifest": "results/research_recovery/calibration_stream_factor_split_manifest_20261124.json",
+      "results": "results/research_recovery/calibration_stream_factor_split_results_20261124.json",
+      "full_factorial_results": "results/research_recovery/calibration_stream_factorial_results_20261124.json",
+      "completion_manifest": "results/research_recovery/calibration_stream_factorial_completion_manifest_20261124.json",
+      "status": "completed_full_2x2_one_global_seed",
+      "classification": "exploratory diagnostic only; cannot pass official gate",
+      "outcome": "At global seed 9706, both training_seed=9706 cells passed 1000 steps and both training_seed=9707 cells failed after 14 with Invalid BGD posterior; traces are identical across transformation seeds within each training seed. Stream order is associated with outcome; queue-order and within-batch permutation remain coupled."
+    },
+    "initialization_posterior_rng_factorial": {
+      "manifest": "results/research_recovery/calibration_rng_component_factorial_manifest_20261124_v2.json",
+      "results": "results/research_recovery/calibration_rng_component_factorial_results_20261124.json",
+      "status": "completed_3_validated_1_failed",
+      "classification": "instrumented exploratory diagnostic; cannot pass official gate",
+      "outcome": "At training_seed=9706, init/posterior RNG 9706/9706, 9706/9707, and 9707/9706 passed; 9707/9707 failed nonfinite prequential surprise. Supports interaction in this fixed 2x2, not general causality or stability."
+    },
+    "ten_stream_init_posterior_rng_factorial": {
+      "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+      "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+      "factor_summary": "results/research_recovery/calibration_stability_rng_10seed_factor_summary_20261124.json",
+      "status": "completed_28_validated_12_numerical_failures",
+      "classification": "exploratory, VRAM-admitted; cannot pass official calibration",
+      "outcome": "40 cells across training seeds 9706-9715 and 2x2 initialization/posterior RNG seeds; 28 passed validation, 12 failed numerically (9 nonfinite prequential surprises; 3 invalid BGD posteriors). Failures vary by stream/RNG combination."
+    },
+    "queue_order_by_within_batch_mix": {
+      "manifest": "results/research_recovery/calibration_stream_seed_components_manifest_20261124.json",
+      "results_json": "results/research_recovery/calibration_stream_seed_components_results_20261124.json",
+      "results_csv": "results/research_recovery/calibration_stream_seed_components_results_20261124.csv",
+      "state": "2_validated_2_numerical_failures",
+      "classification": "exploratory; cannot pass official calibration",
+      "outcome": "At fixed init/posterior/config seed 9707, queue seed 9706 passed at both within-batch mix seeds; queue seed 9707 failed at both. Queue9707/mix9707 traces and failure record are byte-identical to the registered failed run. This identifies source-example order as the trigger for this run; it does not establish a code defect or permit sampler changes."
+    },
+    "bgd_step_forensics": {
+      "manifest": "results/research_recovery/calibration_bgd_step_forensic_manifest_20261124.json",
+      "results": "results/research_recovery/calibration_bgd_step_forensic_results_20261124.json",
+      "steps_csv": "results/research_recovery/calibration_bgd_step_forensic_steps_20261124.csv",
+      "state": "completed_instrumented_exact_replay_and_control",
+      "classification": "exploratory read-only step instrumentation; cannot pass official calibration",
+      "outcome": "Queue=9707/mix=9707 forensic trace byte-matches official failure. Layer1.0.weight mean-gradient RMS grows to 2.93e10 at step 16; pre-update posterior std max is 8.42e4 and mean max 2.19e5; after the finite update maxima are 3.09e20 and 3.19e21; next prediction is nonfinite. Queue=9706/mix=9707 exact control passes 1000 steps and all reference traces match."
+    }
+  },
+  "diagnostic_runs": [
+    "results/research_recovery/calibration_diagnostics/stationary_seed9707_exact_replay",
+    "results/research_recovery/calibration_diagnostics/stationary_seed9707_eta1_over128"
+  ],
+  "failure": {
+    "completed_steps": 17,
+    "exception": "FloatingPointError: Nonfinite prequential surprise",
+    "raised_at": "src/drift_aware_bgd/proposal_detector.py:46",
+    "step": 17
+  },
+  "failure_run": "results/proposal_stationary_audit_9707",
+  "independent_audit_pair": {
+    "interpretation": "Same registered stationary B128 config passes for seed 9706 and fails reproducibly for seed 9707. The two-run audit therefore cannot pass; the failure is seed/data-order sensitive under this protocol. One passing seed does not validate the calibration.",
+    "seed9706": {
+      "max_posterior_std": 1.483193039894104,
+      "mean_posterior_std": 0.058327946811914444,
+      "mean_prequential_accuracy": 0.9249921875,
+      "mean_prequential_nll": 0.2576977900378406,
+      "stable_false_alarms": 0,
+      "status": "completed_validated",
+      "steps": 1000
+    },
+    "seed9707": {
+      "failure": "nonfinite prequential surprise",
+      "status": "failed_numerically",
+      "steps": 17
+    }
+  },
+  "interpretation": "The full stream-factor 2x2 at fixed global seed 9706 associates failure with training-seed-controlled stream order; changing transformation seed had no observed effect. A separate global-seed cross shows failure at global seed 9707 under both tested training seeds, leaving initialization and posterior-MC RNG coupled. These are one-seed diagnostic cells, not a stability rate, and do not change the FAILED_GATE status or authorize pipeline advancement.",
+  "method": "source-original BGD; batch_size=128; MC=10; mean_eta=1; summed-loss gradient; diffusion=none; detector enabled=false",
+  "monitoring": "Diagnostics launched in persistent server tmux bgd-diag-scale-20261124; passive polling interval at least 600 seconds.",
+  "not_completed_or_not_passed": [
+    {
+      "artifact": "results/proposal_stationary_audit_9707",
+      "state": "failed_numerically"
+    },
+    {
+      "artifact": "results/calibration/proposal_cusum_independent_audit.json",
+      "state": "not_created"
+    },
+    {
+      "artifact": "results/calibration/proposal_closed_loop_audit.json",
+      "state": "not_created"
+    },
+    {
+      "artifact": "results/calibration/constant_budget.json",
+      "state": "not_created"
+    },
+    {
+      "stage": "pilot",
+      "state": "not_started"
+    },
+    {
+      "stage": "primary",
+      "state": "not_started"
+    }
+  ],
+  "observations": {
+    "diffusion_added_variance": 0.0,
+    "step_12_nll": 6.247226715087891,
+    "step_12_posterior_kl_per_parameter": 0.5888252493085132,
+    "step_13_nll": 20.466489791870117,
+    "step_13_posterior_kl_per_parameter": 6791.774498577291,
+    "step_14_nll": 26.335817337036133,
+    "step_14_posterior_kl_per_parameter": 31876.190662984223,
+    "step_15_posterior_kl_per_parameter": 1331602.3913292047,
+    "step_16_nll": 22.443111419677734,
+    "step_16_posterior_kl_per_parameter": 5.689764707010218e+27
+  },
+  "schema": "drift-aware-bgd-calibration-failure-v1",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "stage": "source_first_calibrate",
+  "stage_state": "FAILED_GATE",
+  "decision_at_failure": "Do not advance to pilot or primary. Preserve failed run. Run isolated exact replay and a single-factor mean_eta=1/128 diagnostic only; these do not change the registered pipeline or serve as primary evidence.",
+  "current_decision": "Keep the registered calibration FAILED_GATE. The exact failure is explained by an example-order-triggered numerical runaway in source-original BGD; read-only forensic instrumentation reproduces every official trace byte-for-byte. No code defect or protocol-preserving repair has been validated. Do not advance to pilot or primary or alter the registered sampler/thresholds.",
+  "diagnostic_harness_failures": {
+    "manifest": "results/research_recovery/calibration_rng_component_factorial_manifest_20261124.json",
+    "status": "4_of_4_setup_failed_before_training",
+    "cause": "NameError: undefined base_seed while remapping explicit RNG generator offsets",
+    "handling": "Preserved in original unique output directories and status CSV; corrected runner uses fresh rerun2 output paths. Excluded from scientific result cells."
+  },
+  "stationary_sampler_followup": {
+    "classification": "exploratory diagnostic only; formal calibration remains FAILED_GATE",
+    "panel_9707": {
+      "manifest": "results/research_recovery/stationary_sampler_comparison_manifest_20261124.json",
+      "results": "results/research_recovery/calibration_stationary_sampler_comparison_results_20261124.json",
+      "queue_completed": 15,
+      "replacement_completed": 15,
+      "paired_outcome_counts": {
+        "queue_failed__replacement_completed": 7,
+        "queue_completed__replacement_failed": 7,
+        "both_completed": 8,
+        "both_failed": 3
+      }
+    },
+    "panel_9706": {
+      "manifest": "results/research_recovery/stationary_sampler_comparison_rng9706_manifest_20261124.json",
+      "results": "results/research_recovery/calibration_stationary_sampler_comparison_rng9706_results_20261124.json",
+      "queue_completed": 11,
+      "replacement_completed": 14,
+      "paired_outcome_counts": {
+        "queue_failed__replacement_completed": 9,
+        "queue_completed__replacement_failed": 6,
+        "both_completed": 5,
+        "both_failed": 5
+      },
+      "scheduler": {
+        "jobs_launched": 40,
+        "jobs_finished": 40,
+        "launcher_errors": 0,
+        "peak_workers": 40,
+        "min_sampled_free_vram_mib": 7909,
+        "wall_seconds": 1002.2
+      }
+    },
+    "pooled_descriptive": {
+      "paired_cells": 50,
+      "queue_completed": 26,
+      "replacement_completed": 29,
+      "paired_outcome_counts": {
+        "queue_failed__replacement_completed": 16,
+        "queue_completed__replacement_failed": 13,
+        "both_completed": 13,
+        "both_failed": 8
+      },
+      "artifact": "results/research_recovery/calibration_stationary_sampler_two_rng_panels_20261124.json",
+      "limitation": "The same 25 training stream seeds recur across two fixed initialization/posterior RNG pairings; pooled counts are not 50 independent stream seeds."
+    },
+    "interpretation": "Fresh per-minibatch source resampling changes per-seed numerical trajectories and modestly raises aggregate completion in these stationary single-source panels, but failures remain under both samplers and some queue passes reverse. This does not validate a protocol-preserving sampler fix and does not reproduce the registered multi-source gradual-drift calibration.",
+    "decision": "Keep formal calibration FAILED_GATE. Do not advance to pilot or primary and do not alter the registered sampler or thresholds based on these exploratory outcomes.",
+    "scheduler_result": "All 40 fresh cells launched and finished; no launcher/resource failures. Numerical failures were nonfinite prequential surprise or invalid BGD posterior."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "active_gpu_workers": {
+    "count": 31,
+    "groups": {
+      "balanced": 8,
+      "fixed_hold": 17,
+      "v3": 6
+    }
+  },
+  "completed_since_previous_snapshot": [
+    {
+      "index": 6,
+      "step": 2010,
+      "type": "scientific_numerical_failure"
+    }
+  ],
+  "done_outcomes": {
+    "failed_attempts": 38,
+    "resource_failures": 25,
+    "scientific_numerical_failures": 13,
+    "validated_full_run_successes": 5
+  },
+  "done_terminal_attempts": 43,
+  "gpu": {
+    "admission_threshold_mib": 1500,
+    "memory_free_mib": 643,
+    "memory_total_mib": 32768,
+    "memory_used_mib": 31858,
+    "name": "Tesla V100-PCIE-32GB",
+    "per_worker_mib": 1028,
+    "utilization_percent": 3
+  },
+  "planned_attempts": 360,
+  "progress_steps": {
+    "balanced": {
+      "horizon": 20000,
+      "max": 10542,
+      "min": 7273,
+      "workers": 8
+    },
+    "fixed_hold": {
+      "horizons": [
+        20000,
+        20200,
+        20800,
+        23200,
+        32800
+      ],
+      "max": 11299,
+      "min": 7880,
+      "workers": 17
+    },
+    "v3": {
+      "horizons": [
+        3000,
+        3400,
+        4000,
+        4600,
+        6400,
+        8600
+      ],
+      "max": 5195,
+      "min": 1364,
+      "workers": 6
+    }
+  },
+  "remaining_attempts": 317,
+  "timestamp_server_local": "2026-11-24 20:03:00 IST",
+  "v3": {
+    "active": 6,
+    "dispatcher_pid": 20068,
+    "finish_outcomes": {
+      "scientific_numerical_failure": 2,
+      "success": 2
+    },
+    "finishes": 4,
+    "launches": 10,
+    "live": true,
+    "new_finish": {
+      "classification": "scientific_numerical_failure",
+      "completed_steps": 2010,
+      "error": "Invalid BGD posterior for parameter layer1.0.weight",
+      "index": 6,
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9709"
+    },
+    "planned": 296,
+    "terminal_event": false,
+    "waiting": 286
+  }
+}

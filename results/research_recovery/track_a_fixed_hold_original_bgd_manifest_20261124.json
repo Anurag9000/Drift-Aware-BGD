@@ -1,0 +1,264 @@
+{
+  "schema": "drift-aware-bgd-track-a-fixed-hold-original-bgd-v1",
+  "created_utc": "2026-11-24T09:59:52.841823+00:00",
+  "classification": "Track A baseline-only exploratory characterization; not the gated VG-BGD primary",
+  "plan": "results/research_recovery/track_a_fixed_hold_original_bgd_plan_20261124.jsonl",
+  "plan_sha256": "3bcadcb35f4613ef5d65d471a74b5dbcc6ad84ea891cfc14aac830650608d7cd",
+  "data_receipt": "results/research_recovery/track_a_fixed_hold_original_bgd_data_20261124.json",
+  "data_receipt_sha256": "b6d0b73ab94c4fabe0deb865495bb074a2d8238bdf69b21face38a5b3c267880",
+  "schedule_receipt": "results/research_recovery/track_a_fixed_hold_original_bgd_schedules_20261124.json",
+  "schedule_receipt_sha256": "ce9e5de567fe267e60a9f58ce7fbfca7600da3ad153219a96deee840a7441276",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "scheduler_script": "scripts/research_recovery/run_track_a_fixed_hold_vram_scheduler.py",
+  "scheduler_script_sha256": "dd3013930fa33ddaadb202b78bd1009c0a3a99c1941928273cbeb240648a1b20",
+  "device": "single Tesla V100 physical GPU 0",
+  "admission": "live VRAM only; launches while free MiB >= per-job estimate + reserved headroom; refills finished slots",
+  "resource_admission": {
+    "per_job_estimate_mib": 1000,
+    "reserved_free_headroom_mib": 1500
+  },
+  "design": {
+    "study": "fixed_hold",
+    "rates": [
+      0,
+      50,
+      200,
+      800,
+      3200
+    ],
+    "seeds": [
+      9706,
+      9707,
+      9708,
+      9709,
+      9710
+    ],
+    "severity": "strong",
+    "stable_hold_steps_per_visit": 4000,
+    "total_steps_by_rate": {
+      "0": 20000,
+      "50": 20200,
+      "200": 20800,
+      "800": 23200,
+      "3200": 32800
+    },
+    "methods": [
+      "none"
+    ],
+    "optimizer": "source-original BGD",
+    "batch_size": 128,
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "detector": "off",
+    "diffusion": "off",
+    "inference_split": "validation"
+  },
+  "interpretation_limits": [
+    "Fixed stable dwell means total horizon varies with transition duration.",
+    "Single severity and one baseline method; this does not complete the 300-job Track B primary.",
+    "Five seeds support descriptive summaries only; the exact five-seed sign-flip test cannot reach two-sided alpha 0.05.",
+    "Numerical failures are retained as outcomes; this cohort cannot pass the registered B128 calibration gate."
+  ],
+  "cells": [
+    {
+      "index": 0,
+      "job_id": "99f021bca3297269",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R0/none/seed_9706",
+      "seed": 9706,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 1,
+      "job_id": "e85fff60050b457e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R50/none/seed_9706",
+      "seed": 9706,
+      "rate": 50,
+      "total_steps": 20200
+    },
+    {
+      "index": 2,
+      "job_id": "3254f46d2eacd89e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R200/none/seed_9706",
+      "seed": 9706,
+      "rate": 200,
+      "total_steps": 20800
+    },
+    {
+      "index": 3,
+      "job_id": "4979609f9a8a536b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R800/none/seed_9706",
+      "seed": 9706,
+      "rate": 800,
+      "total_steps": 23200
+    },
+    {
+      "index": 4,
+      "job_id": "c33b2da9482d59dd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R3200/none/seed_9706",
+      "seed": 9706,
+      "rate": 3200,
+      "total_steps": 32800
+    },
+    {
+      "index": 5,
+      "job_id": "6439e805349c2573",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R0/none/seed_9707",
+      "seed": 9707,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 6,
+      "job_id": "41e55398cfddf20e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R50/none/seed_9707",
+      "seed": 9707,
+      "rate": 50,
+      "total_steps": 20200
+    },
+    {
+      "index": 7,
+      "job_id": "e61b75b4b0e56f44",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R200/none/seed_9707",
+      "seed": 9707,
+      "rate": 200,
+      "total_steps": 20800
+    },
+    {
+      "index": 8,
+      "job_id": "96629e0b6349d149",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R800/none/seed_9707",
+      "seed": 9707,
+      "rate": 800,
+      "total_steps": 23200
+    },
+    {
+      "index": 9,
+      "job_id": "073250df73ef5b43",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R3200/none/seed_9707",
+      "seed": 9707,
+      "rate": 3200,
+      "total_steps": 32800
+    },
+    {
+      "index": 10,
+      "job_id": "f758b499c4d01f4d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R0/none/seed_9708",
+      "seed": 9708,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 11,
+      "job_id": "f0731fc2b5d4af3b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R50/none/seed_9708",
+      "seed": 9708,
+      "rate": 50,
+      "total_steps": 20200
+    },
+    {
+      "index": 12,
+      "job_id": "3e4520a7669454b6",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R200/none/seed_9708",
+      "seed": 9708,
+      "rate": 200,
+      "total_steps": 20800
+    },
+    {
+      "index": 13,
+      "job_id": "a0696af7a27a912e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R800/none/seed_9708",
+      "seed": 9708,
+      "rate": 800,
+      "total_steps": 23200
+    },
+    {
+      "index": 14,
+      "job_id": "ed2c79ea7b3e37e9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R3200/none/seed_9708",
+      "seed": 9708,
+      "rate": 3200,
+      "total_steps": 32800
+    },
+    {
+      "index": 15,
+      "job_id": "2babf4b4aa4f93d9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R0/none/seed_9709",
+      "seed": 9709,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 16,
+      "job_id": "185605944d8dd3d9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R50/none/seed_9709",
+      "seed": 9709,
+      "rate": 50,
+      "total_steps": 20200
+    },
+    {
+      "index": 17,
+      "job_id": "2fb0e85e017d73e9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R200/none/seed_9709",
+      "seed": 9709,
+      "rate": 200,
+      "total_steps": 20800
+    },
+    {
+      "index": 18,
+      "job_id": "2b0d6f57daa537f5",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R800/none/seed_9709",
+      "seed": 9709,
+      "rate": 800,
+      "total_steps": 23200
+    },
+    {
+      "index": 19,
+      "job_id": "f31bf58309c44b5b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R3200/none/seed_9709",
+      "seed": 9709,
+      "rate": 3200,
+      "total_steps": 32800
+    },
+    {
+      "index": 20,
+      "job_id": "8e4a661491ed7ac2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R0/none/seed_9710",
+      "seed": 9710,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 21,
+      "job_id": "21e060fe2c45f5aa",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R50/none/seed_9710",
+      "seed": 9710,
+      "rate": 50,
+      "total_steps": 20200
+    },
+    {
+      "index": 22,
+      "job_id": "e11fcfec0ab178bd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R200/none/seed_9710",
+      "seed": 9710,
+      "rate": 200,
+      "total_steps": 20800
+    },
+    {
+      "index": 23,
+      "job_id": "be18a929f3a3abfa",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R800/none/seed_9710",
+      "seed": 9710,
+      "rate": 800,
+      "total_steps": 23200
+    },
+    {
+      "index": 24,
+      "job_id": "db1a4bad7fcb0658",
+      "output_dir": "results/original_bgd_balanced_reference/studies/fixed_hold/H4000-R3200/none/seed_9710",
+      "seed": 9710,
+      "rate": 3200,
+      "total_steps": 32800
+    }
+  ]
+}

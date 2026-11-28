@@ -71,6 +71,20 @@ def _make_generator(device: torch.device, seed: int) -> torch.Generator:
     return torch.Generator(device=device).manual_seed(seed)
 
 
+def _tensor_tree_to_device(value, device):
+    """Move model-side checkpoint tensors without relocating CPU RNG state."""
+    if isinstance(value, torch.Tensor):
+        return value.to(device=device)
+    if isinstance(value, dict):
+        return {key: _tensor_tree_to_device(item, device)
+                for key, item in value.items()}
+    if isinstance(value, list):
+        return [_tensor_tree_to_device(item, device) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_tensor_tree_to_device(item, device) for item in value)
+    return value
+
+
 @torch.no_grad()
 def posterior_predict(model: torch.nn.Module, optimizer,
                       x: torch.Tensor, rng: torch.Generator, samples: int) -> torch.Tensor:
@@ -106,7 +120,12 @@ def bgd_train_step(model: torch.nn.Module, optimizer,
         if not torch.isfinite(loss):
             raise FloatingPointError("Nonfinite BGD training loss")
         loss.backward()
-        optimizer.accumulate(eps, len(labels), gradients_are_means=True)
+        # Cross-entropy supplies a mean gradient. Multiply by batch size
+        # for the original BGD summed-loss convention; the explicit "mean"
+        # ablation is a different update and must not be mixed with source BGD.
+        use_sum = getattr(getattr(optimizer, "cfg", None),
+                          "gradient_reduction", "sum") == "sum"
+        optimizer.accumulate(eps, len(labels), gradients_are_means=use_sum)
     optimizer.step()
 
 
@@ -311,7 +330,11 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     if resume:
         if not checkpoint.exists():
             raise FileNotFoundError("Cannot resume without checkpoint")
-        state = torch.load(checkpoint, map_location=device, weights_only=False)
+        # Checkpoints contain both model tensors and RNG state for CPU and
+        # CUDA generators. Loading every tensor onto `device` moves CPU stream
+        # generator states to CUDA, where Generator.set_state rejects them.
+        # Model and optimizer loaders copy their tensors to the live device.
+        state = torch.load(checkpoint, map_location="cpu", weights_only=False)
         if state["config_digest"] != config.digest() or state["evaluation_split"] != eval_split:
             raise ValueError("Checkpoint configuration mismatch")
         if state.get("code_fingerprint") != code_fingerprint:
@@ -339,7 +362,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             restore_committed_prefix(trace_path,prefix)
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
-        detector.load_state_dict(state["detector"])
+        detector.load_state_dict(_tensor_tree_to_device(
+            state["detector"], device))
         temporal_gate.load_state_dict(state["temporal_gate"])
         stream.load_state_dict(state["stream"])
         if temporal_gate.steps!=stream.cursor:
@@ -546,6 +570,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
             "total_steps": len(stream.schedule), "device": str(device),
             "parameters": count_parameters(model),
             "optimizer": config.bgd.optimizer,
+            "gradient_reduction": config.bgd.gradient_reduction,
             "bgd_backend": (
                 config.bgd.backend if config.bgd.optimizer == "bgd" else
                 "matrix_foo_vb" if config.bgd.optimizer == "foo_vb" else "point"),

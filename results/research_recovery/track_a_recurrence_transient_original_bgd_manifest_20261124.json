@@ -1,0 +1,1379 @@
+{
+  "schema": "drift-aware-bgd-track-a-recurrence-transient-v1",
+  "created_utc": "2026-11-24T10:17:49.418305+00:00",
+  "classification": "Track A original-BGD dynamics characterization; separate from gated VG-BGD primary",
+  "plan": "results/research_recovery/track_a_recurrence_transient_original_bgd_plan_20261124.jsonl",
+  "plan_sha256": "1a4a440393db356b17fc5fc4d14adfcf1a3050206aa9d2b9b18b6b6667056156",
+  "data_receipt": "results/research_recovery/track_a_recurrence_transient_original_bgd_data_20261124.json",
+  "data_receipt_sha256": "fe2538a72dc99db74555a67a2708a11ed7bbd056468c92605fb0c38b60796be3",
+  "schedule_receipt": "results/research_recovery/track_a_recurrence_transient_original_bgd_schedules_20261124.json",
+  "schedule_receipt_sha256": "80c4bfb5e1d3efcbe639cbcb52b6c9bf7c13ac745ac2a6589a15fafc9360350e",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "scheduler_script": "scripts/research_recovery/run_track_a_recurrence_transient_vram_scheduler.py",
+  "scheduler_script_sha256": "9b20041b91619dca8fd4e2c26a78540cd29365e0fe17170193afdeb7b83ad443",
+  "admission": "live V100 VRAM only; dynamic refill; no fixed worker cap",
+  "resource_admission": {
+    "per_job_estimate_mib": 1000,
+    "reserved_free_headroom_mib": 1500
+  },
+  "design": {
+    "scenarios": {
+      "recurrence": {
+        "cells": 40,
+        "paths": [
+          "A-B-A",
+          "A-B-C-A"
+        ],
+        "dwell_steps": [
+          1000,
+          2000
+        ],
+        "transition_steps": [
+          0,
+          200
+        ]
+      },
+      "transient_recovery": {
+        "cells": 90,
+        "pulse_steps": [
+          10,
+          50,
+          200
+        ],
+        "transition_steps": [
+          0,
+          50,
+          200
+        ],
+        "severities": [
+          "mild",
+          "strong"
+        ]
+      }
+    },
+    "seeds": [
+      9706,
+      9707,
+      9708,
+      9709,
+      9710
+    ],
+    "methods": [
+      "none"
+    ],
+    "optimizer": "source-original BGD",
+    "batch_size": 128,
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "diffusion": "off",
+    "detector": "off",
+    "eval_split": "validation"
+  },
+  "interpretation_limits": [
+    "Track A baseline characterization only; no diffusion comparator and no calibration gate effect.",
+    "Five development seeds are descriptive and do not support exact two-sided sign-flip alpha=.05.",
+    "Censored numerical failures remain outcomes; no automatic retries or threshold changes."
+  ],
+  "cells": [
+    {
+      "index": 0,
+      "job_id": "a0301cd195e14830",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R0/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 3000,
+      "severity": "strong"
+    },
+    {
+      "index": 1,
+      "job_id": "fcbfa1466d71578f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R200/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 3400,
+      "severity": "strong"
+    },
+    {
+      "index": 2,
+      "job_id": "2c5ae4480d368d27",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 6000,
+      "severity": "strong"
+    },
+    {
+      "index": 3,
+      "job_id": "8b33d86791bd550e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R200/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 6400,
+      "severity": "strong"
+    },
+    {
+      "index": 4,
+      "job_id": "b6d2d7d45ff6e736",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R0/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 4000,
+      "severity": "strong"
+    },
+    {
+      "index": 5,
+      "job_id": "5d29fc63a457bbb7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 4600,
+      "severity": "strong"
+    },
+    {
+      "index": 6,
+      "job_id": "4b932a6f1dc07bba",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 8000,
+      "severity": "strong"
+    },
+    {
+      "index": 7,
+      "job_id": "3b68b3e07779d030",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R200/none/seed_9706",
+      "scenario": "custom_visits",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 8600,
+      "severity": "strong"
+    },
+    {
+      "index": 8,
+      "job_id": "6f5d3ff21ed7f261",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R0/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 3000,
+      "severity": "strong"
+    },
+    {
+      "index": 9,
+      "job_id": "b5ccb53ffe873040",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R200/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 3400,
+      "severity": "strong"
+    },
+    {
+      "index": 10,
+      "job_id": "7cf9ff1b17b5f518",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 6000,
+      "severity": "strong"
+    },
+    {
+      "index": 11,
+      "job_id": "50fcf6aa865e5146",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R200/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 6400,
+      "severity": "strong"
+    },
+    {
+      "index": 12,
+      "job_id": "eb47741019e63bb9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R0/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 4000,
+      "severity": "strong"
+    },
+    {
+      "index": 13,
+      "job_id": "b59583f45273ec19",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 4600,
+      "severity": "strong"
+    },
+    {
+      "index": 14,
+      "job_id": "4eb519f85e7134dd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 8000,
+      "severity": "strong"
+    },
+    {
+      "index": 15,
+      "job_id": "cfc4f2a6eaec84e3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R200/none/seed_9707",
+      "scenario": "custom_visits",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 8600,
+      "severity": "strong"
+    },
+    {
+      "index": 16,
+      "job_id": "46b293417a75ea92",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R0/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 3000,
+      "severity": "strong"
+    },
+    {
+      "index": 17,
+      "job_id": "a730fed945ec147d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R200/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 3400,
+      "severity": "strong"
+    },
+    {
+      "index": 18,
+      "job_id": "c95bdf14ae63a583",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 6000,
+      "severity": "strong"
+    },
+    {
+      "index": 19,
+      "job_id": "821abdc957f40f1e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R200/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 6400,
+      "severity": "strong"
+    },
+    {
+      "index": 20,
+      "job_id": "a62eae3e5b04f612",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R0/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 4000,
+      "severity": "strong"
+    },
+    {
+      "index": 21,
+      "job_id": "ea78e5ab402b432c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 4600,
+      "severity": "strong"
+    },
+    {
+      "index": 22,
+      "job_id": "ca3b934c082180a2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 8000,
+      "severity": "strong"
+    },
+    {
+      "index": 23,
+      "job_id": "50da325058941e71",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R200/none/seed_9708",
+      "scenario": "custom_visits",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 8600,
+      "severity": "strong"
+    },
+    {
+      "index": 24,
+      "job_id": "3fecd1fcee787264",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R0/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 3000,
+      "severity": "strong"
+    },
+    {
+      "index": 25,
+      "job_id": "5a08f1707da42089",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R200/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 3400,
+      "severity": "strong"
+    },
+    {
+      "index": 26,
+      "job_id": "8f1102c631140b70",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 6000,
+      "severity": "strong"
+    },
+    {
+      "index": 27,
+      "job_id": "97201f774d8ce0ca",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R200/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 6400,
+      "severity": "strong"
+    },
+    {
+      "index": 28,
+      "job_id": "85cde7a71d66c03a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R0/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 4000,
+      "severity": "strong"
+    },
+    {
+      "index": 29,
+      "job_id": "de56fb6f271d2c1d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 4600,
+      "severity": "strong"
+    },
+    {
+      "index": 30,
+      "job_id": "efa7cb77939efbe7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 8000,
+      "severity": "strong"
+    },
+    {
+      "index": 31,
+      "job_id": "28be5e92410776ad",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R200/none/seed_9709",
+      "scenario": "custom_visits",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 8600,
+      "severity": "strong"
+    },
+    {
+      "index": 32,
+      "job_id": "3390ec494fcbea12",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R0/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 3000,
+      "severity": "strong"
+    },
+    {
+      "index": 33,
+      "job_id": "ee47de2bf5162668",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R200/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 3400,
+      "severity": "strong"
+    },
+    {
+      "index": 34,
+      "job_id": "1f7bef207beba711",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 6000,
+      "severity": "strong"
+    },
+    {
+      "index": 35,
+      "job_id": "6dbf582306897f80",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R200/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 6400,
+      "severity": "strong"
+    },
+    {
+      "index": 36,
+      "job_id": "8abbc9ce4959f611",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R0/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 4000,
+      "severity": "strong"
+    },
+    {
+      "index": 37,
+      "job_id": "0cecbb8ea9a217e9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 4600,
+      "severity": "strong"
+    },
+    {
+      "index": 38,
+      "job_id": "387c6a5b09b8438f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 8000,
+      "severity": "strong"
+    },
+    {
+      "index": 39,
+      "job_id": "37349417920454e9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R200/none/seed_9710",
+      "scenario": "custom_visits",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 8600,
+      "severity": "strong"
+    },
+    {
+      "index": 40,
+      "job_id": "8fc58c3b2e8f5b84",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 41,
+      "job_id": "3c4aec1788549761",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 42,
+      "job_id": "0f841e5bda3994c9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 43,
+      "job_id": "71e7f10cb9d830bd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 44,
+      "job_id": "810959b43a988486",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 45,
+      "job_id": "496dc3fb9937071e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 46,
+      "job_id": "f5d8fcb079027165",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 47,
+      "job_id": "b4b75f4f9ad58bd8",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 48,
+      "job_id": "8a1de33cda02edf2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 49,
+      "job_id": "f4a51d4e83a0bca8",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 50,
+      "job_id": "9b4bb820993b6754",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 51,
+      "job_id": "7aab39c7713ae586",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 52,
+      "job_id": "020db0e4ec395b64",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 53,
+      "job_id": "c894919e7886bf7b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 54,
+      "job_id": "fd18ec2e0385085a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 55,
+      "job_id": "22f8912a2e9ea65c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 56,
+      "job_id": "25989523667e934c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-mild/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 57,
+      "job_id": "1c7a57790ef05e95",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-strong/none/seed_9706",
+      "scenario": "pulse",
+      "seed": 9706,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 58,
+      "job_id": "51110fb27b9d22cd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 59,
+      "job_id": "fdf42c04fe64b815",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 60,
+      "job_id": "30f76654c38697ba",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 61,
+      "job_id": "36efac68e50c312f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 62,
+      "job_id": "7f53af6496e40681",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 63,
+      "job_id": "11464b59b3ea7dca",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 64,
+      "job_id": "25571030fcada024",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 65,
+      "job_id": "832e0919f865c35a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 66,
+      "job_id": "da8a324d68c08d5b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 67,
+      "job_id": "eb8d276bbab93c0d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 68,
+      "job_id": "b78190ca9fd7d6c9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 69,
+      "job_id": "b9aef11a6bfa628d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 70,
+      "job_id": "dda251d96e8f827f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 71,
+      "job_id": "0dd6b3d93224a433",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 72,
+      "job_id": "6b2ab77a306b1d16",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 73,
+      "job_id": "2c8580036fa705e3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 74,
+      "job_id": "106b5e2502c067c3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-mild/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 75,
+      "job_id": "e197e27e590b69b6",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-strong/none/seed_9707",
+      "scenario": "pulse",
+      "seed": 9707,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 76,
+      "job_id": "b8b7d03d9c0995c7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 77,
+      "job_id": "fa5ddafc2cef6872",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 78,
+      "job_id": "99010d54d20b1679",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 79,
+      "job_id": "e8b24994e4cfb2cf",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 80,
+      "job_id": "440d84ce18c87daf",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 81,
+      "job_id": "432c6e92bf8e2cc5",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 82,
+      "job_id": "c224c3d820f5cd67",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 83,
+      "job_id": "8076a9efdec74b40",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 84,
+      "job_id": "0ea15c3f17fb2093",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 85,
+      "job_id": "dcb3466fa5791a70",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 86,
+      "job_id": "2d7a3d4f201dbf57",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 87,
+      "job_id": "233a0925ec191812",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 88,
+      "job_id": "c8a2afcf2ae324cb",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 89,
+      "job_id": "87742ad58b1a7f35",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 90,
+      "job_id": "b04cf39aae990f5c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 91,
+      "job_id": "441b7eca02b0afd6",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 92,
+      "job_id": "c3b7f0e87949e968",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-mild/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 93,
+      "job_id": "3be7293b16c78a56",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-strong/none/seed_9708",
+      "scenario": "pulse",
+      "seed": 9708,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 94,
+      "job_id": "6ef17282f9487b5b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 95,
+      "job_id": "c3011ad38d1e161e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 96,
+      "job_id": "9f7c1e2ef43e2605",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 97,
+      "job_id": "0e8c48f4def5258a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 98,
+      "job_id": "e5b06cfaeb10d43f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 99,
+      "job_id": "4563c3bd5a159e3b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 100,
+      "job_id": "af95d43caffd5ff6",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 101,
+      "job_id": "df3d9d433aaacf8e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 102,
+      "job_id": "606d923add11f820",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 103,
+      "job_id": "938ecaf8ad258e78",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 104,
+      "job_id": "e33b2a020a2929c3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 105,
+      "job_id": "5eaddd26889f45d2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 106,
+      "job_id": "7d799d19095696f2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 107,
+      "job_id": "9b409c8e0c55a08c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 108,
+      "job_id": "a4f26d8a519cca1b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 109,
+      "job_id": "e702784651eb1f46",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 110,
+      "job_id": "516815a42f22ea17",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-mild/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 111,
+      "job_id": "56eb3b44e3cb303e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-strong/none/seed_9709",
+      "scenario": "pulse",
+      "seed": 9709,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 112,
+      "job_id": "cd7558cb7981cd9c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 113,
+      "job_id": "ee7ca646b01bd48b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R0-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 114,
+      "job_id": "6a843c7dec86fafe",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 115,
+      "job_id": "f0fe4bc9803909f2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R50-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 116,
+      "job_id": "aad72c672575aaab",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 117,
+      "job_id": "81c35e274a1ce1d9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse10-R200-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 118,
+      "job_id": "0f5eb9943a0bcb3e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 119,
+      "job_id": "d108e8cda93400c7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R0-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 120,
+      "job_id": "f813748ddff4fa6e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 121,
+      "job_id": "b0653082da78d4f2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R50-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 122,
+      "job_id": "c61bf243c62f4545",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 123,
+      "job_id": "de8f066219751dde",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse50-R200-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 124,
+      "job_id": "062d60d5cb6236cd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 125,
+      "job_id": "c3bcaa15ddccf83e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R0-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 0,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 126,
+      "job_id": "f9b38613790791d4",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 127,
+      "job_id": "5f441982603064ef",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R50-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 50,
+      "total_steps": 20000,
+      "severity": "strong"
+    },
+    {
+      "index": 128,
+      "job_id": "0fad50f1eac62aaa",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-mild/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "mild"
+    },
+    {
+      "index": 129,
+      "job_id": "97abc278219fa0d4",
+      "output_dir": "results/original_bgd_balanced_reference/studies/transient_recovery/pulse200-R200-strong/none/seed_9710",
+      "scenario": "pulse",
+      "seed": 9710,
+      "transition_steps": 200,
+      "total_steps": 20000,
+      "severity": "strong"
+    }
+  ]
+}

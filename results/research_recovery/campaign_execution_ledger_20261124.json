@@ -1,0 +1,1264 @@
+{
+  "available_goal_copy": {
+    "limitation": "available directive text ends at Stage 8D; referenced later sections are not present in attachment",
+    "lines": 1741,
+    "path": "docs/research_recovery/CODEX_GOAL_OBJECTIVE_20261124.md",
+    "sha256": "176393e63631b21dd57dcced1fabc1bd0941f45f3992f508464142d67f007d60"
+  },
+  "calibration_followup": {
+    "diagnostic_only": true,
+    "reason": "seed 9707 independent audit failed numerically at step 17 under unchanged registered configuration",
+    "recovery_requires": "resolve protocol/root cause and rerun all unchanged official calibration checks; never hand-edit a pass receipt",
+    "status": "registered calibration remains failed_gate"
+  },
+  "diagnostic_followups": [
+    {
+      "outcome": "Queue9706 environment-truth prefix matches all 1000 records; queue9707 matches 12/12 records observed by upstream before its step-13 failure. Full files differ due unequal run lengths. Numerical traces differ at floating-point scale from step 1; no gate change or causal repair established.",
+      "protocol_status": "exploratory common-prefix audit of pinned-upstream versus stable-adapter step runs; cannot pass calibration",
+      "results": "results/research_recovery/calibration_upstream_step_prefix_audit_20261124.json",
+      "state": "completed_validated",
+      "variant": "upstream_step_common_prefix_audit"
+    },
+    {
+      "admission": "VRAM-only dynamic scheduler; max active workers admitted under 1250 MiB/job estimate and 1500 MiB free headroom",
+      "gate_effect": "None; official B128 calibration stays FAILED_GATE; pilot and primary remain blocked.",
+      "jobs": 10,
+      "manifest": "results/research_recovery/calibration_pinned_upstream_rng_comparison_manifest_20261124.json",
+      "paired_controls": "Existing validated stable-adapter cells for training seeds 9706-9715 with init/posterior RNG 9707/9707",
+      "protocol_status": "planned exploratory cross-stream comparison; cannot pass registered calibration",
+      "question": "Does pinned upstream direct arithmetic fail more often or earlier than stable exp(-asinh(z)) on matched streams?",
+      "scheduler_log": "results/research_recovery/calibration_diagnostics/pinned_upstream_rng_scheduler_rerun1_20261124.jsonl",
+      "scheduler_session": "bgd-upstream-paired-rerun1-20261124",
+      "state": "running_after_scheduler_repair",
+      "variant": "pinned_upstream_step_10stream_pair"
+    },
+    {
+      "evidence": [
+        "upstream/bgd_original/optimizers_lib/bgd_optimizer.py",
+        "src/drift_aware_bgd/training.py",
+        "configs/original_paper_continuous_10domain.json",
+        "docs/research_recovery/VG_BGD_ROOT_CAUSE_REPORT.md"
+      ],
+      "outcome": "Confirmed B128 eta=1, sigma0=.06, MC10 uses original summed-loss BGD semantics. Current task-free shuffled-queue sampler differs from historical author's within-source sampler; this remains a protocol distinction, not a demonstrated repair.",
+      "protocol_status": "read-only source and mathematical reconciliation; no new run and no gate effect",
+      "state": "completed_static_audit",
+      "variant": "summed_gradient_source_reconciliation"
+    },
+    {
+      "evidence": [
+        "results/research_recovery/calibration_bgd_step_forensic_steps_20261124.csv",
+        "results/research_recovery/calibration_bgd_step_forensic_results_20261124.json",
+        "results/research_recovery/calibration_diagnostic_comparison_20261124.json",
+        "docs/research_recovery/VG_BGD_ROOT_CAUSE_REPORT.md"
+      ],
+      "outcome": "Original BGD scale update expands sigma when E[g*epsilon] is negative. On the exact failure, std maxima rose .06 initial, .087 step1, .219 step2, 1.128 step9, 99.93 step13, 84242 before step16; mean update coefficient eta*sigma^2 then feeds back into future sampled gradients. eta=1/128 completed this one stream while eta=1 failed, consistent with mean-feedback but only diagnostic.",
+      "protocol_status": "forensic interpretation of completed exact replay; not a new training run and no gate effect",
+      "state": "completed_evidence_synthesis",
+      "variant": "bgd_scale_mean_feedback_mechanism"
+    },
+    {
+      "evidence": "results/research_recovery/calibration_diagnostics/pinned_upstream_rng_scheduler_attempt0_failure_20261124.log",
+      "outcome": "Scheduler NameError from unescaped training_seed in per-cell log path; GPU remained idle and no cell outputs/status files were created. Fixed filename expression and launched retry in tmux bgd-upstream-paired-rerun1-20261124.",
+      "protocol_status": "VRAM-only scheduler attempt before any training cell launched",
+      "state": "failed_before_training",
+      "variant": "pinned_upstream_step_scheduler_attempt0"
+    },
+    {
+      "analysis_repair": "Analyzer now validates adapter plan config hashes and frozen result-cell RNG/run identity instead of requiring missing per-cell status JSON for this completed exploratory cohort.",
+      "analyzer": "scripts/research_recovery/analyze_pinned_upstream_rng_comparison.py",
+      "last_status_observation": {
+        "gpu": "Tesla V100-PCIE-32GB",
+        "memory_free_mib": 32497,
+        "memory_used_mib": 4,
+        "scheduler_state": "terminal",
+        "time_server": "2026-11-24 15:03:46 Asia/Kolkata"
+      },
+      "manifest": "results/research_recovery/calibration_pinned_upstream_rng_comparison_manifest_20261124.json",
+      "outcome": "All 10 matched pairs have identical environment-truth prefixes. Eight pairs completed and validated on both implementations; two pairs failed numerically on both. Pinned upstream failed at step 13 versus adapter step 17 for training seed 9707, and upstream failed at step 15 versus adapter step 18 for seed 9706; other 8 paired streams completed 1000 steps. This is descriptive one-pair-per-stream evidence; it does not establish a general failure rate or repair and has no gate effect.",
+      "paired_outcome_counts": {
+        "both_completed_validated": 8,
+        "both_failed_numerically": 2
+      },
+      "protocol_status": "exploratory matched pinned-upstream versus stable-adapter comparison; cannot pass calibration",
+      "results": "results/research_recovery/calibration_pinned_upstream_rng_comparison_results_20261124.json",
+      "results_csv": "results/research_recovery/calibration_pinned_upstream_rng_comparison_results_20261124.csv",
+      "results_json": "results/research_recovery/calibration_pinned_upstream_rng_comparison_results_20261124.json",
+      "scheduler": {
+        "jobs_finished": 10,
+        "jobs_launched": 10,
+        "launcher_errors": 0,
+        "minimum_sampled_free_vram_mib": 25271,
+        "peak_simultaneous_workers": 10,
+        "terminal_free_vram_mib": 32497,
+        "wall_seconds": 396.9
+      },
+      "scheduler_log": "results/research_recovery/calibration_diagnostics/pinned_upstream_rng_scheduler_rerun1_20261124.jsonl",
+      "state": "completed_validated_exploratory",
+      "variant": "pinned_upstream_step_10stream_pair"
+    },
+    {
+      "admission": "Persistent tmux scheduler bgd-sampler-rng-20261124; dynamic VRAM-only admission and refill; estimate 1250 MiB/job with 1500 MiB free reserve",
+      "gate_effect": "None; registered calibration remains FAILED_GATE; pilot and primary remain blocked",
+      "jobs": {
+        "fresh": 40,
+        "new_queue_controls": 15,
+        "paired_total": 25,
+        "replacement_sampler": 25,
+        "reused_existing_queue_controls": 10
+      },
+      "last_status_observation": {
+        "gpu": "Tesla V100-PCIE-32GB",
+        "gpu_utilization_percent": 23,
+        "memory_free_mib": 9785,
+        "memory_used_mib": 22716,
+        "scheduler_log_tail": "Recent finish events through cell index 35; exact live worker count was not captured in this bounded snapshot.",
+        "state": "scheduler_active",
+        "time_server": "2026-11-24 14:24:20 Asia/Kolkata",
+        "tmux_session_present": true
+      },
+      "launch_command": "tmux new-session -d -s bgd-sampler-rng-20261124 ... stationary_sampler_comparison.py schedule",
+      "manifest": "results/research_recovery/stationary_sampler_comparison_manifest_20261124.json",
+      "paired_outcome_counts": {
+        "both_completed": 8,
+        "both_failed": 3,
+        "queue_completed__replacement_failed": 7,
+        "queue_failed__replacement_completed": 7
+      },
+      "protocol_status": "exploratory matched stationary sampler intervention; cannot pass registered calibration",
+      "queue_completed": 15,
+      "replacement_completed": 15,
+      "results": "results/research_recovery/calibration_stationary_sampler_comparison_results_20261124.json",
+      "runner": "scripts/research_recovery/stationary_sampler_comparison.py",
+      "sampler_intervention": "Replace TaskFreeStream's finite no-replacement queue by fresh per-minibatch NumPy permutation of the same source pool, matching OriginalPaperStream within-source sampling cadence for a stationary single source; no changes to optimizer/detector/Q",
+      "scientific_interpretation": "Both variants complete 15/25 (60%); the sampler changes which seeds fail but does not improve aggregate completion at this fixed init/posterior RNG pair. Seed 9707 is rescued by replacement, offset by reversals. Cannot clear calibration or authorize pilot/primary/H4.",
+      "seeds": "9706-9730, one fixed initialization/posterior RNG pairing",
+      "state": "completed_exploratory_no_gate_effect",
+      "variant": "taskfree_queue_vs_source_resampling_25seed",
+      "worker_sha256": "bd6d5f9e770aaa08f0be11b2a86f258cb1be06756da98888559c716bc2674cd2"
+    },
+    {
+      "admission": "Dynamic live VRAM-only admission; 1250 MiB/job estimate and 1500 MiB reserved free headroom, refills completed slots",
+      "analyzer": "scripts/research_recovery/analyze_stationary_sampler_comparison_rng9706.py",
+      "gate_effect": "None; calibration remains FAILED_GATE; primary/H4 remain blocked",
+      "interpretation_limit": "Two RNG panels reuse the same 25 stream seeds; aggregate 50-cell counts are descriptive, not independent-seed inference. Does not authorize formal calibration advancement.",
+      "jobs": {
+        "fresh": 40,
+        "new_queue_controls": 15,
+        "paired_total": 25,
+        "replacement_sampler": 25,
+        "reused_existing_queue_controls": 10
+      },
+      "last_status_observation": {
+        "finished": 40,
+        "gpu": "Tesla V100-PCIE-32GB",
+        "launched": 40,
+        "launcher_errors": 0,
+        "memory_free_mib": 32497,
+        "memory_used_mib": 4,
+        "queue_remaining": 0,
+        "scheduler_state": "terminal",
+        "time_server": "2026-11-24 15:00:02 Asia/Kolkata"
+      },
+      "launch_command": "tmux session bgd-sampler-rng9706-20261124: .venv/bin/python -u scripts/research_recovery/stationary_sampler_comparison_rng9706.py schedule | tee results/research_recovery/calibration_diagnostics/stationary_sampler_rng9706_launch_20261124.log",
+      "launch_time_server": "2026-11-24 14:39:31 Asia/Kolkata",
+      "manifest": "results/research_recovery/stationary_sampler_comparison_rng9706_manifest_20261124.json",
+      "paired_outcome_counts": {
+        "both_completed": 5,
+        "both_failed": 5,
+        "queue_completed__replacement_failed": 6,
+        "queue_failed__replacement_completed": 9
+      },
+      "preflight": "40 unique configs/output/status paths; config hashes validated; runner/analyzer compile and sampler selftest passed",
+      "protocol_status": "Exploratory root-cause diagnostic only; no calibration gate effect",
+      "queue_completed": 11,
+      "replacement_completed": 14,
+      "results": "results/research_recovery/calibration_stationary_sampler_comparison_rng9706_results_20261124.json",
+      "runner": "scripts/research_recovery/stationary_sampler_comparison_rng9706.py",
+      "scheduler": {
+        "jobs_finished": 40,
+        "jobs_launched": 40,
+        "launcher_errors": 0,
+        "minimum_sampled_free_vram_mib": 7909,
+        "peak_simultaneous_workers": 40,
+        "terminal_free_vram_mib": 32497,
+        "wall_seconds": 1002.2
+      },
+      "scientific_interpretation": "Replacement has 14/25 completions versus queue 11/25 in this second fixed initialization/posterior RNG pairing, but outcomes reverse for 6 cells and both fail for 5. Numerical divergence remains in both variants. Diagnostic only; cannot pass calibration.",
+      "state": "completed_exploratory_no_gate_effect",
+      "two_rng_aggregate": "results/research_recovery/calibration_stationary_sampler_two_rng_panels_20261124.json",
+      "variant": "taskfree_queue_vs_source_resampling_25seed_rng9706",
+      "worker_sha256": "a921d923b8aafc91b33f2b6b1fa592581d75de873e4d61e92d4a0c3797a23b24"
+    }
+  ],
+  "generated_utc": "2026-11-24T10:30:19Z",
+  "historical_campaigns": {
+    "B512_BC_38": "not rerun in this source-first B128 campaign",
+    "B512_eta_comparison": "Historical v5 uses mean_eta=0.1 at B=512 and completed its plan; this is not controlled against the stationary B=128 seed-9707 diagnostics because batch exposure and conditions differ.",
+    "B512_v5": "Fresh bc_rerun.py status confirms all 38 planned B/C jobs report complete and plan source/orchestration fingerprints match current code. Independent trace-only reassessment covers the 12 primary comparisons. Current validation finds missing final checkpoints, preventing posterior replay and exact resume verification; plan status is not full evidence validation. No rerun performed.",
+    "H4_followups": "10 optional jobs not run; v5 trace-only primary comparisons fail the practical retention criterion and checkpoints are missing, so no justification to proceed.",
+    "essential_67": "Preserved, not rerun. Current inventory reports 66 of 67 planned names present and no final checkpoint files; this old suite was not used as substitute for the new B/C campaign."
+  },
+  "isolated_diagnostics": [
+    {
+      "protocol_status": "diagnostic only",
+      "seed": 9707,
+      "state": "reproduced_failure",
+      "steps": 17,
+      "variant": "exact replay"
+    },
+    {
+      "protocol_status": "diagnostic only; not authorized replacement",
+      "state": "completed_validated",
+      "steps": 1000,
+      "variant": "mean_eta_1_over_128"
+    },
+    {
+      "evidence": "results/research_recovery/calibration_diagnostic_comparison_20261124.json",
+      "protocol_status": "diagnostic only",
+      "seed": 9707,
+      "state": "failed_numerically",
+      "steps": 11,
+      "variant": "mean_eta_0p1"
+    },
+    {
+      "artifact": "results/research_recovery/calibration_stability_factorial_20261124.json",
+      "metrics": "results/research_recovery/calibration_stability_factorial_metrics_20261124.csv",
+      "outcome": "eta=1 and eta=.1 both failed at std_init=.06; both completed 1000 steps at std_init=.015",
+      "protocol_status": "exploratory factorial; not calibration evidence",
+      "seed": 9707,
+      "state": "completed_validated_cells_with_reproducible_failures",
+      "variant": "eta_by_initial_std_factorial"
+    },
+    {
+      "artifact": "results/research_recovery/calibration_diagnostics/run_scale_replications.sh",
+      "factor_levels": {
+        "std_init": [
+          0.06,
+          0.015
+        ]
+      },
+      "fixed": {
+        "batch_size": 128,
+        "detector_enabled": false,
+        "diffusion": "none",
+        "mc_samples": 10,
+        "mean_eta": 1.0
+      },
+      "manifest": "results/research_recovery/calibration_scale_replication_manifest_20261124.json",
+      "outcome": "five new seeds validated at both scales; at sigma 0.06 all five had lower NLL than paired sigma 0.015; scale 0.015 is not a general stability fix",
+      "protocol_status": "exploratory paired replication; cannot pass registered gate",
+      "results": "results/research_recovery/calibration_scale_replication_results_20261124.json",
+      "seeds": [
+        9708,
+        9709,
+        9710,
+        9711,
+        9712
+      ],
+      "state": "completed_validated_10_of_10",
+      "variant": "initial_std_scale_replication"
+    },
+    {
+      "factors": {
+        "global_seed": [
+          9706,
+          9707
+        ],
+        "training_seed": [
+          9706,
+          9707
+        ]
+      },
+      "fixed": {
+        "batch_size": 128,
+        "detector_enabled": false,
+        "diffusion": "none",
+        "mc_samples": 10,
+        "mean_eta": 1.0,
+        "std_init": 0.06
+      },
+      "manifest": "results/research_recovery/calibration_seed_cross_manifest_20261124.json",
+      "outcome": "9706/9706 passed; 9706/9707 failed after 14 completed steps; 9707/9706 and 9707/9707 failed after 17 completed steps",
+      "protocol_status": "exploratory RNG/stream interaction diagnostic; cannot pass official gate",
+      "results": "results/research_recovery/calibration_seed_cross_results_20261124_v2.json",
+      "state": "completed_validated_one_of_four",
+      "variant": "crossed_global_seed_by_training_seed"
+    },
+    {
+      "additional_cell_manifest": "results/research_recovery/calibration_stream_factorial_completion_manifest_20261124.json",
+      "cells": [
+        [
+          9707,
+          109706
+        ],
+        [
+          9706,
+          109707
+        ]
+      ],
+      "fixed_global_seed": 9706,
+      "manifest": "results/research_recovery/calibration_stream_factor_split_manifest_20261124.json",
+      "outcome": "At global seed 9706, both train=9706 cells passed 1000 steps and both train=9707 cells failed at 14; traces were identical across transformation seeds within each training seed. Exploratory; calibration remains failed.",
+      "protocol_status": "exploratory stream-seed decomposition; cannot pass official gate",
+      "results": "results/research_recovery/calibration_stream_factorial_results_20261124.json",
+      "state": "completed_full_2x2_one_global_seed",
+      "variant": "training_seed_by_transformation_seed"
+    },
+    {
+      "fixed_training_seed": 9706,
+      "manifest": "results/research_recovery/calibration_rng_component_factorial_manifest_20261124_v2.json",
+      "outcome": "init/posterior 9706/9706, 9706/9707, and 9707/9706 passed; 9707/9707 failed nonfinite prequential surprise. Interaction in this matrix only.",
+      "prior_harness_attempt": "Four setup failures before training due undefined base_seed, preserved in separate original output namespace.",
+      "protocol_status": "instrumented exploratory init-seed x posterior-MC-RNG factorial; cannot pass registered gate",
+      "results": "results/research_recovery/calibration_rng_component_factorial_results_20261124.json",
+      "state": "completed_3_validated_1_failed",
+      "variant": "initialization_by_posterior_rng_seed"
+    },
+    {
+      "cells": 40,
+      "factor_summary": "results/research_recovery/calibration_stability_rng_10seed_factor_summary_20261124.json",
+      "fresh_cells": 36,
+      "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+      "outcome": "28 validated; 12 numerical failures (9 nonfinite surprise, 3 invalid posterior); failures vary by training stream and RNG interaction. Official calibration remains failed.",
+      "protocol_status": "exploratory 10-stream x init/posterior-RNG factorial; VRAM-only admission; cannot pass official gate",
+      "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+      "state": "completed_28_validated_12_numerical_failures",
+      "variant": "ten_stream_init_posterior_rng_factorial"
+    },
+    {
+      "manifest": "results/research_recovery/calibration_stream_seed_components_manifest_20261124.json",
+      "outcome": "Queue seed 9706 passed at both mix levels; queue seed 9707 failed at both. Queue9707/mix9707 traces and failure record byte-match the official failure. Source-example order triggers this run-level failure; no code fix or sampler change validated.",
+      "protocol_status": "exploratory queue-order x within-batch-mix factorial at official failing seed; cannot pass gate",
+      "results": "results/research_recovery/calibration_stream_seed_components_results_20261124.json",
+      "state": "completed_2_validated_2_numerical_failures",
+      "variant": "queue_order_by_within_batch_mix"
+    },
+    {
+      "manifest": "results/research_recovery/calibration_bgd_step_forensic_manifest_20261124.json",
+      "outcome": "Layer1.0.weight gradient RMS reaches 2.93e10 at step 16; posterior std/mean maxima before update 8.42e4/2.19e5 and after update 3.09e20/3.19e21; next prediction nonfinite. Instrumented traces byte-match references. Numerical runaway, no validated fix; gate remains failed.",
+      "protocol_status": "read-only BGD update forensics on exact failing queue and passing control; cannot pass gate",
+      "results": "results/research_recovery/calibration_bgd_step_forensic_results_20261124.json",
+      "state": "completed_exact_replay_control_validated",
+      "steps_csv": "results/research_recovery/calibration_bgd_step_forensic_steps_20261124.csv",
+      "variant": "bgd_step_forensic_capture"
+    }
+  ],
+  "literature_reviews": [
+    {
+      "artifacts": [
+        "docs/research_recovery/LITERATURE_EVIDENCE_MATRIX.md",
+        "docs/research_recovery/PRIOR_ART_AND_NOVELTY_BOUNDARY.md"
+      ],
+      "authors": "Zeno, Golan, Hoffer, Soudry",
+      "doi": "10.1162/neco_a_01430",
+      "extractable_text_pages_read": 58,
+      "key_conclusion": "FOO-VB diagonal update equals source-original diagonal BGD at eta=1 when loss reduction matches; authors' README points to BGD for diagonal implementation. Matrix-variate FOO-VB remains a distinct covariance-family comparator.",
+      "limitations": "PDF extraction skipped some repeated form XObjects; all extracted prose, equations, algorithms, captions, tables and references were read, but not every plotted datapoint was visually inspected.",
+      "pdf_sha256": "6458e7c77e8f3e96bcbeb99d031be316b277e2981b783f2d229e838d8613a2e2",
+      "primary_source": "https://arxiv.org/abs/2010.00373",
+      "server_pdf": "/tmp/bgd-literature-review/foo_vb_2021.pdf",
+      "source_code": "upstream/foo_vb_original at pinned revision 5aa9aaa4ce10705b0ef40a8e52076486c33df854",
+      "venue_year": "Neural Computation 33(11), 2021",
+      "work": "Task Agnostic Continual Learning Using Online Variational Bayes with Fixed-Point Updates"
+    }
+  ],
+  "performance_observations": [
+    {
+      "aggregate_observed_examples_per_second": 2358.8,
+      "classification": "observed aggregate diagnostic throughput; not an isolated GPU benchmark",
+      "example_presentations": 3220608,
+      "fresh_jobs": 36,
+      "gpu": "Tesla V100-PCIE-32GB",
+      "max_simultaneous_workers_observed": 36,
+      "minimum_sampled_free_vram_mib": 4325,
+      "missing_measurements": [
+        "GPU utilization",
+        "per-process peak allocated memory",
+        "CPU bottlenecks",
+        "data-loader time",
+        "training-only step latency",
+        "separate prediction/evaluation/checkpoint overhead"
+      ],
+      "numerical_failures": 11,
+      "prequential_minibatches": 25161,
+      "scheduler_wall_seconds": 1365.4,
+      "source": "results/research_recovery/calibration_diagnostics/rng_stability_10seed_scheduler.jsonl and calibration_stability_rng_10seed_results_20261124.json",
+      "terminal_free_vram_mib": 32497,
+      "validated_runs": 25
+    },
+    {
+      "aggregate_observed_examples_per_second": 2719.09,
+      "aggregate_observed_minibatches_per_second": 21.243,
+      "classification": "aggregate concurrent diagnostic throughput; not isolated GPU benchmark",
+      "example_presentations": 2725120,
+      "fresh_jobs": 40,
+      "fresh_prequential_minibatches": 21290,
+      "gpu": "Tesla V100-PCIE-32GB",
+      "minimum_sampled_free_vram_mib": 7909,
+      "missing_measurements": [
+        "per-process peak allocation",
+        "training-only step time",
+        "evaluation/checkpoint overhead split",
+        "CPU bottlenecks",
+        "GPU utilization series"
+      ],
+      "peak_simultaneous_workers": 40,
+      "scheduler_wall_seconds": 1002.2,
+      "source": "results/research_recovery/calibration_diagnostics/stationary_sampler_rng9706_scheduler_20261124.jsonl and calibration_stationary_sampler_comparison_rng9706_results_20261124.json",
+      "terminal_free_vram_mib": 32497
+    }
+  ],
+  "pipeline": "source-first B128 original-protocol program",
+  "preservation": "Old results/checkpoints and pre-existing dirty work were preserved. Current changes and new result records remain on the server; no local sync or GitHub push was performed.",
+  "primary_inference_gate": {
+    "90_hypothesis_family": "Holm impossible with 5; minimum 12 paired seeds for resolution, no power guarantee",
+    "default_family": 30,
+    "evidence": "results/research_recovery/statistical_resolution_20261124.json",
+    "five_seed_exact_signflip": "nominal alpha=.05 impossible; min two-sided p=.0625",
+    "status": "resolution_blocker"
+  },
+  "repository_head": "6779b3770b7862b04933f7d94aa6a43e1db014a9",
+  "schema": "drift-aware-bgd-research-execution-ledger-v1",
+  "server_only_execution": true,
+  "stages": [
+    {
+      "evidence": "results/research_pipeline/receipts/verify.json; results/research_recovery/verification_report_20261124.json",
+      "notes": "950 tests passed; CUDA V100 verified; source-first smoke and upstream integrity checks passed.",
+      "stage": "verify",
+      "state": "passed"
+    },
+    {
+      "candidate_cusum_fit": "generated_not_independently_audited",
+      "completed_validated": 5,
+      "evidence": "results/research_recovery/calibrate_stage_20261124.log; results/research_recovery/calibration_failure_20261124.json",
+      "failed_numerical": 1,
+      "job_breakdown": {
+        "independent_audit": 2,
+        "stationary_normalizer": 1,
+        "stationary_threshold": 3
+      },
+      "notes": "Independent audit failed reproducibly at step 17 for seed 9707; original protocol remains blocked.",
+      "stage": "calibrate",
+      "state": "failed_gate",
+      "training_jobs": 6
+    },
+    {
+      "planned_jobs": 1,
+      "reason": "calibration prerequisite failed",
+      "stage": "pilot",
+      "state": "not_started"
+    },
+    {
+      "design": "4 methods x 5 drift rates x 3 severities x 5 seeds",
+      "planned_jobs": 300,
+      "reason": "calibration/pilot prerequisites not passed; no plan or test outcomes created",
+      "stage": "primary",
+      "state": "not_started"
+    },
+    {
+      "reason": "primary stage not run",
+      "stage": "diagnose",
+      "state": "not_started"
+    },
+    {
+      "reason": "primary stage not run",
+      "stage": "aggregate",
+      "state": "not_started"
+    },
+    {
+      "reason": "primary stage not run",
+      "stage": "analyze",
+      "state": "not_started"
+    },
+    {
+      "planned_jobs": 10,
+      "reason": "core results absent; not justified",
+      "stage": "optional_H4",
+      "state": "not_started"
+    }
+  ],
+  "track_a_analysis_preflight": {
+    "analyzer_checkpoint_sha256_check": "implemented",
+    "analyzer_py_compile": "passed",
+    "analyzer_sha256": "d00410e31fb6ff7576a20fdc361c6a61dd5c5c84bad5530db0912261d4a1c3bb",
+    "campaign_workers_interrupted": 0,
+    "checkpoint_attestation_test_file": "passed 3/3 with CUDA_VISIBLE_DEVICES empty (CPU); original auto-CUDA attempt had 1 OOM under full campaign GPU load",
+    "commit": "730e496",
+    "commit_branch": "main",
+    "cpu_only_test_command": "CUDA_VISIBLE_DEVICES=\"\" .venv/bin/python -m pytest -q tests/test_final_checkpoint_attestation.py",
+    "cpu_only_test_result": "3 passed in 18.05s",
+    "first_completed_run_audit": {
+      "checkpoint_sha256": "63319a4daadc562e94d141b5ca0e0ced0fb8bb2d46721d1733e11bd68579c81b",
+      "included_in_campaign_aggregate": false,
+      "integrity_problems": [],
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9706",
+      "status": "completed_validated",
+      "steps": "4600/4600",
+      "summary_manifest_checkpoint_record_match": true,
+      "trace_hashes_and_lengths_match": true
+    },
+    "pending": "rerun CUDA-dependent checkpoint test when resource-compatible; run full Track A analysis only after all mandatory execution attempts are terminal and artifacts are reconciled",
+    "specific_test_command": ".venv/bin/python -m pytest -q tests/test_final_checkpoint_attestation.py::test_track_a_analyzer_requires_matching_checkpoint_attestation",
+    "targeted_analyzer_test": "passed 1/1 after final edit",
+    "test_sha256": "48ed562993151ca9f18f2ddab0ecf9c789d43b7acad32724d1d8eea099ab1666",
+    "updated_local": "2026-11-24T18:29:17+05:30"
+  },
+  "track_a_execution": [
+    {
+      "interpretation": "fixed stable dwell 4000 minibatches per visit; total horizon varies",
+      "jobs": 25,
+      "manifest": "results/research_recovery/track_a_fixed_hold_original_bgd_manifest_20261124.json",
+      "plan": "results/research_recovery/track_a_fixed_hold_original_bgd_plan_20261124.jsonl",
+      "rates": [
+        0,
+        50,
+        200,
+        800,
+        3200
+      ],
+      "scheduler": "bgd-track-a-r200-20261124",
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ],
+      "state": "launched_pending",
+      "study": "fixed_hold_original_bgd_rate_dwell"
+    },
+    {
+      "interpretation": "balanced fixed 20000-call horizon and equal domain exposure",
+      "jobs": 15,
+      "manifest": "results/research_recovery/track_a_balanced_original_bgd_manifest_20261124.json",
+      "plan": "results/research_recovery/track_a_balanced_original_bgd_plan_20261124.jsonl",
+      "rates": [
+        0,
+        200,
+        3200
+      ],
+      "scheduler": "bgd-track-a-balanced-20261124",
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ],
+      "state": "launched_pending",
+      "study": "balanced_original_bgd_rate_baseline"
+    },
+    {
+      "jobs": 130,
+      "manifest": "results/research_recovery/track_a_recurrence_transient_original_bgd_manifest_20261124.json",
+      "plan": "results/research_recovery/track_a_recurrence_transient_original_bgd_plan_20261124.jsonl",
+      "scenarios": {
+        "recurrence": 40,
+        "transient_recovery": 90
+      },
+      "scheduler": "bgd-track-a-rec-trans-20261124",
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ],
+      "state": "launched_pending",
+      "study": "recurrence_and_transient_recovery_original_bgd"
+    },
+    {
+      "condition_count": 12,
+      "excluded_cells_reused_from_running_baseline": "strong severity at R=0,200,3200",
+      "jobs": 60,
+      "manifest": "results/research_recovery/track_a_balanced_rate_severity_remaining_manifest_20261124.json",
+      "plan": "results/research_recovery/track_a_balanced_rate_severity_remaining_plan_20261124.jsonl",
+      "scheduler": "bgd-track-a-severity-20261124",
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ],
+      "state": "launched_pending_waiting_for_vram",
+      "study": "balanced_rate_severity_original_bgd"
+    },
+    {
+      "admission": "dynamic live free-VRAM only; refill completed slots",
+      "interpretation": "fixed 20000-call horizon; switch count and dwell covary; exploratory original-BGD/no-diffusion characterization",
+      "jobs": 105,
+      "manifest": "results/research_recovery/track_a_ramp_switch_original_bgd_manifest_20261124.json",
+      "plan": "results/research_recovery/track_a_ramp_switch_original_bgd_plan_20261124.jsonl",
+      "scenarios": {
+        "ramp_shape": 45,
+        "switch_frequency": 60
+      },
+      "scheduler": "bgd-track-a-ramp-switch-20261124",
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ],
+      "state": "launched_pending",
+      "study": "ramp_shape_and_switch_frequency_original_bgd"
+    },
+    {
+      "admission": "one dispatcher; live free VRAM only; 1000 MiB per-job estimate plus 1500 MiB reserve; 8-second initialization observation; halts admission on resource/unknown execution failure",
+      "analysis_script": "scripts/research_recovery/analyze_track_a_characterization.py",
+      "analysis_state": "prepared_not_run_until_results_finish",
+      "breakdown": {
+        "exact_configuration_retries_for_confirmed_cuda_allocation_failures": 23,
+        "unlaunched_original_jobs": 274
+      },
+      "jobs": 297,
+      "manifest": "results/research_recovery/track_a_vram_serialized_queue_manifest_20261124_v1.json",
+      "note": "Single dispatcher is the only pending-job admitter; existing workers continue. At launch, the prior 16:45:05 sample showed 619 MiB free, below the 2500 MiB admission threshold.",
+      "plan": "results/research_recovery/track_a_vram_serialized_queue_plan_20261124_v1.jsonl",
+      "retry_policy": "fresh output paths; identical seed and scientific config; numerical nonfinite failures excluded and retained",
+      "scheduler": "scripts/research_recovery/run_track_a_vram_serialized_queue.py",
+      "scheduler_event_log": "results/research_recovery/track_a_vram_serialized_queue_scheduler_20261124_v1.jsonl",
+      "scheduler_session": "bgd-track-a-vram-serialized-20261124",
+      "started_local": "2026-11-24 16:45 Asia/Kolkata",
+      "state": "superseded_before_first_worker_launch",
+      "study": "single-admitter-continuation-and-resource-retries",
+      "superseded_reason": "No worker admitted; 1500 MiB reserve would wait despite the observed 31-worker fit.",
+      "tmux": "bgd-track-a-vram-serialized-20261124"
+    },
+    {
+      "admission": "one pending-job dispatcher; live V100 free VRAM only; 1000 MiB/job estimate plus 500 MiB reserve; 15-second observation after each launch; halt on resource or unknown execution failure",
+      "analysis_script": "scripts/research_recovery/analyze_track_a_characterization.py",
+      "breakdown": {
+        "exact_configuration_retries_for_confirmed_cuda_allocation_failures": 23,
+        "unlaunched_original_jobs": 274
+      },
+      "jobs": 297,
+      "manifest": "results/research_recovery/track_a_vram_serialized_queue_manifest_20261124_v2.json",
+      "note": "15-second settle interval observed no VRAM change while workers were preparing; delayed CUDA initialization caused two later OOMs.",
+      "plan": "results/research_recovery/track_a_vram_serialized_queue_plan_20261124_v1.jsonl",
+      "scheduler": "scripts/research_recovery/run_track_a_vram_serialized_queue_v2.py",
+      "scheduler_event_log": "results/research_recovery/track_a_vram_serialized_queue_scheduler_20261124_v2.jsonl",
+      "scheduler_parent": "SIGSTOP-paused",
+      "scheduler_session": "bgd-track-a-vram-serialized-v2-20261124",
+      "started_local": "2026-11-24 17:18 Asia/Kolkata",
+      "state": "admission_halted_after_two_cuda_ooms",
+      "study": "single-admitter-continuation-and-resource-retries",
+      "tmux": "bgd-track-a-vram-serialized-v2-20261124",
+      "v2_attempts": {
+        "index0": "still_active",
+        "indices1_2": "cuda_oom_before_training; exact retries added to v3"
+      }
+    },
+    {
+      "admission": "single dispatcher; total free VRAM >=1500 MiB and launched PID must show >=700 MiB VRAM before the next admission; 600-second initialization timeout; halt on resource/unknown failure",
+      "analysis_script": "scripts/research_recovery/analyze_track_a_characterization.py",
+      "breakdown": {
+        "allocation_retries": 25,
+        "unlaunched_original_jobs": 271
+      },
+      "jobs": 296,
+      "manifest": "results/research_recovery/track_a_vram_process_initialized_queue_manifest_20261124_v3.json",
+      "plan": "results/research_recovery/track_a_vram_process_initialized_queue_plan_20261124_v3.jsonl",
+      "scheduler": "scripts/research_recovery/run_track_a_vram_process_initialized_queue_v3.py",
+      "scheduler_event_log": "results/research_recovery/track_a_vram_process_initialized_queue_scheduler_20261124_v3.jsonl",
+      "state": "launched_vram_wait",
+      "study": "single-admitter-process-vram-gated-continuation-and-resource-retries",
+      "tmux": "bgd-track-a-vram-process-init-v3-20261124"
+    }
+  ],
+  "track_a_execution_last_snapshot": {
+    "active_gpu_workers": 31,
+    "admission_threshold_mib": 1500,
+    "completed_attempt_breakdown": {
+      "full_run_successes": 3,
+      "resource_failures": 25,
+      "scientific_numerical_failures": 12
+    },
+    "completed_validated_run_artifacts": 3,
+    "counting_note": "Done includes terminal failed attempts; remaining is active plus v3 waiting.",
+    "done_execution_attempts": 40,
+    "failed_attempts": 37,
+    "gpu": "Tesla V100-PCIE-32GB",
+    "gpu_utilization_percent": 24,
+    "last_process_initialized_pid": 30912,
+    "planned_execution_attempts": 360,
+    "progress_steps": {
+      "balanced": {
+        "max": 7958,
+        "min": 5234,
+        "workers": 8
+      },
+      "fixed_hold": {
+        "max": 8646,
+        "min": 6000,
+        "workers": 17
+      },
+      "v2_survivor": {
+        "steps": "3620/4600"
+      },
+      "v3": {
+        "max": 2633,
+        "min": 52,
+        "workers": 5
+      }
+    },
+    "progress_verified": true,
+    "recent_completions_validated": [
+      {
+        "checkpoint_sha256": "721cc50fe6978ca98ac885f8654f573c57f493ff661b6df656e05fdc23609e90",
+        "integrity_problems": [],
+        "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H1000-R0/none/seed_9709",
+        "steps": 3000
+      },
+      {
+        "checkpoint_sha256": "df2e0043bd17746257d7d2a0dc230c46ba4d5578b91a9bb689cb5b49e6dd06a0",
+        "integrity_problems": [],
+        "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9708",
+        "steps": 6000
+      }
+    ],
+    "remaining_execution_attempts": 320,
+    "timestamp_local": "2026-11-24 18:56:29 Asia/Kolkata",
+    "v3_queue": {
+      "active": 5,
+      "dispatcher_pid": 20068,
+      "finish_events": 2,
+      "launched": 7,
+      "planned": 296,
+      "queued_resource_retries": 25,
+      "terminal_event": false,
+      "unlaunched_original_jobs": 264,
+      "waiting": 289
+    },
+    "vram_free_mib": 691,
+    "vram_used_mib": 31810
+  },
+  "track_a_execution_snapshot_history": [
+    {
+      "active_attempts_total": 32,
+      "admission_threshold_mib": 1500,
+      "confirmed_resource_failures": 25,
+      "confirmed_scientific_numerical_failures": 11,
+      "confirmed_v2_resource_failures": 2,
+      "counting_note": "32 active plus 292 v3 waiting; superseded v1/v2 and paused original queue rows are excluded to prevent double counting.",
+      "failure_classification_basis": "Per-run failure.json and scheduler logs: 11 numerical invalid-posterior/nonfinite-surprise outcomes, 23 original CUDA allocation/initialization errors, plus two v2 pre-training CUDA OOM retries. Environment-truth traces show the three later invalid-posterior cells reached the abrupt domain0-to-domain1 switch at step 4001 before failing at completed step 4011/4012.",
+      "gpu": "Tesla V100-PCIE-32GB",
+      "original_cohorts": {
+        "active": 27,
+        "jobs": 335,
+        "launched": 61,
+        "scheduler_finished": 34,
+        "unlaunched_in_original_schedulers": 274
+      },
+      "recent_unclassified_original_finishes": 0,
+      "remaining_execution_attempts": 324,
+      "remaining_original_run_executions": 299,
+      "timestamp_local": "2026-11-24 18:03:49 Asia/Kolkata",
+      "v2_queue": {
+        "active_survivor": 1,
+        "finished_resource_failures": 2,
+        "launched": 3,
+        "planned": 297,
+        "status": "superseded; remaining work handed to v3"
+      },
+      "v3_queue": {
+        "active": 4,
+        "launched": 4,
+        "planned": 296,
+        "queued_resource_retries": 25,
+        "unlaunched_original_jobs": 267,
+        "waiting": 292
+      },
+      "vram_free_mib": 619,
+      "vram_used_mib": 31882
+    },
+    {
+      "active_gpu_workers": 31,
+      "admission_threshold_mib": 1500,
+      "completed_run_artifact": {
+        "expected_steps": 4600,
+        "hashes_match_summary": true,
+        "independently_analyzed": false,
+        "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9706",
+        "steps": 4600,
+        "summary_status": "completed"
+      },
+      "completed_run_artifact_count": 1,
+      "confirmed_resource_failures": 25,
+      "confirmed_scientific_numerical_failures": 11,
+      "counting_note": "Done=terminal attempts including failed attempts; remaining=active GPU workers plus v3 waiting entries. Total is 37+31+292=360.",
+      "done_execution_attempts": 37,
+      "failed_attempts": 36,
+      "gpu": "Tesla V100-PCIE-32GB",
+      "original_cohorts": {
+        "active_gpu_workers": 26,
+        "jobs": 335,
+        "launched": 61,
+        "scheduler_finish_events": 34,
+        "unlaunched_in_original_schedulers": 274,
+        "unreaped_zombie_run_completed": 1
+      },
+      "planned_execution_attempts": 360,
+      "remaining_execution_attempts": 323,
+      "timestamp_local": "2026-11-24 18:17:05 Asia/Kolkata",
+      "v2_queue": {
+        "active_survivor": 1,
+        "finished_resource_failures": 2,
+        "launched": 3,
+        "planned": 297,
+        "status": "superseded; remaining work handed to v3"
+      },
+      "v3_queue": {
+        "active": 4,
+        "dispatcher_pid": 20068,
+        "launched": 4,
+        "planned": 296,
+        "queued_resource_retries": 25,
+        "terminal_event": false,
+        "unlaunched_original_jobs": 267,
+        "waiting": 292
+      },
+      "vram_free_mib": 619,
+      "vram_used_mib": 31882
+    },
+    {
+      "active_gpu_workers": 31,
+      "active_prequential_mtimes_local": "18:32 minute",
+      "admission_threshold_mib": 1500,
+      "completed_attempt_breakdown": {
+        "full_run_artifact_completions": 1,
+        "resource_failures": 25,
+        "scientific_numerical_failures": 11
+      },
+      "completed_run_artifact_count": 1,
+      "counting_note": "Done includes terminal failed attempts; remaining is 31 active plus 292 v3 waiting.",
+      "done_execution_attempts": 37,
+      "failed_attempts": 36,
+      "gpu": "Tesla V100-PCIE-32GB",
+      "gpu_utilization_percent": 8,
+      "planned_execution_attempts": 360,
+      "progress_steps": {
+        "balanced": {
+          "max": 7039,
+          "min": 4620,
+          "workers": 8
+        },
+        "fixed_hold": {
+          "max": 7724,
+          "min": 5542,
+          "workers": 17
+        },
+        "recurrence_old": {
+          "steps": "5325/6000",
+          "workers": 1
+        },
+        "v2_survivor": {
+          "steps": "2776/4600",
+          "workers": 1
+        },
+        "v3": {
+          "max": 2390,
+          "min": 1698,
+          "workers": 4
+        }
+      },
+      "progress_verified": true,
+      "remaining_execution_attempts": 323,
+      "timestamp_local": "2026-11-24 18:32:52 Asia/Kolkata",
+      "v3_queue": {
+        "dispatcher_pid": 20068,
+        "finish_events": 0,
+        "launched": 4,
+        "planned": 296,
+        "queued_resource_retries": 25,
+        "terminal_event": false,
+        "unlaunched_original_jobs": 267,
+        "waiting": 292
+      },
+      "vram_free_mib": 619,
+      "vram_used_mib": 31882
+    },
+    {
+      "active_gpu_workers": 31,
+      "admission_threshold_mib": 1500,
+      "completed_attempt_breakdown": {
+        "full_run_artifact_completions": 1,
+        "resource_failures": 25,
+        "scientific_numerical_failures": 12
+      },
+      "completed_run_artifact_count": 1,
+      "counting_note": "Done includes terminal failed attempts; remaining is active plus v3 queued entries.",
+      "done_execution_attempts": 38,
+      "failed_attempts": 37,
+      "gpu": "Tesla V100-PCIE-32GB",
+      "gpu_utilization_percent": 39,
+      "new_scientific_failure": {
+        "completed_steps": 2010,
+        "domain_switch_step": 2001,
+        "error": "Invalid BGD posterior for parameter layer1.0.weight",
+        "last_finite_prequential_trace": {
+          "added_variance_mean_all_recorded_steps": 0.0,
+          "domain0_step2000_nll": 0.10851025581359863,
+          "domain1_peak_observed_nll_step2008": 25.256481170654297,
+          "domain1_step2001_nll": 2.7615036964416504,
+          "domain1_step2009_nll": 22.46401023864746,
+          "interpretation": "predictive collapse after abrupt switch before invalid posterior; per-step optimizer cause not isolated",
+          "volatility_all_recorded_steps": 0.0
+        },
+        "last_trace_step": 2009,
+        "origin": "recurrence_transient_pending_26",
+        "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9709",
+        "retry_added": false,
+        "v3_index": 2
+      },
+      "original_cohorts": {
+        "active_gpu_workers": 26,
+        "jobs": 335,
+        "scheduler_finish_events": 34,
+        "scheduler_launched": 61,
+        "unreaped_completed_success": 1
+      },
+      "planned_execution_attempts": 360,
+      "progress_verified": true,
+      "remaining_execution_attempts": 322,
+      "timestamp_local": "2026-11-24 18:45:33 Asia/Kolkata",
+      "v2_queue": {
+        "active_survivor": 1,
+        "finished_resource_failures": 2,
+        "launched": 3
+      },
+      "v3_queue": {
+        "active": 4,
+        "dispatcher_pid": 20068,
+        "finished": 1,
+        "last_process_initialized_pid": 28548,
+        "launched": 5,
+        "planned": 296,
+        "queued_resource_retries": 25,
+        "terminal_event": false,
+        "unlaunched_original_jobs": 266,
+        "waiting": 291
+      },
+      "vram_free_mib": 643,
+      "vram_used_mib": 31858
+    }
+  ],
+  "track_a_reconciliation_20261127": {
+    "analysis": {
+      "classification": "final v6 report reads immutable input ledger snapshot; 249 valid, 42 execution, 25 resource, 44 scientific; all 67 conditions remain below five validated seeds",
+      "conditions_with_incomplete_five_seed_coverage": 67,
+      "conditions_with_zero_valid_seeds": 0,
+      "final": "results/research_recovery/track_a_analysis_20261127_v6/report.json",
+      "final_manifest": "results/research_recovery/track_a_analysis_20261127_v6/manifest.json",
+      "final_manifest_sha256": "b12614e354c5047331cd9ea06e556f4e1a09f9aadac61663eef10d2b339c8aca",
+      "final_report_sha256": "b82d057482f67fa404e9e2cfa9c17d7a883ec6ac1ef58c00ec07566d522da6a0",
+      "historical_failure_artifact_count": 42,
+      "immutable_input_ledger": "results/research_recovery/track_a_analysis_input_ledger_20261127_v1.json",
+      "immutable_input_ledger_sha256": "be75e49563da850744096095bd4e5a6466ba6887b4e6670dc72a2ba2fe07e90b",
+      "inference_limit": "five development seeds are descriptive; no confirmatory p-values",
+      "latest_scheduler_classification_counts": {
+        "execution_failure": 42,
+        "in_progress": 3,
+        "resource_failure": 25,
+        "scientific_failure": 44,
+        "successful_exit": 246
+      },
+      "planned_conditions": 67,
+      "status_counts": {
+        "completed_validated": 249,
+        "execution_failure": 42,
+        "resource_failure": 25,
+        "scientific_failure": 44
+      },
+      "v1": "results/research_recovery/track_a_analysis_20261127_v1/report.json",
+      "v2": "results/research_recovery/track_a_analysis_20261127_v2/report.json",
+      "v2_report_sha256": "b9c844c081f2f9ce3b2c0caab700968235807310e38ca29448218ee2f6ccf983",
+      "v4": "results/research_recovery/track_a_analysis_20261127_v4/report.json",
+      "v4_manifest": "results/research_recovery/track_a_analysis_20261127_v4/manifest.json",
+      "v4_manifest_sha256": "371f49067105838dad7ea6a8e30bf7e0a1acbf4b45c12ae1f834cbfb8d2379e8",
+      "v4_report_sha256": "b82d057482f67fa404e9e2cfa9c17d7a883ec6ac1ef58c00ec07566d522da6a0",
+      "v5_preserved_superseded": "results/research_recovery/track_a_analysis_20261127_v5/report.json",
+      "validated_condition_seed_count": 249
+    },
+    "analyzer_classification_fix": {
+      "source": "scripts/research_recovery/analyze_track_a_characterization.py",
+      "source_sha256": "7f78e7bfbe34bec178e04e26675eeddacfdbda57b9efc748eea1925a13e9c542",
+      "test": "tests/test_research_recovery_analyzer.py",
+      "test_result": "8 passed"
+    },
+    "calibration_checkpoint_recovery_v1": {
+      "checkpoint_attested_runs": [
+        "seed9701_calibration",
+        "seed9703_threshold",
+        "seed9704_threshold",
+        "seed9705_threshold",
+        "seed9706_independent_audit"
+      ],
+      "config_semantics": "Six recovery configs were copied from registered configs; only output_dir changed. All source traces match the preserved originals byte-for-byte.",
+      "cusum_calibration": {
+        "active_fraction": 0.04041666666666666,
+        "claim_scope": "empirical holdout only; no population guarantee",
+        "observed_false_alarms_per_1000": 0.8333333333333334,
+        "path": "results/research_recovery/calibration_checkpoint_recovery_v1_cusum.json",
+        "selected_kappa": 1.5,
+        "sha256": "8f86fc628a0f7d58f019b49ea5529c98985750e783ab81f783ff4ed8de8639b0",
+        "stationary_holdout_runs": 3,
+        "stationary_holdout_steps": 3000
+      },
+      "decision": "Keep calibration failed. Do not run pilot/primary/closed-loop or H4 stages. No registered optimizer, loss, initialization, sampler or threshold was changed.",
+      "historical_outputs": "Five completed calibration/threshold/audit outputs lacked the final training checkpoint required by the current validator; all were preserved.",
+      "independent_audit": {
+        "log": "results/research_recovery/calibration_checkpoint_recovery_v1_independent_audit.log",
+        "log_sha256": "ee3e3cab9d523dd63710fd478a7f3e9a891d0a8addfeaa2fb42597d904d741a8",
+        "output_artifact_created": false,
+        "reason": "seed9707 produced no completed summary because original BGD again generated nonfinite prequential surprise at update 17; two-full-run/2000-step independent audit cannot be satisfied",
+        "state": "failed_gate"
+      },
+      "plan": "results/research_recovery/calibration_checkpoint_recovery_v1_plan.json",
+      "plan_sha256": "ff3b2efcfb1c39c90eb7337fa4d876aa17b879ce204745203365da8db5756c41",
+      "results": "results/research_recovery/calibration_checkpoint_recovery_v1_results.json",
+      "results_sha256": "9b32b84df2ed1644b1a1301aa2a00731fc9b0d4cb7d8762bb2e18790310cb4a7",
+      "seed9707": {
+        "all_three_traces_byte_identical_to_original": true,
+        "completed_steps": 17,
+        "error": "FloatingPointError: Nonfinite prequential surprise",
+        "log": "results/research_recovery/calibration_checkpoint_recovery_v1_proposal_stationary_audit_9707.log",
+        "log_sha256": "79f4e13a36229f373c6d1340e67115174e596da4ac64a6b24756b9c752bc140f",
+        "state": "reproduced_scientific_failure"
+      },
+      "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+      "validated_completed_runs": 5
+    },
+    "campaign_workers_active_at_audit": 0,
+    "continuation_queue": {
+      "active": 0,
+      "planned": 270,
+      "success": 215,
+      "terminal_failures": 55,
+      "waiting": 0
+    },
+    "event_analysis": {
+      "adaptation_latency": "unavailable; independent targets absent",
+      "custom_visit_event_rows": 75,
+      "custom_visit_return_events": 30,
+      "earlier_v1": {
+        "path": "results/research_recovery/track_a_event_analysis_20261127_v1/summary.json",
+        "reason": "included recurrence-metric rows from all scenarios; v2 scopes recurrence to custom_visits",
+        "state": "preserved_superseded_for_dedicated_recurrence_summary"
+      },
+      "final_manifested_output": "results/research_recovery/track_a_event_analysis_20261127_v7/",
+      "hash_verification": "v7 manifest verifies its v6 source report, current analysis script, and all three event outputs",
+      "inference": "descriptive only; shared seeds and incomplete five-seed coverage",
+      "input_report": "results/research_recovery/track_a_analysis_20261127_v6/report.json",
+      "manifest": "results/research_recovery/track_a_event_analysis_20261127_v7/manifest.json",
+      "manifest_sha256": "960d1c1e69e7b79cae17223aaad822b9dc2c3e866041d9294d73bd6303f63c5d",
+      "output": "results/research_recovery/track_a_event_analysis_20261127_v7/summary.json",
+      "output_manifest": "results/research_recovery/track_a_event_analysis_20261127_v7/manifest.json",
+      "output_manifest_sha256": "960d1c1e69e7b79cae17223aaad822b9dc2c3e866041d9294d73bd6303f63c5d",
+      "script": "scripts/research_recovery/analyze_track_a_event_metrics_20261127.py",
+      "summary_sha256": "b112119eea456ef91cabbebd1a46b86704e720d085929284073fad05454a5795",
+      "transient_records": 67,
+      "transient_recovery_threshold_status": "all 67 already at reference before return; no post-return latency estimable",
+      "validated_selected_records": 249
+    },
+    "failure_archive": {
+      "bytes": 251103141,
+      "files": 343,
+      "hash_verification": "all 343 archived files matched size and SHA-256",
+      "manifest": "results/research_recovery/track_a_terminal_failures_preserved_20261127_v1_manifest.json",
+      "manifest_sha256": "a9259b18e189d9a2eb8cf5ae1512ed4852bebfa190da9e087cf1e8f6da7a65e0",
+      "path": "results/research_recovery/track_a_terminal_failures_preserved_20261127_v1/"
+    },
+    "figures": {
+      "additional_manifest": "results/research_recovery/v5_trace_figures_20261127_additional_v3/manifest.json",
+      "additional_manifest_sha256": "99d2e08da66215fd5a178caf9162ea97e9b102813b6255705a29f85808508a22",
+      "coverage": "17 of 20 descriptive diagnostic views represented; three telemetry gaps remain: layer-wise Q, parameter-wise cumulative Q, per-step gradient/update norm trajectories",
+      "prior_manifest": "results/research_recovery/v5_trace_figures_20261124_v2/manifest.json",
+      "protocol_limit": "B512 v5 exploratory one-seed cells do not replace proposal B128 comparisons"
+    },
+    "formal_pipeline_gate": {
+      "calibration": "failed_gate",
+      "next_authorized_scientific_step": "No protocol-preserving repair is evidenced. Preserve baseline stability failure as a research result; run no gated VG-BGD pilot/primary or conditional H4 until a separately justified, predeclared protocol passes unchanged calibration.",
+      "pilot": "not_started",
+      "primary": "not_started",
+      "reason": "Versioned checkpoint recovery produced five trace-identical valid runs and reproduced original-BGD seed9707 numerical failure at update 17; independent CUSUM audit fails without two full stationary runs."
+    },
+    "fresh_path_checkpointless_retries": {
+      "attempts": 42,
+      "numerical_failures": 42,
+      "shared_first_16_trace_sha256": "5f4fe9e0166237fc22c29effb082fc7a7f391326f96f4ecdab6a5574ccd0fb7e",
+      "valid_successes": 0
+    },
+    "frozen_plan_sha256": "fa28778f6d595d765302279047dfff8cd385952f6c3dd787facd28ce4fa6d0e4",
+    "full_roster": {
+      "all_terminal": true,
+      "continuation_queue": {
+        "failures": 55,
+        "planned": 270,
+        "validated": 215
+      },
+      "failed_attempt_records": 111,
+      "failure_class_counts": {
+        "execution_failure": 42,
+        "resource_failure": 25,
+        "scientific_failure": 44
+      },
+      "planned_attempt_records": 360,
+      "pre_continuation_outputs": {
+        "failures": 56,
+        "planned": 90,
+        "validated": 34
+      },
+      "validated_completions": 249
+    },
+    "historical_analysis_versions": {
+      "v2": "superseded; stale failure artifacts incorrectly overrode latest terminal scheduler classifications",
+      "v3": "superseded; corrected status counts but lacked historical-artifact flag and final manifested run",
+      "v4": "preserved intermediate; its mutable campaign-ledger input hash became stale after reconciliation update",
+      "v5": "preserved superseded report; v6 adds current analyzer checkpoint attestation fix and is the current report",
+      "v6": "current final descriptive report against immutable input snapshot; manifest verified"
+    },
+    "host": "MtechDEServer1",
+    "pipeline_verify_20261127": {
+      "full_pytest": "960 passed",
+      "gpu": "Tesla V100-PCIE-32GB",
+      "head": "49795999b6eadfb4e17f53f6c52ed11cd806ac9c",
+      "previous_receipts_preserved": [
+        {
+          "path": "results/research_pipeline/receipts/verify.stale-20261127T115208Z.json",
+          "sha256": "772e95afe4c197c3991b3875330826a06bd9ac4a48df4d31f2afec5a1b03d04a"
+        },
+        {
+          "path": "results/research_pipeline/receipts/verify.pre-final-whitespace-20261127.json",
+          "sha256": "fad01d4ff4c06372d73a730890b884b115063e687593dbe06345cf48e35a6796"
+        }
+      ],
+      "previous_stale_receipt_preserved": "results/research_pipeline/receipts/verify.stale-20261127T115208Z.json",
+      "previous_stale_receipt_sha256": "772e95afe4c197c3991b3875330826a06bd9ac4a48df4d31f2afec5a1b03d04a",
+      "receipt": "results/research_pipeline/receipts/verify.json",
+      "receipt_sha256": "28976f8c5f8de8d77d9bb8335876b7e6204f3f11c60b9cc91c8e328548adf54d",
+      "requirement_audit": "structurally valid; 150 mapping gaps and execution verification incomplete; not complete coverage",
+      "smoke": "19 synthetic matrix cases and FOO-VB resume_exact smoke passed",
+      "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+      "state": "passed"
+    },
+    "proposal": {
+      "alignment": "docs/research_recovery/PROPOSAL_READ_AND_ALIGNMENT_20261127.md",
+      "bytes": 300113,
+      "fulltext": "results/research_recovery/proposal_fulltext_20261127.txt",
+      "pages": 14,
+      "path": "docs/research_recovery/Anurag_Basistha_Proposal_20261127.pdf",
+      "read": "all 14 pages extracted and reviewed; PDF visual rendering unavailable because server PDF rasterizer not installed; PyMuPDF source build intentionally stopped, pypdf text extraction used",
+      "sha256": "3f7a62fa6860515efa84c329dc383e3eeec07811e06d7eacf9119bda8ce78805"
+    },
+    "retry_reconciliation_20261127": {
+      "active": 0,
+      "current_outcomes": {
+        "execution_failure": 42,
+        "resource_failure": 25,
+        "scientific_failure": 44,
+        "validated": 249
+      },
+      "fresh_path_retries_for_execution_failures": {
+        "all_same_first_16_trace": true,
+        "attempts": 42,
+        "reproduced_nonfinite_predictive_surprise": 42,
+        "trace_sha256": "5f4fe9e0166237fc22c29effb082fc7a7f391326f96f4ecdab6a5574ccd0fb7e",
+        "validated": 0
+      },
+      "frozen_attempts": 360,
+      "interpretation": "All frozen attempts are terminal. The 42 fresh-path retries reproducibly fail numerically; no protocol-preserving repair is evidenced. Keep failures published and do not relaunch unchanged attempts.",
+      "resource_retry_lineage": "results/research_recovery/track_a_resource_retry_lineage_audit_20261126_v2.json",
+      "resource_retry_lineage_sha256": "664b99e64de319e00912abf8e1f63dc8603e69803f97c97953398f09ef44d07a",
+      "terminal": true,
+      "waiting": 0
+    },
+    "threadcap_queue_terminal_utc": "2026-11-27T02:57:14.604200+00:00",
+    "training_source_semantics_changed": false,
+    "updated_local": "2026-11-27T17:20:00+05:30"
+  },
+  "track_a_resource_recovery": {
+    "admission_fix": "wait for the launched process to appear in nvidia-smi with at least 700 MiB allocated; do not infer initialization from elapsed time alone",
+    "admission_threshold_mib": 1500,
+    "fix": "paused pending severity/ramp scheduler parents; prepared one serialized global queue with inter-launch observation and stop-on-resource-error",
+    "next_action": "at next permitted campaign snapshot, pause the remaining recurrence/transient scheduler parent, reconcile its final launch indices, rebuild the frozen global queue if needed, then launch one dispatcher while existing workers continue",
+    "resource_retry_count": 25,
+    "root_cause": "independent per-cohort schedulers raced on shared nvidia-smi free-VRAM readings without a shared reservation",
+    "scientific_failure_action": "preserve; no blind retry",
+    "scientific_failure_count": 8,
+    "scientific_failure_detail": {
+      "action": "preserve; do not blind-retry identical streams",
+      "additional_failure": {
+        "completed_steps": 4018,
+        "condition": "fixed_hold seed=9708, R=0",
+        "error": "Invalid BGD posterior for parameter layer1.0.weight",
+        "interpretation": "At R=0, domain 0 was held through step 4000 and switched abruptly to domain 1 at step 4001; invalid posterior at step 4018 is 17 batches into the new domain. Single-cell evidence is consistent with post-shift instability, not a stationary-only failure."
+      },
+      "cells": 7,
+      "conditions": {
+        "balanced": {
+          "rates": [
+            0,
+            3200
+          ]
+        },
+        "fixed_hold": {
+          "rates": [
+            0,
+            50,
+            200,
+            800,
+            3200
+          ]
+        }
+      },
+      "interpretation": "R=0 fixed-hold fails before any distribution change; seven conditions share one seed and are not independent replicates",
+      "seed": 9707,
+      "signature": "all failed at completed_steps=17 with nonfinite predictive surprise; last finite prequential step 16"
+    },
+    "single_admitter_session": "bgd-track-a-vram-process-init-v3-20261124",
+    "status": "v3_process_vram_gated_queue_launched",
+    "v1_worker_launches": 0,
+    "v2_plan_jobs": 297,
+    "v2_resource_failures_added": 2,
+    "v2_survivor": {
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H1000-R200/none/seed_9708",
+      "pid": 18208,
+      "scheduler_parent": "SIGSTOP-paused; worker untouched"
+    },
+    "v3_queue_breakdown": {
+      "resource_retries": 25,
+      "unlaunched_original": 271
+    },
+    "v3_queue_jobs": 296
+  },
+  "verification_followups": [
+    {
+      "branch": "main",
+      "commands": [
+        "CUDA_VISIBLE_DEVICES= .venv/bin/pytest -q tests/test_bgd_golden_equations.py tests/test_bgd_sequential_parity.py tests/test_upstream_parity.py tests/test_gate_q_calibration.py tests/test_detector.py tests/test_proposal_detector.py tests/test_causal_isolation_contracts.py tests/test_schedule.py tests/test_bgd_checkpoint_integrity.py tests/test_metric_integrity.py tests/test_essential_posterior_kl_orientation.py tests/test_detector_calibration.py tests/test_schedule_bundle.py tests/test_final_checkpoint_attestation.py",
+        "CUDA_VISIBLE_DEVICES= .venv/bin/pytest -q tests/test_proposal_calibration_seed_isolation.py tests/test_scientific_seed_roles.py tests/test_stream_seed_pairing.py tests/test_recurrence_provenance.py tests/test_audit_digest_provenance.py tests/test_main_dataset_provenance.py",
+        ".venv/bin/python -m compileall -q src tests scripts"
+      ],
+      "head": "6779b37",
+      "limitations": "CPU-only focused tests; CUDA checkpoint/resume behavior not covered in this slice. Passing unit tests do not clear the FAILED_GATE numerical calibration.",
+      "outcomes": {
+        "compileall": "passed",
+        "first_pytest_command": "120 passed in 5.96s",
+        "second_pytest_command": "44 passed in 5.12s"
+      },
+      "scope": "Stage 8A focused mathematical, causal, provenance and checkpoint verification on the live dirty server checkout",
+      "state": "passed_focused_cpu_suite"
+    },
+    {
+      "command": "CUDA_VISIBLE_DEVICES= .venv/bin/pytest -q",
+      "compileall": ".venv/bin/python -m compileall -q src tests scripts passed",
+      "limitations": "No CUDA checkpoint/resume evidence from this run; does not clear scientific calibration failure.",
+      "outcome": "949 passed, 1 skipped in 75.61s; test_cuda_checkpoint_resume.py skipped because CUDA was hidden/unavailable to the test process",
+      "scope": "full repository CPU-only test suite on current Mtech main worktree",
+      "state": "passed_with_cuda_test_skipped"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "drift-aware-bgd-bgd-step-forensic-v1",
+  "classification": "exploratory exact-seed diagnostic; not formal calibration",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "fixed": {
+    "global_initialization_and_posterior_seed": 9707,
+    "stream_training_seed": 9707,
+    "transformation_seed": 109707,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none"
+  },
+  "cells": [
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9707,
+      "config": "configs/research_recovery/stationary_forensic_queue9706_mix9707_seed9707_20261124.json",
+      "config_sha256": "d9529aa8aa1e7b911a6d7dec1961206834a162fe3c1816f95a9208d69ed4b73a",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_forensic_queue9706_mix9707_seed9707_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_forensic_queue9706_mix9707_seed9707_20261124.status.json"
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9707,
+      "config": "configs/research_recovery/stationary_forensic_queue9707_mix9707_seed9707_20261124.json",
+      "config_sha256": "27c9853870ab52cda6074246398767ac4876d4cabfae21569d69ce8297163f88",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_forensic_queue9707_mix9707_seed9707_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_forensic_queue9707_mix9707_seed9707_20261124.status.json"
+    }
+  ],
+  "worker": "scripts/research_recovery/run_bgd_step_forensic_cell.py",
+  "worker_sha256": "bf51bed9847aabb96090e385c6305a281ac8b76071db50ccf4e23c4ee865a6d5",
+  "limitations": "Instrumentation computes scalar tensor summaries around optimizer.step without mutating parameter state or consuming RNG. Exact trace hashes will be compared to the official failure and prior passing queue control.",
+  "shell_runner": "results/research_recovery/calibration_diagnostics/run_bgd_step_forensics.sh",
+  "shell_runner_sha256": "39fb655b7c4389d1e562da9d38cad78d38d1ac63f045f672e538fc27450e57fa",
+  "results_json": "results/research_recovery/calibration_bgd_step_forensic_results_20261124.json",
+  "steps_csv": "results/research_recovery/calibration_bgd_step_forensic_steps_20261124.csv",
+  "trace_comparisons": [
+    {
+      "queue_order_seed": 9706,
+      "reference_run": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124",
+      "byte_identical": {
+        "prequential.jsonl": true,
+        "environment_truth.jsonl": true,
+        "evaluations.jsonl": true,
+        "failure.json": true
+      }
+    },
+    {
+      "queue_order_seed": 9707,
+      "reference_run": "results/proposal_stationary_audit_9707",
+      "byte_identical": {
+        "prequential.jsonl": true,
+        "environment_truth.jsonl": true,
+        "evaluations.jsonl": true,
+        "failure.json": true
+      }
+    }
+  ],
+  "state": "completed_one_validated_one_numerical_failure",
+  "analyzer": "scripts/research_recovery/analyze_bgd_step_forensics.py",
+  "analyzer_sha256": "b7f0de6b2147c94dd54496a63b381d994b7524236137ca6b50ac9830d64e205e"
+}

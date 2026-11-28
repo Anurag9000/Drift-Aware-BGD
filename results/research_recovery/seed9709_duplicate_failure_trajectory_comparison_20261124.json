@@ -1,0 +1,115 @@
+{
+  "checkpoint_file_sha256": [
+    "5502bb9d209b67d77e864e83768a3c9d50c93303117c2029a33e9538e1d8c0ca",
+    "46207e2558706a264e57d305a642637dbfe3af56b1ffd87ce4cf8840cfda75e7"
+  ],
+  "checkpoint_state_equal_at_step_2000": {
+    "detector": true,
+    "exposure_counter": true,
+    "model": true,
+    "numpy_rng": true,
+    "optimizer": true,
+    "python_rng": true,
+    "rng_eval": true,
+    "rng_predict": true,
+    "rng_train": true,
+    "stream": true,
+    "temporal_gate": true,
+    "torch_rng_cpu": true,
+    "torch_rng_cuda": true
+  },
+  "comparison_id": "same-seed-9709-R0-H2000-prefix",
+  "failure_records": [
+    {
+      "completed_steps": 2010,
+      "error": "Invalid BGD posterior for parameter layer1.0.weight",
+      "type": "FloatingPointError"
+    },
+    {
+      "completed_steps": 2010,
+      "error": "Invalid BGD posterior for parameter layer1.0.weight",
+      "type": "FloatingPointError"
+    }
+  ],
+  "interpretation": "Two distinct planned attempts failed, but they are not independent numerical realizations: same training/transformation seeds, byte-identical 2,009-row prequential and environment-truth prefixes, and identical model/optimizer/detector/stream/RNG checkpoint states at step 2,000. They fail at step 2,010 with the same invalid-posterior error before their later schedules diverge. Count both terminal attempts operationally; count their shared trajectory once for independent scientific evidence.",
+  "runs": [
+    {
+      "checkpoint_cursor": 2000,
+      "checkpoint_sha256": "5502bb9d209b67d77e864e83768a3c9d50c93303117c2029a33e9538e1d8c0ca",
+      "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+      "condition_id": "622737e75c157b761cd955a00bf6dd275fae76bdaa3f168cc12319d784ddd028",
+      "failure": {
+        "completed_steps": 2010,
+        "error": "Invalid BGD posterior for parameter layer1.0.weight",
+        "type": "FloatingPointError"
+      },
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9709",
+      "total_steps": 6000,
+      "training_seed": 9709,
+      "transformation_seed": 109709,
+      "transition_steps": 0,
+      "visit_domains": [
+        0,
+        1,
+        0
+      ],
+      "visit_holds": [
+        2000,
+        2000,
+        2000
+      ]
+    },
+    {
+      "checkpoint_cursor": 2000,
+      "checkpoint_sha256": "46207e2558706a264e57d305a642637dbfe3af56b1ffd87ce4cf8840cfda75e7",
+      "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+      "condition_id": "a1be5e37d3e7838628f54bb0e7a4727acec654036a6f095c5d1758f2587b0525",
+      "failure": {
+        "completed_steps": 2010,
+        "error": "Invalid BGD posterior for parameter layer1.0.weight",
+        "type": "FloatingPointError"
+      },
+      "output_dir": "results/original_bgd_balanced_reference/studies/recurrence/path0120-H2000-R0/none/seed_9709",
+      "total_steps": 8000,
+      "training_seed": 9709,
+      "transformation_seed": 109709,
+      "transition_steps": 0,
+      "visit_domains": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "visit_holds": [
+        2000,
+        2000,
+        2000,
+        2000
+      ]
+    }
+  ],
+  "shared_prefix": {
+    "environment_truth": [
+      {
+        "rows": 2009,
+        "sha256": "598344a169b31a9536f94e40a1716d4e35a65d09f8dc05d6f7ad4cee388bd19e"
+      },
+      {
+        "rows": 2009,
+        "sha256": "598344a169b31a9536f94e40a1716d4e35a65d09f8dc05d6f7ad4cee388bd19e"
+      }
+    ],
+    "prefixes_byte_identical": true,
+    "prequential": [
+      {
+        "rows": 2009,
+        "sha256": "45356b5bef5c4e94bbd5245edcd28df83b2c39937bd5d02c5e08616552de95fb"
+      },
+      {
+        "rows": 2009,
+        "sha256": "45356b5bef5c4e94bbd5245edcd28df83b2c39937bd5d02c5e08616552de95fb"
+      }
+    ],
+    "rows": 2009
+  }
+}

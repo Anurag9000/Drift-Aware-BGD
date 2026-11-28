@@ -1,0 +1,66 @@
+{
+  "schema": "drift-aware-bgd-step-forensic-results-v1",
+  "classification": "exploratory diagnostic; cannot pass official calibration",
+  "manifest": "results/research_recovery/calibration_bgd_step_forensic_manifest_20261124.json",
+  "fixed": {
+    "global_initialization_and_posterior_seed": 9707,
+    "stream_training_seed": 9707,
+    "transformation_seed": 109707,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none"
+  },
+  "cells": [
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9707,
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_forensic_queue9706_mix9707_seed9707_20261124",
+      "run_exit": 0,
+      "validation_exit": 0,
+      "state": "completed_validated",
+      "error": null,
+      "step_forensics_sha256": "044c536da5775215a819cddf51c3317de6155980155409a4ba17e43a3ef3d06c",
+      "trace_sha256": "bc9b3a5daf8a817df32fe49c5cab7e116c1ab68ad13a5065cc867b73d317df90",
+      "forensic_steps": 1000
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9707,
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_forensic_queue9707_mix9707_seed9707_20261124",
+      "run_exit": 1,
+      "validation_exit": "NA",
+      "state": "failed",
+      "error": "FloatingPointError: Nonfinite prequential surprise",
+      "step_forensics_sha256": "f391725e46bc0e77569c184a1989d4dd9e79fb6426a8dcd2dafa3ce0bfa26e43",
+      "trace_sha256": "00b5ea470db2d1c9816f5d9335ccc51a64e1707d43fc80abb0cb51b876671a38",
+      "forensic_steps": 16
+    }
+  ],
+  "trace_comparisons": [
+    {
+      "queue_order_seed": 9706,
+      "reference_run": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124",
+      "byte_identical": {
+        "prequential.jsonl": true,
+        "environment_truth.jsonl": true,
+        "evaluations.jsonl": true,
+        "failure.json": true
+      }
+    },
+    {
+      "queue_order_seed": 9707,
+      "reference_run": "results/proposal_stationary_audit_9707",
+      "byte_identical": {
+        "prequential.jsonl": true,
+        "environment_truth.jsonl": true,
+        "evaluations.jsonl": true,
+        "failure.json": true
+      }
+    }
+  ],
+  "steps_csv": "results/research_recovery/calibration_bgd_step_forensic_steps_20261124.csv",
+  "interpretation": "For queue seed 9707, per-parameter gradient RMS/max rises sharply from step 8 onward; by step 13 layer1.0.weight gradient RMS is 68.45, step 15 is 393.3, and step 16 is 2.93e10. At step 16, before update, layer1.0.weight posterior std max is 8.42e4 and mean max is 2.19e5; after update both remain finite but reach 3.09e20 std max and 3.19e21 mean max. The next prequential prediction is nonfinite. The queue=9707 output artifacts byte-match the official failure; queue=9706 passes and its traces match the prior control. This locates the observed numerical runaway in repeated source-original BGD mean/variance updates under that example order. The evidence describes an algorithmic instability; it does not identify an implementation defect or authorize clipping/retuning."
+}

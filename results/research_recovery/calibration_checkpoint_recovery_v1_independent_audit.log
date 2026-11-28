@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1313, in main
+    report = write_or_revalidate(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/frozen_artifacts.py", line 35, in write_or_revalidate
+    result = producer(str(candidate))
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1314, in <lambda>
+    lambda target: audit_frozen_cusum(
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_audit.py", line 74, in audit_frozen_cusum
+    summary = json.loads((root/"summary.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/proposal_stationary_audit_9707_checkpoint_recovery_v1/summary.json'

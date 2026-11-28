@@ -1,0 +1,5 @@
+variant,eta,batch_size,gradient_reduction,steps,outcome,mean_prequential_nll,mean_prequential_accuracy,final_mean_accuracy,notes
+registered_config_original,1.0,128,sum,17,failed_nonfinite_surprise,,,,Original output; KL rose to 5.69e27 per parameter at step 16.
+exact_replay_same_config,1.0,128,sum,17,failed_nonfinite_surprise,,,,Fresh output; same failure step.
+eta_divided_by_batch_size_diagnostic,0.0078125,128,sum,1000,completed_validated,0.9835367253422738,0.7330390625,0.854,"Only mean_eta changed; diagnostic, not proposal baseline."
+eta_0p1_diagnostic_matching_historical_B512_setting,0.1,128,sum,11,failed_nonfinite_surprise,,,,Same seed/data/order; no diffusion; detector disabled.

@@ -1,0 +1,96 @@
+{
+  "schema": "drift-aware-bgd-stream-seed-components-results-v1",
+  "classification": "exploratory diagnostic; cannot pass registered calibration",
+  "manifest": "results/research_recovery/calibration_stream_seed_components_manifest_20261124.json",
+  "fixed": {
+    "config_seed": 9707,
+    "initialization_seed": 9707,
+    "posterior_rng_seed": 9707,
+    "transformation_seed": 109707,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none",
+    "steps": 1000,
+    "validation_split": "validation"
+  },
+  "factors": {
+    "queue_order_seed": [
+      9706,
+      9707
+    ],
+    "within_batch_mix_seed": [
+      9706,
+      9707
+    ]
+  },
+  "results": [
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9706,
+      "state": "completed_validated",
+      "run_exit": 0,
+      "validation_exit": 0,
+      "completed_steps": 1000,
+      "failure_type": null,
+      "error": null,
+      "trace_records": 1000,
+      "mean_prequential_nll": 0.3604003948196769,
+      "last_prequential_nll": 0.21427656710147858,
+      "last_posterior_kl": 1.4122129331830184e-05,
+      "trace_sha256": "9627c248e310c6ad1a72d96b1c8fea02626151b48d58d2f775832372c1c53e04",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9706_20261124"
+    },
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9707,
+      "state": "completed_validated",
+      "run_exit": 0,
+      "validation_exit": 0,
+      "completed_steps": 1000,
+      "failure_type": null,
+      "error": null,
+      "trace_records": 1000,
+      "mean_prequential_nll": 0.365555518232286,
+      "last_prequential_nll": 0.197208970785141,
+      "last_posterior_kl": 1.1211265947277485e-05,
+      "trace_sha256": "bc9b3a5daf8a817df32fe49c5cab7e116c1ab68ad13a5065cc867b73d317df90",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124"
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9706,
+      "state": "failed",
+      "run_exit": 1,
+      "validation_exit": "NA",
+      "completed_steps": 17,
+      "failure_type": "FloatingPointError",
+      "error": "Nonfinite prequential surprise",
+      "trace_records": 16,
+      "mean_prequential_nll": 8.854494452476501,
+      "last_prequential_nll": 22.383569717407227,
+      "last_posterior_kl": 7.422761181399764e+27,
+      "trace_sha256": "a01088a978a4200268f94fd82b6e7389bcd0426b16df0bbd55a533595fb68372",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9707_mix9706_20261124"
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9707,
+      "state": "failed",
+      "run_exit": 1,
+      "validation_exit": "NA",
+      "completed_steps": 17,
+      "failure_type": "FloatingPointError",
+      "error": "Nonfinite prequential surprise",
+      "trace_records": 16,
+      "mean_prequential_nll": 8.853980675339699,
+      "last_prequential_nll": 22.443111419677734,
+      "last_posterior_kl": 5.689764707010218e+27,
+      "trace_sha256": "00b5ea470db2d1c9816f5d9335ccc51a64e1707d43fc80abb0cb51b876671a38",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9707_mix9707_20261124"
+    }
+  ],
+  "interpretation": "At fixed original init/posterior RNG seed 9707, both queue_order_seed=9706 runs passed and both queue_order_seed=9707 runs failed. Changing within_batch_mix_seed between 9706 and 9707 had no observed effect. This isolates the failure to the source-example queue order in this specific audit, not the within-batch permutation. It does not establish a general instability probability or authorize changing the registered sampler."
+}

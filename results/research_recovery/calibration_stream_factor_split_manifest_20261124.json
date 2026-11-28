@@ -1,0 +1,65 @@
+{
+  "schema": "drift-aware-bgd-calibration-stream-factor-split-v1",
+  "created_utc": "2026-11-24T05:13:36.172760+00:00",
+  "classification": "exploratory diagnostic only; cannot pass official gate",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "runner": "results/research_recovery/calibration_diagnostics/run_stream_factor_split.sh",
+  "runner_sha256": "bb55f46408724818881a689bb162382953025e2bdd159579c50516f9d21dcc28",
+  "design": {
+    "global_seed_fixed": 9706,
+    "factors": {
+      "training_seed": [
+        9706,
+        9707
+      ],
+      "transformation_seed": [
+        109706,
+        109707
+      ]
+    },
+    "new_cells": [
+      [
+        9707,
+        109706
+      ],
+      [
+        9706,
+        109707
+      ]
+    ],
+    "base_cell": {
+      "training_seed": 9706,
+      "transformation_seed": 109706,
+      "result": "results/research_recovery/calibration_diagnostics/stationary_cross_global9706_stream9706"
+    },
+    "fixed": {
+      "mean_eta": 1.0,
+      "std_init": 0.06,
+      "batch_size": 128,
+      "mc_samples": 10,
+      "stationary_TaskFreeStream": true,
+      "detector_enabled": false,
+      "diffusion": "none"
+    },
+    "steps": 1000
+  },
+  "runs": [
+    {
+      "global_seed": 9706,
+      "training_seed": 9707,
+      "transformation_seed": 109706,
+      "config": "configs/research_recovery/stationary_global9706_train9707_transform109706.json",
+      "config_sha256": "0c6b6be4f492d51587337792a97fe77f684c8668922348edb38525530199010e",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_global9706_train9707_transform109706"
+    },
+    {
+      "global_seed": 9706,
+      "training_seed": 9706,
+      "transformation_seed": 109707,
+      "config": "configs/research_recovery/stationary_global9706_train9706_transform109707.json",
+      "config_sha256": "a06860b029556eafa431c3be32a213b351e48623b911bdca3da7f4bd19d07f85",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_global9706_train9706_transform109707"
+    }
+  ],
+  "status_csv": "results/research_recovery/calibration_diagnostics/stream_factor_split_status_20261124.csv"
+}

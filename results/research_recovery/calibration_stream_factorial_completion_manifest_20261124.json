@@ -1,0 +1,26 @@
+{
+  "schema": "drift-aware-bgd-calibration-stream-factorial-completion-v1",
+  "classification": "exploratory diagnostic only; cannot pass official calibration",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "design": {
+    "global_seed": 9706,
+    "training_seed": 9707,
+    "transformation_seed": 109707,
+    "steps": 1000,
+    "batch_size": 128,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "mc_samples": 10,
+    "detector_enabled": false,
+    "diffusion": "none",
+    "purpose": "complete the missing train=9707, transform=109707 corner of the started 2x2 stream-factor diagnostic"
+  },
+  "config": "configs/research_recovery/stationary_global9706_train9707_transform109707_factorial20261124.json",
+  "config_sha256": "202777441d264f45fc9f71bc31c16f02b669d506b133298f0b5450e90436f17f",
+  "output_dir": "results/research_recovery/calibration_diagnostics/stationary_global9706_train9707_transform109707_factorial20261124",
+  "status_csv": "results/research_recovery/calibration_diagnostics/stream_factorial_completion_status_20261124.csv",
+  "results_json": "results/research_recovery/calibration_stream_factorial_results_20261124.json",
+  "results_csv": "results/research_recovery/calibration_stream_factorial_results_20261124.csv",
+  "completion_status": "failed after 14 completed steps: Invalid BGD posterior for parameter layer1.0.weight",
+  "trace_sha256": "4605a729391e58bf2decb5231f0e884af7519230ded3661a5723ce4f4399fd72"
+}

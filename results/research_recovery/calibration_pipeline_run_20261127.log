@@ -1,0 +1,190 @@
+{
+  "valid": true,
+  "revision": "275cab5dfd653d45863ba86fd547dec8d3e4f272",
+  "total_expected": 23,
+  "matched": 23,
+  "missing": [],
+  "mismatched": [],
+  "scope": "all original tracked files except four macOS .DS_Store metadata files"
+}
+{
+  "valid": true,
+  "revision": "5aa9aaa4ce10705b0ef40a8e52076486c33df854",
+  "expected_files": 5,
+  "matched_files": 5,
+  "missing": [],
+  "mismatches": []
+}
+{
+  "valid": true,
+  "revision": "e48456d852b51594a053ae5d7ed59684cb0f8eaf",
+  "expected_files": 17,
+  "matched_files": 17,
+  "missing": [],
+  "mismatches": []
+}
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+........................                                                 [100%]
+960 passed in 76.84s (0:01:16)
+{
+  "output": "results/requirement_audit/6d400e171e38.json",
+  "structurally_valid": true,
+  "all_requirement_coverage_complete": false,
+  "mapped_source": 77,
+  "mapped_tests": 37,
+  "mapping_gaps": 150,
+  "missing_paths": 0,
+  "test_execution_verified": false
+}
+{
+  "status": "passed",
+  "cases": 19,
+  "results": [
+    {
+      "case": "bgd_none",
+      "status": "reused"
+    },
+    {
+      "case": "bgd_constant",
+      "status": "reused"
+    },
+    {
+      "case": "bgd_uniform",
+      "status": "reused"
+    },
+    {
+      "case": "bgd_selective",
+      "status": "reused"
+    },
+    {
+      "case": "bgd_rate_selective",
+      "status": "reused"
+    },
+    {
+      "case": "point_sgd",
+      "status": "reused"
+    },
+    {
+      "case": "point_adam",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_stationary",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_stationary_chunks",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_recurrence",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_pulse",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_rapid_switch",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_trajectory",
+      "status": "reused"
+    },
+    {
+      "case": "scenario_paper_profile",
+      "status": "reused"
+    },
+    {
+      "case": "original_source_bgd",
+      "status": "reused"
+    },
+    {
+      "case": "original_source_paper_profile",
+      "status": "reused"
+    },
+    {
+      "case": "proposal_original_constant",
+      "status": "reused"
+    },
+    {
+      "case": "proposal_original_global",
+      "status": "reused"
+    },
+    {
+      "case": "proposal_original_selective",
+      "status": "reused"
+    }
+  ],
+  "note": "Includes original-source BGD and VG-BGD; tiny synthetic integration only, not scientific evidence"
+}
+{
+  "status": "passed",
+  "scope": "synthetic CPU matrix FOO-VB smoke; NOT scientific baseline",
+  "steps": 4,
+  "mc_samples": 2,
+  "losses": [
+    0.8216171264648438,
+    0.7494795322418213,
+    0.7050991058349609,
+    0.6886255741119385
+  ],
+  "resume_losses": [
+    0.7494795322418213,
+    0.7050991058349609,
+    0.6886255741119385
+  ],
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "posterior": {
+    "kind": "foo_vb_matrix",
+    "has_bayesian_posterior": true,
+    "matrix_shapes": [
+      [
+        4,
+        4
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "std_mean": 0.3326638340950012,
+    "std_min": 0.22552654147148132,
+    "std_max": 0.4110223650932312
+  },
+  "resume_exact": true
+}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1499, in main
+    raise ValueError(
+ValueError: ensure-run completed artifact is invalid: ["Final checkpoint inaccessible or invalid: [Errno 2] No such file or directory: 'results/proposal_stationary_calibration/training_checkpoint.pt'"]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1088, in main
+    stage=run_stage(args.root,args.stage,device=args.device,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/research_pipeline.py", line 252, in run_stage
+    subprocess.run(stage.argv, cwd=root, env=process_env, check=True)
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('bash', 'scripts/run_source_first_pipeline.sh', 'calibrate')' returned non-zero exit status 1.

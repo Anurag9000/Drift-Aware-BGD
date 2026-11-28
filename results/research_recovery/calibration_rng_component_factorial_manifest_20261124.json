@@ -1,0 +1,63 @@
+{
+  "schema": "drift-aware-bgd-calibration-rng-component-factorial-v1",
+  "created_utc": "2026-11-24T00:00:00Z",
+  "classification": "exploratory instrumentation only; cannot pass official calibration or alter registered gates",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "fixed": {
+    "config_seed": 9706,
+    "training_seed": 9706,
+    "transformation_seed": 109706,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none",
+    "steps": 1000
+  },
+  "factors": {
+    "initialization_seed": [
+      9706,
+      9707
+    ],
+    "posterior_rng_seed": [
+      9706,
+      9707
+    ]
+  },
+  "cells": [
+    {
+      "initialization_seed": 9706,
+      "posterior_rng_seed": 9706,
+      "config": "configs/research_recovery/stationary_rng_init9706_posterior9706_20261124.json",
+      "config_sha256": "13fba5d102d36fb9a71610b4a5e4a0a7538f8341cc6e7f94563b4c2359f009e2",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9706_posterior9706_20261124"
+    },
+    {
+      "initialization_seed": 9706,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_rng_init9706_posterior9707_20261124.json",
+      "config_sha256": "ae4898bba858a36a473aaf8d0943385020b4643a36fa5d7c3023b2d023709774",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9706_posterior9707_20261124"
+    },
+    {
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9706,
+      "config": "configs/research_recovery/stationary_rng_init9707_posterior9706_20261124.json",
+      "config_sha256": "09c1d3e6d2b73626b9292bb1c45625e946b6972537d9f7ffd31f8c84121432ed",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9707_posterior9706_20261124"
+    },
+    {
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_rng_init9707_posterior9707_20261124.json",
+      "config_sha256": "2b6d9c7127813d5f8879d25b674494d22614bd7bddfbaedf03486e7c4134cd92",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9707_posterior9707_20261124"
+    }
+  ],
+  "runner": "scripts/research_recovery/run_rng_component_factorial.py",
+  "runner_sha256": "f55549baa80d643a4aa7e1c3194af71a72eca7eef40a1a06b91f5dce4979cc02",
+  "runtime_instrumentation": "training.construct_reference_mlp is wrapped to seed Torch CPU/CUDA immediately before original model construction, then restore a shared config-seed global RNG state immediately after construction. training._make_generator is wrapped to use posterior_rng_seed plus existing train/predict/eval offsets. This separates initialized model weights from explicit posterior MC/prediction/evaluation generators while holding subsequent Torch global RNG draws fixed. Original functions are restored after each run.",
+  "status_csv": "results/research_recovery/calibration_diagnostics/rng_component_factorial_status_20261124.csv",
+  "limitations": "Instrumentation is not part of RunConfig or registered source protocol. Manifest records it explicitly; do not treat these runs as formal calibration or combine them with official outcomes."
+}

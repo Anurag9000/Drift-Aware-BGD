@@ -1,0 +1,618 @@
+{
+  "schema": "drift-aware-bgd-track-a-balanced-rate-severity-v1",
+  "created_utc": "2026-11-24T10:28:32.806989+00:00",
+  "classification": "Track A original-BGD rate/magnitude characterization; separate from gated primary",
+  "plan": "results/research_recovery/track_a_balanced_rate_severity_remaining_plan_20261124.jsonl",
+  "plan_sha256": "ee25f72f55ef26b4674643fdef6903730bea64bde81e076c6dc1a3933f9c1004",
+  "data_receipt": "results/research_recovery/track_a_balanced_rate_severity_remaining_data_20261124.json",
+  "data_receipt_sha256": "e7dfea180d8a10728ca10b7562df2e0f1cc94e9278d8f8269ed4645fff961e78",
+  "schedule_receipt": "results/research_recovery/track_a_balanced_rate_severity_remaining_schedules_20261124.json",
+  "schedule_receipt_sha256": "debdcc51684a71a98ba8cfe740da0a2b84f3df878453f7c2c6827c87509c7f17",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "scheduler_script": "scripts/research_recovery/run_track_a_balanced_rate_severity_vram_scheduler.py",
+  "scheduler_script_sha256": "d50109f49b644afb00830bb588850d7613afce28e9976ba247c4b25b7aeae3a7",
+  "admission": "live V100 VRAM only; dynamically refills; no fixed worker cap",
+  "resource_admission": {
+    "per_job_estimate_mib": 1000,
+    "reserved_free_headroom_mib": 1500
+  },
+  "design": {
+    "rates": [
+      0,
+      50,
+      200,
+      800,
+      3200
+    ],
+    "severities": [
+      "mild",
+      "medium",
+      "strong"
+    ],
+    "seeds": [
+      9706,
+      9707,
+      9708,
+      9709,
+      9710
+    ],
+    "omitted_already_planned_cells": [
+      "strong-R0",
+      "strong-R200",
+      "strong-R3200"
+    ],
+    "methods": [
+      "none"
+    ],
+    "optimizer": "source-original BGD",
+    "batch_size": 128,
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "horizon_steps": 20000,
+    "balanced_equal_exposure": true,
+    "detector": "off",
+    "diffusion": "off",
+    "eval_split": "validation"
+  },
+  "interpretation_limits": [
+    "Fifteen strong-severity R=0/200/3200 cells are executing under the separate balanced baseline plan; this plan supplies the other 60 cells.",
+    "Development-seed five-pair exact sign-flip inference cannot reach two-sided alpha 0.05.",
+    "Baseline characterization does not compare diffusion mechanisms and cannot pass Track B calibration."
+  ],
+  "condition_counts": {
+    "mild-R0": 5,
+    "mild-R50": 5,
+    "mild-R200": 5,
+    "mild-R800": 5,
+    "mild-R3200": 5,
+    "medium-R0": 5,
+    "medium-R50": 5,
+    "medium-R200": 5,
+    "medium-R800": 5,
+    "medium-R3200": 5,
+    "strong-R50": 5,
+    "strong-R800": 5
+  },
+  "cells": [
+    {
+      "index": 0,
+      "job_id": "c2bde6a321b59f27",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-mild-R0-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 0,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 1,
+      "job_id": "b2a329f7232cba38",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-mild-R50-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 2,
+      "job_id": "d8c7d7b93856e24a",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-mild-R200-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 3,
+      "job_id": "823f622229067c51",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-mild-R800-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 800,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 4,
+      "job_id": "29a50cacabf2b788",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-mild-R3200-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 3200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 5,
+      "job_id": "77efe279ac64ad1e",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-medium-R0-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 0,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 6,
+      "job_id": "4a042c35149b16df",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-medium-R50-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 7,
+      "job_id": "99fd09ddc8d995d2",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-medium-R200-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 8,
+      "job_id": "4ccf82fd0fcc2eeb",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-medium-R800-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 800,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 9,
+      "job_id": "7c9d222bd7a6c0ff",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-medium-R3200-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 3200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 10,
+      "job_id": "434a646793483018",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-strong-R50-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 11,
+      "job_id": "3abd94de4c3e4bdb",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9706-strong-R800-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 12,
+      "job_id": "d6a0c2d6736546c0",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-mild-R0-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 0,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 13,
+      "job_id": "86f8f1c67376508d",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-mild-R50-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 14,
+      "job_id": "135f79dd33e1d8c2",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-mild-R200-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 15,
+      "job_id": "2862dc4f11ee0420",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-mild-R800-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 800,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 16,
+      "job_id": "91bad996c1a99b13",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-mild-R3200-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 3200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 17,
+      "job_id": "3244b5a64ab61a19",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-medium-R0-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 0,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 18,
+      "job_id": "c89cad121771b3c4",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-medium-R50-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 19,
+      "job_id": "d6481c2d8ff7cc7f",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-medium-R200-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 20,
+      "job_id": "0332a66e5e32dc5f",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-medium-R800-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 800,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 21,
+      "job_id": "f1fc39230ba3a258",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-medium-R3200-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 3200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 22,
+      "job_id": "7ea32a197bbf0981",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-strong-R50-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 23,
+      "job_id": "de286c7a1025e2db",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9707-strong-R800-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 24,
+      "job_id": "b6441854a184d457",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-mild-R0-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 0,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 25,
+      "job_id": "4976d1a4eb19f484",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-mild-R50-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 26,
+      "job_id": "461a2a3f9c8ed8c9",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-mild-R200-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 27,
+      "job_id": "4b8ddb40ee1f931b",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-mild-R800-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 800,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 28,
+      "job_id": "bdc008bda9d47283",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-mild-R3200-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 3200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 29,
+      "job_id": "b9302dbb6bd39719",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-medium-R0-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 0,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 30,
+      "job_id": "32f0aaf0b4de5e06",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-medium-R50-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 31,
+      "job_id": "e870cfcdff84ffae",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-medium-R200-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 32,
+      "job_id": "4e97a1466e6ca271",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-medium-R800-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 800,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 33,
+      "job_id": "59626a987e173246",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-medium-R3200-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 3200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 34,
+      "job_id": "fc85fde7b40ab254",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-strong-R50-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 35,
+      "job_id": "3f29adbdc9252b8f",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9708-strong-R800-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 36,
+      "job_id": "dd7b51beb8e66c02",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-mild-R0-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 0,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 37,
+      "job_id": "43ad55da67fb2a76",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-mild-R50-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 38,
+      "job_id": "3a001593baf90ad2",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-mild-R200-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 39,
+      "job_id": "b62b32cfde27dbfb",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-mild-R800-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 800,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 40,
+      "job_id": "dc7b8fe2454d3351",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-mild-R3200-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 3200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 41,
+      "job_id": "f904e920f23811fc",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-medium-R0-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 0,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 42,
+      "job_id": "f50efbd3a256a038",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-medium-R50-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 43,
+      "job_id": "8382f3182d8cc77c",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-medium-R200-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 44,
+      "job_id": "16506fc55b8511e9",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-medium-R800-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 800,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 45,
+      "job_id": "bd6a9b792ddc03f0",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-medium-R3200-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 3200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 46,
+      "job_id": "f9b5f890032a446a",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-strong-R50-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 47,
+      "job_id": "66a5da7a87c6cf17",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9709-strong-R800-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 48,
+      "job_id": "8d00faeb7cc35712",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-mild-R0-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 0,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 49,
+      "job_id": "29166bf3f6ae0b72",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-mild-R50-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 50,
+      "job_id": "c72846baca8112b5",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-mild-R200-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 51,
+      "job_id": "51199fc693ac9554",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-mild-R800-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 800,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 52,
+      "job_id": "3df8b9bcfb229354",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-mild-R3200-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 3200,
+      "severity": "mild",
+      "total_steps": 20000
+    },
+    {
+      "index": 53,
+      "job_id": "172d93cff84292a3",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-medium-R0-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 0,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 54,
+      "job_id": "9d2e354875fdf983",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-medium-R50-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 55,
+      "job_id": "40431d533889bf75",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-medium-R200-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 56,
+      "job_id": "f5cb3e3b3b6467ef",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-medium-R800-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 800,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 57,
+      "job_id": "1708fb9f9c5d8ea8",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-medium-R3200-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 3200,
+      "severity": "medium",
+      "total_steps": 20000
+    },
+    {
+      "index": 58,
+      "job_id": "2bb7cfb3798902bf",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-strong-R50-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 59,
+      "job_id": "762a52b17c38cb9c",
+      "output_dir": "results/original_bgd_balanced_reference/main-S9710-strong-R800-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    }
+  ]
+}

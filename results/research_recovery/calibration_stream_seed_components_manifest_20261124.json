@@ -1,0 +1,81 @@
+{
+  "schema": "drift-aware-bgd-stream-seed-component-2x2-v1",
+  "classification": "exploratory diagnostic only; cannot pass registered calibration",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "fixed": {
+    "config_seed": 9707,
+    "initialization_seed": 9707,
+    "posterior_rng_seed": 9707,
+    "transformation_seed": 109707,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none",
+    "steps": 1000,
+    "validation_split": "validation"
+  },
+  "factors": {
+    "queue_order_seed": [
+      9706,
+      9707
+    ],
+    "within_batch_mix_seed": [
+      9706,
+      9707
+    ]
+  },
+  "cells": [
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9706,
+      "config": "configs/research_recovery/stationary_seed9707_queue9706_mix9706_20261124.json",
+      "config_sha256": "fb2f6ac06693b5342d4ebd2e4e916be3c287867dfc04328ef7392ab81d33af04",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9706_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9706_20261124.status.json"
+    },
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9707,
+      "config": "configs/research_recovery/stationary_seed9707_queue9706_mix9707_20261124.json",
+      "config_sha256": "a6d05fc3101644d71437b122584f5c923c3c1058349c533b2b1063db98320262",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124.status.json"
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9706,
+      "config": "configs/research_recovery/stationary_seed9707_queue9707_mix9706_20261124.json",
+      "config_sha256": "1f142676c6c5516234ab5d3c49c665b213cecc7892b7e518393754954a96efe6",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9707_mix9706_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9707_mix9706_20261124.status.json"
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9707,
+      "config": "configs/research_recovery/stationary_seed9707_queue9707_mix9707_20261124.json",
+      "config_sha256": "a8458540d6655b662324cd73e07b939c8519b3a1aeaefdea234f39755cd658d9",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9707_mix9707_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9707_mix9707_20261124.status.json"
+    }
+  ],
+  "worker": "scripts/research_recovery/run_stream_seed_component_cell.py",
+  "worker_sha256": "b50632f6dced93f3a5b2f84b93d65c3a8eda65088f1a0489540dff863c3e32ba",
+  "resource_admission": {
+    "observed_free_mib": 32497,
+    "per_job_estimate_mib": 1150,
+    "reserved_free_headroom_mib": 1024,
+    "rule": "Use current nvidia-smi free VRAM only for admission; start each run while free VRAM covers one estimated process plus reserved headroom."
+  },
+  "limitations": "One initialization/posterior-RNG pair and two stream subcomponent seeds; exploratory and not a formal calibration pass.",
+  "scheduler": "scripts/research_recovery/schedule_stream_seed_components.py",
+  "scheduler_sha256": "4c7e1784a7b6a8526b55f915432b0c4778f902c8d2e383ce49da590307ec0ddd",
+  "results_json": "results/research_recovery/calibration_stream_seed_components_results_20261124.json",
+  "results_csv": "results/research_recovery/calibration_stream_seed_components_results_20261124.csv",
+  "state": "completed_2_pass_2_numerical_failures",
+  "outcome": "Queue seed 9706 passed at both mix seeds; queue seed 9707 failed at both mix seeds.",
+  "analyzer": "scripts/research_recovery/analyze_stream_seed_components.py",
+  "analyzer_sha256": "c032210a048ef897c84e8d3ada965504c6c9da2d1eaa99da99098228c28202de",
+  "scheduler_log": "results/research_recovery/calibration_diagnostics/stream_seed_components_scheduler.jsonl"
+}

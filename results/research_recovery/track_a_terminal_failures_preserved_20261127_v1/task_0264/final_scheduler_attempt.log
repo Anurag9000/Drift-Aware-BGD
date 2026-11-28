@@ -1,0 +1,24 @@
+[1/1] results/original_bgd_balanced_reference/retries/track_a_vram_admission_r1/balanced/job_006_seed9708
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1420, in main
+    result = train_run(job, data_root=args.data_root,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 488, in train_run
+    bgd_train_step(model, opt, x, y, rng_train)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 129, in bgd_train_step
+    optimizer.step()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/upstream_adapter.py", line 121, in step
+    self.assert_finite()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/optim.py", line 135, in assert_finite
+    raise FloatingPointError(f"Invalid BGD posterior for parameter {n}")
+FloatingPointError: Invalid BGD posterior for parameter layer1.0.weight

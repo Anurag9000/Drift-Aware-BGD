@@ -1,0 +1,3 @@
+# Interpretation note
+
+This first event-summary output is preserved as generated. Its recurrence aggregation included every scenario with recurrence-metric rows, not only the frozen custom-visits recurrence study. Do not interpret its 985 event rows or 391 returning-domain rows as the dedicated recurrence-study cohort. The corrected, scope-specific recurrence/transient summary is `../track_a_event_analysis_20261127_v2/summary.json`; it filters recurrence-study events to `custom_visits` and uses the selected validated condition-seed records. The v2 report supersedes v1 for recurrence-study conclusions.

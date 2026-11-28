@@ -43,7 +43,8 @@ def test_cifar_pipeline_with_offline_dataset_fixture(monkeypatch,tmp_path):
                                  dtype=torch.uint8,generator=rng)
             y=(torch.arange(n)%10).long()
             return images,y
-        return sample(100),sample(20),sample(20)
+        return (sample(50_000-cfg.validation_size),
+                sample(cfg.validation_size),sample(10_000))
     monkeypatch.setattr(training,"load_cifar10",mock_cifar)
     base=RunConfig()
     cfg=replace(base,model=replace(base.model,input_dim=3072,backbone="small_cnn"),

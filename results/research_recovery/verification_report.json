@@ -1,0 +1,45 @@
+{
+  "cuda_available": true,
+  "gpu": "NVIDIA Tesla V100-PCIE-32GB",
+  "limitations": [
+    "The full suite is verification on this server only; no GitHub Actions run was verified.",
+    "Requirement mapping audit is structurally valid but incomplete: 150 mapping gaps, and does not constitute test coverage.",
+    "Pipeline receipt passed with an empty artifact map; corroborating logs/reports are separate files.",
+    "CUDA available is established; CPU smoke reported separately and does not imply GPU campaign output."
+  ],
+  "python": "3.12.15",
+  "repository_head": "6779b3770b7862b04933f7d94aa6a43e1db014a9",
+  "schema": "drift-aware-bgd-verification-report-v1",
+  "torch": "2.5.1+cu121",
+  "verification": {
+    "compileall": {
+      "status": "PASS"
+    },
+    "full_pytest": {
+      "duration_seconds": 76.3,
+      "passed": 950,
+      "scope": "source-first verify stage",
+      "status": "PASS"
+    },
+    "shell_syntax": {
+      "status": "PASS"
+    },
+    "source_first_verify": {
+      "foo_vb_cpu_smoke": "PASS; exact resume verified",
+      "receipt": "results/research_pipeline/receipts/verify.json",
+      "receipt_artifacts_map_empty": true,
+      "smoke_cases": 19,
+      "status": "PASS"
+    },
+    "targeted_pipeline_tests": {
+      "duration_seconds": 2.89,
+      "passed": 19,
+      "status": "PASS"
+    },
+    "upstream_integrity": {
+      "BGD": "23/23 pass",
+      "FOO-VB": "5/5 pass",
+      "VBS": "17/17 pass"
+    }
+  }
+}

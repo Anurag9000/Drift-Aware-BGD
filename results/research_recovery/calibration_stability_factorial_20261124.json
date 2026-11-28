@@ -1,0 +1,84 @@
+{
+  "additional_scale_point": {
+    "evidence": "results/research_recovery/calibration_diagnostics/stationary_seed9707_eta1_over128",
+    "final_mean_accuracy_domain0": 0.854,
+    "final_mean_ece": 0.14829906821250916,
+    "mean_eta": 0.0078125,
+    "mean_prequential_accuracy": 0.7330390625,
+    "mean_prequential_nll": 0.9835367253422738,
+    "state": "completed_validated",
+    "std_init": 0.06,
+    "steps": 1000
+  },
+  "cells": [
+    {
+      "evidence": "results/research_recovery/calibration_diagnostics/stationary_seed9707_eta1_std0p06",
+      "mean_eta": 1.0,
+      "metric_scope": "failure trace",
+      "state": "failed_reproducibly",
+      "std_init": 0.06,
+      "steps": 17
+    },
+    {
+      "evidence": "results/research_recovery/calibration_diagnostics/stationary_seed9707_eta0p1_std0p06",
+      "mean_eta": 0.1,
+      "metric_scope": "failure trace",
+      "state": "failed",
+      "std_init": 0.06,
+      "steps": 11
+    },
+    {
+      "evidence": "results/research_recovery/calibration_diagnostics/stationary_seed9707_eta0p1_std0p015",
+      "final_mean_accuracy_domain0": 0.885,
+      "final_mean_ece": 0.08225487917661667,
+      "mean_eta": 0.1,
+      "mean_prequential_accuracy": 0.7878125,
+      "mean_prequential_nll": 0.765494029968977,
+      "posterior_std_max": 0.02173040807247162,
+      "posterior_std_mean": 0.014593233354389668,
+      "state": "completed_validated",
+      "std_init": 0.015,
+      "steps": 1000,
+      "wall_seconds": 28.596669388003647
+    },
+    {
+      "evidence": "results/research_recovery/calibration_diagnostics/stationary_seed9707_eta1_std0p015",
+      "final_mean_accuracy_domain0": 0.96,
+      "final_mean_ece": 0.025081180036067963,
+      "mean_eta": 1.0,
+      "mean_prequential_accuracy": 0.9154765625,
+      "mean_prequential_nll": 0.29578213617950677,
+      "posterior_std_max": 0.018580222502350807,
+      "posterior_std_mean": 0.014753274619579315,
+      "state": "completed_validated",
+      "std_init": 0.015,
+      "steps": 1000,
+      "wall_seconds": 36.23284428799525
+    }
+  ],
+  "classification": "post-failure exploratory diagnostic; not preregistered, not a replacement protocol, cannot pass the official gate",
+  "factors": {
+    "mean_eta": [
+      1.0,
+      0.1
+    ],
+    "std_init": [
+      0.06,
+      0.015
+    ]
+  },
+  "fixed_factors": {
+    "batch_size": 128,
+    "detector_enabled": false,
+    "diffusion": "none",
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "seed": 9707,
+    "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+    "stream_scenario": "stationary",
+    "training_seed": 9707,
+    "transformation_seed": 109707
+  },
+  "interpretation_limit": "In this single fixed B128 seed-9707 stationary TaskFreeStream, both eta values tested fail at std_init=0.06 and both complete at std_init=0.015. This is intervention evidence that initial posterior scale is a causal contributor to this stream-specific numerical failure. It does not establish general stability, does not authorize changing the original std_init=0.06 protocol, and cannot pass detector calibration.",
+  "schema": "drift-aware-bgd-exploratory-calibration-stability-factorial-v1"
+}

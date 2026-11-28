@@ -1,0 +1,361 @@
+{
+  "all_conditions_paired_over_seed_levels": true,
+  "analysis_contract": "docs/research_recovery/TRACK_A_SEED_EXPANSION_ANALYSIS_PLAN_20261128.md",
+  "analysis_contract_sha256": "d311a339ed21c3db90d1d9e4f48f05b3afeaa6ebbe7da95d34720ba89c22e999",
+  "analysis_script": "scripts/research_recovery/analyze_track_a_seed_expansion_20261127.py",
+  "analysis_script_sha256": "a78da45c0ac51b9eac6769b088eb21cdcf20176a819b6572c80b10b5f91b5cc6",
+  "analysis_script_validation": {
+    "compileall": "passed",
+    "fail_closed_guard": "correctly rejected execution before scheduler terminal event",
+    "output_directory_created": false
+  },
+  "analysis_watcher": {
+    "behavior": "run the fail-closed analyzer only after a successful 335-job terminal event; log handoff_required and exit on scheduler halt",
+    "path": "scripts/research_recovery/watch_track_a_seed_expansion_completion_20261128.py",
+    "sha256": "9612d4d3a552a738d895b4dbc7fa44a5f4c833d54ce817f1d991223c6238d048",
+    "tmux_session": "tracka-analysis-watch-20261128"
+  },
+  "conditions": 67,
+  "configuration_changes": "Only global seed, stream training_seed, stream transformation_seed, and output_dir differ from matched original condition templates. BGD method, batch, schedule, data exposure, metrics, and training horizon remain fixed.",
+  "data_receipt": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_data.json",
+  "data_receipt_sha256": "ee0d8c3d8de74b9464081f9138ac632f6acfe6347943564b4c24065cc42b9f11",
+  "early_validation_process": {
+    "created_local": "2026-11-28 13:12:31 +0530",
+    "event_log_sha256_at_validation_start": "2952757cd7cc07bf87f9752850bbfa5804cfb055d0300a071c1fed4580416d0b",
+    "invalid_count": 0,
+    "output_path": "results/research_recovery/track_a_seed_expansion_early_validation_20261128.json",
+    "output_sha256": "6ea17618cbfc1b0410e85e232cd39a3d459fc13074481ea98987cfd53094ae75",
+    "plan_sha256": "c9ce8f3f4eeb602a9ecfae2b65e5b9803f8f0be6b8aee5bb79f558784ec078ff",
+    "scope": "all 30 zero-exit outputs completed at validation start; final analyzer must revalidate all planned zero-exit outputs after the queue terminates",
+    "status": "completed; captured and independently verified",
+    "valid_count": 30,
+    "validated_count": 30
+  },
+  "failure_policy": "Preserve all outcomes. Retry execution/resource failures from fresh isolated output paths without changing seeds or scientific configuration. Retain scientific numerical failures as findings; do not alter optimizer semantics to force completion.",
+  "formal_verify_attempt": {
+    "interrupted_test_pid": 22237,
+    "prior_full_test_evidence": "960 tests passed twice in server_verification_20261127.log",
+    "progress_at_interruption": "7 percent",
+    "stale_receipt_preserved": "results/research_recovery/verify_receipt_preserved_20261128.json",
+    "status": "interrupted_for_cpu_contention"
+  },
+  "frozen_input_audit": {
+    "all_cross_checks_passed": true,
+    "path": "results/research_recovery/track_a_seed_expansion_frozen_input_audit_20261128.json",
+    "sha256": "ab15f7cdb778b02aea2854b694f45c26e8166edc3308e21680f5a84ae6e878fb",
+    "verified_local": "2026-11-28 13:16:47 +0530"
+  },
+  "halt_reason": "user_requested_stop_all_runs_on_all_machines",
+  "halt_receipt": {
+    "halted_at_local": "2026-11-28 13:36:18 +0530",
+    "path": "results/research_recovery/track_a_campaign_halt_20261128.json",
+    "sha256": "a1fe736f4194b9aace9bc84918c1e108b0526d2d1b33f1011326084f6dca7b7d"
+  },
+  "jobs": 335,
+  "latest_live_snapshot": {
+    "active": 0,
+    "all_interrupted_attempts_have_checkpoint": true,
+    "campaign_status": "halted_by_user",
+    "failed_exit": 1,
+    "finished": 31,
+    "gpu_after_stop": [
+      {
+        "free_mib": 30909,
+        "name": "Tesla V100-PCIE-32GB",
+        "total_mib": 32768,
+        "used_mib": 1592
+      }
+    ],
+    "interrupted": 28,
+    "launched": 59,
+    "observed_local_epoch": "2026-11-28 13:36:18 +0530",
+    "plan_jobs": 335,
+    "successful_exit": 30,
+    "terminal_event": null,
+    "unlaunched": 276
+  },
+  "latest_progress_snapshot": {
+    "active": 30,
+    "active_steps_min_median_max": [
+      117,
+      17964.5,
+      20000
+    ],
+    "active_with_checkpoint": 29,
+    "active_without_checkpoint": 1,
+    "admission_free_before_mib": 2701,
+    "failed": 0,
+    "finished": 11,
+    "gpu_free_mib": 2701,
+    "gpu_used_mib": 29800,
+    "gpu_utilization_percent": 39,
+    "latest_admission_index": 41,
+    "launched": 41,
+    "local_time": "2026-11-28T09:40:04+05:30",
+    "unlaunched": 294,
+    "zero_exit_finish_indices": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      7,
+      16,
+      17,
+      20,
+      24,
+      25
+    ]
+  },
+  "latest_resource_diagnostic": {
+    "available_ram_gib": 33,
+    "campaign_workers": 30,
+    "gpu_sm_utilization_samples_percent": [
+      14,
+      50
+    ],
+    "host_load_average": [
+      315.11,
+      322.73,
+      324.44
+    ],
+    "interpretation": "heavy shared host contention; no runtime settings changed",
+    "local_time": "2026-11-28T01:52:11+05:30",
+    "logged_in_users": 229,
+    "online_cpus": 40,
+    "sampled_worker_cpu_percent_min_max": [
+      116,
+      160
+    ],
+    "swap_used_gib": 1.2,
+    "worker_threads_each": 62
+  },
+  "latest_scientific_failure": {
+    "checkpoint_finite": true,
+    "checkpoint_step": 4000,
+    "classification": "scientific_numerical_failure",
+    "completed_steps": 4010,
+    "condition_id": "f1f83fb9a8d3",
+    "error": "Non-finite predictive surprise",
+    "job_index": 52,
+    "last_logged_accuracy": 0.1171875,
+    "last_logged_nll": 21.39633534924316,
+    "last_logged_prequential_step": 4009,
+    "retry_status": "not yet launched; preserve original and defer exact-config isolated retry until safe VRAM admission without disrupting queued unique jobs",
+    "seed": 9713,
+    "severity": "strong",
+    "switch_count": 8
+  },
+  "original_360_integrity_audit": {
+    "failures": 111,
+    "path": "results/research_recovery/track_a_360_v6_integrity_audit_20261128.json",
+    "run_rows": 360,
+    "sha256": "39f5bd1d92db0b15d8ab0cd6797ade5fdfdff0c18f06c5c2763189b4f90846f2",
+    "validated": 249,
+    "verified_local": "2026-11-28 13:18:40 +0530"
+  },
+  "plan_path": "results/research_recovery/track_a_supplemental_seed_expansion_20261127.jsonl",
+  "plan_sha256": "c9ce8f3f4eeb602a9ecfae2b65e5b9803f8f0be6b8aee5bb79f558784ec078ff",
+  "preflight_receipt": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_preflight.json",
+  "preflight_sha256": "427398d8c1561f39dd3d55134d9551f029c710f2a8e4504675eaabce4db15f54",
+  "prior_early_validation_process": {
+    "authoritative_validation": "the fail-closed campaign analyzer will validate all outputs after terminal scheduler success",
+    "pid": 26895,
+    "scope": "independent validate_run() pass over the first 10 zero-exit outputs",
+    "status": "process ended; output was not captured by the caller and is not counted as validation evidence"
+  },
+  "prior_live_snapshots": [
+    {
+      "active": 28,
+      "active_with_checkpoint": 25,
+      "active_without_checkpoint": 3,
+      "admission_threshold_mib": 2600,
+      "failed_exit": 1,
+      "finished": 31,
+      "gpu": {
+        "free_mib": 2141,
+        "name": "Tesla V100-PCIE-32GB",
+        "total_mib": 32768,
+        "used_mib": 30360,
+        "utilization_percent": 15
+      },
+      "independent_monitor_counts": {
+        "active": 28,
+        "failed_exit": 1,
+        "finished": 31,
+        "launched": 59,
+        "successful_exit": 30,
+        "unlaunched": 276
+      },
+      "independent_monitor_gpu": {
+        "free_mib": 2165,
+        "name": "Tesla V100-PCIE-32GB",
+        "total_mib": 32768,
+        "used_mib": 30336,
+        "utilization_percent": 18
+      },
+      "independent_monitor_progress": {
+        "active_with_checkpoint": 25,
+        "active_without_checkpoint": 3,
+        "max_last_step": 11607,
+        "median_last_step": 5581.0,
+        "min_last_step": 364
+      },
+      "independent_monitor_time": "2026-11-28T12:23:12+0530",
+      "launched": 59,
+      "max_last_step": 11646,
+      "median_last_step": 5620.0,
+      "min_last_step": 403,
+      "observed_local_epoch": "2026-11-28T12:24:11+0530",
+      "plan_jobs": 335,
+      "successful_exit": 30,
+      "unlaunched": 276
+    },
+    {
+      "active": 28,
+      "active_memory_profile": {
+        "note": "VRAM-only inventory; no utilization telemetry used",
+        "other_process_count": 1,
+        "other_process_memory_mib": 1588,
+        "track_a_worker_count": 28,
+        "track_a_worker_memory_mib_each": 1028
+      },
+      "active_progress_summary": {
+        "active_with_checkpoint": 28,
+        "active_without_checkpoint": 0,
+        "max_last_step": 12956,
+        "median_last_step": 7005.0,
+        "min_last_step": 1776
+      },
+      "admission_threshold_mib": 2600,
+      "failed_exit": 1,
+      "finish_classifications": {
+        "scientific_numerical_failure": 1,
+        "success": 30
+      },
+      "finished": 31,
+      "gpu": [
+        {
+          "free_mib": 2117,
+          "name": "Tesla V100-PCIE-32GB",
+          "total_mib": 32768,
+          "used_mib": 30384
+        }
+      ],
+      "launched": 59,
+      "observed_local_epoch": "2026-11-28T12:59:14+0530",
+      "plan_jobs": 335,
+      "successful_exit": 30,
+      "terminal_event": null,
+      "unlaunched": 276
+    },
+    {
+      "active": 28,
+      "active_progress_summary": {
+        "active_with_checkpoint": 28,
+        "active_without_checkpoint": 0,
+        "max_last_step": 13555,
+        "median_last_step": 7607.0,
+        "min_last_step": 2364
+      },
+      "admission_threshold_mib": 2600,
+      "failed_exit": 1,
+      "finish_classifications": {
+        "scientific_numerical_failure": 1,
+        "success": 30
+      },
+      "finished": 31,
+      "gpu": [
+        {
+          "free_mib": 2117,
+          "name": "Tesla V100-PCIE-32GB",
+          "total_mib": 32768,
+          "used_mib": 30384
+        }
+      ],
+      "launched": 59,
+      "observed_local_epoch": "2026-11-28T13:14:23+0530",
+      "persistent_processes": {
+        "all_alive": true,
+        "completion_watcher_pid": 2263,
+        "monitor_pid": 5814,
+        "scheduler_pid": 19384
+      },
+      "plan_jobs": 335,
+      "successful_exit": 30,
+      "terminal_event": null,
+      "unlaunched": 276
+    }
+  ],
+  "progress_monitor": {
+    "interval_seconds": 600,
+    "output": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_monitor.jsonl",
+    "path": "scripts/research_recovery/monitor_track_a_seed_expansion_20261128.py",
+    "sha256": "164bac2df38675592944a6735942a5d09d6e5ca15639da7d139ef0216493e1c3",
+    "tmux_session": "tracka-progress-monitor-20261128"
+  },
+  "resource_admission": {
+    "criterion": "live measured VRAM only",
+    "free_headroom_mib": 1500,
+    "per_job_estimate_mib": 1100
+  },
+  "retry_attempts": [
+    {
+      "failure_class": "scientific_numerical_failure",
+      "logical_job_index": 52,
+      "output_dir": "results/original_bgd_balanced_reference/supplementary_track_a_seed_expansion_20261127_retries/condition_f1f83fb9a8d3/seed_9713/attempt_001",
+      "parent_job_id": "c1fff9e3cc01e02c",
+      "prelaunch_audit": {
+        "path": "results/research_recovery/track_a_seed_expansion_retry_job_0052_prelaunch_audit_20261128.json",
+        "sha256": "7441bc6c41a1932818cd1aaaca341c4fa80f045cca5a7ab6284560ed2a97bb0e",
+        "verified_local": "2026-11-28 13:22:34 +0530"
+      },
+      "retry_attempt_id": "job_0052_seed_9713_attempt001",
+      "retry_job_id": "42985652576968b0",
+      "retry_plan_path": "results/research_recovery/track_a_seed_expansion_retry_job_0052_attempt001_20261128.jsonl",
+      "retry_plan_sha256": "8672201bfba17b6899b0c2b064cf1db9d9e59f8328f25673c666015ba03223d3",
+      "retry_purpose": "single exact-configuration reproducibility retry; not a change to original-BGD scientific settings",
+      "status": "prepared_waiting_for_safe_VRAM_admission"
+    }
+  ],
+  "schedule_receipt": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_schedules.json",
+  "schedule_receipt_sha256": "fe62899cd57055e2b13ceda023aa2a120293498cc981bd1f0b91521edeac5ddf",
+  "scheduler_events": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_events.jsonl",
+  "scheduler_log": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_scheduler.log",
+  "scheduler_manifest": "results/research_recovery/track_a_supplemental_seed_expansion_20261127_scheduler_manifest.json",
+  "scheduler_manifest_sha256": "27d5f4554b9dab025130c1de4db28bacc79b2a9c1801511cb0a37930bc956f9e",
+  "scheduler_script": "scripts/research_recovery/run_track_a_seed_expansion_vram_scheduler_20261127.py",
+  "scheduler_script_sha256": "43d6d941a38089a9861b3c4fae6cbe1cfe78814fc5fd3dc609f572561d632586",
+  "scheduler_started_local": "2026-11-28T00:01:48+05:30",
+  "scheduler_tmux_session": "tracka-seed-expansion-20261127",
+  "schema": "track-a-supplemental-independent-seed-expansion-v1",
+  "scope": "five additional independent original-BGD seeds across every one of the 67 frozen Track A conditions; prior 360 outcomes preserved and analyzed separately",
+  "seed_levels": [
+    9711,
+    9712,
+    9713,
+    9714,
+    9715
+  ],
+  "source_analysis_manifest": "results/research_recovery/track_a_analysis_20261127_v6/manifest.json",
+  "source_analysis_manifest_sha256": "b12614e354c5047331cd9ea06e556f4e1a09f9aadac61663eef10d2b339c8aca",
+  "source_plan_sha256": {
+    "results/research_recovery/track_a_attempt03_fresh_v2_plan.jsonl": "b0e8e2547c07d8c7e70329d6115889bde8e836506b4d4888a1fb65855a5e849c",
+    "results/research_recovery/track_a_balanced_original_bgd_plan_20261124.jsonl": "2e01b462e4d9e6b44da6927cd18669556a8a04bf04c93b6a53931e45ecb9a368",
+    "results/research_recovery/track_a_balanced_rate_severity_remaining_plan_20261124.jsonl": "ee25f72f55ef26b4674643fdef6903730bea64bde81e076c6dc1a3933f9c1004",
+    "results/research_recovery/track_a_fixed_hold_original_bgd_plan_20261124.jsonl": "3bcadcb35f4613ef5d65d471a74b5dbcc6ad84ea891cfc14aac830650608d7cd",
+    "results/research_recovery/track_a_no_checkpoint_retry_plan_20261127_v1.jsonl": "bc685ca363608363403e46eadea30177af73c806bd77ce70c1d265765451d9c5",
+    "results/research_recovery/track_a_ramp_shapes_original_bgd_plan_20261124.jsonl": "84d5f43f793de333e560bef21ada2d3dfc6d261276f62ffc2fb0a8431653c9c0",
+    "results/research_recovery/track_a_ramp_switch_original_bgd_plan_20261124.jsonl": "caaef85fbc6ef1994e82b0b85c0f5b7e2e60e4a15798c1a1c6695a642a5e530d",
+    "results/research_recovery/track_a_recurrence_original_bgd_plan_20261124.jsonl": "97e79127acf954362895bf79754836e2827384d9df0a45c7271d2a421a2c6b0d",
+    "results/research_recovery/track_a_recurrence_transient_original_bgd_plan_20261124.jsonl": "1a4a440393db356b17fc5fc4d14adfcf1a3050206aa9d2b9b18b6b6667056156",
+    "results/research_recovery/track_a_resume_queue_plan_20261126_v1.jsonl": "fa28778f6d595d765302279047dfff8cd385952f6c3dd787facd28ce4fa6d0e4",
+    "results/research_recovery/track_a_switch_frequency_original_bgd_plan_20261124.jsonl": "00f578289d6c7a2ef0dab4d6b0c33a7344c4fa3a44e2af5cdf22d671883781be",
+    "results/research_recovery/track_a_transient_recovery_original_bgd_plan_20261124.jsonl": "d91087094e15ca906a93216426885d55690c7a6ade9480b254a5420d87e50a86",
+    "results/research_recovery/track_a_vram_process_initialized_queue_plan_20261124_v3.jsonl": "030c55c8b9d5f5f74ae949fbb76da1be9dbf6967939b7161c4cb4bc5a07d2298",
+    "results/research_recovery/track_a_vram_serialized_queue_plan_20261124_v1.jsonl": "af2e8d8fd129a7eb25588139d88c0d46ed019e81a33eb2a5d62ec1dd1172abe0"
+  },
+  "status": "halted_by_user",
+  "status_script": "scripts/research_recovery/status_track_a_seed_expansion_20261127.py",
+  "status_script_sha256": "963b686f4ed6c2494ca01111da594bc2a1d60374cbbccfd92218340c6df7f55a"
+}

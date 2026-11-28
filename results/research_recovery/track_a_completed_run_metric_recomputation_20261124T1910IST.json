@@ -1,0 +1,262 @@
+{
+  "created_at_server_local": "2026-11-24T19:11:32.839409+05:30",
+  "current_working_tree_source_fingerprint_at_provenance_audit": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "methods": {
+    "eq20_forgetting": "For each summary.historical_domain_ids entry, maximum evaluation accuracy at or after that domain's recorded acquisition/reference_step minus final evaluation accuracy; compare per-domain values to summary and average over the same historical-domain set.",
+    "prequential": "Arithmetic mean of each logged per-step prequential_nll, prequential_accuracy, and prequential_brier field; validates aggregation from trace values, not the underlying per-example predictive calculation.",
+    "retention_auc": "Trapezoidal integration of evaluation accuracy against actual evaluation step from reference_step through final evaluation, divided by elapsed steps; compare per-domain values to summary."
+  },
+  "purpose": "Independent recomputation of aggregate metrics from immutable per-step prequential and evaluation traces for completed Track A runs.",
+  "runs": [
+    {
+      "completed_steps": 4600,
+      "input_sha256": {
+        "environment_truth.jsonl": "4c4eaabac9b46409516c28531ecf871663c2a1206d674604eb61c7bf06e88932",
+        "evaluations.jsonl": "89226ca593a625dfd7c584b02eb6f8b5370119164a532e3d1a41b4f69f2854bf",
+        "manifest.json": "12ef7346f4871d9d85423b2ec0cd3850b73b3e916dea9e4128258a84756e1964",
+        "prequential.jsonl": "3e3c292aaa0402fb6415671bb32f46bc38d03e5efe3c62eec3acacf2e20b6a70",
+        "summary.json": "16aff2b456c6d281abc5f3969aa98c1fad44e61a9a20cc1a99c2fa2301264b08",
+        "training_checkpoint.pt": "63319a4daadc562e94d141b5ca0e0ced0fb8bb2d46721d1733e11bd68579c81b"
+      },
+      "prequential": {
+        "mean_prequential_accuracy": {
+          "delta": 0.0,
+          "recomputed": 0.9516236413043478,
+          "summary": 0.9516236413043478
+        },
+        "mean_prequential_brier": {
+          "delta": 0.0,
+          "recomputed": 0.07370676741884698,
+          "summary": 0.07370676741884698
+        },
+        "mean_prequential_nll": {
+          "delta": 0.0,
+          "recomputed": 0.16566297996870202,
+          "summary": 0.16566297996870202
+        }
+      },
+      "provenance": {
+        "checkpoint_record": {
+          "bytes": 12490794,
+          "sha256": "63319a4daadc562e94d141b5ca0e0ced0fb8bb2d46721d1733e11bd68579c81b"
+        },
+        "checks": {
+          "checkpoint_exists": true,
+          "checkpoint_matches_attestation": true,
+          "manifest_status_completed": true,
+          "summary_manifest_checkpoint_record_match": true,
+          "summary_manifest_code_fingerprint_match": true,
+          "summary_status_completed": true,
+          "summary_steps_match": true,
+          "trace_environment_truth.jsonl_matches": true,
+          "trace_evaluations.jsonl_matches": true,
+          "trace_prequential.jsonl_matches": true
+        },
+        "manifest_source_code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "manifest_status": "completed",
+        "matches_current_working_tree_source_fingerprint": true,
+        "source_code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa"
+      },
+      "relative_path": "path0120-H1000-R200/none/seed_9706",
+      "retention": {
+        "historical_domain_ids": [
+          0,
+          1
+        ],
+        "mean_final_forgetting_recomputed": 0.0050000000000000044,
+        "mean_final_forgetting_summary": 0.0050000000000000044,
+        "mean_retention_auc_recomputed": 0.9602774305555555,
+        "mean_retention_auc_summary": 0.9602774305555555,
+        "per_domain": [
+          {
+            "domain": 0,
+            "eq20_forgetting_recomputed": 0.0040000000000000036,
+            "eq20_forgetting_summary": 0.0040000000000000036,
+            "final_accuracy_recomputed": 0.964,
+            "final_accuracy_summary": 0.964,
+            "peak_accuracy_recomputed": 0.968,
+            "peak_accuracy_summary": 0.968,
+            "reference_step": 1000,
+            "retention_auc_recomputed": 0.957698611111111,
+            "retention_auc_summary": 0.957698611111111
+          },
+          {
+            "domain": 1,
+            "eq20_forgetting_recomputed": 0.006000000000000005,
+            "eq20_forgetting_summary": 0.006000000000000005,
+            "final_accuracy_recomputed": 0.962,
+            "final_accuracy_summary": 0.962,
+            "peak_accuracy_recomputed": 0.968,
+            "peak_accuracy_summary": 0.968,
+            "reference_step": 2200,
+            "retention_auc_recomputed": 0.96285625,
+            "retention_auc_summary": 0.96285625
+          }
+        ]
+      },
+      "status": "completed",
+      "trace_rows": {
+        "evaluations": 30,
+        "prequential": 4600
+      }
+    },
+    {
+      "completed_steps": 3000,
+      "input_sha256": {
+        "environment_truth.jsonl": "75ac442386fe7cd46e4586087ae1c67ab3ff599caad10a00c2a977ae2d3b1a7e",
+        "evaluations.jsonl": "2362c75689e29c598bf54d895eea58a2f7c4e3d23d01f8eee821cca8a1862074",
+        "manifest.json": "d1fcfdd514fa4481c811b80432b7d6d298c3be23e587e6b68bf911fee02837d1",
+        "prequential.jsonl": "0409c21d080c2ab74f84bbf43d53890e4be621542992895db86962f6895164b0",
+        "summary.json": "e3ba08a345bbd908f24a1e5d0e2864e947022f9275a67d93ea7c48594c16441c",
+        "training_checkpoint.pt": "721cc50fe6978ca98ac885f8654f573c57f493ff661b6df656e05fdc23609e90"
+      },
+      "prequential": {
+        "mean_prequential_accuracy": {
+          "delta": 0.0,
+          "recomputed": 0.9456875,
+          "summary": 0.9456875
+        },
+        "mean_prequential_brier": {
+          "delta": 0.0,
+          "recomputed": 0.08151370249021178,
+          "summary": 0.08151370249021178
+        },
+        "mean_prequential_nll": {
+          "delta": 0.0,
+          "recomputed": 0.1863446194237719,
+          "summary": 0.1863446194237719
+        }
+      },
+      "provenance": {
+        "checkpoint_record": {
+          "bytes": 11775978,
+          "sha256": "721cc50fe6978ca98ac885f8654f573c57f493ff661b6df656e05fdc23609e90"
+        },
+        "checks": {
+          "checkpoint_exists": true,
+          "checkpoint_matches_attestation": true,
+          "manifest_status_completed": true,
+          "summary_manifest_checkpoint_record_match": true,
+          "summary_manifest_code_fingerprint_match": true,
+          "summary_status_completed": true,
+          "summary_steps_match": true,
+          "trace_environment_truth.jsonl_matches": true,
+          "trace_evaluations.jsonl_matches": true,
+          "trace_prequential.jsonl_matches": true
+        },
+        "manifest_source_code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "manifest_status": "completed",
+        "matches_current_working_tree_source_fingerprint": true,
+        "source_code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa"
+      },
+      "relative_path": "path010-H1000-R0/none/seed_9709",
+      "retention": {
+        "historical_domain_ids": [
+          0
+        ],
+        "mean_final_forgetting_recomputed": 0.0,
+        "mean_final_forgetting_summary": 0.0,
+        "mean_retention_auc_recomputed": 0.94775,
+        "mean_retention_auc_summary": 0.94775,
+        "per_domain": [
+          {
+            "domain": 0,
+            "eq20_forgetting_recomputed": 0.0,
+            "eq20_forgetting_summary": 0.0,
+            "final_accuracy_recomputed": 0.969,
+            "final_accuracy_summary": 0.969,
+            "peak_accuracy_recomputed": 0.969,
+            "peak_accuracy_summary": 0.969,
+            "reference_step": 1000,
+            "retention_auc_recomputed": 0.94775,
+            "retention_auc_summary": 0.94775
+          }
+        ]
+      },
+      "status": "completed",
+      "trace_rows": {
+        "evaluations": 7,
+        "prequential": 3000
+      }
+    },
+    {
+      "completed_steps": 6000,
+      "input_sha256": {
+        "environment_truth.jsonl": "6eb2ca535e3a1a3f59c3687cbb8cc7bc17f1765ec7d2a899a3e8f2b60db0019a",
+        "evaluations.jsonl": "7a5219d866d475fd4acaab9c68cbfb56642563dec09ada32d9c44f5014489c98",
+        "manifest.json": "965fb0b127d8403b1f227d28713db006f9bb96f10adeb99b199d8287b99b2dc9",
+        "prequential.jsonl": "02f593039719efebad5a5bb3928755dcf533bcca198f0eb16ef1107acb4a1d60",
+        "summary.json": "895c70529d3b39538a3d917af3c9d73b76a3a5e03c477382164fcebf48dc977f",
+        "training_checkpoint.pt": "df2e0043bd17746257d7d2a0dc230c46ba4d5578b91a9bb689cb5b49e6dd06a0"
+      },
+      "prequential": {
+        "mean_prequential_accuracy": {
+          "delta": 0.0,
+          "recomputed": 0.9647447916666667,
+          "summary": 0.9647447916666667
+        },
+        "mean_prequential_brier": {
+          "delta": 0.0,
+          "recomputed": 0.05449940986320143,
+          "summary": 0.05449940986320143
+        },
+        "mean_prequential_nll": {
+          "delta": 0.0,
+          "recomputed": 0.12470439636489997,
+          "summary": 0.12470439636489997
+        }
+      },
+      "provenance": {
+        "checkpoint_record": {
+          "bytes": 11775914,
+          "sha256": "df2e0043bd17746257d7d2a0dc230c46ba4d5578b91a9bb689cb5b49e6dd06a0"
+        },
+        "checks": {
+          "checkpoint_exists": true,
+          "checkpoint_matches_attestation": true,
+          "manifest_status_completed": true,
+          "summary_manifest_checkpoint_record_match": true,
+          "summary_manifest_code_fingerprint_match": true,
+          "summary_status_completed": true,
+          "summary_steps_match": true,
+          "trace_environment_truth.jsonl_matches": true,
+          "trace_evaluations.jsonl_matches": true,
+          "trace_prequential.jsonl_matches": true
+        },
+        "manifest_source_code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+        "manifest_status": "completed",
+        "matches_current_working_tree_source_fingerprint": true,
+        "source_code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa"
+      },
+      "relative_path": "path010-H2000-R0/none/seed_9708",
+      "retention": {
+        "historical_domain_ids": [
+          0
+        ],
+        "mean_final_forgetting_recomputed": 0.0030000000000000027,
+        "mean_final_forgetting_summary": 0.0030000000000000027,
+        "mean_retention_auc_recomputed": 0.9518125,
+        "mean_retention_auc_summary": 0.9518125,
+        "per_domain": [
+          {
+            "domain": 0,
+            "eq20_forgetting_recomputed": 0.0030000000000000027,
+            "eq20_forgetting_summary": 0.0030000000000000027,
+            "final_accuracy_recomputed": 0.972,
+            "final_accuracy_summary": 0.972,
+            "peak_accuracy_recomputed": 0.975,
+            "peak_accuracy_summary": 0.975,
+            "reference_step": 2000,
+            "retention_auc_recomputed": 0.9518125,
+            "retention_auc_summary": 0.9518125
+          }
+        ]
+      },
+      "status": "completed",
+      "trace_rows": {
+        "evaluations": 13,
+        "prequential": 6000
+      }
+    }
+  ]
+}

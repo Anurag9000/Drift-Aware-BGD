@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/research_recovery/run_rng_component_worker.py", line 42, in main
+    training.train_run(cfg,data_root='data',download=False,eval_split='validation')
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 463, in train_run
+    detection = detector.observe(scores["nll"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_detector.py", line 46, in observe
+    raise FloatingPointError("Nonfinite prequential surprise")
+FloatingPointError: Nonfinite prequential surprise
+{"initialization_seed": 9706, "posterior_rng_seed": 9706, "training_seed": 9708, "transformation_seed": 109706, "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9708_init9706_posterior9706_rng10seed_20261124", "run_exit": 1, "validation_exit": "NA", "state": "failed", "error": "FloatingPointError: Nonfinite prequential surprise"}

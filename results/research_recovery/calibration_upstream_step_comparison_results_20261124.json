@@ -1,0 +1,63 @@
+{
+  "schema": "drift-aware-bgd-pinned-upstream-step-comparison-results-v1",
+  "classification": "exploratory; cannot pass official calibration",
+  "manifest": "results/research_recovery/calibration_upstream_step_comparison_manifest_20261124.json",
+  "fixed": {
+    "global_seed": 9707,
+    "training_seed": 9707,
+    "transformation_seed": 109707,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none"
+  },
+  "results": [
+    {
+      "queue_order_seed": 9706,
+      "backend": "pinned_upstream",
+      "state": "completed_validated",
+      "run_exit": 0,
+      "validation_exit": 0,
+      "completed_steps": 1000,
+      "failure_type": null,
+      "error": null,
+      "trace_records": 1000,
+      "mean_prequential_nll": 0.35940891860798,
+      "last_nll": 0.178301140666008,
+      "last_kl": 1.5269538116426465e-05,
+      "trace_sha256": "e2eae9fbd19c4ccb4099f2ef655e682356f99e01b06c3eeaa8d2596650d97ed5",
+      "truth_sha256": "d10357c44288fb6c691747340145af39d2c48cc2d53c92ddd3bc19a1f25500bc",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9706_mix9707_seed9707_20261124",
+      "adapter_reference_run": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124",
+      "adapter_reference_steps": 1000,
+      "adapter_reference_last_nll": 0.197208970785141,
+      "adapter_reference_last_kl": 1.1211265947277485e-05,
+      "environment_truth_identical": true
+    },
+    {
+      "queue_order_seed": 9707,
+      "backend": "pinned_upstream",
+      "state": "failed",
+      "run_exit": 1,
+      "validation_exit": "NA",
+      "completed_steps": 13,
+      "failure_type": "FloatingPointError",
+      "error": "Invalid BGD posterior for parameter layer2.0.weight",
+      "trace_records": 12,
+      "mean_prequential_nll": 4.130130668481191,
+      "last_nll": 6.247193336486816,
+      "last_kl": 0.5888170246012149,
+      "trace_sha256": "7d5eb056214f1f9cb4d98c8007495570b67054971b9053ba4377b89d5c6c6867",
+      "truth_sha256": "c360e208e1766428e6b5a7ae56039a38d507503abf9912652d854b11ec08eb0c",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9707_mix9707_seed9707_20261124",
+      "adapter_reference_run": "results/proposal_stationary_audit_9707",
+      "adapter_reference_steps": 16,
+      "adapter_reference_last_nll": 22.443111419677734,
+      "adapter_reference_last_kl": 5.689764707010218e+27,
+      "environment_truth_identical": false
+    }
+  ],
+  "interpretation": "Both step implementations use the same source-example and within-batch streams. The queue=9707 failure occurs under pinned upstream direct arithmetic too, but at an earlier invalid-posterior failure (13 completed steps) than under the repository stable algebraic expression (17 completed steps then nonfinite prequential surprise). The queue=9706 control completes under both. This shows the stable expression improves numerical range but does not remove source-order-triggered posterior runaway. The upstream and adapter traces differ by floating-point rounding from the first update, so only data/environment truth, not numeric trajectories, are asserted identical."
+}

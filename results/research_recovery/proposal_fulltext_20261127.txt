@@ -1,0 +1,650 @@
+
+
+===== PAGE 1 =====
+
+FORMAL RESEARCH PROPOSAL
+Drift Dynamics and
+Uncertainty-Guided Adaptation
+in Task-Agnostic Bayesian
+Continual Learning
+A controlled analysis and volatility-gated extension
+of Bayesian Gradient Descent (BGD)
+Central research question. Can a Bayesian learner infer actionable changes in the rate,
+magnitude, and persistence of a nonstationary data stream from causal, task-free evidence, and
+adapt its parameter uncertainty to improve new-distribution learning without sacrificing
+previous knowledge?
+Research setting
+Supervised, task-agnostic, online continual learning; hidden distribution
+schedule
+Foundational method
+Bayesian Gradient Descent; online diagonal-Gaussian variational Bayes
+Proposed method
+Volatility-Gated BGD (VG-BGD), a candidate rather than an established
+algorithm
+Primary validation
+Exposure-balanced abrupt, smooth, recurring, and transient shifts
+Document status
+Prospective protocol; no experiments or performance claims are presented
+Date
+5 November 2026
+This proposal is framed around Task Agnostic Continual Learning Using Online Variational Bayes [1] and its official BGD implementation.
+Its novelty and efficacy remain to be established experimentally.
+
+===== PAGE 2 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+Contents
+1 Abstract 1
+2 Problem Statement and Objectives 1
+2.1 Motivation and gap . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+2.2 Research questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+2.3 Falsifiable hypotheses . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3 Foundational Theory and Related Work 2
+3.1 Online variational Bayesian learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3.2 Prior art and novelty boundary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+4 Formal Task-Agnostic Learning Protocol 3
+4.1 Learner–environment information separation . . . . . . . . . . . . . . . . . . . . . . . . 3
+4.2 Controlled mixtures and a rate identity . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+4.3 Exposure-balanced schedule . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+5 Proposed Method: Volatility-Gated BGD 4
+5.1 Causal measurements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+5.2 Multi-timescale detector and persistence . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+5.3 Uncertainty-selective predictive prior . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+5.4 Design rationale and safety against forgetting . . . . . . . . . . . . . . . . . . . . . . . . 6
+6 Experimental Design 7
+6.1 Benchmark progression . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+6.2 Factorial interventions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+6.3 Method comparisons and ablations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+6.4 Reproduction and implementation controls . . . . . . . . . . . . . . . . . . . . . . . . . 8
+7 Evaluation and Statistical Analysis 9
+7.1 Primary and secondary endpoints . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+7.2 Experimental comparisons and uncertainty . . . . . . . . . . . . . . . . . . . . . . . . . 10
+7.3 Compute budgeting and stopping . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+8 Threats to Validity and Mitigations 10
+9 Work Packages and Deliverables 11
+10 Expected Contribution and Decision Criteria 11
+References 12
+Proposed methodology | No empirical claims i
+
+===== PAGE 3 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+1 Abstract
+Continual-learning environments rarely provide explicit task boundaries, and their data distributions
+may change abruptly, gradually, recurrently, or only temporarily. Bayesian Gradient Descent (BGD)
+[1] approximates online variational Bayesian inference through a diagonal Gaussian parameter
+posterior and thus learns without externally supplied task boundaries. However, it remains unclear
+how its adaptation–retention trade-off varies jointly with the speed, size, and persistence of nonsta-
+tionarity. We propose a systematic rate-controlled evaluation of BGD and a candidate extension,
+Volatility-Gated BGD (VG-BGD), that combines causal predictive surprise, posterior motion, and
+gradient disagreement to modulate bounded, parameter-selective process noise before Bayesian
+updating. The primary study will use a shared-output, task-agnostic domain-learning protocol on
+Permuted MNIST and related benchmarks, with a private evaluator controlling change schedules
+and total expected per-domain exposure. A staged experimental design will compare standard BGD,
+detector-only controls, constant posterior diffusion, volatility-gated diffusion, selective protection,
+and relevant Bayesian drift-adaptation methods. We will evaluate detection latency, false alarms,
+prequential prediction, old-domain retention, recurrence recovery, uncertainty calibration, and com-
+putational burden. The intended contribution is not change detection alone, which has substantial
+precedent, but a falsifiable characterization of rate-dependent BGD behavior and an experimentally
+validated rule, if successful, for allocating Bayesian plasticity under unknown drift. No positive
+result or originality beyond the investigated mechanism is presumed.
+2 Problem Statement and Objectives
+2.1 Motivation and gap
+Conventional continual-learning benchmarks often evaluate a model at the ends of discrete tasks.
+This conflates at least four environmental quantities: the distance between distributions, the time
+available to move between them, the duration of stationary exposure, and the frequency with which
+previous distributions recur. An abrupt switch between two far-apart domains is not equivalent to a
+slow switch between the same endpoints. Conversely, increasing transition duration may increase
+overlap while also redistributing training exposure. These factors must be independently controlled
+before performance differences can be causally interpreted.
+The original BGD paper introduced task-agnostic continual learning via online variational Bayes
+[1]. Its public implementation also supplies a continuous Permuted-MNIST stream constructor
+and an explicit recipe for that setting [2]. A follow-on fixed-point variational method, FOO-VB,
+further strengthens the Bayesian baseline [3]. Meanwhile, irregular shift detection and Bayesian prior
+adaptation have already been studied directly [4]. The opportunity therefore lies in a tightly specified
+BGD-specific causal analysis and adaptation mechanism, not in claiming the first gradual-task or
+Bayesian drift detector.
+2.2 Research questions
+RQ1. How do shift duration, instantaneous change rate, endpoint magnitude, stationary dwell time,
+and recurrence separately affect BGD’s plasticity, retention, and predictive uncertainty?
+RQ2. Can model-internal, task-free signals identify persistent adaptation pressure with useful latency
+and a tolerable stationary false-alarm rate?
+RQ3. Does causally gated posterior diffusion improve prequential performance and old-domain
+retention relative to original BGD and matched constant-diffusion baselines?
+RQ4. Are improvements robust across benchmark families, seeds, random permutations, evaluation
+criteria, and comparable computational budgets?
+Proposed methodology | No empirical claims 1
+
+===== PAGE 4 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+2.3 Falsifiable hypotheses
+H1: rate interaction.
+At fixed endpoint distributions and expected domain exposure, BGD’s retention and adaptation
+profiles vary systematically with transition duration; no monotone direction is assumed in advance.
+H2: informative online signals.
+A calibrated combination of predictive surprise and lagged posterior/gradient diagnostics detects
+persistent change more reliably than surprise alone, conditional on matched false-alarm budgets.
+H3: selective plasticity.
+Bounded, volatility-gated posterior diffusion improves the prequential adaptation–retention Pareto
+frontier relative to both unmodified BGD and an equal-average-diffusion control.
+H4: robustness to transients.
+A persistence-sensitive gate incurs less historical damage from brief anomalies than a threshold rule
+that responds immediately to every spike.
+3 Foundational Theory and Related Work
+3.1 Online variational Bayesian learning
+Let θ ∈ Rd denote all trainable network parameters, and Bt = {(xt,b, yt,b)}B b=1 the current supervised
+minibatch. BGD maintains the mean-field Gaussian
+qt(θ) =
+d
+∏
+i=1
+N (θi; µt,i, σ2 t,i). (1)
+A standard online variational update interprets the preceding approximation qt−1 as the prior for the
+next minibatch and minimizes
+qt ≈ arg min q∈Q
+{
+Eθ∼q
+[
+Lt(θ)
+]
++ KL(q∥qt−1)
+}
+, (2)
+where Q is the diagonal-Gaussian family and Lt is a negative log-likelihood loss with an explicitly
+fixed reduction convention. This is an approximation, not exact Bayes for a nonlinear neural network.
+For K independent Gaussian perturbations ϵ(k) ∼ N (0, Id), let
+θ(k) i = µi + σiϵ(k) i , (3)
+¯gi = 1 K K ∑ k=1 ∂Lt(θ(k)) ∂θi , ¯hi = 1 K K ∑ k=1 ∂Lt(θ(k)) ∂θi ϵ(k) i . (4)
+Using the paper’s explicit single-iteration approximation, the BGD parameter updates take the form
+µ+ i = µi − ησ2 i ¯gi, (5)
+σ+ i = σi
+[√
+1 +
+( 1
+2 σi ¯hi )2 − 1 2 σi ¯hi
+]
+. (6)
+Here η > 0 controls the mean update; ¯hi is the Monte Carlo gradient–perturbation correlation. The
+practical algorithm can increase or decrease uncertainty according to local loss geometry [1]. A small
+σi generally reduces the magnitude of the corresponding mean update, creating a natural retention–
+plasticity trade-off. These equations define the baseline to reproduce before any modification.
+Proposed methodology | No empirical claims 2
+
+===== PAGE 5 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+3.2 Prior art and novelty boundary
+Table 1: Relevant predecessors and the precise distinction of the proposed study.
+Prior work Established contribution Remaining question addressed here
+BGD [1] Online uncertainty-scaled learning without
+task boundaries
+Rate–magnitude interactions and BGD-
+specific drift-aware plasticity
+FOO-VB [3] Fixed-point online variational Bayesian up-
+dates
+Whether benefits persist against a stronger
+Bayesian optimizer
+Li et al. [4] Bayesian detection/adaptation for irregular
+unknown shifts
+Comparative value of model-internal BGD
+diagnostics and selective diffusion
+VCL [5] Posterior-based sequential Bayesian contin-
+ual learning
+Context for Bayesian retention; ordinary
+VCL uses task segmentation
+Change detec-
+tion [6, 7]
+Bayesian change points and drift detection Whether an alarm can be converted into sta-
+ble, useful BGD adaptation
+Novelty claim to test, not assert: a quantitatively controlled drift-rate response analysis combined
+with a causal, uncertainty-selective BGD adaptation mechanism that improves retention and adapta-
+tion relative to closely related Bayesian drift-adaptive approaches. Prior-art overlap must be revisited
+before publication.
+4 Formal Task-Agnostic Learning Protocol
+4.1 Learner–environment information separation
+At minibatch time t, the environment draws Bt ∼ PB t from a potentially nonstationary distribution Pt
+over inputs and labels. The learner sees xt before scoring; then the contemporaneous training labels
+yt are revealed and used for supervised updating. The learner never receives hidden distribution
+identity, task index, boundary marker, mixture coefficient, transition length, future observations,
+or held-out evaluation labels. Observed labels are allowed because this is supervised task-agnostic
+learning, not unsupervised learning. A fixed global ten-class output layer avoids the head-opening
+and label-space ambiguities of class-incremental protocols.
+The evaluator alone records the source distribution zt, transition state, exact stream generator seed,
+and reference tests from all domains. These quantities are used solely for post hoc measurement.
+Test-time predictions use one global classifier and a prespecified inference rule (posterior-mean,
+Monte Carlo predictive, or committee, reported separately); there is no oracle selection of task-specific
+heads.
+4.2 Controlled mixtures and a rate identity
+For neighboring domains P(j) and P(j+1), define a transition mixture at within-transition step s ∈
+{0, . . . , R − 1}:
+Ps = (1 − ws)P(j) + wsP(j+1), ws = s + 1 R + 1 (R > 0). (7)
+The ramp is environmental; the model does not observe ws. For a general monotone ramp, the
+one-step total-variation (TV) change obeys the exact mixture identity
+TV(Ps+1, Ps)| {z }
+instantaneous distribution change
+= |ws+1 − ws| TV(P(j+1), P(j))| {z }
+∆j
+. (8)
+Thus duration R, endpoint separation ∆j, and ramp steepness are conceptually distinct. ∆j is not
+generally computable exactly for real image distributions; in controlled synthetic experiments it
+Proposed methodology | No empirical claims 3
+
+===== PAGE 6 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+will be known, while image experiments will report construction parameters and independently
+estimated domain separability rather than pretending the exact TV distance is available.
+0 0.25 0.5 0.75 1
+0
+0.25
+0.5
+0.75
+1
+Normalized transition time
+Incoming-domain mixture weight w
+Linear
+Cosine
+Steep power (p = 4)
+Figure 1: Illustrative ramp families. The horizontal axis is normalized time: experimental rate also
+depends on the absolute transition duration R. Abrupt changes are modeled separately as R = 0.
+4.3 Exposure-balanced schedule
+A primary controlled experiment will use five permuted domains with B = 128, 20,000 total
+scheduled minibatch calls, and target exposure E = 4,000 batch-equivalents per domain. For a
+symmetric ramp and even transition duration R, expected per-domain exposure is equalized by
+choosing
+H1 = H5 = E − R 2 , H2 = H3 = H4 = E − R, 5 ∑ j=1 Hj + 4R = 5E. (9)
+For R = 0 there are no mixed batches. During a transition, draw each example from the source
+chosen by the hidden mixture probability, or use a separately documented integer-allocation variant.
+The former equalizes expected, not realized, exposure; realized counts are logged and their imbalance
+quantified. Repeated training instances within a domain arise from a deterministic stream sampler
+cycling through the training split, never from the held-out test split.
+Table 2: Pre-specified, exposure-balanced five-domain study. Stable holds are expressed as scheduled
+minibatch calls.
+R H1 = H5 H2 = H3 = H4 Total calls Target calls/domain Total stream examples
+0 4,000 4,000 20,000 4,000 2,560,000
+50 3,975 3,950 20,000 4,000 2,560,000
+200 3,900 3,800 20,000 4,000 2,560,000
+800 3,600 3,200 20,000 4,000 2,560,000
+3,200 2,400 800 20,000 4,000 2,560,000
+Critical complementary control. A second study will hold each stable duration H fixed while
+varying R. This intentionally changes total exposure and answers an ecological question rather than
+the exposure-balanced causal question. Results from the two designs will not be conflated.
+5 Proposed Method: Volatility-Gated BGD
+Proposed methodology | No empirical claims 4
+
+===== PAGE 7 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+5.1 Causal measurements
+Denote the pre-update posterior by qt−1. For Kpred posterior draws, compute predictive probabilities
+before observing the minibatch labels:
+pt−1(y | x) ≈ 1 Kpred
+Kpred
+∑
+k=1
+p(y | x, θ(k)), θ(k) ∼ qt−1. (10)
+After the current training labels become available, the causal predictive surprise is
+St = − 1 B B ∑ b=1 log ( pt−1(yt,b | xt,b) + ε ) . (11)
+Two additional signals use already-completed updates, so that they can affect only the next decision:
+Dt−1 = 1 d KL ( qt−1∥qt−2 ) , (12)
+Ct−1 = 1 − ⟨mshort t−1 , mlong t−1 ⟩ ∥mshort t−1 ∥2∥mlong t−1 ∥2 + ε . (13)
+The m vectors are exponential moving averages of the stochastic gradient (using a fixed definition of
+raw or posterior-scaled gradient across all conditions). D is analytic for diagonal Gaussians:
+KL(N (µa, diag va)∥N (µb, diag vb))
+= 1 2 d ∑ i=1 [ log vb,i va,i + va,i + (µa,i − µb,i)2 vb,i − 1 ] . (14)
+These diagnostics are not identifiable estimators of true TV(Pt, Pt−1): a harder class mix, calibration
+drift, stochastic sampling, or model failure can change them even under fixed Pt. Their value must
+be established through false-positive and rate-correlation tests.
+5.2 Multi-timescale detector and persistence
+Standardize surprise, posterior movement, and gradient conflict using stationary-stream calibration.
+Let z(S) t , z(D) t , and z(C) t denote the three resulting signals. A candidate score is
+ut = aSz(S) t + aDz(D) t−1 + aCz(C) t−1, aj ≥ 0, ∑
+j
+aj = 1. (15)
+Weights, robust scale floors, and threshold parameters will be preselected on independent training-
+derived calibration streams; evaluator-only test domain identities will not be used. Track persistence
+with a one-sided cumulative statistic and a bounded volatility response:
+ht = max{0, ht−1 + ut − κ}, Vt = clip
+( ht − τlow
+τhigh − τlow
+, 0, 1
+)
+. (16)
+Here κ is an allowance for ordinary stochastic deviations; the two thresholds create a graded response
+rather than an obligatory binary task switch. A cooldown and separate rise/decay time constants will
+be ablated. Stationary false-alarm calibration is necessary to avoid falsely labeling normal minibatch
+variance as drift.
+Proposed methodology | No empirical claims 5
+
+===== PAGE 8 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+5.3 Uncertainty-selective predictive prior
+At each iteration, construct a predictive prior by adding nonnegative diagonal process noise to the
+current posterior:
+q− t (θ) = N ( µt−1, diag(v− t ) ) , (17)
+v− t,i = σ2 t−1,i + Qt,i, (18)
+Qt,i = σ2 0,i min {qmax, αVt Gt,i} , Gt,i = clip
+(
+σ2 t−1,i
+σ2 0,i + ε , gmin, 1
+)
+. (19)
+Qt,i ≥ 0 is variance added before the BGD likelihood update; α controls the response, qmax caps
+it, and gmin ∈ [0, 1] tests whether a small plasticity floor is useful when historically confident
+parameters otherwise remain effectively frozen. All Q parameters are dimensionless except for
+their multiplication by the initial variance. This is a proposed nonstationary parameter-dynamics
+assumption, not an exact Bayesian treatment of unknown data distributions.
+The standard Monte Carlo BGD update eqs. (4) to (6) is then performed with prior mean µt−1 and
+prior standard deviations
+√
+v− t . The unmodified BGD baseline corresponds to Qt,i = 0 for all i, t.
+Constant-diffusion, global-gated, and selective-gated alternatives differ only in the process-noise
+policy, making the causal role of each component identifiable.
+5.4 Design rationale and safety against forgetting
+The gating mechanism is deliberately conservative: posterior confidence protects established pa-
+rameters, while persistent surprise can selectively restore plasticity. Nevertheless, confidence is not
+synonymous with task importance, and posterior variance is not a calibrated measure of forgetting
+risk. Increasing diffusion can erase history, fail under saturation, or allow noisy data to corrupt the
+model. These possibilities are treated as primary failure outcomes. Any benefit must be established
+with persistent old-domain accuracy, not merely short-term adaptation gains.
+Hidden-changing
+training stream
+Pre-update
+prediction + label
+Causal change
+evidence Vt
+Selective prior
+diffusion Qt,i
+BGD posterior
+update
+Updated Gaussian
+posterior qt
+No task ID or source oracle
+Figure 2: Proposed causal computation. Only streaming input/observed training labels and the
+learner’s own posterior history affect updates. The private evaluator is outside this loop.
+Proposed methodology | No empirical claims 6
+
+===== PAGE 9 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+Algorithm 1 Volatility-Gated Bayesian Gradient Descent (proposed)
+Require: Initial Gaussian posterior (µ0, σ0); independent RNG streams; fixed detector and gate
+hyperparameters
+1: Initialize stationary reference statistics and fast/slow running diagnostics
+2: for each stream minibatch t = 1, . . . , N do
+3: Receive xt and commit predictions from qt−1 ▷ prequential measurement
+4: Receive lawful training labels yt; compute current surprise St
+5: Form ut from St and lagged posterior/gradient diagnostics
+6: Update persistence ht and bounded volatility score Vt
+7: Construct Qt,i and predictive prior q− t using eq. (19)
+8: Draw K weight perturbations from q− t ; compute ¯gi, ¯hi
+9: Apply the original BGD mean/standard-deviation rules with q− t as prior
+10: Measure posterior KL and gradient summaries for time t + 1
+11: Log causal diagnostics, resource counts, and immutable stream cursor
+12: end for
+6 Experimental Design
+6.1 Benchmark progression
+1. Sanity and identifiability. Synthetic Gaussian classification streams where shift endpoints,
+change frequencies, and some statistical distances are analytically or numerically tractable.
+Include identical-distribution chunk boundaries and pure sampling noise as negative controls.
+2. Primary benchmark. Continuous Permuted MNIST with a shared ten-class output layer and
+no task IDs. Preserve the official code’s data preprocessing, stochastic weight sampling, and
+prediction semantics where feasible [2]; explicitly document deviations needed for fixed-call rate
+sweeps. All ten labels remain possible in every domain.
+3. Geometric shift. Rotated MNIST with varying angular separations, smooth rotations, and
+mixtures between fixed-angle domains. A continuously rotating transform and a probabilistic
+mixture of fixed rotations are distinct interventions and will be reported separately.
+4. Harder extension. CIFAR-10 with input corruption/appearance drift while retaining one global
+ten-class label space. This separates domain drift from disjoint-class arrival and tests scale
+sensitivity.
+The principal experiments keep a fixed classifier, memory-free online training, and the same past-
+observation access rights across BGD variants. Buffer/replay methods, if included as external
+references, must be labeled as using an additional resource rather than direct no-memory equivalents.
+Proposed methodology | No empirical claims 7
+
+===== PAGE 10 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+6.2 Factorial interventions
+Table 3: Independent factors and prespecified research purpose.
+Factor Initial levels or construction Why varied
+Transition duration R ∈ {0, 50, 200, 800, 3200} Rates from abrupt to prolonged
+Endpoint magni-
+tude
+Rotations 15◦, 30◦, 60◦, 90◦; syn-
+thetic known distances
+Distinguish size from speed
+Ramp shape Linear, cosine, symmetric power
+p = 4
+Isolate acceleration and peak rate
+Stable dwell Balanced by eq. (9); separate fixed-
+H design
+Control confidence accumulation
+Frequency Recurrent short vs long dwell
+times
+Test tracking capacity
+Recurrence A → B → A; A → B → C → A Test retention and recovery
+Transient changes Brief A → B → A bursts Assess false reactivity
+Batch/MC budget B ∈ {16, 32, 128}; K fixed in pri-
+mary study
+Separate stream granularity and compute
+Only a restricted subset of interactions will be fully crossed initially; unrestricted Cartesian-product
+sweeps would be computationally wasteful. Duration is primary. Magnitude, recurrence, and batch
+size are added as focused follow-up blocks after original BGD reproduction succeeds.
+6.3 Method comparisons and ablations
+M1. Original BGD with unchanged posterior updates and no detector.
+M2. BGD with a passive detector only (no adaptation) to measure detection separately.
+M3. BGD with constant variance diffusion, matched in average added variance to the adaptive policy.
+M4. BGD with surprise-only global diffusion and no persistence test.
+M5. BGD with multi-timescale, global volatility-gated diffusion.
+M6. Proposed VG-BGD: multi-timescale detection plus selective diffusion.
+M7. VG-BGD without gradient-conflict input; without posterior-KL input; without uncertainty gate;
+with gmin = 0 and small positive floors.
+M8. FOO-VB and the irregular-shift Bayesian adaptation method of Li et al. [4], where supported by
+a genuinely comparable supervised model/input protocol; otherwise present a clearly scoped
+reference experiment.
+A two-timescale fast/slow posterior is a secondary exploratory extension, not part of the minimum viable
+contribution. Its extra posterior state and inference gates must be included in compute/memory
+accounting. Hyperparameter budgets and access to training-derived validation streams must be
+matched across competing methods.
+6.4 Reproduction and implementation controls
+• Reproduce the original BGD optimizer and official continuous-domain stream behavior before
+making changes; freeze versioned baseline configurations.
+• Fix the reduction convention of Lt, posterior parameterization, sampling K, standard-deviation
+floor, weight initialization, and test-time posterior aggregation across experiments.
+Proposed methodology | No empirical claims 8
+
+===== PAGE 11 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+• Use independent RNG streams for domain selection, example order, augmentations, Monte Carlo
+weight perturbations, and evaluation. Paired comparisons reuse the same environment sequence
+without coupling optimizer random states.
+• Save task-free learner inputs and evaluator-owned hidden provenance separately; add tests
+demonstrating that poisoning hidden domain IDs cannot alter training states or predictions.
+• Checkpoint model, optimizer, posterior mean/variance, detector state, stream cursor, and all
+RNG states. Verify interrupt–resume equivalence in deterministic CPU tests, with accelerator
+determinism limitations explicitly stated.
+• Evaluate on official held-out splits only at fixed, prespecified checkpoints; never tune the detector
+using held-out old-domain test labels or known shift times from the same test stream.
+7 Evaluation and Statistical Analysis
+7.1 Primary and secondary endpoints
+Let aj,t ∈ [0, 1] denote the accuracy on held-out test examples from domain j after stream step t,
+measured by a single, task-unconditioned predictive classifier. Domain indices are known only to the
+evaluator. Define final forgetting for previously observed domains:
+FN = 1 J − 1 J−1 ∑ j=1 ( max t∈Tj aj,t − aj,N ) , (20)
+where J is the number of domains, Tj contains prespecified measurements after initial exposure to
+domain j, and the maximum is taken over the declared evaluation window. The final time N is the
+end of the training stream. This quantity does not capture temporary forgetting that later recovers,
+so we also report historical-retention area under the accuracy–time curve.
+The two primary outcomes are (i) mean prequential negative log likelihood over the complete causal
+stream and (ii) historical retention AUC on previously encountered domains, averaged over fixed
+evaluator checkpoints. We report final mean domain accuracy and FN as key secondary outcomes.
+Shift detection and epistemic diagnostics are also recorded, but predictive improvement alone is not
+enough to establish lower forgetting.
+Table 4: Outcome definitions and interpretation.
+Metric Operational definition
+Prequential accuracy /
+NLL
+Predict each minibatch before its training labels are used for updating; aggregate
+by observed examples
+Forgetting / retention
+AUC
+Evaluator-only held-out accuracy on previously seen domains across fixed check-
+points; eq. (20) for final forgetting
+Detection recall and la-
+tency
+Match persistent-change alarms to prespecified true shift-onset intervals within a
+frozen maximum-delay window
+False-alarm rate Unmatched alarms per 1,000 observed minibatches, also separately within known
+stationary controls
+Volatility fidelity Spearman correlation and calibrated error against simulator-known change rate;
+do not equate this proxy with exact TV on images
+Adaptation / recurrence
+recovery
+Time to regain a predeclared proportion of new-domain or returning-domain
+accuracy, with censoring for non-recovery
+Posterior calibration NLL, Brier score, expected calibration error, and disagreement under prespecified
+inference choices
+Efficiency Wall-clock, GPU time, forward/backward passes, Monte Carlo gradient evalua-
+tions, peak VRAM, posterior-state size
+Proposed methodology | No empirical claims 9
+
+===== PAGE 12 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+For smooth shifts, onset is a controlled environmental event, not necessarily a large detectable
+jump. Results will state the onset convention (first nonzero mixture weight, first realized incoming
+observation, or a threshold-crossing of the true constructed change rate) and perform a sensitivity
+analysis. A detector cannot be penalized for failing to identify an arbitrarily tiny change without
+acknowledging that convention.
+7.2 Experimental comparisons and uncertainty
+Use paired environment seeds and permutation/rotation identities across methods. Conduct a
+small engineering pilot, followed by at least five independent scientific seeds for the primary
+factorial grid, increasing seeds if paired intervals remain uninformative. Report seed-level outcomes,
+paired differences, 95% confidence intervals, and robust paired bootstrap estimates. For duration
+sensitivity, fit a predeclared mixed-effects or hierarchical model with method, log(R + 1), magnitude,
+and method–duration interaction; avoid treating individual minibatches as independent replicates.
+Multiple comparisons should be controlled or labeled exploratory.
+Success requires a statistically and practically meaningful improvement in the adaptation–retention
+frontier against both original BGD and the constant-diffusion baseline, together with acceptable
+false-alarm and compute costs. A predeclared retention-regression margin (for example, one percent-
+age point) and improvement target (for example, two percentage points on a relevant adaptation
+endpoint) may guide selection, but they are decision thresholds, not promised results. A method that
+adapts faster while forgetting substantially more is a trade-off, not an unqualified success.
+7.3 Compute budgeting and stopping
+With 20,000 scheduled minibatch calls and K = 10 Monte Carlo gradient samples per update, one
+experimental run requires roughly 200,000 sampled-gradient evaluations before extra predictive/de-
+tection overhead. Five durations, five seeds, and four core methods imply 100 runs, about 2 × 106
+scheduled calls and 2 × 107 sampled-gradient evaluations. These figures are planning counts, not
+measured GPU requirements; actual feasibility depends on model size, batching implementation, op-
+timizer and prediction overhead, and device. Use a staged pilot to determine throughput and cap
+unnecessary ablations before launching the full grid. Publish all failures, exclusions, and interrupted
+runs in the experiment ledger.
+8 Threats to Validity and Mitigations
+1. Drift is not identifiable from loss alone. Learning progress, difficult inputs, minibatch noise, or
+model miscalibration can resemble drift. Mitigation: stationary chunking and corrupted-label
+negative controls; condition detector claims on measured false alarms.
+2. Posterior variance is not necessarily parameter importance. The proposed gate may overprotect
+wrong weights and underprotect important ones. Mitigation: ablate the uncertainty gate, compare
+diffusion floors, and report low-variance parameter trajectories.
+3. Long transitions alter exposure. Even when total scheduled updates match, first and middle
+domains can receive different effective training opportunities. Mitigation: eq. (9), realized
+exposure logging, and the independent fixed-H ecological design.
+4. Reused examples and augmentation bias. Fixed-length streams may cycle through a finite
+training set repeatedly. Mitigation: version the sampler, measure unique/repeated examples, and
+keep evaluation splits strictly separate.
+5. Changed Bayesian objective. Injecting process noise is a modeling assumption, not a guaranteed
+approximation to the original static-parameter posterior. Mitigation: explicitly interpret Q as
+parameter dynamics, compare likelihood and retained performance, and retain unmodified BGD.
+Proposed methodology | No empirical claims 10
+
+===== PAGE 13 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+6. Method fairness and resource confounding. More Monte Carlo predictions or a second posterior
+can improve results simply by spending compute. Mitigation: report both equal-update and
+matched-compute outcomes; include constant-diffusion and equal-state baselines.
+7. Disguised task identity. Label subsets, known source intervals, or test-time domain-specific
+heads can leak identity. Mitigation: shared label space, one classifier, causal learner interface,
+hidden-state poisoning tests.
+8. Prior-art overlap. Bayesian online shift detectors already adapt priors when changes are inferred
+[4]. Mitigation: benchmark the closest comparator and narrow the novelty claim to demonstrated
+BGD-specific benefits.
+9 Work Packages and Deliverables
+Table 5: Sequential implementation and research plan. Durations are planning estimates, not results.
+Phase Work package Completion gate / artifact
+Weeks 1–2 Reproduce official BGD +
+continuous stream
+Frozen baseline, optimizer unit tests, matched predictions, repro-
+ducible smoke experiments
+Weeks 3–4 Build balanced shift bench-
+mark
+Hidden-state-safe data generator, exact count audit, stationary
+negative controls, evaluator/learner separation tests
+Weeks 5–6 Rate and magnitude diagno-
+sis
+Predeclared BGD curves, posterior diagnostics, seed-level plots
+and failure taxonomy
+Weeks 7–8 Detector and passive base-
+lines
+False-alarm/latency report; causal scoring and calibrated thresh-
+olds
+Weeks 9–10 VG-BGD and ablations Process-noise variants, method parity tests, compute accounting,
+sensitivity analysis
+Weeks
+11–12
+Multi-seed validation and
+writing
+Paired intervals, robust comparisons, negative results, limita-
+tions, reproducibility package
+Reproducibility deliverables: documented paper-to-code baseline mapping; deterministic stream
+manifests; versioned configurations and seeds; model and detector checkpoints; immutable pre-
+quential traces; evaluator-owned hidden shift metadata; per-domain accuracy matrices; exposure
+and compute ledgers; paired statistical reports; and a scientific-validity checklist distinguishing
+unit tests from executed experiments. If the initial signal fails to outperform stationary false-alarm
+baselines, the study should report that failure rather than continue escalating model complexity
+without justification.
+10 Expected Contribution and Decision Criteria
+The primary deliverable is a reproducible characterization of BGD under independently varying drift
+dynamics: how rapidly the environment changes, how far it moves, how long it remains changed,
+and how often old distributions return. A second, conditional deliverable is VG-BGD, a causal
+rule for converting Bayesian diagnostic evidence into bounded, parameter-selective plasticity. The
+mechanism should be retained only if it improves held-out retention–adaptation trade-offs over
+simpler controls and credible Bayesian alternatives. If no improvement is found, the rate-response
+measurements, false-alarm analysis, and negative controls remain publishable scientific evidence if
+sufficiently novel, robust, and well positioned in the literature.
+Proposed methodology | No empirical claims 11
+
+===== PAGE 14 =====
+
+RESEARCH PROPOSAL / TASK-AGNOSTIC CONTINUAL LEARNING 05 NOV 2026
+Decision rule. Do not claim that VG-BGD prevents catastrophic forgetting. Claim only what
+the matched tests support: which drift regimes it detects, whether adaptation becomes faster,
+how much old-domain performance is preserved, and what additional computation or loss of
+Bayesian calibration is incurred. The research contribution is a verified mechanism–or a clear
+characterization of why that mechanism fails.
+References
+References
+[1] C. Zeno, I. Golan, E. Hoffer, and D. Soudry. Task agnostic continual learning using online
+variational Bayes. Third Workshop on Bayesian Deep Learning (NeurIPS), 2018. https://arxiv.
+org/abs/1803.10123.
+[2] I. Golan, C. Zeno, E. Hoffer, and D. Soudry. Bayesian Gradient Descent (BGD): official imple-
+mentation, including a continuous Permuted-MNIST sampler and experiment configuration.
+https://github.com/igolan/bgd (accessed 5 November 2026).
+[3] C. Zeno, I. Golan, E. Hoffer, and D. Soudry. Task-agnostic continual learning using online
+variational Bayes with fixed-point updates. Neural Computation, 33(11):3139–3177, 2021. https:
+//doi.org/10.1162/neco_a_01430.
+[4] A. Li, A. Boyd, P. Smyth, and S. Mandt. Detecting and adapting to irreg-
+ular distribution shifts in Bayesian online learning. Advances in Neural Informa-
+tion Processing Systems, 34, 2021. https://proceedings.neurips.cc/paper/2021/hash/
+362387494f6be6613daea643a7706a42-Abstract.html.
+[5] C. V. Nguyen, Y. Li, T. D. Bui, and R. E. Turner. Variational continual learning. International
+Conference on Learning Representations (ICLR), 2018. https://arxiv.org/abs/1710.10628.
+[6] R. P. Adams and D. J. C. MacKay. Bayesian online changepoint detection. arXiv:0710.3742, 2007.
+https://arxiv.org/abs/0710.3742.
+[7] J. Gama, I. Žliobait˙e, A. Bifet, M. Pechenizkiy, and A. Bouchachia. A survey on concept drift
+adaptation. ACM Computing Surveys, 46(4), 2014. https://doi.org/10.1145/2523813.
+Proposed methodology | No empirical claims 12

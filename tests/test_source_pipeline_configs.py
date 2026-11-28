@@ -161,3 +161,11 @@ def test_run_plan_enforces_validation_after_every_newly_trained_job():
     assert 'verified = validate_run(out)' in block
     assert 'verified["config_digest"] != job.digest()' in block
     assert 'status": "completed_validated"' in block
+
+def test_source_first_verification_smokes_use_checkpointed_namespace():
+    from pathlib import Path
+    script=(Path(__file__).resolve().parents[1]/
+            "scripts"/"run_source_first_pipeline.sh").read_text()
+    dollar=chr(36)
+    assert "source_first_smoke/"+dollar+"{SOURCE_HASH}_checkpointed_v2" in script
+    assert "source_first_foo_smoke/"+dollar+"{SOURCE_HASH}_checkpointed_v2" in script

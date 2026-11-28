@@ -1,0 +1,97 @@
+{
+  "accounting": {
+    "active_plus_waiting": 318,
+    "derivation": "360 planned - 31 active GPU workers - 287 v3 waiting entries = 42 terminal attempts; matches prior ledger rule that remaining is active plus v3 waiting.",
+    "done_terminal_attempts": 42,
+    "latest_terminal_outcome_breakdown": "Not refreshed in this snapshot; previous breakdown was 3 full successes and 37 failures. Two additional attempts are terminal by count conservation, but this snapshot did not report their individual success/failure classifications.",
+    "previous_exact_tally": {
+      "active": 31,
+      "done": 40,
+      "remaining": 320,
+      "timestamp": "2026-11-24 18:56:29 Asia/Kolkata",
+      "v3_waiting": 289
+    },
+    "remaining_attempts": 318
+  },
+  "active_gpu_compute_processes": {
+    "classification": "31 live CUDA compute PIDs; per-process plan path observed for 31 in the bundled ps/nvidia-smi output",
+    "count": 31,
+    "pids": [
+      37691,
+      37735,
+      37798,
+      37843,
+      37908,
+      38357,
+      38420,
+      38465,
+      38529,
+      38663,
+      38729,
+      38775,
+      38840,
+      38964,
+      39010,
+      39053,
+      39137,
+      40722,
+      40725,
+      40767,
+      418,
+      480,
+      641,
+      891,
+      814,
+      21125,
+      28548,
+      29945,
+      30912,
+      33967,
+      34542
+    ]
+  },
+  "gpu": {
+    "admission_threshold_mib": 1500,
+    "interpretation": "No additional worker can be admitted at this VRAM level; scheduler remains constrained by available VRAM.",
+    "memory_free_mib": 667,
+    "memory_total_mib": 32768,
+    "memory_used_mib": 31834,
+    "name": "Tesla V100-PCIE-32GB",
+    "utilization_percent": 14,
+    "visible_process_memory_mib_each": 1028
+  },
+  "planned_attempts": 360,
+  "scheduler": {
+    "v1": {
+      "events": 1,
+      "initial_free_mib": 619,
+      "only_start_event": true
+    },
+    "v2": {
+      "dispatcher_parent_pid": 18204,
+      "events": 9,
+      "finishes": 2,
+      "launches": 3,
+      "process_state": "stopped (T+)",
+      "resource_failures": 2
+    },
+    "v3": {
+      "events": 22,
+      "finishes": 3,
+      "last_initialized_pid": 34542,
+      "launches": 9,
+      "terminal_event": false
+    }
+  },
+  "source": "single bundled server snapshot: nvidia-smi, ps process list, campaign ledger, and v1/v2/v3 scheduler event logs",
+  "timestamp_server_local": "2026-11-24 19:29:27 IST",
+  "v3_queue": {
+    "active_processes_observed": 6,
+    "dispatcher_pid": 20068,
+    "dispatcher_state": "live in ps output",
+    "finish_events": 3,
+    "launch_events": 9,
+    "planned": 296,
+    "waiting": 287
+  }
+}

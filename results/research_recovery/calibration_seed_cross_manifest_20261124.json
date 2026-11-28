@@ -1,0 +1,61 @@
+{
+  "schema": "drift-aware-bgd-calibration-seed-cross-manifest-v1",
+  "created_utc": "2026-11-24T05:00:02.712973+00:00",
+  "classification": "exploratory RNG/stream interaction diagnostic; cannot pass or replace official gate",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "runner": "results/research_recovery/calibration_diagnostics/run_seed_cross.sh",
+  "runner_sha256": "c34145004122e48daeccf0a70a5a6f170f52e2e786250b0fa2049a91c9a7ca7f",
+  "design": {
+    "global_seed_factor": "seed_everything; learner initialization and global Torch/CUDA RNG draws",
+    "stream_factor": "training_seed and transformation_seed=100000+training_seed",
+    "global_seeds": [
+      9706,
+      9707
+    ],
+    "training_seeds": [
+      9706,
+      9707
+    ],
+    "fixed": {
+      "batch_size": 128,
+      "mean_eta": 1.0,
+      "std_init": 0.06,
+      "mc_samples": 10,
+      "scenario": "stationary TaskFreeStream",
+      "detector_enabled": false,
+      "diffusion": "none"
+    },
+    "steps": 1000
+  },
+  "runs": [
+    {
+      "global_seed": 9706,
+      "training_seed": 9706,
+      "config": "configs/research_recovery/stationary_cross_global9706_stream9706.json",
+      "config_sha256": "e70bfaac512bf9a6889ad63cc53e3231e8cabbc7ba48f931e4bc6e0273591c42",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9706_stream9706"
+    },
+    {
+      "global_seed": 9706,
+      "training_seed": 9707,
+      "config": "configs/research_recovery/stationary_cross_global9706_stream9707.json",
+      "config_sha256": "0ba8e5592167f771e2e8267c83926c45bd1d8a18296a9c53776dfee393100b63",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9706_stream9707"
+    },
+    {
+      "global_seed": 9707,
+      "training_seed": 9706,
+      "config": "configs/research_recovery/stationary_cross_global9707_stream9706.json",
+      "config_sha256": "0d79497d5981fdde841f77084dc831f9a774bd67f806f4c03a3d9125b2b2ab72",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9707_stream9706"
+    },
+    {
+      "global_seed": 9707,
+      "training_seed": 9707,
+      "config": "configs/research_recovery/stationary_cross_global9707_stream9707.json",
+      "config_sha256": "e0ff75b3c47a631dab617f265da1df532ca0a1c2e2e01336e0543f83a078196b",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9707_stream9707"
+    }
+  ],
+  "status_csv": "results/research_recovery/calibration_diagnostics/seed_cross_status_20261124.csv"
+}

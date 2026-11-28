@@ -1,0 +1,50 @@
+{
+  "schema": "drift-aware-bgd-two-rng-sampler-panel-descriptive-aggregation-v1",
+  "classification": "descriptive diagnostic aggregation only; not a gate, preregistered inference, or proof of sampler repair",
+  "panels": {
+    "init_post_9707": {
+      "source": "results/research_recovery/calibration_stationary_sampler_comparison_results_20261124.json",
+      "sha256": "f2a9b7714bc467e2d681c3889a0254f84b904612b8bad66f01f8a62cda4c611a",
+      "pairs": 25,
+      "queue_completed": 15,
+      "replacement_completed": 15,
+      "paired_outcome_counts": {
+        "queue_failed__replacement_completed": 7,
+        "queue_completed__replacement_failed": 7,
+        "both_completed": 8,
+        "both_failed": 3
+      }
+    },
+    "init_post_9706": {
+      "source": "results/research_recovery/calibration_stationary_sampler_comparison_rng9706_results_20261124.json",
+      "sha256": "a92e8156f67d3c7eb39eda973d0cb3797656798162f2c27a9982eedd789433c1",
+      "pairs": 25,
+      "queue_completed": 11,
+      "replacement_completed": 14,
+      "paired_outcome_counts": {
+        "queue_failed__replacement_completed": 9,
+        "queue_completed__replacement_failed": 6,
+        "both_completed": 5,
+        "both_failed": 5
+      }
+    }
+  },
+  "total_paired_cells": 50,
+  "queue_completed": 26,
+  "replacement_completed": 29,
+  "paired_outcome_counts": {
+    "queue_failed__replacement_completed": 16,
+    "queue_completed__replacement_failed": 13,
+    "both_completed": 13,
+    "both_failed": 8
+  },
+  "interpretation": "Across two fixed initialization/posterior RNG pairings, replacement completes more cells in aggregate, but per-panel differences are small and discordant outcomes occur in both directions. Training stream seeds repeat across panels, so the 50 rows are not 50 independent stream seeds. The sampler changes seed-specific numerical trajectories; it does not establish stable calibration. No pilot or primary authorization follows.",
+  "limitations": [
+    "Only two fixed initialization/posterior RNG pairings were studied.",
+    "The same 25 training seeds recur across panels, so pooled counts are descriptive and not independent-sample inference.",
+    "The first panel reuses ten frozen queue controls; the second panel reuses ten frozen queue controls. Other queue cells and replacement cells are fresh runs.",
+    "Failure causes are numerical divergence/nonfinite posterior or surprise, not scheduler/launcher errors.",
+    "This stationary single-source intervention does not reproduce the multi-source gradual-drift calibration or the full original FOO-VB protocol."
+  ],
+  "results_csv": "results/research_recovery/calibration_stationary_sampler_two_rng_panels_20261124.csv"
+}

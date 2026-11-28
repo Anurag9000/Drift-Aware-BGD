@@ -167,8 +167,9 @@ def load_adaptation_targets(path: str | Path, cfg: RunConfig) -> dict[int,float]
             raise ValueError("Reference target differs from its run record")
         # If the reference run exists on this machine, detect tampering
         # rather than trusting a plausible-looking frozen JSON report.
-        run_path=Path(entry.get("run_directory",""))
-        if run_path.exists():
+        run_directory=entry.get("run_directory")
+        run_path=Path(run_directory) if run_directory else None
+        if run_path is not None and run_path.exists():
             for filename,field in (
                 ("manifest.json","reference_manifest_sha256"),
                 ("evaluations.jsonl","reference_evaluations_sha256")):

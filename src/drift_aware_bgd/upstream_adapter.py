@@ -41,7 +41,11 @@ def original_bgd_class():
 
 
 class OriginalBGDAdapter(DiagonalBGD):
-    """Uses original aggregate_grads and step; separately seeded MC sampling.
+    """Uses original gradient aggregation and update equations.
+
+    The posterior-scale fixed point is evaluated with an algebraically
+    equivalent stable expression; the pinned upstream source remains intact.
+    Monte Carlo sampling is separately seeded.
 
     Original optimizer state references the same checkpointable mean/std and
     accumulator tensors maintained by the research framework. The upstream
@@ -93,7 +97,21 @@ class OriginalBGDAdapter(DiagonalBGD):
             )
         for name, _ in self.parameters:
             self.last_g[name].copy_(self.acc_g[name] / self.mc_taken)
-        self._upstream.step()
+        # Preserve the pinned optimizer's equations while evaluating its
+        # posterior-scale fixed point without catastrophic cancellation:
+        # sqrt(1 + z**2) - z == exp(-asinh(z)). In summed-loss runs z can
+        # become large enough that direct subtraction rounds to zero in
+        # float32, even though the mathematical posterior scale is positive.
+        for (name, _), group in zip(self.parameters, self._upstream.param_groups):
+            mean = group["mean_param"]
+            std = group["std_param"]
+            e_grad = group["grad_sum"] / self.mc_taken
+            e_grad_eps = group["grad_mul_eps_sum"] / self.mc_taken
+            mean.add_(-std.square() * e_grad * self.cfg.mean_eta)
+            z = e_grad_eps * std / 2
+            std.copy_(std * torch.exp(-torch.asinh(z)))
+        # Match the original optimizer's parameter restoration semantics.
+        self._upstream.randomize_weights(force_std=0)
         # The original code replaces accumulator objects after each update.
         for name, _ in self.parameters:
             self.acc_g[name].zero_()

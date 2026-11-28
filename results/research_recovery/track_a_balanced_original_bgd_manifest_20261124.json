@@ -1,0 +1,173 @@
+{
+  "schema": "drift-aware-bgd-track-a-balanced-rate-baseline-v1",
+  "created_utc": "2026-11-24T10:07:32.825486+00:00",
+  "classification": "Track A fixed-horizon source-original BGD diagnostic; not the gated VG-BGD primary",
+  "plan": "results/research_recovery/track_a_balanced_original_bgd_plan_20261124.jsonl",
+  "plan_sha256": "2e01b462e4d9e6b44da6927cd18669556a8a04bf04c93b6a53931e45ecb9a368",
+  "data_receipt": "results/research_recovery/track_a_balanced_original_bgd_data_20261124.json",
+  "data_receipt_sha256": "4215385add8dcbf887179cca20aaae22a9a2173f2486b7bd1b4c2b4c7a49a9e9",
+  "schedule_receipt": "results/research_recovery/track_a_balanced_original_bgd_schedules_20261124.json",
+  "schedule_receipt_sha256": "2e45d6eea00584813881da0a4c6f4dfd36f624bae84baa822b91ab6e8f376072",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "scheduler_script": "scripts/research_recovery/run_track_a_balanced_original_bgd_vram_scheduler.py",
+  "scheduler_script_sha256": "89dd35156aabb633e55807d1091fe26335fd33541215cf622a99b5698238b911",
+  "device": "Tesla V100 physical GPU 0",
+  "admission": "live VRAM only; refill completed slots",
+  "resource_admission": {
+    "per_job_estimate_mib": 1000,
+    "reserved_free_headroom_mib": 1500
+  },
+  "design": {
+    "rates": [
+      0,
+      200,
+      3200
+    ],
+    "seeds": [
+      9706,
+      9707,
+      9708,
+      9709,
+      9710
+    ],
+    "severity": "strong",
+    "schedule": "balanced equal domain exposure and fixed 20000 minibatch calls",
+    "methods": [
+      "none"
+    ],
+    "optimizer": "source-original BGD",
+    "batch_size": 128,
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "detector": "off",
+    "diffusion": "off",
+    "inference_split": "validation"
+  },
+  "interpretation_limits": [
+    "This Track A baseline diagnostic does not compare diffusion methods and cannot pass or replace the registered B128 calibration.",
+    "Development seeds are used; five-pair exact sign-flip inference cannot reach two-sided alpha 0.05.",
+    "Numerical failures are preserved as outcomes and not silently retried."
+  ],
+  "cells": [
+    {
+      "index": 0,
+      "job_id": "27b97c1f5ed08c20",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9706-strong-R0-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 1,
+      "job_id": "e70767db9977f999",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9706-strong-R200-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 200,
+      "total_steps": 20000
+    },
+    {
+      "index": 2,
+      "job_id": "028753ce86b3cb58",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9706-strong-R3200-balanced-none-X0-Boriginal",
+      "seed": 9706,
+      "rate": 3200,
+      "total_steps": 20000
+    },
+    {
+      "index": 3,
+      "job_id": "79b06eb9e31d47f5",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9707-strong-R0-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 4,
+      "job_id": "75c1bfc855729385",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9707-strong-R200-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 200,
+      "total_steps": 20000
+    },
+    {
+      "index": 5,
+      "job_id": "1b63dcb09bffadd7",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9707-strong-R3200-balanced-none-X0-Boriginal",
+      "seed": 9707,
+      "rate": 3200,
+      "total_steps": 20000
+    },
+    {
+      "index": 6,
+      "job_id": "346dfa2f43fbc487",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9708-strong-R0-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 7,
+      "job_id": "12610c0d09cb8c54",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9708-strong-R200-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 200,
+      "total_steps": 20000
+    },
+    {
+      "index": 8,
+      "job_id": "eca605520d3c98e0",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9708-strong-R3200-balanced-none-X0-Boriginal",
+      "seed": 9708,
+      "rate": 3200,
+      "total_steps": 20000
+    },
+    {
+      "index": 9,
+      "job_id": "642edbf76c641fac",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9709-strong-R0-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 10,
+      "job_id": "1fb9d69ffd7bc793",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9709-strong-R200-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 200,
+      "total_steps": 20000
+    },
+    {
+      "index": 11,
+      "job_id": "5630defc081a91ff",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9709-strong-R3200-balanced-none-X0-Boriginal",
+      "seed": 9709,
+      "rate": 3200,
+      "total_steps": 20000
+    },
+    {
+      "index": 12,
+      "job_id": "2ca74a8c69da23c9",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9710-strong-R0-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 0,
+      "total_steps": 20000
+    },
+    {
+      "index": 13,
+      "job_id": "6b7c25eaeb41ae0d",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9710-strong-R200-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 200,
+      "total_steps": 20000
+    },
+    {
+      "index": 14,
+      "job_id": "eeafc9e9d96070e4",
+      "output_dir": "results/original_bgd_balanced_reference/baseline-S9710-strong-R3200-balanced-none-X0-Boriginal",
+      "seed": 9710,
+      "rate": 3200,
+      "total_steps": 20000
+    }
+  ]
+}

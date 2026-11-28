@@ -1,0 +1,94 @@
+{
+  "schema": "drift-aware-bgd-calibration-rng-component-factorial-results-v1",
+  "classification": "exploratory instrumented diagnostic; cannot pass registered calibration",
+  "manifest": "results/research_recovery/calibration_rng_component_factorial_manifest_20261124_v2.json",
+  "fixed": {
+    "config_seed": 9706,
+    "training_seed": 9706,
+    "transformation_seed": 109706,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none",
+    "steps": 1000
+  },
+  "design": {
+    "initialization_seed": [
+      9706,
+      9707
+    ],
+    "posterior_rng_seed": [
+      9706,
+      9707
+    ]
+  },
+  "results": [
+    {
+      "initialization_seed": 9706,
+      "posterior_rng_seed": 9706,
+      "state": "completed_validated",
+      "run_exit": "0",
+      "validation_exit": "0",
+      "completed_steps": 1000,
+      "failure_type": null,
+      "error": null,
+      "mean_prequential_nll": 0.2576977900378406,
+      "last_prequential_nll": 0.10539732873439789,
+      "last_posterior_kl": 1.1811302182142044e-05,
+      "trace_records": 1000,
+      "trace_sha256": "eac88f5671ddaa8ea4d23e6f6b107bb147fee076241d938b9944ac96b3ccb6fb",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9706_posterior9706_20261124_rerun2"
+    },
+    {
+      "initialization_seed": 9706,
+      "posterior_rng_seed": 9707,
+      "state": "completed_validated",
+      "run_exit": "0",
+      "validation_exit": "0",
+      "completed_steps": 1000,
+      "failure_type": null,
+      "error": null,
+      "mean_prequential_nll": 0.25505869870632886,
+      "last_prequential_nll": 0.11252491176128387,
+      "last_posterior_kl": 1.103472266569953e-05,
+      "trace_records": 1000,
+      "trace_sha256": "8de9c488846b509c046f9362bf8b72eee8a4f7af71074629b76b82fdce9aa94d",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9706_posterior9707_20261124_rerun2"
+    },
+    {
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9706,
+      "state": "completed_validated",
+      "run_exit": "0",
+      "validation_exit": "0",
+      "completed_steps": 1000,
+      "failure_type": null,
+      "error": null,
+      "mean_prequential_nll": 0.2972159228809178,
+      "last_prequential_nll": 0.1304493248462677,
+      "last_posterior_kl": 1.0496139703943086e-05,
+      "trace_records": 1000,
+      "trace_sha256": "41713396e452fa47696e10b14cb970dd02d77b3b72e103b5792083caed008d34",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9707_posterior9706_20261124_rerun2"
+    },
+    {
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "state": "failed",
+      "run_exit": "1",
+      "validation_exit": "NA",
+      "completed_steps": 17,
+      "failure_type": "FloatingPointError",
+      "error": "Nonfinite prequential surprise",
+      "mean_prequential_nll": 8.405525639653206,
+      "last_prequential_nll": 23.14065933227539,
+      "last_posterior_kl": 3.016806532062367e+35,
+      "trace_records": 16,
+      "trace_sha256": "19b61e079c34b11eecf54e197ebece74e0bc76f485d9c181bcf6abd4f8c77823",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9707_posterior9707_20261124_rerun2"
+    }
+  ],
+  "interpretation": "Under fixed stream seed 9706, initialization 9707 with posterior RNG 9706 passed, and initialization 9706 with posterior RNG 9707 passed; only the 9707/9707 combination failed. This indicates an interaction in this tested 2x2. It does not establish a general failure probability or pass official calibration. Runtime RNG overrides are fully described and hashed in the manifest."
+}

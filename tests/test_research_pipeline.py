@@ -19,11 +19,14 @@ def _fixture(tmp_path, monkeypatch):
         "#!/bin/bash\nexit 0\n")
     monkeypatch.setattr(pipeline, "_source_identity", lambda: "a" * 64)
     calls = []
-    def fake_run(argv, *, cwd, env, check):
-        assert cwd == root
+    def fake_run(argv, *, cwd=None, env=None, check=True, **kwargs):
+        if cwd is not None:
+            assert cwd == root
         assert check is True
-        calls.append((tuple(argv), dict(env)))
-        return subprocess.CompletedProcess(argv, 0)
+        if not argv or argv[0] != "git":
+            calls.append((tuple(argv), dict(env or {})))
+        return subprocess.CompletedProcess(
+            argv, 0, stdout="test-git-head\n" if argv and argv[0]=="git" else "")
     monkeypatch.setattr(pipeline.subprocess, "run", fake_run)
     return root, calls
 
@@ -60,14 +63,16 @@ def test_stage_refuses_missing_upstream_receipt_before_subprocess(tmp_path, monk
 def test_calibration_artifact_tampering_invalidates_all_descendants(tmp_path, monkeypatch):
     root, calls = _fixture(tmp_path, monkeypatch)
     pipeline.run_stage(root, "verify", device="cpu")
-    def with_calibration(argv, *, cwd, env, check):
+    def with_calibration(argv, *, cwd=None, env=None, check=True, **kwargs):
         if argv[-1] == "calibrate":
             for name in pipeline.STAGE_INDEX["calibrate"].outputs:
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(json.dumps({"code_fingerprint": "a"*64}) + "\n")
-        calls.append((tuple(argv), dict(env)))
-        return subprocess.CompletedProcess(argv, 0)
+        if not argv or argv[0] != "git":
+            calls.append((tuple(argv), dict(env or {})))
+        return subprocess.CompletedProcess(
+            argv, 0, stdout="test-git-head\n" if argv and argv[0]=="git" else "")
     monkeypatch.setattr(pipeline.subprocess, "run", with_calibration)
     receipt = pipeline.run_stage(root, "calibrate", device="cpu")
     assert receipt["status"] == "passed"

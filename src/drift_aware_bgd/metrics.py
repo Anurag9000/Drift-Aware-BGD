@@ -55,6 +55,9 @@ def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
         ref_acc = ref["accuracies"][j]
         future = [row for row in rows if row["step"] >= ref_step]
         worst = min(row["accuracies"][j] for row in future)
+        # Proposal Eq. (20): maximum *post-acquisition* accuracy, not
+        # acquisition-reference accuracy, less the final domain accuracy.
+        peak = max(row["accuracies"][j] for row in future)
         end = final[j]
         duration = future[-1]["step"] - ref_step
         area = 0.0
@@ -63,7 +66,9 @@ def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
                 a["accuracies"][j]+b["accuracies"][j]) / 2
         out.append({"domain": j, "status": "ok", "reference_accuracy": ref_acc,
                     "reference_step": ref_step, "final_accuracy": end,
-                    "final_forgetting": max(0.0, ref_acc-end),
+                    "final_forgetting": max(0.0, peak-end),
+                    "peak_accuracy": peak,
+                    "reference_to_final_forgetting": max(0.0, ref_acc-end),
                     "max_forgetting": max(0.0, ref_acc-worst),
                     "backward_transfer": end-ref_acc,
                     "retention_auc": area/duration if duration else ref_acc})
@@ -83,6 +88,8 @@ def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
             "historical_domain_ids": [x["domain"] for x in historical],
             "latest_acquired_domain": last_acquired["domain"] if last_acquired else None,
             "mean_final_forgetting": avg("final_forgetting"),
+            "final_forgetting_definition": "eq20_peak_after_acquisition_minus_final",
+            "mean_reference_to_final_forgetting": avg("reference_to_final_forgetting"),
             "mean_max_forgetting": avg("max_forgetting"),
             "mean_bwt": avg("backward_transfer"),
             "mean_retention_auc": avg("retention_auc"),

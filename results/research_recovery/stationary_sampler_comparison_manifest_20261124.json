@@ -1,0 +1,945 @@
+{
+  "schema": "drift-aware-bgd-stationary-sampler-comparison-v1",
+  "created_utc": "2026-11-24T08:42:50Z",
+  "classification": "exploratory root-cause diagnostic; cannot pass registered calibration",
+  "source_head": "6779b37",
+  "worker_script": "scripts/research_recovery/stationary_sampler_comparison.py",
+  "worker_sha256": "bd6d5f9e770aaa08f0be11b2a86f258cb1be06756da98888559c716bc2674cd2",
+  "template_config": "configs/proposal_stationary_audit_9707.json",
+  "template_config_sha256": "96828f0c1c27a011fba7dc34f86cf6fa44bedf021c685da5c50ee8c29b226241",
+  "hypothesis": "The seed-9707 numerical runaway is sensitive to the finite no-replacement DomainQueue. Replacing it with the original source sampler's fresh per-minibatch permutation may change stability under otherwise matched B128 stationary runs.",
+  "fixed": {
+    "batch_size": 128,
+    "steps": 1000,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "mc_samples": 10,
+    "diffusion": "none",
+    "detector_enabled": false,
+    "initialization_seed": 9707,
+    "posterior_rng_seed": 9707,
+    "stationary_domain": 0,
+    "transformation_seed_rule": "training_seed+100000"
+  },
+  "samplers": {
+    "queue": "current TaskFreeStream DomainQueue, a seeded finite permutation traversed without replacement across minibatches",
+    "replacement": "per-minibatch fresh NumPy RandomState(training_seed).permutation(N)[:B], matching OriginalPaperStream's within-source per-minibatch sampling for a single stationary source; sampling is without replacement within a batch and may repeat across batches"
+  },
+  "control_reuse": {
+    "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+    "reuse_training_seeds": [
+      9706,
+      9707,
+      9708,
+      9709,
+      9710,
+      9711,
+      9712,
+      9713,
+      9714,
+      9715
+    ],
+    "new_queue_training_seeds": [
+      9716,
+      9717,
+      9718,
+      9719,
+      9720,
+      9721,
+      9722,
+      9723,
+      9724,
+      9725,
+      9726,
+      9727,
+      9728,
+      9729,
+      9730
+    ]
+  },
+  "pairs": {
+    "9706": {
+      "training_seed": 9706,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_rng_init9707_posterior9707_20261124_rerun2.json",
+        "config_sha256": "67668448c1975d105c2476e0562d70ab3dee61c25ccd7abbda8b5661513c0edf",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9707_posterior9707_20261124_rerun2",
+        "status": {
+          "training_seed": 9706,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "failed",
+          "run_exit": "1",
+          "validation_exit": "NA",
+          "completed_steps": 17,
+          "failure_type": "FloatingPointError",
+          "error": "Nonfinite prequential surprise",
+          "trace_records": 16,
+          "mean_prequential_nll": 8.405525639653206,
+          "last_prequential_nll": 23.14065933227539,
+          "last_posterior_kl": 3.016806532062367e+35,
+          "trace_sha256": "19b61e079c34b11eecf54e197ebece74e0bc76f485d9c181bcf6abd4f8c77823",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_rng_init9707_posterior9707_20261124_rerun2"
+        }
+      },
+      "replacement_cell_index": 0
+    },
+    "9707": {
+      "training_seed": 9707,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9707_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "ae259b328203d5fc360ab7398e2b4b06cfdd06ddc4e4f7048acdae514279494d",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9707_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9707,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "failed",
+          "run_exit": 1,
+          "validation_exit": "NA",
+          "completed_steps": 17,
+          "failure_type": "FloatingPointError",
+          "error": "Nonfinite prequential surprise",
+          "trace_records": 16,
+          "mean_prequential_nll": 8.853980675339699,
+          "last_prequential_nll": 22.443111419677734,
+          "last_posterior_kl": 5.689764707010218e+27,
+          "trace_sha256": "00b5ea470db2d1c9816f5d9335ccc51a64e1707d43fc80abb0cb51b876671a38",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9707_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 1
+    },
+    "9708": {
+      "training_seed": 9708,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9708_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "3864cc97307929cb2095fa70c9d06e82bbdadbe3d906423b9beb4049645b67ce",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9708_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9708,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.2934815086126327,
+          "last_prequential_nll": 0.09640640020370483,
+          "last_posterior_kl": 4.864277867895055e-06,
+          "trace_sha256": "2f730096928e76cdc4c6a112c0f064a7d9606f34ad9885b8da3bded32209d3e7",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9708_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 2
+    },
+    "9709": {
+      "training_seed": 9709,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9709_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "ee078eeefd65ce019330f2347d8e3c58e5b6447618c4d76f9549caea9cd69bbd",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9709_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9709,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.2541520785689354,
+          "last_prequential_nll": 0.14712955057621002,
+          "last_posterior_kl": 2.3742721519811353e-05,
+          "trace_sha256": "06e3a02be0c6cba03c5587b154a369106afa003fa0632aa7d97288b3650920af",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9709_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 3
+    },
+    "9710": {
+      "training_seed": 9710,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9710_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "84dada08f991847e9410da91b714d1f4b1e751b46a48db7fb54afd3392778542",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9710_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9710,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.28307965291664006,
+          "last_prequential_nll": 0.09584985673427582,
+          "last_posterior_kl": 8.354526094281327e-06,
+          "trace_sha256": "9e8ffd1169ac44a42c0b7193eb77c2af1fc51c16da76a338078043c0ac1fb0e9",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9710_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 4
+    },
+    "9711": {
+      "training_seed": 9711,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9711_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "1521606dbd62a6b8c8456608f94b826358e478d1841b3618fc8e21bf4a86624e",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9711_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9711,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.3250156331397593,
+          "last_prequential_nll": 0.13500665128231049,
+          "last_posterior_kl": 9.061857129248316e-06,
+          "trace_sha256": "a8e566e9e6ad7f8c22cd93c7b354ebf4598c13c3b8448b5cc2ca67b79d1124bf",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9711_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 5
+    },
+    "9712": {
+      "training_seed": 9712,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9712_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "534d9d8863ca3d7b5a3939da07d6ef8c91c5161cca2793a654ec189d17090cb4",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9712_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9712,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.3100455256327987,
+          "last_prequential_nll": 0.23570048809051514,
+          "last_posterior_kl": 1.5262208464117253e-05,
+          "trace_sha256": "a762d1f05d2edd32311bab396e07142e1fcdd1437ebcd064163f5e2a15bf5fa7",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9712_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 6
+    },
+    "9713": {
+      "training_seed": 9713,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9713_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "685f799cf4436171d2baf5d7e3d7c4beec11cfeb3f05d688f6b3174913c51eca",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9713_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9713,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.366664165508002,
+          "last_prequential_nll": 0.20521590113639832,
+          "last_posterior_kl": 1.7958091601873737e-05,
+          "trace_sha256": "1f2b0c282a53581dcf3cd3477b6974fd318a929c311eac51c38c67f9a6501dbe",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9713_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 7
+    },
+    "9714": {
+      "training_seed": 9714,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9714_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "c88fb53025db5bdaf1a45977cf1d13dab3556415fb08837e15fb6a4cc1adbf52",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9714_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9714,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.2803026877082884,
+          "last_prequential_nll": 0.11369192600250244,
+          "last_posterior_kl": 9.124276004268532e-06,
+          "trace_sha256": "65e9fda01bd885a170530beb5cf095d8ac0a4d3fcf6748c3078226b030d28d42",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9714_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 8
+    },
+    "9715": {
+      "training_seed": 9715,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": {
+        "source": "reused_validated_factorial_cell",
+        "manifest": "results/research_recovery/calibration_stability_rng_10seed_manifest_20261124.json",
+        "results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+        "config": "configs/research_recovery/stationary_train9715_init9707_posterior9707_rng10seed_20261124.json",
+        "config_sha256": "ea54748159b56f44112be60634d14dc9758b3f9c16411dae2f340b48bc235ac9",
+        "output_dir": "results/research_recovery/calibration_diagnostics/stationary_train9715_init9707_posterior9707_rng10seed_20261124",
+        "status": {
+          "training_seed": 9715,
+          "initialization_seed": 9707,
+          "posterior_rng_seed": 9707,
+          "state": "completed_validated",
+          "run_exit": 0,
+          "validation_exit": 0,
+          "completed_steps": 1000,
+          "failure_type": null,
+          "error": null,
+          "trace_records": 1000,
+          "mean_prequential_nll": 0.2469424953199923,
+          "last_prequential_nll": 0.08993635326623917,
+          "last_posterior_kl": 1.2028876673454394e-05,
+          "trace_sha256": "96c01318bf5fb3d93fada0eaf21f51c640c288484145a2c9162fe97c9d24762d",
+          "run_dir": "results/research_recovery/calibration_diagnostics/stationary_train9715_init9707_posterior9707_rng10seed_20261124"
+        }
+      },
+      "replacement_cell_index": 9
+    },
+    "9716": {
+      "training_seed": 9716,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 10,
+      "replacement_cell_index": 11
+    },
+    "9717": {
+      "training_seed": 9717,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 12,
+      "replacement_cell_index": 13
+    },
+    "9718": {
+      "training_seed": 9718,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 14,
+      "replacement_cell_index": 15
+    },
+    "9719": {
+      "training_seed": 9719,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 16,
+      "replacement_cell_index": 17
+    },
+    "9720": {
+      "training_seed": 9720,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 18,
+      "replacement_cell_index": 19
+    },
+    "9721": {
+      "training_seed": 9721,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 20,
+      "replacement_cell_index": 21
+    },
+    "9722": {
+      "training_seed": 9722,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 22,
+      "replacement_cell_index": 23
+    },
+    "9723": {
+      "training_seed": 9723,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 24,
+      "replacement_cell_index": 25
+    },
+    "9724": {
+      "training_seed": 9724,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 26,
+      "replacement_cell_index": 27
+    },
+    "9725": {
+      "training_seed": 9725,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 28,
+      "replacement_cell_index": 29
+    },
+    "9726": {
+      "training_seed": 9726,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 30,
+      "replacement_cell_index": 31
+    },
+    "9727": {
+      "training_seed": 9727,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 32,
+      "replacement_cell_index": 33
+    },
+    "9728": {
+      "training_seed": 9728,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 34,
+      "replacement_cell_index": 35
+    },
+    "9729": {
+      "training_seed": 9729,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 36,
+      "replacement_cell_index": 37
+    },
+    "9730": {
+      "training_seed": 9730,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "queue_control": null,
+      "queue_cell_index": 38,
+      "replacement_cell_index": 39
+    }
+  },
+  "cells": [
+    {
+      "index": 0,
+      "variant": "replacement",
+      "training_seed": 9706,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9706_20261124.json",
+      "config_sha256": "1716b620131164176d4c94367fd8150a929deb76662baabb05487054e4dc382b",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9706",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9706.json"
+    },
+    {
+      "index": 1,
+      "variant": "replacement",
+      "training_seed": 9707,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9707_20261124.json",
+      "config_sha256": "96edf68e2349518036819af95ce16b95b14011d6050bf316955d59a53a4ac156",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9707",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9707.json"
+    },
+    {
+      "index": 2,
+      "variant": "replacement",
+      "training_seed": 9708,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9708_20261124.json",
+      "config_sha256": "097a3d96a86644679daa02c699d5afb17602fb4a64c1190905c1fe6286931c10",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9708",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9708.json"
+    },
+    {
+      "index": 3,
+      "variant": "replacement",
+      "training_seed": 9709,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9709_20261124.json",
+      "config_sha256": "e83b29161d2d0ddabb534aa5615fd0285e32f43a78fadfc3dfb2f48688949a0f",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9709",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9709.json"
+    },
+    {
+      "index": 4,
+      "variant": "replacement",
+      "training_seed": 9710,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9710_20261124.json",
+      "config_sha256": "2da3e4a39b2d564c766c41461239d7af11406d28f70e4ac03774a7f207791771",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9710",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9710.json"
+    },
+    {
+      "index": 5,
+      "variant": "replacement",
+      "training_seed": 9711,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9711_20261124.json",
+      "config_sha256": "0514a69627330c13b640d19b8e1b85cc30dd2f0429178d9718bacc0c8c8f7287",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9711",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9711.json"
+    },
+    {
+      "index": 6,
+      "variant": "replacement",
+      "training_seed": 9712,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9712_20261124.json",
+      "config_sha256": "2622c8e4c9f0409fbb86a330f9859a70e4be076c62b50c9ba3a9e222c3f1a69a",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9712",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9712.json"
+    },
+    {
+      "index": 7,
+      "variant": "replacement",
+      "training_seed": 9713,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9713_20261124.json",
+      "config_sha256": "43c95c43fd38f25c0ed1ce03e854ffa0b789c5d9949a63dd5fab3211ddc08013",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9713",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9713.json"
+    },
+    {
+      "index": 8,
+      "variant": "replacement",
+      "training_seed": 9714,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9714_20261124.json",
+      "config_sha256": "1fb75b3b8c3b6e03736de54dc94ba1ba7021c30c00a00efca76b1bed1901b660",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9714",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9714.json"
+    },
+    {
+      "index": 9,
+      "variant": "replacement",
+      "training_seed": 9715,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9715_20261124.json",
+      "config_sha256": "e07b2439e47e1cd4d26c2872128b18e20075d2edebe86f574f3e1f9be112cf4a",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9715",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9715.json"
+    },
+    {
+      "index": 10,
+      "variant": "queue",
+      "training_seed": 9716,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9716_20261124.json",
+      "config_sha256": "10e6af224087228e1d61e7ae741435dfb0f895576a751f176f14529dbdf547ab",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9716",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9716.json"
+    },
+    {
+      "index": 11,
+      "variant": "replacement",
+      "training_seed": 9716,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9716_20261124.json",
+      "config_sha256": "b096f7a4558e783edef9cb5e1f1b0bbdbfc7bc6735189c34f67029162ec1c1e6",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9716",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9716.json"
+    },
+    {
+      "index": 12,
+      "variant": "queue",
+      "training_seed": 9717,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9717_20261124.json",
+      "config_sha256": "01faf023de3979a955e6497dcfd0bf25404b8563222fa5298813e906d3a0c66a",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9717",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9717.json"
+    },
+    {
+      "index": 13,
+      "variant": "replacement",
+      "training_seed": 9717,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9717_20261124.json",
+      "config_sha256": "6d3bd9e589339b2f0cd904e2e836b02b361420fe5496062301809cf25699e3af",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9717",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9717.json"
+    },
+    {
+      "index": 14,
+      "variant": "queue",
+      "training_seed": 9718,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9718_20261124.json",
+      "config_sha256": "579a1e4f93e8f4cefd9778e4949dee2f0cd7b24264f31904d1dfaff25910b515",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9718",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9718.json"
+    },
+    {
+      "index": 15,
+      "variant": "replacement",
+      "training_seed": 9718,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9718_20261124.json",
+      "config_sha256": "e967b0b8bb6154881c05564d75196191fdb0922460b2cd91d960144235a181e8",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9718",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9718.json"
+    },
+    {
+      "index": 16,
+      "variant": "queue",
+      "training_seed": 9719,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9719_20261124.json",
+      "config_sha256": "07533d4934d2fd20951c019ab291fbe602772e0b4a27a42c5e7bcb30802d7d78",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9719",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9719.json"
+    },
+    {
+      "index": 17,
+      "variant": "replacement",
+      "training_seed": 9719,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9719_20261124.json",
+      "config_sha256": "83cfa7c679eb4484fff1a3b64a9e335bef69988f64d2892c10542fd2208a0d3b",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9719",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9719.json"
+    },
+    {
+      "index": 18,
+      "variant": "queue",
+      "training_seed": 9720,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9720_20261124.json",
+      "config_sha256": "428d39fbe9640de5c0d84412fbf250dcde8511e683418fe252b8aa1f87b29e7a",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9720",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9720.json"
+    },
+    {
+      "index": 19,
+      "variant": "replacement",
+      "training_seed": 9720,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9720_20261124.json",
+      "config_sha256": "e1cdc235709b0bb923f9bd76897909eef28f869bce228ad3f2351470f55d176c",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9720",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9720.json"
+    },
+    {
+      "index": 20,
+      "variant": "queue",
+      "training_seed": 9721,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9721_20261124.json",
+      "config_sha256": "3a5c9420d96f284dc60a5e0528dd9cd936e6811b03be316ef07dd26693a900f5",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9721",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9721.json"
+    },
+    {
+      "index": 21,
+      "variant": "replacement",
+      "training_seed": 9721,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9721_20261124.json",
+      "config_sha256": "dc64f8d433b8bff51317043a8eb57db7c9318b97399631000f91fe57e0e882d0",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9721",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9721.json"
+    },
+    {
+      "index": 22,
+      "variant": "queue",
+      "training_seed": 9722,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9722_20261124.json",
+      "config_sha256": "251074eaf5121654d462288e8ef30d2b2f5ea31d43eb7e6fbc3566540e207af3",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9722",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9722.json"
+    },
+    {
+      "index": 23,
+      "variant": "replacement",
+      "training_seed": 9722,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9722_20261124.json",
+      "config_sha256": "3ce475b4414a6029b09f30c9535ed8bc3dcd235a3d4ffe172413e6dfdbba29c0",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9722",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9722.json"
+    },
+    {
+      "index": 24,
+      "variant": "queue",
+      "training_seed": 9723,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9723_20261124.json",
+      "config_sha256": "24df4c20e9f5bb3ce0cc8bc21033e4dbb0a335f8789c14588079d65542fef82b",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9723",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9723.json"
+    },
+    {
+      "index": 25,
+      "variant": "replacement",
+      "training_seed": 9723,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9723_20261124.json",
+      "config_sha256": "1f454792052a8543545b355e2c454fb0c6f161d92f5e60e67d27e8bfa877d83b",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9723",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9723.json"
+    },
+    {
+      "index": 26,
+      "variant": "queue",
+      "training_seed": 9724,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9724_20261124.json",
+      "config_sha256": "a3dd7473a876e73cc30192c482372de01425e00798ec078cfd4b39ef46a71adf",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9724",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9724.json"
+    },
+    {
+      "index": 27,
+      "variant": "replacement",
+      "training_seed": 9724,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9724_20261124.json",
+      "config_sha256": "36f6846276247915665177ed012770a0361d0ece17904f44d587b6f86591c373",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9724",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9724.json"
+    },
+    {
+      "index": 28,
+      "variant": "queue",
+      "training_seed": 9725,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9725_20261124.json",
+      "config_sha256": "ea30c775e433af1e2649fae0ffb6cf83d8993e5359c284c611528b5cb68e7711",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9725",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9725.json"
+    },
+    {
+      "index": 29,
+      "variant": "replacement",
+      "training_seed": 9725,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9725_20261124.json",
+      "config_sha256": "a30f5eacc27ac8502c1b762e682811bf5b23638efdc3143734d336041ad37dc5",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9725",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9725.json"
+    },
+    {
+      "index": 30,
+      "variant": "queue",
+      "training_seed": 9726,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9726_20261124.json",
+      "config_sha256": "2bc682a08a27322e1926605e3676893b6142cee413d1eb659086ab179b7039ac",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9726",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9726.json"
+    },
+    {
+      "index": 31,
+      "variant": "replacement",
+      "training_seed": 9726,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9726_20261124.json",
+      "config_sha256": "0934bbff7a82ab155d27f25744385fa0a4a572a061848dfab1c401323e0b0fe2",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9726",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9726.json"
+    },
+    {
+      "index": 32,
+      "variant": "queue",
+      "training_seed": 9727,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9727_20261124.json",
+      "config_sha256": "2c6f74b44696b658a197a174d5a0860cde893e3864623fdfa56d224b437f063b",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9727",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9727.json"
+    },
+    {
+      "index": 33,
+      "variant": "replacement",
+      "training_seed": 9727,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9727_20261124.json",
+      "config_sha256": "8ec6741c0a81bd6d33bd9de6a5a2e9f6adca1a15be5d3e93ed23bce737628f16",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9727",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9727.json"
+    },
+    {
+      "index": 34,
+      "variant": "queue",
+      "training_seed": 9728,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9728_20261124.json",
+      "config_sha256": "80155591462778d9f76174f2f99dd2b70a25d9e7b856b8b431267b7f6fe9fb6e",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9728",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9728.json"
+    },
+    {
+      "index": 35,
+      "variant": "replacement",
+      "training_seed": 9728,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9728_20261124.json",
+      "config_sha256": "f872073d6429e3c926c9a05ff4cfc6a47dc82f9da3c8e445f976a094ea705828",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9728",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9728.json"
+    },
+    {
+      "index": 36,
+      "variant": "queue",
+      "training_seed": 9729,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9729_20261124.json",
+      "config_sha256": "5532d01a50b2dcb98e5b77f462d7e182ad4924cddcd84be2c21eb15ce32f2293",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9729",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9729.json"
+    },
+    {
+      "index": 37,
+      "variant": "replacement",
+      "training_seed": 9729,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9729_20261124.json",
+      "config_sha256": "63a2b983562ed136724c20b257e63f17c9d409d5b7050cfa21419d81efb5dd42",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9729",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9729.json"
+    },
+    {
+      "index": 38,
+      "variant": "queue",
+      "training_seed": 9730,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_queue_seed9730_20261124.json",
+      "config_sha256": "5a527ad2db40151a893dbbbecfb6451259a82f0fb5bbd5d58fb9633da5916ea6",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9730",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/queue_9730.json"
+    },
+    {
+      "index": 39,
+      "variant": "replacement",
+      "training_seed": 9730,
+      "initialization_seed": 9707,
+      "posterior_rng_seed": 9707,
+      "config": "configs/research_recovery/stationary_sampler_replacement_seed9730_20261124.json",
+      "config_sha256": "88a8bff9d9541356e6e1d56e6d349326dcf9dc353c3fabe4191bfc875a0ca0b3",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/replacement/9730",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/status/replacement_9730.json"
+    }
+  ],
+  "resource_admission": {
+    "policy": "dynamic VRAM-only admission with refill",
+    "per_job_estimate_mib": 1250,
+    "reserved_free_headroom_mib": 1500
+  },
+  "interpretation_limits": [
+    "one initialization/posterior-RNG pairing",
+    "exploratory sampler intervention, not registered calibration",
+    "no pilot or primary gate effect",
+    "no population stability claim"
+  ]
+}

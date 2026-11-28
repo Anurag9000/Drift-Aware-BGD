@@ -23,9 +23,15 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
     if level == 0 or cfg.strength == 0:
         optimizer.last_diffusion = 0.0
         return {"added_variance_mean": 0.0, "cap_fraction": 0.0,
-                "active_fraction": 0.0, "mean_gate": 0.0}
+                "active_fraction": 0.0, "mean_gate": 0.0,
+                "gate_at_floor_fraction": 0.0,
+                "gate_near_unit_fraction": 0.0,
+                "gate_protected_fraction": 0.0}
     cap = cfg.max_added_variance_ratio
     total, capped, active, sum_gate, sum_q = 0, 0, 0, 0.0, 0.0
+    floor_bound = 0
+    near_unit = 0
+    protected = 0
     for name, _ in optimizer.parameters:
         variance = optimizer.std[name].square()
         base = optimizer.initial_variance[name]
@@ -59,6 +65,9 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
         capped += int((raw >= cap).sum())
         active += int((q > 0).sum())
         sum_gate += float(gate.double().sum())
+        floor_bound += int((gate <= cfg.min_gate + 1e-8).sum())
+        near_unit += int((gate >= 0.90).sum())
+        protected += int((gate < 0.50).sum())
         sum_q += float(q.double().sum())
     avg_q = sum_q / max(1, total)
     optimizer.last_diffusion = avg_q
@@ -68,4 +77,7 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
         "cap_fraction": capped / max(1, total),
         "active_fraction": active / max(1, total),
         "mean_gate": sum_gate / max(1, total),
+        "gate_at_floor_fraction": floor_bound / max(1, total),
+        "gate_near_unit_fraction": near_unit / max(1, total),
+        "gate_protected_fraction": protected / max(1, total),
     }

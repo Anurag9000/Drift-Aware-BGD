@@ -1,0 +1,46 @@
+{
+  "schema": "drift-aware-bgd-pinned-upstream-step-comparison-v1",
+  "classification": "exploratory; not official calibration or registered implementation",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "upstream_commit": "275cab5dfd653d45863ba86fd547dec8d3e4f272",
+  "upstream_source_sha1": "35c83810d6a29abd9cf987e387ead5920981ef98",
+  "fixed": {
+    "global_seed": 9707,
+    "training_seed": 9707,
+    "transformation_seed": 109707,
+    "batch_size": 128,
+    "mc_samples": 10,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "detector_enabled": false,
+    "diffusion": "none"
+  },
+  "cells": [
+    {
+      "queue_order_seed": 9706,
+      "within_batch_mix_seed": 9707,
+      "config": "configs/research_recovery/stationary_upstream_step_queue9706_mix9707_seed9707_20261124.json",
+      "config_sha256": "938a2562f46221edbdfc5c9a91c05c8a0bd0e6ddb1976ed465caa24abd363872",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9706_mix9707_seed9707_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9706_mix9707_seed9707_20261124.status.json"
+    },
+    {
+      "queue_order_seed": 9707,
+      "within_batch_mix_seed": 9707,
+      "config": "configs/research_recovery/stationary_upstream_step_queue9707_mix9707_seed9707_20261124.json",
+      "config_sha256": "ecb4450927ec1cf8f09b54b9bd0be686d82c4426ae3254f1a5f5929849df17c6",
+      "output_dir": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9707_mix9707_seed9707_20261124",
+      "status_json": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9707_mix9707_seed9707_20261124.status.json"
+    }
+  ],
+  "worker": "scripts/research_recovery/run_pinned_upstream_step_cell.py",
+  "worker_sha256": "2d84f1610ca18380cfc18f88355b081df732b00bca3d969ae1b7d63c68f76a1e",
+  "limitations": "Only the numerically equivalent BGD step expression differs: direct pinned upstream fixed point versus repository exp(-asinh(z)) expression. Data order, initialization, MC generators, metrics, and other code are fixed.",
+  "shell_runner": "results/research_recovery/calibration_diagnostics/run_upstream_step_comparison.sh",
+  "shell_runner_sha256": "8eb44bc36c930d9a90bc1c9f1e563c0d8db5b9e9025d1cc06ab051871f6dcc99",
+  "results_json": "results/research_recovery/calibration_upstream_step_comparison_results_20261124.json",
+  "results_csv": "results/research_recovery/calibration_upstream_step_comparison_results_20261124.csv",
+  "state": "completed_one_validated_one_numerical_failure",
+  "analyzer": "scripts/research_recovery/analyze_upstream_step_comparison.py",
+  "analyzer_sha256": "d27bfe98e01bbd279f5db71e60abdf57fc32328e9b8707ce1331827fba2c5009"
+}

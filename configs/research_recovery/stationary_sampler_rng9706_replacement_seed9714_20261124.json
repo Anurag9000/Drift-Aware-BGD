@@ -1,0 +1,72 @@
+{
+  "model": {
+    "input_dim": 1024,
+    "hidden_dim": 200,
+    "num_classes": 10,
+    "source_architecture": "original",
+    "initialization": "legacy_xavier"
+  },
+  "bgd": {
+    "std_init": 0.06,
+    "mean_eta": 1,
+    "mc_samples": 10,
+    "prediction_samples": 10,
+    "min_std": 1e-08,
+    "backend": "original"
+  },
+  "detector": {
+    "enabled": false,
+    "warmup_steps": 200,
+    "reference_rate": 0.003,
+    "fast_decay": 0.85,
+    "persistent_decay": 0.98,
+    "excess_threshold": 0.5,
+    "fast_low": 0.15,
+    "fast_high": 1.5,
+    "persistent_low": 0.08,
+    "persistent_high": 0.8,
+    "alarm_high": 0.6,
+    "alarm_low": 0.25,
+    "alarm_consecutive": 3,
+    "quiet_consecutive": 5,
+    "cooldown_steps": 30,
+    "z_clip": 10,
+    "use_gradient_conflict": false,
+    "gradient_decay": 0.99,
+    "gradient_weight": 0.25,
+    "mode": "proposal_cusum",
+    "record_full_posterior_kl": true
+  },
+  "diffusion": {
+    "mode": "none",
+    "strength": 0.001,
+    "constant_level": 0.5,
+    "min_gate": 0.05,
+    "exponent": 1,
+    "max_std_multiplier": 2
+  },
+  "stream": {
+    "name": "permuted",
+    "num_domains": 5,
+    "total_steps": 1000,
+    "batch_size": 128,
+    "transition_steps": 0,
+    "ramp": "linear",
+    "ramp_power": 2,
+    "severity": "strong",
+    "validation_size": 5000,
+    "training_seed": 9714,
+    "transformation_seed": 109714,
+    "max_eval_examples": 1000,
+    "paper_beta": 3,
+    "scenario": "stationary",
+    "stationary_domain": 0
+  },
+  "seed": 9714,
+  "device": "cuda",
+  "output_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_rng9706_20261124/replacement/9714",
+  "evaluation_interval": 200,
+  "checkpoint_interval": 200,
+  "prediction_interval": 1,
+  "strict_determinism": false
+}

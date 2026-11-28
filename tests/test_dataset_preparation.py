@@ -14,9 +14,10 @@ def _synthetic_plan(tmp_path):
     cfg=RunConfig()
     jobs=[]
     for seed in (901,902,903):
-        stream=replace(cfg.stream,name="synthetic",training_seed=seed,
+        stream=replace(cfg.stream,name="synthetic",scenario="stationary",
+                       transition_steps=0,training_seed=seed,
                        transformation_seed=seed+10000,
-                       total_steps=4,batch_size=4)
+                       total_steps=5,batch_size=4)
         jobs.append(replace(cfg,seed=seed,stream=stream,
                             output_dir=str(tmp_path/f"job_{seed}")))
     plan=tmp_path/"frozen_plan.jsonl"

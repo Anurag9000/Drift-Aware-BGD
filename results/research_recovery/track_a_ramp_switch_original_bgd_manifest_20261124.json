@@ -1,0 +1,1134 @@
+{
+  "schema": "drift-aware-bgd-track-a-ramp-switch-v1",
+  "created_utc": "2026-11-24T10:38:24.378374+00:00",
+  "classification": "Track A source-original BGD dynamics; ramp and switch-frequency strata; not gated primary",
+  "plan": "results/research_recovery/track_a_ramp_switch_original_bgd_plan_20261124.jsonl",
+  "plan_sha256": "caaef85fbc6ef1994e82b0b85c0f5b7e2e60e4a15798c1a1c6695a642a5e530d",
+  "data_receipt": "results/research_recovery/track_a_ramp_switch_original_bgd_data_20261124.json",
+  "data_receipt_sha256": "e6e50239f4d0b46bdc1b089fc8b22df73c1549c940c3e25f72b6798d652dd469",
+  "schedule_receipt": "results/research_recovery/track_a_ramp_switch_original_bgd_schedules_20261124.json",
+  "schedule_receipt_sha256": "b9a45f19aa08abcade12e4ed266511cb71edcb0e83734d596de4a5b214bca701",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "scheduler_script": "scripts/research_recovery/run_track_a_ramp_switch_vram_scheduler.py",
+  "scheduler_script_sha256": "54e85a1731a58d2373e1dbde4f8711a986409b1892e15e60bd5d2f43bf0b690f",
+  "admission": "live V100 VRAM only; refill; no fixed worker cap",
+  "resource_admission": {
+    "per_job_estimate_mib": 1000,
+    "reserved_free_headroom_mib": 1500
+  },
+  "design": {
+    "ramp_shapes": {
+      "jobs": 45,
+      "rates": [
+        50,
+        200,
+        800
+      ],
+      "ramps": [
+        "linear",
+        "cosine",
+        "power"
+      ],
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ]
+    },
+    "switch_frequency": {
+      "jobs": 60,
+      "switch_counts": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "transition_steps": [
+        0,
+        50,
+        200
+      ],
+      "seeds": [
+        9706,
+        9707,
+        9708,
+        9709,
+        9710
+      ],
+      "dwell_confounding": "switch count and dwell necessarily covary at a fixed 20000-step horizon"
+    },
+    "methods": [
+      "none"
+    ],
+    "optimizer": "source-original BGD",
+    "batch_size": 128,
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "detector": "off",
+    "diffusion": "off",
+    "eval_split": "validation"
+  },
+  "interpretation_limits": [
+    "Five development seeds are descriptive and do not support exact two-sided sign-flip alpha=.05.",
+    "Switch-frequency comparisons have explicit dwell confounding at fixed horizon.",
+    "These Track A runs do not compare diffusion mechanisms and cannot pass the Track B calibration."
+  ],
+  "scenario_counts": {
+    "balanced": 45,
+    "rapid_switch": 60
+  },
+  "cells": [
+    {
+      "index": 0,
+      "job_id": "ab68eaa91a82e952",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-linear2/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 1,
+      "job_id": "fc9fb007e0aff2f7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-cosine2/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 2,
+      "job_id": "4e37a2c7cb3c2834",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-power4/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 3,
+      "job_id": "5826b44a205f9eed",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-linear2/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 4,
+      "job_id": "823dc129d3fa73b9",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-cosine2/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 5,
+      "job_id": "02bde1b93e245609",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-power4/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 6,
+      "job_id": "f17b5f236120a3ac",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-linear2/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 7,
+      "job_id": "47dd02cd558c53ad",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-cosine2/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 8,
+      "job_id": "52a8635942ead8df",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-power4/none/seed_9706",
+      "scenario": "balanced",
+      "seed": 9706,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 9,
+      "job_id": "b369e78e64a83ec7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-linear2/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 10,
+      "job_id": "6ab8bd97a665c471",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-cosine2/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 11,
+      "job_id": "9cf8c41d210f9c0b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-power4/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 12,
+      "job_id": "cc2b5b5f8fe56089",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-linear2/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 13,
+      "job_id": "6e900ef705d46792",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-cosine2/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 14,
+      "job_id": "c1a8529b1458adaa",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-power4/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 15,
+      "job_id": "7db8cc1375b52ce3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-linear2/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 16,
+      "job_id": "11964469a18ab84e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-cosine2/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 17,
+      "job_id": "b62b12771d706b04",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-power4/none/seed_9707",
+      "scenario": "balanced",
+      "seed": 9707,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 18,
+      "job_id": "84b4b9c1dd4523da",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-linear2/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 19,
+      "job_id": "df7061529b8e845a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-cosine2/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 20,
+      "job_id": "c46ec8f56e4b46dd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-power4/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 21,
+      "job_id": "dcff1bc244aa09ff",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-linear2/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 22,
+      "job_id": "aee06c4d3842085d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-cosine2/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 23,
+      "job_id": "83429a4e01c89eed",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-power4/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 24,
+      "job_id": "464d3340433709a8",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-linear2/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 25,
+      "job_id": "3f9e912ba4b72b40",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-cosine2/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 26,
+      "job_id": "c0f1a854b8f0a478",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-power4/none/seed_9708",
+      "scenario": "balanced",
+      "seed": 9708,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 27,
+      "job_id": "aeff7cb575d12808",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-linear2/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 28,
+      "job_id": "494d295015e86bf8",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-cosine2/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 29,
+      "job_id": "41f64d83d7c3a958",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-power4/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 30,
+      "job_id": "4695d732582924cd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-linear2/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 31,
+      "job_id": "8d4c0f7c7b41a28f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-cosine2/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 32,
+      "job_id": "9d30e16a8d5dbed7",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-power4/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 33,
+      "job_id": "66d512998944624c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-linear2/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 34,
+      "job_id": "dda93b1c5e02f941",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-cosine2/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 35,
+      "job_id": "552aa6f0681d368f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-power4/none/seed_9709",
+      "scenario": "balanced",
+      "seed": 9709,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 36,
+      "job_id": "edb483e35bfdc9a5",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-linear2/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 37,
+      "job_id": "7e55f3e3f08b085c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-cosine2/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 38,
+      "job_id": "7888075585717896",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R50-power4/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 39,
+      "job_id": "d7ffe87b3fd77612",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-linear2/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 40,
+      "job_id": "31813dea0016c083",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-cosine2/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 41,
+      "job_id": "dfd82210ebcdf3ff",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R200-power4/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 42,
+      "job_id": "0cde3cf19a47a656",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-linear2/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 43,
+      "job_id": "f6720f909865530b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-cosine2/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 44,
+      "job_id": "c81a1198ba6c2acc",
+      "output_dir": "results/original_bgd_balanced_reference/studies/ramp_shapes/R800-power4/none/seed_9710",
+      "scenario": "balanced",
+      "seed": 9710,
+      "rate": 800,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 45,
+      "job_id": "5aa4db914ffef5fd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R0/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 46,
+      "job_id": "192fcb4a090d4e34",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R50/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 47,
+      "job_id": "ba26ac9ff9b596ee",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R200/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 48,
+      "job_id": "3942334388b87515",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R0/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 49,
+      "job_id": "139422affe640ad0",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R50/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 50,
+      "job_id": "949348cd5c15bd0c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R200/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 51,
+      "job_id": "bdbcdd04ee683295",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R0/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 52,
+      "job_id": "d281331668fab70e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R50/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 53,
+      "job_id": "ca812ddfedec2cf2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R200/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 54,
+      "job_id": "3ee958160ec70cdd",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R0/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 55,
+      "job_id": "de702e3776366b57",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R50/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 56,
+      "job_id": "3cb1efaaa5ebac5f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R200/none/seed_9706",
+      "scenario": "rapid_switch",
+      "seed": 9706,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 57,
+      "job_id": "787f703e059170cc",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R0/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 58,
+      "job_id": "e1cc036eda522feb",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R50/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 59,
+      "job_id": "d2a9dea25f113a83",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R200/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 60,
+      "job_id": "ec7ec7362d0b6ef8",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R0/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 61,
+      "job_id": "aebc5621cdcb9ba1",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R50/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 62,
+      "job_id": "8622533b4ec24bf0",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R200/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 63,
+      "job_id": "e6318dbac76cdb60",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R0/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 64,
+      "job_id": "cdee43b3efd36729",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R50/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 65,
+      "job_id": "d6e5c6ae3c971638",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R200/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 66,
+      "job_id": "8956a7db6a32e9d3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R0/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 67,
+      "job_id": "be30c725f85c5426",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R50/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 68,
+      "job_id": "75054b2699cf082a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R200/none/seed_9707",
+      "scenario": "rapid_switch",
+      "seed": 9707,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 69,
+      "job_id": "aa37274693b66b1e",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R0/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 70,
+      "job_id": "8884421c8802a8a0",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R50/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 71,
+      "job_id": "f6d023b903367d7b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R200/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 72,
+      "job_id": "dbb3132ef030acc2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R0/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 73,
+      "job_id": "225ffb2cbbda7689",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R50/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 74,
+      "job_id": "55ae8a80e9f83187",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R200/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 75,
+      "job_id": "c11f448081a53b99",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R0/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 76,
+      "job_id": "ea43cf3be77180ff",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R50/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 77,
+      "job_id": "44be994dd529bb7b",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R200/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 78,
+      "job_id": "661d688bf580a50c",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R0/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 79,
+      "job_id": "20c9fbde00e680e3",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R50/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 80,
+      "job_id": "503a08d7a08aa1b5",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R200/none/seed_9708",
+      "scenario": "rapid_switch",
+      "seed": 9708,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 81,
+      "job_id": "1aa08df8d45b2396",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R0/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 82,
+      "job_id": "03a35d33d99e6ccc",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R50/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 83,
+      "job_id": "816755ae26609755",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R200/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 84,
+      "job_id": "685d438355688d3d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R0/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 85,
+      "job_id": "3a44243a5c511c3d",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R50/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 86,
+      "job_id": "dfdec74a25ab6d77",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R200/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 87,
+      "job_id": "dcc04d5d8c351224",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R0/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 88,
+      "job_id": "343aacbaeaf1d0ff",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R50/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 89,
+      "job_id": "1259a8912abef6bf",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R200/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 90,
+      "job_id": "49a6f69c2270ec2f",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R0/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 91,
+      "job_id": "083ab91af3719838",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R50/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 92,
+      "job_id": "17976fc5ea76b557",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R200/none/seed_9709",
+      "scenario": "rapid_switch",
+      "seed": 9709,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 93,
+      "job_id": "979a3fcf63e3b87a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R0/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 94,
+      "job_id": "89dd4a2a3344baba",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R50/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 95,
+      "job_id": "b1123c4df1ae6b7a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K2-R200/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 96,
+      "job_id": "b797ce00c6075dfe",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R0/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 97,
+      "job_id": "4261eeb3b5b1b2a6",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R50/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 98,
+      "job_id": "ff2bfb1f3f34b060",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K4-R200/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 99,
+      "job_id": "1529eeb09e8a65b2",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R0/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 100,
+      "job_id": "f40231659f32ce6a",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R50/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 101,
+      "job_id": "85cb70c271d04789",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K8-R200/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 102,
+      "job_id": "a9d2d9381529e6f5",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R0/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 0,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 103,
+      "job_id": "70ee92da00685b42",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R50/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 50,
+      "severity": "strong",
+      "total_steps": 20000
+    },
+    {
+      "index": 104,
+      "job_id": "5aefddc793b681f8",
+      "output_dir": "results/original_bgd_balanced_reference/studies/switch_frequency/K16-R200/none/seed_9710",
+      "scenario": "rapid_switch",
+      "seed": 9710,
+      "rate": 200,
+      "severity": "strong",
+      "total_steps": 20000
+    }
+  ]
+}

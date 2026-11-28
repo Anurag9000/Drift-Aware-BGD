@@ -57,7 +57,8 @@ def verify_confirmatory_aggregate(
     planned_ids=Counter(cfg.digest()[:16] for cfg in plan)
     observed_ids=Counter(row.get("job_id") for row in rows)
     if planned_ids!=observed_ids or any(n!=1 for n in planned_ids.values()):
-        raise ValueError("Missing, duplicate or foreign job IDs in confirmatory CSV")
+        raise ValueError(
+            "Incomplete confirmatory CSV: missing, duplicate or foreign job IDs")
     if any(row.get("evaluation_split")!="test" for row in rows):
         raise ValueError("Confirmatory inference requires explicitly held-out test results")
     evidence=audit_suite(

@@ -1,0 +1,41 @@
+{
+  "audit_script": "scripts/research_recovery/analyze_upstream_step_prefix_audit.py",
+  "schema": "drift-aware-bgd-upstream-adapter-prefix-audit-v1",
+  "classification": "exploratory implementation comparison; not calibration evidence",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "audit_code_sha256": "2ad8b009cb1b1be77dbb776b98b5101510030080402762369ccfb45ec8f889ba",
+  "method": "Compare deterministic environment-truth records only through the shorter run; full files are expected to differ when one optimizer fails earlier. Also compare numeric trace equality separately.",
+  "results": [
+    {
+      "queue_order_seed": 9706,
+      "upstream_run": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9706_mix9707_seed9707_20261124",
+      "adapter_reference_run": "results/research_recovery/calibration_diagnostics/stationary_seed9707_queue9706_mix9707_20261124",
+      "upstream_steps": 1000,
+      "adapter_steps": 1000,
+      "environment_truth_records_compared": 1000,
+      "environment_truth_common_prefix_identical": true,
+      "environment_truth_full_files_identical": true,
+      "upstream_truth_sha256": "d10357c44288fb6c691747340145af39d2c48cc2d53c92ddd3bc19a1f25500bc",
+      "adapter_truth_sha256": "d10357c44288fb6c691747340145af39d2c48cc2d53c92ddd3bc19a1f25500bc",
+      "trace_records_compared": 1000,
+      "same_numeric_trace_prefix": false,
+      "upstream_final_state": null
+    },
+    {
+      "queue_order_seed": 9707,
+      "upstream_run": "results/research_recovery/calibration_diagnostics/stationary_upstream_step_queue9707_mix9707_seed9707_20261124",
+      "adapter_reference_run": "results/proposal_stationary_audit_9707",
+      "upstream_steps": 12,
+      "adapter_steps": 16,
+      "environment_truth_records_compared": 12,
+      "environment_truth_common_prefix_identical": true,
+      "environment_truth_full_files_identical": false,
+      "upstream_truth_sha256": "c360e208e1766428e6b5a7ae56039a38d507503abf9912652d854b11ec08eb0c",
+      "adapter_truth_sha256": "b2ea2a7f813365c66dff5b0609ebf28c990e8f34c9346895e9eb13ca28b6d4a6",
+      "trace_records_compared": 12,
+      "same_numeric_trace_prefix": false,
+      "upstream_final_state": null
+    }
+  ],
+  "interpretation": "For both matched queue seeds, environment-truth common prefixes match exactly. Queue=9706 matches all 1,000 truth records; queue=9707 matches the 12 records executed by pinned upstream before its step-13 failure. Full truth files differ for queue=9707 because the adapter reference advanced four additional steps before failing. The numeric optimizer trajectories need not match: pinned upstream and stable algebraic adapter differ by floating-point rounding from the first update. This supports matched inputs over observed steps, but is not evidence that the backend caused the source-order instability."
+}

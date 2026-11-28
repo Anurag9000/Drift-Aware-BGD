@@ -1,0 +1,91 @@
+# Proposal traceability and status audit
+
+Version note (2026-11-28): this traceability file was initially drafted while the proposal PDF was unavailable and relied on the Codex directive, which ends mid-Stage 8D. The user subsequently supplied the complete 5 November 2026 proposal; it is now preserved on MtechDEServer1 at docs/research_recovery/Anurag_Basistha_Proposal_20261127.pdf (14 pages, SHA-256 3f7a62fa6860515efa84c329dc383e3eeec07811e06d7eacf9119bda8ce78805). The original table below remains a provisional historical mapping. The addendum at the end maps the full proposal sections and records current evidence, completion status, and gates; it supersedes any earlier statement that the proposal was missing or that requirements after Stage 8D were unknown.
+
+| Requirement | Source and tests | Execution evidence | Status and remaining work |
+|---|---|---|---|
+| Task-free supervised online setting and hidden-truth isolation | training.py, data.py, detector APIs, causal isolation and schedule tests | 949 tests pass, 1 CUDA checkpoint/resume test skipped in current CPU-only run; prior synthetic smoke passes | VERIFIED_COMPLETE for code contracts only; full stream experiments remain |
+| Original BGD equation and source identity | optim.py, upstream_adapter.py, upstream/BGD provenance, parity tests | 23 pinned upstream blobs match; full current CPU-only suite reports 949 passed and 1 CUDA skip | VERIFIED_COMPLETE for source and update test scope; not full paper reproduction |
+| B128 primary factorial: 5 rates x 3 severities x 5 seeds x 4 methods | source-first script, study planner, factorial audit, signflip preflight | No B128 primary plan or execution found in results | NOT_EXECUTED |
+| H1 rate response and adaptation-retention frontier | metrics.py, analysis.py, hierarchical_rate.py, factorial tests | No proposal 300-job outcome exists | NOT_EXECUTED |
+| H2 detector evidence, persistence, and false alarms | detector and calibration modules, detector tests | B512 v5 trace evidence exists; checkpoints absent | EXECUTED_INCONCLUSIVE for the full reproduccibility claim; B128 independent study remains |
+| H3 Q allocation versus simple controls | prior_dynamics.py, constant_budget.py, gate_q_calibration.py | B512 v5 trace-only comparisons reproduced exactly | EXECUTED_UNSUPPORTED for the v5 one-seed practical criterion; no superiority inference |
+| H4 transients and recurrence | transient_recovery.py, adaptation modules and tests | Optional v5 H4 follow-up not run; 67 catalog contains earlier limited cases | NOT_EXECUTED for the current optional follow-up; broader proposal coverage remains |
+| Mathematical and causal invariants | optimizer, detector, Q, RNG, checkpoint, schedule, and metric tests | Full current CPU-only test suite: 949 passed, 1 skipped because CUDA was hidden; compileall passes; prior smoke evidence is synthetic only | VERIFIED_COMPLETE for tested invariants, not every mathematical operating region |
+| Historical executed-source and checkpoint reconstruction | manifests, plan fingerprints, traces, logs, upstream pins | Current v5 source fingerprint matches plans; all 12 primary validator failures are missing checkpoints | IMPLEMENTED_UNVERIFIED for model-state replay; trace evidence preserved |
+| Prior-art and novelty boundary | `docs/research_recovery/PRIOR_ART_AND_NOVELTY_BOUNDARY.md`; `docs/research_recovery/LITERATURE_EVIDENCE_MATRIX.md` | Focused primary-source scan recorded; no experiment against MESU or full literature coverage | IMPLEMENTED_UNVERIFIED: a provisional narrow boundary is documented; exhaustive coverage and proposal alignment remain |
+| Proposal requirement ledger | 181-row roadmap and requirement traceability JSON | Structural audit has 150 mapping gaps and is explicitly not test evidence | IMPLEMENTED_UNVERIFIED |
+
+Historical note: the exact proposal sections, equations, M1-M8 definitions, full conditions, and work packages were not available when the initial table was written. The full PDF has since been recovered and read; consult the full-proposal audit below and the 2026-11-27 alignment report for current proposal-grounded status.
+
+
+| Data sampler parity with 2019 continuous permuted-MNIST | Original paper ContinuousMultinomialSampler.generate_iters_indices samples a fresh NumPy permutation per positive-probability source each minibatch; repo TaskFreeStream uses a persistent shuffled queue without replacement, and OriginalPaperStream is only used for scenario=paper_profile | Proposal §§4 and 6.4 call for reproducing official BGD stream behavior; original_bgd_balanced_reference.json and stationary calibration use TaskFreeStream | IMPLEMENTED_UNVERIFIED: sampler distinction is confirmed in pinned source; two stationary 25-seed panels complete; 26/50 queue and 29/50 replacement outcomes across repeated seeds; descriptive only and cannot pass registered calibration |
+
+
+## Current verification addendum (2026-11-24)
+
+The current full test run on the dirty Mtech main checkout at HEAD 6779b37 completed with CUDA hidden: 949 passed, and tests/test_cuda_checkpoint_resume.py was skipped because CUDA was unavailable to the test process. .venv/bin/python -m compileall -q src tests scripts passed. This supersedes the older source-first receipt count for this current checkout; the separate verification report's 950-pass result is a prior execution record. The stationary sampler diagnostic is active and remains exploratory. No result from it changes the failed B128 calibration.
+
+
+## Track A execution status (2026-11-24)
+
+The source-original BGD baseline characterization is now planned and launched for fixed-dwell rates (25 jobs), balanced R=0/200/3200 rates (15 jobs), recurrence (40 jobs) and transient recovery (90 jobs). These studies can progress while Track B calibration is failed. Outputs remain exploratory and do not authorize proposal VG-BGD comparisons. The exact November 5 proposal PDF is still absent; the server preserves the available 1,741-line Codex directive at docs/research_recovery/CODEX_GOAL_OBJECTIVE_20261124.md (SHA256 176393e63631b21dd57dcced1fabc1bd0941f45f3992f508464142d67f007d60); that file ends after Stage 8D and cannot establish remaining original-proposal details.
+
+
+The remaining balanced rate-by-severity Track A baseline adds 60 original-BGD jobs after excluding 15 strong-severity cells in the running balanced baseline. It spans all five transition durations and all three severities, with five development seeds per condition. The complete 75-cell baseline grid is therefore represented across the two frozen plans without duplicated training. The new queue is VRAM-admitted and pending capacity at the last server snapshot.
+
+## Source proposal recovered and read (2026-11-27)
+
+The user-specified November 5 proposal has now been copied byte-for-byte to `docs/research_recovery/Anurag_Basistha_Proposal_20261127.pdf` and all 14 pages were text-extracted and read. Full requirement mapping and evidence are in `docs/research_recovery/PROPOSAL_READ_AND_ALIGNMENT_20261127.md`; extracted text is `results/research_recovery/proposal_fulltext_20261127.txt`. The initial provisional/missing-proposal statements above describe the state before this recovery and are superseded by this addendum. The document itself is a prospective protocol and makes no empirical claim.
+
+The proposal confirms the primary design: five permuted domains, B=128, 20,000 scheduled minibatch calls, 4,000 expected batch-equivalents per domain, K=10 planning convention, and balanced R={0,50,200,800,3200}; it requires task-free learner/evaluator separation, original BGD reproduction, stationary detector calibration, matched original/constant-Q/VG-BGD comparisons, at least five independent scientific seeds, paired uncertainty analysis, and publication of failures. Its M1-M8 include original BGD, passive detection, matched constant diffusion, immediate surprise-only diffusion, global persistent gating, selective VG-BGD, ablations, and comparable FOO-VB/Li et al. references.
+
+The current official B128 calibration remains failed at seed 9707, step 17; no protocol-preserving repair has passed the unchanged gate. The frozen 360-attempt Track A roster is complete only in terminal-outcome coverage, not successful runs. Corrected v4 classification is 249 validated completions, 42 latest-attempt execution failures, 25 resource failures, and 44 scientific failures. All 67 conditions remain below five valid seeds. This is descriptive original-BGD characterization, not a VG-BGD comparison and not confirmatory evidence. See the alignment report for retry distinctions, limitations, and next-gate decision.
+
+### Final analysis provenance versions
+
+The current provenance-controlled Track A report is `results/research_recovery/track_a_analysis_20261127_v6/`; it uses the immutable ledger snapshot named in its 20-record manifest. The current event summary is `results/research_recovery/track_a_event_analysis_20261127_v7/` and its manifest hashes the v6 report, script and outputs. Earlier report/event versions remain preserved. Event findings remain descriptive original-BGD evidence and do not satisfy the proposal H4 comparative intervention.
+
+### Current calibration recovery (2026-11-27)
+
+The initial formal stage attempt stopped before the scientific gate because completed calibration outputs lacked final checkpoint files required by current validation. Those historical outputs were preserved. Six versioned reruns changed only output directories: five completed runs are valid with final checkpoint attestations and byte-identical traces to the originals; seed 9707 reproduced `FloatingPointError: Nonfinite prequential surprise` at update 17. Detector CUSUM calibration from the versioned stationary streams completed with a selected threshold meeting the empirical holdout target; this is not an independent audit. The independent audit failed because seed 9707 did not produce a complete run and the required 2,000 full audit steps are unavailable. The calibration gate remains failed; no pilot, primary, or H4 work is authorized by the current evidence. See `results/research_recovery/calibration_checkpoint_recovery_v1_results.json` and the mutable campaign ledger for hashes.
+
+
+### Auxiliary pre-primary Gaussian sanity suite (2026-11-27)
+
+This additional study is an auxiliary identifiability/sanity check using source-original summed-loss BGD only: 4 transition rates (0, 50, 200, 800) x 4 Gaussian shift magnitudes x 5 seeds, with 15 stationary-noise and 5 stationary-chunk controls (100 jobs total). It is outside and does not replace the frozen Track A 360-attempt campaign, detector calibration/audit, matched-Q work, proposal primary comparisons, or H4 follow-ups. The proposal R=3200 condition is not covered. All 100 jobs completed and passed independent run validation; artifacts and hashes are recorded in `results/research_recovery/preprimary_gaussian_integrity_100_20261127.json` and `results/research_recovery/preprimary_gaussian_analysis_20261127_v2/manifest.json`. Analysis is descriptive and BGD-only. The seed-9707 B128 calibration instability and failed independent-audit completeness remain unresolved, so no downstream comparison gate is passed.
+
+
+### Paired Track A seed expansion launch (2026-11-28)
+
+This post-roster expansion is a paired five-seed BGD-only characterization cohort across all 67 frozen Track A conditions (seeds 9711-9715; 335 jobs). It preserves the original 360 outcomes and their failures. Templates were matched by all frozen condition fields and checked for a single non-seed config variant; only RNG seeds and a fresh output directory changed. Plan, preflight, data receipt, schedule receipt, scheduler script/manifest, events and logs are named in `results/research_recovery/track_a_supplemental_seed_expansion_20261127_manifest.json`. It does not repair or bypass the required B128 calibration gate, and it cannot establish any VG-BGD comparative claim.
+
+
+## Full-proposal status and gate audit (2026-11-28)
+
+### Proposal outcomes and hypotheses
+
+| Proposal item | Required evidence | Current result/status |
+|---|---|---|
+| RQ1 / H1: BGD rate response across transition duration, magnitude, dwell, and recurrence | Exposure-controlled source-original BGD curves; per-seed posterior and retention/prediction outcomes; sufficient independent seeds | The frozen 360-attempt Track A roster is terminal but contains 249 validated runs and failures; every one of its 67 conditions has fewer than five validated seeds. The separately frozen 335-run seed expansion (five new seeds 9711-9715 per condition) is running on MtechDEServer1. Analyze only after all jobs reach terminal state and validate. Existing Track A reports remain descriptive; do not call H1 confirmed before the multi-seed analysis. |
+| RQ2 / H2: causal signals, detector calibration, persistence and false alarms | Training-derived calibration, threshold holdouts, independent stationary and closed-loop audits, detection latency/false-alarm report | The registered B128 calibration gate failed at the reproducible seed-9707 independent stationary audit. Diagnostics isolate the observed numerical runaway to the seed-9707 source-example queue order in a one-seed stationary 2x2, but no protocol-preserving fix is validated. The threshold fit alone is not an independent audit and does not pass this gate. |
+| RQ3 / H3: gated Q versus original BGD and equal-average constant-Q controls | Passed calibration and independent audit first; then matched-Q calibration/audit and preregistered paired multi-seed primary comparisons | Not authorized by current gate. The B512 v5 traces are one-seed descriptive comparisons with missing final checkpoints; they do not satisfy B128 proposal controls or demonstrate superiority. Do not launch the B128 pilot, primary factorial, or VG-BGD comparison while the required gate is failed. |
+| RQ4 / H4: robustness across benchmarks, seeds, permutations and evaluation choices | Validated multi-seed and cross-benchmark evidence with matched compute | Not established. The optional ten-run H4 follow-up has not run and is not justified without successful core results. Earlier recurrence/transient cases are limited, separate descriptive cohorts. |
+| Decision rule | Claim only matched-test-supported results; retain VG-BGD only if it improves the adaptation-retention frontier against simple controls and credible Bayesian alternatives | No VG-BGD benefit is established. The eventual report must include negative and failed results and may conclude that the proposed mechanism is unsupported or that the baseline is unstable under the registered setting. |
+
+### Protocol, design, and method requirements
+
+- The proposal requires task-free supervised learning with a shared ten-class head, no task/source information to the learner, evaluator-only hidden shift state, causal pre-update predictions, and no test-label or boundary leakage. Repository tests and prior synthetic checks support code contracts; they are not substitutes for empirical gate evidence.
+- The primary benchmark is five-domain Permuted MNIST, B=128, 20,000 scheduled minibatch calls and target exposure 4,000 batch-equivalents per domain, with R in {0, 50, 200, 800, 3200}. A separate fixed-H ecological control must remain distinct from the exposure-balanced design. The 335-job supplement follows the existing 67 Track A condition templates and is not the proposal's missing multi-method primary factorial.
+- The proposal's progression also includes analytic/synthetic sanity and negative controls, geometric/rotated MNIST, and a harder CIFAR-10 appearance-drift extension. The completed 100-run Gaussian sanity suite is BGD-only and omits R=3200; it does not complete the whole benchmark progression.
+- M1-M8 include original BGD; passive detection; matched constant diffusion; surprise-only global diffusion; multi-timescale global gating; selective VG-BGD; component ablations; and comparable FOO-VB / Li et al. Bayesian shift adaptation. The original-BGD baseline has descriptive evidence. The remaining adaptive methods, ablations, and external comparators are gated or incomplete. A direct MESU comparison and broader primary-source literature review remain outstanding.
+- Required outcomes include causal prequential NLL/accuracy; historical retention AUC and forgetting; final domain accuracy; detection recall/latency and false alarms per 1,000 minibatches; volatility fidelity; recurrence recovery; calibration (NLL, Brier, ECE, disagreement); and compute (wall/GPU time, passes, MC evaluations, peak VRAM and posterior state). Reports must use seed-level units, paired intervals/bootstrap and a predeclared hierarchical or mixed-effects duration analysis; minibatches are not independent replicates.
+- Reproducibility deliverables include paper-to-code mapping, versioned streams/configs/seeds, model and detector checkpoints, immutable traces, evaluator-owned hidden metadata, per-domain matrices, exposure/compute ledgers, paired reports, and a scientific-validity checklist. Completion of the active 335-job campaign requires terminal events, independent output validation, retained failures, and the fail-closed analysis artifacts before it can add seed-level evidence.
+
+### Current blockers and allowed next actions
+
+1. Keep the B128 calibration gate failed until a scientifically valid, protocol-preserving repair is identified and the registered independent audit passes. The queue-order diagnostic explains this observed seed failure but is not a repair.
+2. Finish and validate the separate 335-job original-BGD seed expansion. An append-only event ledger and server-side completion watcher are active; the watcher launches the fail-closed descriptive analysis only after all 335 jobs finish without scheduler halt.
+3. If a future repair passes the required calibration and audit, resume the staged B128 pilot, then the registered primary design and its matched-Q controls in proposal order. If no valid repair is found, report the baseline failure and the resulting gate-limited scope; do not use B512 or exploratory seed diagnostics to bypass it.
+4. Run optional H4 follow-ups only if the completed core results justify continuing. Preserve all old outputs, failed runs, and checkpoints.
+

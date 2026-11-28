@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/research_recovery/run_pinned_upstream_rng_cell.py", line 48, in main
+    training.train_run(cfg,data_root="data",download=False,eval_split="validation");run_exit=0
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 488, in train_run
+    bgd_train_step(model, opt, x, y, rng_train)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 129, in bgd_train_step
+    optimizer.step()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/research_recovery/run_pinned_upstream_rng_cell.py", line 43, in pinned_step
+    self.mc_taken=0;self._bind_storage();self.assert_finite();self.set_to_mean()
+                                         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/optim.py", line 135, in assert_finite
+    raise FloatingPointError(f"Invalid BGD posterior for parameter {n}")
+FloatingPointError: Invalid BGD posterior for parameter layer2.0.weight
+{"training_seed": 9707, "state": "failed", "run_exit": 1, "validation_exit": "NA"}

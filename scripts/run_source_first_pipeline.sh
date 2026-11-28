@@ -6,6 +6,12 @@ MODE="${1:-verify}"
 DEVICE="${DEVICE:-auto}"
 LIMIT="${LIMIT:-}"
 ROOT="results"
+PROJECT_PYTHON="${PROJECT_PYTHON:-$PWD/.venv/bin/python}"
+if [[ ! -x "$PROJECT_PYTHON" ]]; then
+  PROJECT_PYTHON="$(command -v python3)"
+fi
+python() { "$PROJECT_PYTHON" "$@"; }
+python -c 'import sys; assert sys.version_info >= (3, 10), sys.version'
 CUSUM="$ROOT/calibration/proposal_cusum.json"
 THRESHOLD_ROOT="$ROOT/proposal_stationary_threshold_validation"
 THRESHOLD_ROOT_2="$ROOT/proposal_stationary_threshold_9704"
@@ -26,8 +32,9 @@ verify() {
   python -m drift_aware_bgd audit-requirements \
     --root . --output "$ROOT/requirement_audit/${SOURCE_HASH}.json" \
     --reuse-if-valid
-  python scripts/smoke_suite.py --output "$ROOT/source_first_smoke/$SOURCE_HASH"
-  python scripts/smoke_foo_vb_matrix.py --output "$ROOT/source_first_foo_smoke/$SOURCE_HASH"
+  # Keep legacy smoke artifacts immutable and use a fresh versioned namespace.
+  python scripts/smoke_suite.py --output "$ROOT/source_first_smoke/${SOURCE_HASH}_checkpointed_v2"
+  python scripts/smoke_foo_vb_matrix.py --output "$ROOT/source_first_foo_smoke/${SOURCE_HASH}_checkpointed_v2"
 }
 
 calibrate() {

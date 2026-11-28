@@ -1,0 +1,39 @@
+=== B/C repair phase calibrate ===
+EXEC: /home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python -m drift_aware_bgd ensure-run --config /home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v2/configs/s_normalizer_9701.json --device cuda --eval-split validation
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1510, in main
+    result = train_run(
+             ^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 469, in train_run
+    bgd_train_step(model, opt, x, y, rng_train)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 115, in bgd_train_step
+    optimizer.step()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/upstream_adapter.py", line 103, in step
+    self.assert_finite()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/optim.py", line 135, in assert_finite
+    raise FloatingPointError(f"Invalid BGD posterior for parameter {n}")
+FloatingPointError: Invalid BGD posterior for parameter layer2.0.weight
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/bc_rerun.py", line 402, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/bc_rerun.py", line 392, in main
+    getattr(c, action.replace("-", "_"))()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/bc_rerun.py", line 195, in calibrate
+    self.run(name, seed, scenario="stationary", steps=1000)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/bc_rerun.py", line 112, in run
+    self.call("ensure-run", "--config", path, "--device", self.device,
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/bc_rerun.py", line 53, in call
+    subprocess.run(cmd, cwd=ROOT, check=True)
+  File "/home/anurag24092/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/anurag24092/Projects/Drift-Aware-BGD/.venv/bin/python', '-m', 'drift_aware_bgd', 'ensure-run', '--config', '/home/anurag24092/Projects/Drift-Aware-BGD/results/bc_fresh_b512_original_sum_v2/configs/s_normalizer_9701.json', '--device', 'cuda', '--eval-split', 'validation']' returned non-zero exit status 1.

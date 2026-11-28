@@ -1,0 +1,2202 @@
+{
+  "code_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "environment_metadata_is_evaluator_only": true,
+  "groups": [
+    {
+      "plan_job_indices": [
+        3,
+        12,
+        21,
+        30,
+        39
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4100,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3900,
+            "to_domain": 1
+          },
+          {
+            "end": 8100,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7900,
+            "to_domain": 2
+          },
+          {
+            "end": 12100,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11900,
+            "to_domain": 3
+          },
+          {
+            "end": 16100,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15900,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "4d70068138e88ddbc077366df7a2fb310c98324f8f45b7c980dc73f9c1fef1c8",
+        "hold_steps": 19200,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "0d3cf15bf405adb6a3a4e77516d0d32094912b3653a1311847d616c1ab9b9bcf",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 102400,
+        "transition_steps": 800
+      },
+      "schedule_design_sha256": "0d3cf15bf405adb6a3a4e77516d0d32094912b3653a1311847d616c1ab9b9bcf"
+    },
+    {
+      "plan_job_indices": [
+        55,
+        67,
+        79,
+        91,
+        103
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 16,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 1179,
+            "from_domain": 0,
+            "index": 0,
+            "start": 1129,
+            "to_domain": 1
+          },
+          {
+            "end": 2358,
+            "from_domain": 1,
+            "index": 1,
+            "start": 2308,
+            "to_domain": 0
+          },
+          {
+            "end": 3537,
+            "from_domain": 0,
+            "index": 2,
+            "start": 3487,
+            "to_domain": 1
+          },
+          {
+            "end": 4716,
+            "from_domain": 1,
+            "index": 3,
+            "start": 4666,
+            "to_domain": 0
+          },
+          {
+            "end": 5895,
+            "from_domain": 0,
+            "index": 4,
+            "start": 5845,
+            "to_domain": 1
+          },
+          {
+            "end": 7074,
+            "from_domain": 1,
+            "index": 5,
+            "start": 7024,
+            "to_domain": 0
+          },
+          {
+            "end": 8253,
+            "from_domain": 0,
+            "index": 6,
+            "start": 8203,
+            "to_domain": 1
+          },
+          {
+            "end": 9432,
+            "from_domain": 1,
+            "index": 7,
+            "start": 9382,
+            "to_domain": 0
+          },
+          {
+            "end": 10611,
+            "from_domain": 0,
+            "index": 8,
+            "start": 10561,
+            "to_domain": 1
+          },
+          {
+            "end": 11790,
+            "from_domain": 1,
+            "index": 9,
+            "start": 11740,
+            "to_domain": 0
+          },
+          {
+            "end": 12969,
+            "from_domain": 0,
+            "index": 10,
+            "start": 12919,
+            "to_domain": 1
+          },
+          {
+            "end": 14148,
+            "from_domain": 1,
+            "index": 11,
+            "start": 14098,
+            "to_domain": 0
+          },
+          {
+            "end": 15327,
+            "from_domain": 0,
+            "index": 12,
+            "start": 15277,
+            "to_domain": 1
+          },
+          {
+            "end": 16506,
+            "from_domain": 1,
+            "index": 13,
+            "start": 16456,
+            "to_domain": 0
+          },
+          {
+            "end": 17685,
+            "from_domain": 0,
+            "index": 14,
+            "start": 17635,
+            "to_domain": 1
+          },
+          {
+            "end": 18864,
+            "from_domain": 1,
+            "index": 15,
+            "start": 18814,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "7eaeceb9c850c584a03b7320c5cf3c42c508d0f14ad6c4227dc659c8bfd36419",
+        "hold_steps": 19200,
+        "max_true_rate": 0.0234375,
+        "mean_true_rate": 0.0008,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "212494ce6794055a0aa376e9969309cfd8e33b7cc7083d3e9eb167da80692be9",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1352704,
+          1207296
+        ],
+        "sum_nominal_rate": 16.0,
+        "total_steps": 20000,
+        "transition_example_draws": 102400,
+        "transition_steps": 800
+      },
+      "schedule_design_sha256": "212494ce6794055a0aa376e9969309cfd8e33b7cc7083d3e9eb167da80692be9"
+    },
+    {
+      "plan_job_indices": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4025,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3975,
+            "to_domain": 1
+          },
+          {
+            "end": 8025,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7975,
+            "to_domain": 2
+          },
+          {
+            "end": 12025,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11975,
+            "to_domain": 3
+          },
+          {
+            "end": 16025,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15975,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "c3baaa3adcd4c3c689ff4c2aebc0651de7ed2fdb64f4d65ea8381618d0bf29df",
+        "hold_steps": 19800,
+        "max_true_rate": 0.0234375,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "30af49c1b1544bacbaef639f40df7b23c75114f8e15e249fc252cf09b3acbdd7",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 25600,
+        "transition_steps": 200
+      },
+      "schedule_design_sha256": "30af49c1b1544bacbaef639f40df7b23c75114f8e15e249fc252cf09b3acbdd7"
+    },
+    {
+      "plan_job_indices": [
+        5,
+        14,
+        23,
+        32,
+        41
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "power",
+          "ramp_power": 4.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4100,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3900,
+            "to_domain": 1
+          },
+          {
+            "end": 8100,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7900,
+            "to_domain": 2
+          },
+          {
+            "end": 12100,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11900,
+            "to_domain": 3
+          },
+          {
+            "end": 16100,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15900,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "a8233b7c42aafaa03216a7c3a09a8aa097835023a438dd2ea1ef55263b485133",
+        "hold_steps": 19200,
+        "max_true_rate": 0.0234375,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "34dcf1f9453abadec39d4cbfe846ab79dce654ee823765480064755f530a3408",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 102400,
+        "transition_steps": 800
+      },
+      "schedule_design_sha256": "34dcf1f9453abadec39d4cbfe846ab79dce654ee823765480064755f530a3408"
+    },
+    {
+      "plan_job_indices": [
+        56,
+        68,
+        80,
+        92,
+        104
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 16,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 1188,
+            "from_domain": 0,
+            "index": 0,
+            "start": 988,
+            "to_domain": 1
+          },
+          {
+            "end": 2376,
+            "from_domain": 1,
+            "index": 1,
+            "start": 2176,
+            "to_domain": 0
+          },
+          {
+            "end": 3564,
+            "from_domain": 0,
+            "index": 2,
+            "start": 3364,
+            "to_domain": 1
+          },
+          {
+            "end": 4752,
+            "from_domain": 1,
+            "index": 3,
+            "start": 4552,
+            "to_domain": 0
+          },
+          {
+            "end": 5940,
+            "from_domain": 0,
+            "index": 4,
+            "start": 5740,
+            "to_domain": 1
+          },
+          {
+            "end": 7128,
+            "from_domain": 1,
+            "index": 5,
+            "start": 6928,
+            "to_domain": 0
+          },
+          {
+            "end": 8316,
+            "from_domain": 0,
+            "index": 6,
+            "start": 8116,
+            "to_domain": 1
+          },
+          {
+            "end": 9504,
+            "from_domain": 1,
+            "index": 7,
+            "start": 9304,
+            "to_domain": 0
+          },
+          {
+            "end": 10692,
+            "from_domain": 0,
+            "index": 8,
+            "start": 10492,
+            "to_domain": 1
+          },
+          {
+            "end": 11880,
+            "from_domain": 1,
+            "index": 9,
+            "start": 11680,
+            "to_domain": 0
+          },
+          {
+            "end": 13068,
+            "from_domain": 0,
+            "index": 10,
+            "start": 12868,
+            "to_domain": 1
+          },
+          {
+            "end": 14256,
+            "from_domain": 1,
+            "index": 11,
+            "start": 14056,
+            "to_domain": 0
+          },
+          {
+            "end": 15444,
+            "from_domain": 0,
+            "index": 12,
+            "start": 15244,
+            "to_domain": 1
+          },
+          {
+            "end": 16632,
+            "from_domain": 1,
+            "index": 13,
+            "start": 16432,
+            "to_domain": 0
+          },
+          {
+            "end": 17820,
+            "from_domain": 0,
+            "index": 14,
+            "start": 17620,
+            "to_domain": 1
+          },
+          {
+            "end": 19008,
+            "from_domain": 1,
+            "index": 15,
+            "start": 18808,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "61271a2eddc31abefa6f29521699f5c094ec196a4688f112ba72224be71d72d3",
+        "hold_steps": 16800,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0008,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "4e911d0f41e3a7d7d9837063a0edd583bdf16f1da8a390104354322e7afb3d8c",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1343488,
+          1216512
+        ],
+        "sum_nominal_rate": 16.0,
+        "total_steps": 20000,
+        "transition_example_draws": 409600,
+        "transition_steps": 3200
+      },
+      "schedule_design_sha256": "4e911d0f41e3a7d7d9837063a0edd583bdf16f1da8a390104354322e7afb3d8c"
+    },
+    {
+      "plan_job_indices": [
+        47,
+        59,
+        71,
+        83,
+        95
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 2,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 6733,
+            "from_domain": 0,
+            "index": 0,
+            "start": 6533,
+            "to_domain": 1
+          },
+          {
+            "end": 13466,
+            "from_domain": 1,
+            "index": 1,
+            "start": 13266,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "a127e90054fe7d39ef0b38138a6ed75c8a6d92d83dda3eb967d8d34a7f571a8d",
+        "hold_steps": 19600,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0001,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "5459b9fa67030420e74e6b29c8d42dad0c1522cf546a42af9279a97859c0083a",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1698176,
+          861824
+        ],
+        "sum_nominal_rate": 2.0,
+        "total_steps": 20000,
+        "transition_example_draws": 51200,
+        "transition_steps": 400
+      },
+      "schedule_design_sha256": "5459b9fa67030420e74e6b29c8d42dad0c1522cf546a42af9279a97859c0083a"
+    },
+    {
+      "plan_job_indices": [
+        4,
+        13,
+        22,
+        31,
+        40
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "cosine",
+          "ramp_power": 2.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4100,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3900,
+            "to_domain": 1
+          },
+          {
+            "end": 8100,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7900,
+            "to_domain": 2
+          },
+          {
+            "end": 12100,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11900,
+            "to_domain": 3
+          },
+          {
+            "end": 16100,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15900,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "80d68c5d03cc8961e02e93183bafb4d2fc539bcab34110508ac68b3bef39a399",
+        "hold_steps": 19200,
+        "max_true_rate": 0.015625,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "6aecee9ce14d67f4d9f01a7928744d16e6a75aa4add1dff82faa473f420c787b",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 102400,
+        "transition_steps": 800
+      },
+      "schedule_design_sha256": "6aecee9ce14d67f4d9f01a7928744d16e6a75aa4add1dff82faa473f420c787b"
+    },
+    {
+      "plan_job_indices": [
+        52,
+        64,
+        76,
+        88,
+        100
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 2227,
+            "from_domain": 0,
+            "index": 0,
+            "start": 2177,
+            "to_domain": 1
+          },
+          {
+            "end": 4454,
+            "from_domain": 1,
+            "index": 1,
+            "start": 4404,
+            "to_domain": 0
+          },
+          {
+            "end": 6681,
+            "from_domain": 0,
+            "index": 2,
+            "start": 6631,
+            "to_domain": 1
+          },
+          {
+            "end": 8908,
+            "from_domain": 1,
+            "index": 3,
+            "start": 8858,
+            "to_domain": 0
+          },
+          {
+            "end": 11135,
+            "from_domain": 0,
+            "index": 4,
+            "start": 11085,
+            "to_domain": 1
+          },
+          {
+            "end": 13362,
+            "from_domain": 1,
+            "index": 5,
+            "start": 13312,
+            "to_domain": 0
+          },
+          {
+            "end": 15589,
+            "from_domain": 0,
+            "index": 6,
+            "start": 15539,
+            "to_domain": 1
+          },
+          {
+            "end": 17816,
+            "from_domain": 1,
+            "index": 7,
+            "start": 17766,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "7e4c58359bf50e0562c38d47e1b9ed567c13d0ea34334bd9ff041aac4b34b67d",
+        "hold_steps": 19600,
+        "max_true_rate": 0.0234375,
+        "mean_true_rate": 0.0004,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "6bb10531a100071c8d2b2648ed126ee4eb912bd4f73d07842414458f5e3c4bec",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1419776,
+          1140224
+        ],
+        "sum_nominal_rate": 8.0,
+        "total_steps": 20000,
+        "transition_example_draws": 51200,
+        "transition_steps": 400
+      },
+      "schedule_design_sha256": "6bb10531a100071c8d2b2648ed126ee4eb912bd4f73d07842414458f5e3c4bec"
+    },
+    {
+      "plan_job_indices": [
+        50,
+        62,
+        74,
+        86,
+        98
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 4,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4040,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3840,
+            "to_domain": 1
+          },
+          {
+            "end": 8080,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7880,
+            "to_domain": 0
+          },
+          {
+            "end": 12120,
+            "from_domain": 0,
+            "index": 2,
+            "start": 11920,
+            "to_domain": 1
+          },
+          {
+            "end": 16160,
+            "from_domain": 1,
+            "index": 3,
+            "start": 15960,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "b9ac5e10ccb5bcd5ca140e4e98a8e934892387aa9535958a24e6c00107e49c28",
+        "hold_steps": 19200,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "761033d3ef3cc814a6d9be0d886f7b675e0838c2ce96488e798823cd3914d31b",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1525760,
+          1034240
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 102400,
+        "transition_steps": 800
+      },
+      "schedule_design_sha256": "761033d3ef3cc814a6d9be0d886f7b675e0838c2ce96488e798823cd3914d31b"
+    },
+    {
+      "plan_job_indices": [
+        49,
+        61,
+        73,
+        85,
+        97
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 4,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4010,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3960,
+            "to_domain": 1
+          },
+          {
+            "end": 8020,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7970,
+            "to_domain": 0
+          },
+          {
+            "end": 12030,
+            "from_domain": 0,
+            "index": 2,
+            "start": 11980,
+            "to_domain": 1
+          },
+          {
+            "end": 16040,
+            "from_domain": 1,
+            "index": 3,
+            "start": 15990,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "17349aae5fb4c4308995f294daeac49d7339ff582f825ee214a3bce4f209814e",
+        "hold_steps": 19800,
+        "max_true_rate": 0.0234375,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "81267fea0cd60e489fe8f25852ff4af45debfe48c2d5cde523d5a45e5d64f3e8",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1533440,
+          1026560
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 25600,
+        "transition_steps": 200
+      },
+      "schedule_design_sha256": "81267fea0cd60e489fe8f25852ff4af45debfe48c2d5cde523d5a45e5d64f3e8"
+    },
+    {
+      "plan_job_indices": [
+        53,
+        65,
+        77,
+        89,
+        101
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 200,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 2244,
+            "from_domain": 0,
+            "index": 0,
+            "start": 2044,
+            "to_domain": 1
+          },
+          {
+            "end": 4488,
+            "from_domain": 1,
+            "index": 1,
+            "start": 4288,
+            "to_domain": 0
+          },
+          {
+            "end": 6732,
+            "from_domain": 0,
+            "index": 2,
+            "start": 6532,
+            "to_domain": 1
+          },
+          {
+            "end": 8976,
+            "from_domain": 1,
+            "index": 3,
+            "start": 8776,
+            "to_domain": 0
+          },
+          {
+            "end": 11220,
+            "from_domain": 0,
+            "index": 4,
+            "start": 11020,
+            "to_domain": 1
+          },
+          {
+            "end": 13464,
+            "from_domain": 1,
+            "index": 5,
+            "start": 13264,
+            "to_domain": 0
+          },
+          {
+            "end": 15708,
+            "from_domain": 0,
+            "index": 6,
+            "start": 15508,
+            "to_domain": 1
+          },
+          {
+            "end": 17952,
+            "from_domain": 1,
+            "index": 7,
+            "start": 17752,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "2f54de8101b48bd4a7b856a9e05286b7003cac697abac17fe4891a8288dd3daa",
+        "hold_steps": 18400,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0004,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "8e2bd819a30beadf8d15bdfe4308f23a464bacf3083bcb2dce253dc2547dd2d7",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1411072,
+          1148928
+        ],
+        "sum_nominal_rate": 8.0,
+        "total_steps": 20000,
+        "transition_example_draws": 204800,
+        "transition_steps": 1600
+      },
+      "schedule_design_sha256": "8e2bd819a30beadf8d15bdfe4308f23a464bacf3083bcb2dce253dc2547dd2d7"
+    },
+    {
+      "plan_job_indices": [
+        8,
+        17,
+        26,
+        35,
+        44
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "power",
+          "ramp_power": 4.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 800,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4400,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3600,
+            "to_domain": 1
+          },
+          {
+            "end": 8400,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7600,
+            "to_domain": 2
+          },
+          {
+            "end": 12400,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11600,
+            "to_domain": 3
+          },
+          {
+            "end": 16400,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15600,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "56aca20c3dce0aaf818889a1f0c60be6959bf43a67c923790065e7b673bb5ff3",
+        "hold_steps": 16800,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "970067f5bc6a0d700cafd7d91d86aa29c34811fb6191186c98dec485b1980ca7",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 409600,
+        "transition_steps": 3200
+      },
+      "schedule_design_sha256": "970067f5bc6a0d700cafd7d91d86aa29c34811fb6191186c98dec485b1980ca7"
+    },
+    {
+      "plan_job_indices": [
+        6,
+        15,
+        24,
+        33,
+        42
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 800,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4400,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3600,
+            "to_domain": 1
+          },
+          {
+            "end": 8400,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7600,
+            "to_domain": 2
+          },
+          {
+            "end": 12400,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11600,
+            "to_domain": 3
+          },
+          {
+            "end": 16400,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15600,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "1f2feed445eb2c2f3809bd1d6e83dd10226f3734e1629fa88f240f4649c1615e",
+        "hold_steps": 16800,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "a05a7cc82b197e3891b769815290b13533d9110f5d0914a8ea3e05f60f68d401",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 409600,
+        "transition_steps": 3200
+      },
+      "schedule_design_sha256": "a05a7cc82b197e3891b769815290b13533d9110f5d0914a8ea3e05f60f68d401"
+    },
+    {
+      "plan_job_indices": [
+        45,
+        57,
+        69,
+        81,
+        93
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 2,
+          "total_steps": 20000,
+          "transition_steps": 0,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 6666,
+            "from_domain": 0,
+            "index": 0,
+            "start": 6666,
+            "to_domain": 1
+          },
+          {
+            "end": 13332,
+            "from_domain": 1,
+            "index": 1,
+            "start": 13332,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "52f2cae1c1551c064425b610551c95c846b6815b22e2fa5c3eae275dfbc1d169",
+        "hold_steps": 20000,
+        "max_true_rate": 1.0,
+        "mean_true_rate": 0.0001,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "a62f7b75bccc4200c65a30e0bfe83d5fb3e62719205d33b5d01bac8cc2e6caa7",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1706752,
+          853248
+        ],
+        "sum_nominal_rate": 2.0,
+        "total_steps": 20000,
+        "transition_example_draws": 0,
+        "transition_steps": 0
+      },
+      "schedule_design_sha256": "a62f7b75bccc4200c65a30e0bfe83d5fb3e62719205d33b5d01bac8cc2e6caa7"
+    },
+    {
+      "plan_job_indices": [
+        46,
+        58,
+        70,
+        82,
+        94
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 2,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 6683,
+            "from_domain": 0,
+            "index": 0,
+            "start": 6633,
+            "to_domain": 1
+          },
+          {
+            "end": 13366,
+            "from_domain": 1,
+            "index": 1,
+            "start": 13316,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "cdb9da3d13b857fb0090e2863b23a7d25ebed7e44a00cd2db33cdc340babf5d4",
+        "hold_steps": 19900,
+        "max_true_rate": 0.0234375,
+        "mean_true_rate": 0.0001,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "a8075ff9b0730889d5cc2c20031ab7f4799bdd649dd79b4217faace737edbb71",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1704576,
+          855424
+        ],
+        "sum_nominal_rate": 2.0,
+        "total_steps": 20000,
+        "transition_example_draws": 12800,
+        "transition_steps": 100
+      },
+      "schedule_design_sha256": "a8075ff9b0730889d5cc2c20031ab7f4799bdd649dd79b4217faace737edbb71"
+    },
+    {
+      "plan_job_indices": [
+        54,
+        66,
+        78,
+        90,
+        102
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 16,
+          "total_steps": 20000,
+          "transition_steps": 0,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 1176,
+            "from_domain": 0,
+            "index": 0,
+            "start": 1176,
+            "to_domain": 1
+          },
+          {
+            "end": 2352,
+            "from_domain": 1,
+            "index": 1,
+            "start": 2352,
+            "to_domain": 0
+          },
+          {
+            "end": 3528,
+            "from_domain": 0,
+            "index": 2,
+            "start": 3528,
+            "to_domain": 1
+          },
+          {
+            "end": 4704,
+            "from_domain": 1,
+            "index": 3,
+            "start": 4704,
+            "to_domain": 0
+          },
+          {
+            "end": 5880,
+            "from_domain": 0,
+            "index": 4,
+            "start": 5880,
+            "to_domain": 1
+          },
+          {
+            "end": 7056,
+            "from_domain": 1,
+            "index": 5,
+            "start": 7056,
+            "to_domain": 0
+          },
+          {
+            "end": 8232,
+            "from_domain": 0,
+            "index": 6,
+            "start": 8232,
+            "to_domain": 1
+          },
+          {
+            "end": 9408,
+            "from_domain": 1,
+            "index": 7,
+            "start": 9408,
+            "to_domain": 0
+          },
+          {
+            "end": 10584,
+            "from_domain": 0,
+            "index": 8,
+            "start": 10584,
+            "to_domain": 1
+          },
+          {
+            "end": 11760,
+            "from_domain": 1,
+            "index": 9,
+            "start": 11760,
+            "to_domain": 0
+          },
+          {
+            "end": 12936,
+            "from_domain": 0,
+            "index": 10,
+            "start": 12936,
+            "to_domain": 1
+          },
+          {
+            "end": 14112,
+            "from_domain": 1,
+            "index": 11,
+            "start": 14112,
+            "to_domain": 0
+          },
+          {
+            "end": 15288,
+            "from_domain": 0,
+            "index": 12,
+            "start": 15288,
+            "to_domain": 1
+          },
+          {
+            "end": 16464,
+            "from_domain": 1,
+            "index": 13,
+            "start": 16464,
+            "to_domain": 0
+          },
+          {
+            "end": 17640,
+            "from_domain": 0,
+            "index": 14,
+            "start": 17640,
+            "to_domain": 1
+          },
+          {
+            "end": 18816,
+            "from_domain": 1,
+            "index": 15,
+            "start": 18816,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "51565669c4b92ed9d61238e5e0728c943e35d01497a181a45f0c96acad9c4602",
+        "hold_steps": 20000,
+        "max_true_rate": 1.0,
+        "mean_true_rate": 0.0008,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "b7946f421a39c2eb7c8b5f5ac82ed4a1a9e54c1b3431de1e6420221b9e5e649e",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1355776,
+          1204224
+        ],
+        "sum_nominal_rate": 16.0,
+        "total_steps": 20000,
+        "transition_example_draws": 0,
+        "transition_steps": 0
+      },
+      "schedule_design_sha256": "b7946f421a39c2eb7c8b5f5ac82ed4a1a9e54c1b3431de1e6420221b9e5e649e"
+    },
+    {
+      "plan_job_indices": [
+        48,
+        60,
+        72,
+        84,
+        96
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 4,
+          "total_steps": 20000,
+          "transition_steps": 0,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4000,
+            "from_domain": 0,
+            "index": 0,
+            "start": 4000,
+            "to_domain": 1
+          },
+          {
+            "end": 8000,
+            "from_domain": 1,
+            "index": 1,
+            "start": 8000,
+            "to_domain": 0
+          },
+          {
+            "end": 12000,
+            "from_domain": 0,
+            "index": 2,
+            "start": 12000,
+            "to_domain": 1
+          },
+          {
+            "end": 16000,
+            "from_domain": 1,
+            "index": 3,
+            "start": 16000,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "35618a44150a34ccd86694fff070c823d578558d32642238194f7728ebce506e",
+        "hold_steps": 20000,
+        "max_true_rate": 1.0,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "be361997febc7c102551fb7405631da6751d08c27a4198513cc39e418e6e06d9",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1536000,
+          1024000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 0,
+        "transition_steps": 0
+      },
+      "schedule_design_sha256": "be361997febc7c102551fb7405631da6751d08c27a4198513cc39e418e6e06d9"
+    },
+    {
+      "plan_job_indices": [
+        2,
+        11,
+        20,
+        29,
+        38
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "power",
+          "ramp_power": 4.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4025,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3975,
+            "to_domain": 1
+          },
+          {
+            "end": 8025,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7975,
+            "to_domain": 2
+          },
+          {
+            "end": 12025,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11975,
+            "to_domain": 3
+          },
+          {
+            "end": 16025,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15975,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "3435b37616ebe30f967927356a1dd2aad91a75c077f9ca94f9b8e6212a1450b5",
+        "hold_steps": 19800,
+        "max_true_rate": 0.078125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "ca1b0709e08c8a183e5000c07f70145ae5f1e585e7628bec4b4a1f0615d0a073",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 25600,
+        "transition_steps": 200
+      },
+      "schedule_design_sha256": "ca1b0709e08c8a183e5000c07f70145ae5f1e585e7628bec4b4a1f0615d0a073"
+    },
+    {
+      "plan_job_indices": [
+        7,
+        16,
+        25,
+        34,
+        43
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "cosine",
+          "ramp_power": 2.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 800,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4400,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3600,
+            "to_domain": 1
+          },
+          {
+            "end": 8400,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7600,
+            "to_domain": 2
+          },
+          {
+            "end": 12400,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11600,
+            "to_domain": 3
+          },
+          {
+            "end": 16400,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15600,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "9249c3f8b2da56b31ecde3279be5a96aa79baa6d4a3b5063471fd248f406b62f",
+        "hold_steps": 16800,
+        "max_true_rate": 0.0078125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "d1ccb2aa0c0eee8a74fa61351909a0e668a513c459861b9841ac66696f3e5484",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 409600,
+        "transition_steps": 3200
+      },
+      "schedule_design_sha256": "d1ccb2aa0c0eee8a74fa61351909a0e668a513c459861b9841ac66696f3e5484"
+    },
+    {
+      "plan_job_indices": [
+        51,
+        63,
+        75,
+        87,
+        99
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 2,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "linear",
+          "ramp_power": 2,
+          "rotation_angles": [],
+          "scenario": "rapid_switch",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 0,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 2222,
+            "from_domain": 0,
+            "index": 0,
+            "start": 2222,
+            "to_domain": 1
+          },
+          {
+            "end": 4444,
+            "from_domain": 1,
+            "index": 1,
+            "start": 4444,
+            "to_domain": 0
+          },
+          {
+            "end": 6666,
+            "from_domain": 0,
+            "index": 2,
+            "start": 6666,
+            "to_domain": 1
+          },
+          {
+            "end": 8888,
+            "from_domain": 1,
+            "index": 3,
+            "start": 8888,
+            "to_domain": 0
+          },
+          {
+            "end": 11110,
+            "from_domain": 0,
+            "index": 4,
+            "start": 11110,
+            "to_domain": 1
+          },
+          {
+            "end": 13332,
+            "from_domain": 1,
+            "index": 5,
+            "start": 13332,
+            "to_domain": 0
+          },
+          {
+            "end": 15554,
+            "from_domain": 0,
+            "index": 6,
+            "start": 15554,
+            "to_domain": 1
+          },
+          {
+            "end": 17776,
+            "from_domain": 1,
+            "index": 7,
+            "start": 17776,
+            "to_domain": 0
+          }
+        ],
+        "full_trajectory_sha256": "1421dc0fa52b6fc81decfb8f3cc7e87a8b6a0358e498f94cb3fca50ab05ea960",
+        "hold_steps": 20000,
+        "max_true_rate": 1.0,
+        "mean_true_rate": 0.0004,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "d9d399e439e6e8def52796d15db17a88dde838ef26d0bbf88894b9f5cbb1bca1",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          1422336,
+          1137664
+        ],
+        "sum_nominal_rate": 8.0,
+        "total_steps": 20000,
+        "transition_example_draws": 0,
+        "transition_steps": 0
+      },
+      "schedule_design_sha256": "d9d399e439e6e8def52796d15db17a88dde838ef26d0bbf88894b9f5cbb1bca1"
+    },
+    {
+      "plan_job_indices": [
+        1,
+        10,
+        19,
+        28,
+        37
+      ],
+      "schedule": {
+        "design": {
+          "batch_size": 128,
+          "chunk_steps": 100,
+          "cifar_corruption": "brightness",
+          "cifar_severity_scale": 0.3,
+          "fixed_hold_steps": 0,
+          "gaussian_class_separation": 3.0,
+          "gaussian_dim": 16,
+          "gaussian_shift_scale": 2.0,
+          "gaussian_std": 1.0,
+          "gaussian_test_size": 10000,
+          "gaussian_train_size": 10000,
+          "max_eval_examples": 1000,
+          "name": "permuted",
+          "num_domains": 5,
+          "paper_beta": 3,
+          "paper_sampler_backend": "torch",
+          "pulse_steps": 200,
+          "ramp": "cosine",
+          "ramp_power": 2.0,
+          "rotation_angles": [],
+          "scenario": "balanced",
+          "severity": "strong",
+          "stationary_domain": 0,
+          "stationary_noise_std": 0.0,
+          "switch_count": 8,
+          "total_steps": 20000,
+          "transition_steps": 50,
+          "validation_size": 5000,
+          "visit_domains": [],
+          "visit_holds": []
+        },
+        "event_boundaries": [
+          {
+            "end": 4025,
+            "from_domain": 0,
+            "index": 0,
+            "start": 3975,
+            "to_domain": 1
+          },
+          {
+            "end": 8025,
+            "from_domain": 1,
+            "index": 1,
+            "start": 7975,
+            "to_domain": 2
+          },
+          {
+            "end": 12025,
+            "from_domain": 2,
+            "index": 2,
+            "start": 11975,
+            "to_domain": 3
+          },
+          {
+            "end": 16025,
+            "from_domain": 3,
+            "index": 3,
+            "start": 15975,
+            "to_domain": 4
+          }
+        ],
+        "full_trajectory_sha256": "5734e75aa7af2305dfe9f1ee700aedac0a226a4b119a7911a0f4e6e16dfbd03e",
+        "hold_steps": 19800,
+        "max_true_rate": 0.03125,
+        "mean_true_rate": 0.0002,
+        "nominal_rate_measure": "latent_source_id_total_variation_per_batch",
+        "schedule_design_sha256": "db062adec2614df3c53c5647ff346bc37875852ec343f081927c4cdad23352de",
+        "schema": "drift-bgd-nominal-schedule-v1",
+        "source_exposure_counts": [
+          512000,
+          512000,
+          512000,
+          512000,
+          512000
+        ],
+        "sum_nominal_rate": 4.0,
+        "total_steps": 20000,
+        "transition_example_draws": 25600,
+        "transition_steps": 200
+      },
+      "schedule_design_sha256": "db062adec2614df3c53c5647ff346bc37875852ec343f081927c4cdad23352de"
+    }
+  ],
+  "job_count": 105,
+  "plan_path": "/home/anurag24092/Projects/Drift-Aware-BGD/results/research_recovery/track_a_ramp_switch_original_bgd_plan_20261124.jsonl",
+  "plan_sha256": "caaef85fbc6ef1994e82b0b85c0f5b7e2e60e4a15798c1a1c6695a642a5e530d",
+  "schema": "drift-bgd-frozen-schedule-bundle-v1",
+  "training_executed": false,
+  "unique_schedule_count": 21
+}

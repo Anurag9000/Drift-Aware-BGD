@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/research_recovery/stationary_sampler_comparison.py", line 160, in worker
+    training.train_run(cfg,data_root="data",download=False,eval_split="validation")
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 488, in train_run
+    bgd_train_step(model, opt, x, y, rng_train)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 129, in bgd_train_step
+    optimizer.step()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/upstream_adapter.py", line 121, in step
+    self.assert_finite()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/optim.py", line 135, in assert_finite
+    raise FloatingPointError(f"Invalid BGD posterior for parameter {n}")
+FloatingPointError: Invalid BGD posterior for parameter layer1.0.weight
+{"variant": "queue", "training_seed": 9718, "initialization_seed": 9707, "posterior_rng_seed": 9707, "run_dir": "results/research_recovery/calibration_diagnostics/stationary_sampler_comparison_20261124/queue/9718", "run_exit": 1, "validation_exit": "NA", "state": "failed", "completed_steps": 10, "trace_records": 10, "mean_prequential_nll": 10.894036626815796, "error": "FloatingPointError: Invalid BGD posterior for parameter layer1.0.weight"}

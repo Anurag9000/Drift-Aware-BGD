@@ -1,0 +1,96 @@
+{
+  "schema": "drift-aware-bgd-calibration-seed-cross-results-v1",
+  "classification": "exploratory diagnostic only; cannot pass or replace registered calibration",
+  "manifest": "results/research_recovery/calibration_seed_cross_manifest_20261124.json",
+  "fixed": {
+    "batch_size": 128,
+    "mean_eta": 1.0,
+    "std_init": 0.06,
+    "mc_samples": 10,
+    "diffusion": "none",
+    "detector_enabled": false
+  },
+  "interpretation_limit": "Two seed levels per factor and 1000 steps; descriptive diagnostic for this instability only. It does not estimate general stability or validate detector calibration.",
+  "outcomes": [
+    {
+      "global_seed": "9706",
+      "training_seed": "9706",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9706_stream9706",
+      "run_exit": "0",
+      "validation_exit": "0",
+      "state": "completed_validated",
+      "completed_steps": 1000,
+      "last_completed_steps": null,
+      "mean_prequential_nll": 0.2576977900378406,
+      "mean_prequential_accuracy": 0.9249921875,
+      "failure_step": null
+    },
+    {
+      "global_seed": "9706",
+      "training_seed": "9707",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9706_stream9707",
+      "run_exit": "1",
+      "validation_exit": "NA",
+      "state": "failed",
+      "completed_steps": null,
+      "last_completed_steps": 14,
+      "mean_prequential_nll": null,
+      "mean_prequential_accuracy": null,
+      "failure_step": null
+    },
+    {
+      "global_seed": "9707",
+      "training_seed": "9706",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9707_stream9706",
+      "run_exit": "1",
+      "validation_exit": "NA",
+      "state": "failed",
+      "completed_steps": null,
+      "last_completed_steps": 17,
+      "mean_prequential_nll": null,
+      "mean_prequential_accuracy": null,
+      "failure_step": null
+    },
+    {
+      "global_seed": "9707",
+      "training_seed": "9707",
+      "run_dir": "results/research_recovery/calibration_diagnostics/stationary_cross_global9707_stream9707",
+      "run_exit": "1",
+      "validation_exit": "NA",
+      "state": "failed",
+      "completed_steps": null,
+      "last_completed_steps": 17,
+      "mean_prequential_nll": null,
+      "mean_prequential_accuracy": null,
+      "failure_step": null
+    }
+  ],
+  "matrix": {
+    "global_seed_by_training_seed": {
+      "9706x9706": {
+        "state": "completed_validated",
+        "failure_step": null,
+        "last_completed_steps": null,
+        "mean_prequential_nll": 0.2576977900378406
+      },
+      "9706x9707": {
+        "state": "failed",
+        "failure_step": null,
+        "last_completed_steps": 14,
+        "mean_prequential_nll": null
+      },
+      "9707x9706": {
+        "state": "failed",
+        "failure_step": null,
+        "last_completed_steps": 17,
+        "mean_prequential_nll": null
+      },
+      "9707x9707": {
+        "state": "failed",
+        "failure_step": null,
+        "last_completed_steps": 17,
+        "mean_prequential_nll": null
+      }
+    }
+  }
+}

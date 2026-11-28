@@ -1,0 +1,11 @@
+{
+  "base_dataset_size": 60000,
+  "base_index_sequence_sha256": "9716f5dfb471a2e536e9c66003245ce4c7e601d28c7e36bd5029bc97d39b129f",
+  "comparison": "first 12 B128 batches versus first 3 B512 batches at equal 1536-example exposure",
+  "interpretation": "At equal exposure, the queue yields the same ordered base-example indices across batch sizes. The learner nevertheless applies 12 posterior updates for B128 versus 3 for B512, and the per-batch weight sampling/grouping differs. This supports batch partition/update frequency as a mechanism to test; it does not isolate that mechanism because the historical B512 run also uses std_init=0.015 while the proposal B128 run uses 0.06.",
+  "same_ordered_base_indices": true,
+  "schema": "drift-aware-bgd-stream-batch-partition-identity-v1",
+  "seed": 9707,
+  "source": "TaskFreeStream DomainQueue in src/drift_aware_bgd/data.py",
+  "unique_indices": 1536
+}

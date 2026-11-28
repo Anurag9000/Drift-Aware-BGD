@@ -1,0 +1,100 @@
+{
+  "schema": "drift-aware-bgd-stability-rng-factor-summary-v1",
+  "source_results": "results/research_recovery/calibration_stability_rng_10seed_results_20261124.json",
+  "cells": 40,
+  "completed_validated": 28,
+  "failed_numerically": 12,
+  "factor_counts": {
+    "training_seed": {
+      "9706": {
+        "completed_validated": 3,
+        "failed": 1
+      },
+      "9707": {
+        "failed": 2,
+        "completed_validated": 2
+      },
+      "9708": {
+        "failed": 1,
+        "completed_validated": 3
+      },
+      "9709": {
+        "failed": 2,
+        "completed_validated": 2
+      },
+      "9710": {
+        "completed_validated": 4
+      },
+      "9711": {
+        "completed_validated": 4
+      },
+      "9712": {
+        "completed_validated": 3,
+        "failed": 1
+      },
+      "9713": {
+        "failed": 2,
+        "completed_validated": 2
+      },
+      "9714": {
+        "failed": 2,
+        "completed_validated": 2
+      },
+      "9715": {
+        "failed": 1,
+        "completed_validated": 3
+      }
+    },
+    "initialization_seed": {
+      "9706": {
+        "completed_validated": 12,
+        "failed": 8
+      },
+      "9707": {
+        "completed_validated": 16,
+        "failed": 4
+      }
+    },
+    "posterior_rng_seed": {
+      "9706": {
+        "completed_validated": 12,
+        "failed": 8
+      },
+      "9707": {
+        "completed_validated": 16,
+        "failed": 4
+      }
+    }
+  },
+  "initialization_x_posterior_rng": {
+    "init9706_posterior9706": {
+      "completed_validated": 4,
+      "failed": 6
+    },
+    "init9706_posterior9707": {
+      "completed_validated": 8,
+      "failed": 2
+    },
+    "init9707_posterior9706": {
+      "completed_validated": 8,
+      "failed": 2
+    },
+    "init9707_posterior9707": {
+      "failed": 2,
+      "completed_validated": 8
+    }
+  },
+  "failure_signatures": {
+    "Nonfinite prequential surprise": 9,
+    "Invalid BGD posterior for parameter layer1.0.weight": 3
+  },
+  "scheduler": {
+    "fresh_cells": 36,
+    "max_sampled_gpu_memory_used_mib": 28172,
+    "min_sampled_free_vram_mib": 4325,
+    "admission_estimate_mib_per_job": 1150,
+    "reserved_headroom_mib": 1024,
+    "monitoring_log": "results/research_recovery/calibration_diagnostics/rng_stability_10seed_scheduler.jsonl"
+  },
+  "interpretation": "The 10-seed by 2x2 RNG factorial observed 12 numerical failures and 28 validated runs. Failures are not explained by a single global main effect: outcomes vary across training streams and RNG combinations. This is exploratory and selected over consecutive seeds; do not interpret 12/40 as a general population failure probability or as official calibration evidence."
+}

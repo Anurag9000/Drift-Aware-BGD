@@ -1,0 +1,113 @@
+{
+  "checkpoint": {
+    "bytes": 11060830,
+    "periodic_checkpoint_attestation": "No final completed-run attestation; this is the last periodic checkpoint before failure.",
+    "sha256": "5502bb9d209b67d77e864e83768a3c9d50c93303117c2029a33e9538e1d8c0ca",
+    "step": 2000
+  },
+  "conclusion": "The periodic posterior checkpoint is finite immediately before the shift; the trace then shows predictive collapse before the step-2010 numerical abort. Detector and diffusion are disabled in this run. The checkpoint alone does not isolate which post-switch BGD update first makes the posterior invalid.",
+  "config": {
+    "batch_size": 128,
+    "detector_enabled": false,
+    "detector_mode": "ema",
+    "diffusion_mode": "none",
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "mean_eta": 1,
+    "total_steps": 6000,
+    "transition_steps": 0
+  },
+  "failure": {
+    "completed_steps": 2010,
+    "error": "Invalid BGD posterior for parameter layer1.0.weight",
+    "type": "FloatingPointError"
+  },
+  "posterior_at_step_2000": {
+    "layer1.0.weight": {
+      "last_summed_gradient": {
+        "absolute_quantiles_50_90_99_100": [
+          0.0032033005263656378,
+          0.07960082441568377,
+          0.6005956733226805,
+          3.8652946949005127
+        ],
+        "count": 204800,
+        "finite": true,
+        "max": 2.1858413219451904,
+        "mean": -0.001004352116263115,
+        "median": 0.0,
+        "min": -3.8652946949005127
+      },
+      "mean": {
+        "absolute_quantiles_50_90_99_100": [
+          0.030094599351286888,
+          0.07597005963325501,
+          0.1389913681149483,
+          0.6364237070083618
+        ],
+        "count": 204800,
+        "finite": true,
+        "max": 0.41346052289009094,
+        "mean": -0.0006735190519322591,
+        "median": 3.4404471080051735e-05,
+        "min": -0.6364237070083618
+      },
+      "std": {
+        "absolute_quantiles_50_90_99_100": [
+          0.05932900868356228,
+          0.06193914227187634,
+          0.06682440966367724,
+          0.10699014365673065
+        ],
+        "count": 204800,
+        "finite": true,
+        "max": 0.10699014365673065,
+        "mean": 0.057849494788229094,
+        "median": 0.05932900309562683,
+        "min": 0.013467017561197281
+      }
+    },
+    "parameter_count": 247210,
+    "std": {
+      "max": 0.3109571933746338,
+      "mean": 0.0574253317930103,
+      "median": 0.059221941977739334,
+      "min": 0.0031611043959856033,
+      "quantiles_1_10_50_90_99_100": [
+        0.02648774553090334,
+        0.05070079639554024,
+        0.05922194384038448,
+        0.06214063838124276,
+        0.06862175777554512,
+        0.3109571933746338
+      ]
+    },
+    "variance_ratio_to_initial_quantiles_0_1_10_50_90_99_100": [
+      0.002775716992769262,
+      0.19488907649223688,
+      0.7140474443096494,
+      0.9742329701333465,
+      1.0726275013305184,
+      1.3080404780866806,
+      26.859549381227517
+    ]
+  },
+  "run": "results/original_bgd_balanced_reference/studies/recurrence/path010-H2000-R0/none/seed_9709",
+  "scope": "CPU-only analysis of the last checkpoint saved at step 2000; it precedes the abrupt domain switch at step 2001 and the failure at step 2010.",
+  "trace_facts": {
+    "domain_switch_step": 2001,
+    "prequential_nll_step_2000": 0.10851025581359863,
+    "prequential_nll_steps_2001_to_2009": [
+      2.7615036964416504,
+      4.2073,
+      5.4939,
+      11.2197,
+      10.4884,
+      24.3368,
+      20.0408,
+      25.2565,
+      22.46401023864746
+    ],
+    "volatility_and_added_variance": "0 throughout recorded failure prefix"
+  }
+}
