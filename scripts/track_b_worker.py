@@ -141,7 +141,14 @@ def status(path):
     if not (path/"request.json").exists():
         return {"state":"MISSING"}
     if not (path/"state.json").exists():
-        return {"state":"NEEDS_AUDIT","reason":"Request exists without supervisor state"}
+        launch=path/"launch.json"
+        if launch.exists():
+            p=read(launch).get("supervisor_pid")
+            if alive(p):
+                return {"state":"STARTING","supervisor_pid":p}
+        if time.time()-(path/"request.json").stat().st_mtime<120:
+            return {"state":"CLAIMED","reason":"Launch receipt not yet published"}
+        return {"state":"NEEDS_AUDIT","reason":"Stale request without live supervisor; inspect attempt"}
     s=read(path/"state.json")
     if s.get("state") not in TERMINAL and not alive(s.get("supervisor_pid")):
         s={**s,"state":"NEEDS_AUDIT","reason":"Supervisor no longer alive; inspect child and artifacts"}
@@ -318,7 +325,7 @@ def execute(request_path):
         if profile:
             # Initial held-out evaluation and partial final checkpoint execute;
             # a short partial pilot is not scientific evidence.
-            args+=["--stop-after",str(min(cfg["stream"]["total_steps"],20))]
+            args+=["--stop-after",str(min(cfg["stream"]["total_steps"],5 if job["profile"]=="diagonal_fp64" else 20))]
         env=os.environ.copy();env.update(CUDA_VISIBLE_DEVICES=gpu,OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
         with log.open("w") as f:
             proc=subprocess.Popen(args,cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT)
@@ -398,6 +405,7 @@ def start(request):
                                    "--request",str(path/"request.json")],
                                   cwd=ROOT,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,
                                   start_new_session=True,close_fds=True)
+        atomic(path/"launch.json",{"supervisor_pid":proc.pid,"time":time.time()})
         # Do not overwrite a faster child's STARTING/RUNNING state.
         return {"state":"STARTING","supervisor_pid":proc.pid,"gpu_uuid":request["gpu_uuid"],
                 "job_id":requested["job_id"],"attempt_id":request["attempt_id"]}
@@ -463,7 +471,7 @@ def wait_terminal(path):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("action",choices=("prepare","probe","inventory","start","status","execute","historical","profiles","legacy","events","wait"))
+    p.add_argument("action",choices=("prepare","probe","inventory","start","status","execute","historical","historicals","profiles","legacy","events","wait","collect","checkpoint-probe","paper-inference"))
     p.add_argument("--state-root",default="results/track_b_runtime")
     p.add_argument("--data-root",default="data")
     p.add_argument("--download",action="store_true")
@@ -481,6 +489,26 @@ def main():
     elif a.action=="status":out=status(attempt_path(root,a.job_id,a.attempt_id))
     elif a.action=="wait":out=wait_terminal(attempt_path(root,a.job_id,a.attempt_id))
     elif a.action=="historical":out=historical(json.load(sys.stdin),a.data_root)
+    elif a.action=="historicals":
+        out={}
+        for job in json.load(sys.stdin):
+            try:out[job["job_id"]]=historical(job,a.data_root)
+            except Exception as e:out[job["job_id"]]={"state":"NEEDS_AUDIT","reason":str(e)}
+    elif a.action in {"collect","checkpoint-probe","paper-inference"}:
+        from drift_aware_bgd.track_b_evidence import collect_run,checkpoint_probe
+        req=json.load(sys.stdin);run=Path(req["run_dir"]).resolve()
+        allowed=[ROOT/"results",root]
+        if not any(run==p.resolve() or p.resolve() in run.parents for p in allowed):
+            raise ValueError("Evidence path escapes authorized results roots")
+        if a.action=="collect":
+            out=collect_run(req["job"],run)
+        elif a.action=="checkpoint-probe":
+            out=checkpoint_probe(run,data_root=a.data_root)
+        else:
+            from drift_aware_bgd.historical_inference import audit_completed_original_inference
+            target=root/"auxiliary"/(safe_component(req["job"]["job_id"])+"-inference.json")
+            target.parent.mkdir(parents=True,exist_ok=True)
+            out=audit_completed_original_inference(run,data_root=a.data_root,output=target,device="cpu")
     elif a.action=="profiles":
         out=[read(x) for x in sorted((root/"profiles").glob("*/*.json"))] if (root/"profiles").exists() else []
     else:out=legacy_processes()

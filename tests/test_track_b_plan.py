@@ -6,8 +6,8 @@ from drift_aware_bgd.track_b_plan import audit_ledger,read_ledger
 ROOT=Path(__file__).resolve().parents[1]
 def test_frozen_reduced_campaign():
     a=audit_ledger(ROOT/"configs/track_b/jobs.jsonl",ROOT/"configs/track_b/manifest.json")
-    assert a["logical_jobs"]==292
-    assert a["planned_nonterminal"]==279
+    assert a["logical_jobs"]==309
+    assert a["planned_nonterminal"]==296
     assert a["blocks"]["B01"]==88
     assert a["blocks"]["B02"]==20
 

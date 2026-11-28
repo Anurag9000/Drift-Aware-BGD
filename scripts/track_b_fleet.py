@@ -27,6 +27,7 @@ LEDGER=ROOT/"configs/track_b/jobs.jsonl"
 MANIFEST=ROOT/"configs/track_b/manifest.json"
 POLL_SECONDS=600
 ACTIVE={"CLAIMED","STARTING","RUNNING"}
+POSSIBLY_LIVE=ACTIVE|{"NEEDS_AUDIT"}
 SCIENTIFIC_TERMINAL={"VERIFIED_COMPLETE","SCIENTIFIC_FAILURE"}
 BAD_TERMINAL={"INVALID_RESULT","EXECUTION_FAILURE","RESOURCE_FAILURE",
               "NEEDS_AUDIT","BLOCKED_DEPENDENCY","BLOCKED_GATE","BLOCKED_PROFILE",
@@ -210,7 +211,14 @@ class Controller:
             if len(active)>1:
                 record.update(state="NEEDS_AUDIT",reason="Multiple possible live attempts; do not relaunch")
                 continue
-            chosen=active[0] if active else max(attempts,key=lambda x:x[1]["attempt_id"])
+            # Never overwrite a newer durable claim with an older terminal attempt.
+            if record["state"] in ACTIVE and record.get("attempt_id"):
+                exact=[x for x in attempts if x[1]["attempt_id"]==record["attempt_id"]]
+                if not exact:
+                    continue
+                chosen=exact[0]
+            else:
+                chosen=active[0] if active else max(attempts,key=lambda x:x[1]["attempt_id"])
             host,a=chosen
             if record.get("attempt_id") and record.get("host") not in self.inventory:
                 # An unreachable assigned host may still own the logical run.
@@ -261,18 +269,16 @@ class Controller:
         return self.profiles
 
     def reconcile_history(self):
-        # Verify candidate reuse on ALL hosts. A missing archived checkpoint is
-        # not evidence of failure, and a successful archive label is not a validator.
-        for jid,job in self.jobs.items():
-            if not job.get("historical") or self.states[jid]["state"] not in {"PENDING","HISTORICAL_NEEDS_AUDIT"}:
-                continue
-            matches=[]
-            for name,h in self.hosts.items():
-                try:
-                    v=remote(h,"historical",payload=job)
-                    if v["state"]!="MISSING":matches.append((name,v))
-                except Exception as e:
-                    self.errors[name+":historical"]=str(e)
+        # Batch requests to avoid hundreds of SSH sessions and Python imports.
+        selected=[j for j in self.jobs.values() if j.get("historical") and
+                  self.states[j["job_id"]]["state"] in {"PENDING","HISTORICAL_NEEDS_AUDIT"}]
+        if not selected:
+            return
+        replies=self.all_remote("historicals",payload=selected,timeout=None)
+        for job in selected:
+            jid=job["job_id"]
+            matches=[(name,answer[jid]) for name,answer in replies.items()
+                     if jid in answer and answer[jid]["state"]!="MISSING"]
             terminal=[(h,v) for h,v in matches if v["state"] in SCIENTIFIC_TERMINAL]
             if terminal:
                 # If multiple copies disagree, require audit instead of choosing a winner.
@@ -285,6 +291,8 @@ class Controller:
                 self.states[jid].update(state="HISTORICAL_NEEDS_AUDIT",reason="Archived terminal evidence needs live validation",candidates=matches)
             elif any(v["state"]=="NEEDS_AUDIT" for _,v in matches):
                 self.states[jid].update(state="HISTORICAL_NEEDS_AUDIT",reason="Historical identity/artifact conflict",candidates=matches)
+            elif len(replies)!=4:
+                self.states[jid].update(state="HISTORICAL_NEEDS_AUDIT",reason="Incomplete historical fleet scan",candidates=matches)
             else:
                 self.states[jid]["historical_candidates"]=matches
         self.save()
@@ -352,7 +360,7 @@ class Controller:
             if (p["ram"].get("MemAvailable",0)<self.fleet.get("minimum_available_ram_mib",2048)
                     or p["disk_free_mib"]<self.fleet.get("minimum_free_disk_mib",20480)):
                 continue
-            active=[r for r in self.states.values() if r.get("host")==name and r["state"] in ACTIVE]
+            active=[r for r in self.states.values() if r.get("host")==name and r["state"] in POSSIBLY_LIVE]
             for d in p["gpus"]:
                 if d["index"] not in h["gpu_indices"]:continue
                 key=reserve_key(name,d["uuid"],job["profile"]);profile=self.profiles.get(key)
@@ -469,9 +477,18 @@ class Controller:
 
 def profile(fleet,jobs,output):
     hosts=fleet["hosts"];families=sorted({r["profile"] for r in jobs.values()})
-    profile_rows={f:max((r for r in jobs.values() if r["profile"]==f and not r.get("binding")),
-        key=lambda r:(r["config"]["bgd"]["mc_samples"] if r["runner"]=="bgd" else r["config"]["vbs"]["beam_size"],
-                      r["config"]["stream"]["batch_size"],r["config"]["stream"]["max_eval_examples"]))
+    # Profile a calibrated candidate rather than the known divergent seed 9707.
+    def rank(r):
+        if r["profile"]=="diagonal_mlp" and r.get("calibrated_candidate"):
+            preferred=3
+        elif r["profile"]=="diagonal_gaussian" and r["block"]=="B02":
+            preferred=3
+        elif r["profile"]=="diagonal_cifar_cnn" and r["config"]["stream"]["scenario"]=="stationary":
+            preferred=3
+        else:
+            preferred=0 if r.get("development_only") else 1
+        return (preferred,r["config"]["stream"]["batch_size"],r["config"]["stream"]["max_eval_examples"])
+    profile_rows={f:max((r for r in jobs.values() if r["profile"]==f and not r.get("binding")),key=rank)
                   for f in families}
     work=[]
     for h in hosts:
