@@ -395,14 +395,37 @@ def start(request):
         raise ValueError("Request differs from immutable ledger")
     with (root/"worker.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
-        if not own_attempt(path,request):
+        if path.exists():
+            if not (path/"request.json").is_file() or read(path/"request.json")!=request:
+                raise ValueError("Attempt identity conflict")
             return status(path)
-        for r in inventory(root):
+        attempts=inventory(root)
+        for r in attempts:
             if (r.get("job_id")==requested["job_id"] and
                     r.get("attempt_id")!=request["attempt_id"] and
                     r.get("request",{}).get("mode")=="production" and
                     r["status"].get("state") not in TERMINAL):
                 raise RuntimeError("Existing live or unaudited same-job attempt")
+        # Recheck actual free memory inside the host launch lock, including
+        # delayed allocations from other Track B attempts on the same GPU.
+        p=probe(root)
+        gpu=next((d for d in p["gpus"] if d["uuid"]==request["gpu_uuid"]),None)
+        if gpu is None:raise ValueError("Requested GPU no longer present")
+        reserve=request["reserve_mib"]
+        if not isinstance(reserve,int) or isinstance(reserve,bool) or reserve<1:
+            raise ValueError("Invalid memory reservation")
+        margin=max(512,math.ceil(.02*gpu["total_mib"]),request.get("headroom_mib",512))
+        growth=0
+        for r in attempts:
+            q=r.get("request",{});s=r["status"]
+            if q.get("gpu_uuid")!=gpu["uuid"] or s["state"] in TERMINAL:continue
+            used=sum(a["used_mib"] for a in p["apps"] if a["uuid"]==gpu["uuid"] and a["pid"]==s.get("child_pid"))
+            growth+=max(0,q.get("reserve_mib",0)-used)
+        if (gpu["free_mib"]-margin-growth<reserve or
+            p["ram"].get("MemAvailable",0)<request.get("minimum_available_ram_mib",2048) or
+            p["disk_free_mib"]<request.get("minimum_free_disk_mib",20480)):
+            return {"state":"NOT_ADMITTED","reason":"Host memory, disk or GPU reservation no longer fits"}
+        own_attempt(path,request)
         with (path/"supervisor.log").open("a") as f:
             proc=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),"execute",
                                    "--request",str(path/"request.json")],

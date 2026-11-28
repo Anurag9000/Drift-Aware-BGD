@@ -384,7 +384,10 @@ class Controller:
         aid=f"a{len(record['attempts'])+1:04d}-{uuid.uuid4().hex[:10]}"
         request={"job":q,"attempt_id":aid,"gpu_uuid":gpu,"reserve_mib":reserve,
                  "state_root":self.hosts[host]["state_root"],"data_root":self.hosts[host]["data_root"],
-                 "identity":self.probes[host]["identity"],"mode":"production"}
+                 "identity":self.probes[host]["identity"],"mode":"production",
+                 "headroom_mib":self.fleet.get("minimum_gpu_headroom_mib",512),
+                 "minimum_available_ram_mib":self.fleet.get("minimum_available_ram_mib",2048),
+                 "minimum_free_disk_mib":self.fleet.get("minimum_free_disk_mib",20480)}
         if binding:request["binding_receipt"]=binding
         # Claim must be durable before the remote side-effect.
         record["attempts"].append({"attempt_id":aid,"host":host,"gpu_uuid":gpu,
@@ -394,12 +397,19 @@ class Controller:
         self.note("claim",job_id=jid,attempt_id=aid,host=host,gpu_uuid=gpu,reserve_mib=reserve)
         try:
             result=remote(self.hosts[host],"start",payload=request)
+            if result["state"]=="NOT_ADMITTED":
+                # No remote attempt exists. Admission refusal is not a training attempt.
+                record["attempts"].pop();record.update(state="PENDING",reason=result["reason"])
+                record.pop("attempt_id",None);record.pop("request",None)
+                self.note("admission_refused",job_id=jid,host=host,reason=result["reason"])
+                return False
             record.update(state=result["state"],child_pid=result.get("child_pid"),result=result)
             self.note("launch",job_id=jid,attempt_id=aid,host=host,state=result["state"])
         except Exception as e:
             # Unknown launch outcome: keep claimed. Never retry on another host
             # until authoritative reconciliation proves the attempt absent.
             record["reason"]=str(e);self.note("launch_uncertain",job_id=jid,attempt_id=aid,host=host)
+        return True
 
     def reconcile_claims(self):
         for jid,r in self.states.items():
@@ -414,7 +424,10 @@ class Controller:
                 if r["state"]=="CLAIMED" and r.get("request"):
                     try:
                         s=remote(self.hosts[host],"start",payload=r["request"])
-                        r.update(state=s["state"],result=s)
+                        if s["state"]=="NOT_ADMITTED":
+                            r["attempts"]=[x for x in r["attempts"] if x["attempt_id"]!=r["attempt_id"]]
+                            r.update(state="PENDING",reason=s["reason"]);r.pop("attempt_id",None);r.pop("request",None)
+                        else:r.update(state=s["state"],result=s)
                     except Exception as e:r["reason"]=str(e)
                 else:r.update(state="NEEDS_AUDIT",reason="Previously running attempt missing on host")
         self.save()
@@ -443,7 +456,7 @@ class Controller:
             for job in self.ready_jobs():
                 place=self.placement(job)
                 if place is None:continue
-                self.launch(job,place);dispatched=True
+                dispatched=self.launch(job,place)
                 # Reconcile and refresh after actual launch; this is active admission.
                 self.reconcile_inventory([place[1]])
                 self.refresh_probes()
@@ -533,9 +546,19 @@ def profile(fleet,jobs,output):
             job=profile_rows[family];aid="profile-"+uuid.uuid4().hex[:12]
             req={"job":job,"attempt_id":aid,"gpu_uuid":d["uuid"],"reserve_mib":provisional,
                  "state_root":h["state_root"],"data_root":h["data_root"],"identity":identity,"mode":"profile"}
-            remote(h,"start",payload=req)
-            s=remote(h,"wait","--job-id",job["job_id"],"--attempt-id",aid,timeout=None)
-            receipts.append(s)
+            try:
+                existing_attempts=[r for r in remote(h,"inventory") if r.get("request",{}).get("gpu_uuid")==d["uuid"] and r["status"]["state"] in POSSIBLY_LIVE]
+                running_profile=next((r for r in existing_attempts if r["request"].get("mode")=="profile" and r["request"].get("job",{}).get("profile")==family and r["request"].get("identity")==identity),None)
+                if running_profile:
+                    if running_profile["status"]["state"]=="NEEDS_AUDIT":raise RuntimeError("Existing profile needs manual audit")
+                    s=remote(h,"wait","--job-id",running_profile["job_id"],"--attempt-id",running_profile["attempt_id"],timeout=None)
+                elif existing_attempts:
+                    s={"profile":family,"state":"BLOCKED","reason":"Existing live or unaudited attempt on GPU; profile later"}
+                else:
+                    started=remote(h,"start",payload=req)
+                    s=started if started["state"]=="NOT_ADMITTED" else remote(h,"wait","--job-id",job["job_id"],"--attempt-id",aid,timeout=None)
+                receipts.append(s)
+            except Exception as e:receipts.append({"profile":family,"state":"PROFILE_FAILURE","reason":str(e)})
         return {"host":h["name"],"gpu_uuid":d["uuid"],"receipts":receipts}
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         results=list(pool.map(one,work))
