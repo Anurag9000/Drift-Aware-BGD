@@ -1,0 +1,62 @@
+{
+  "schema": "track-b-fleet-v1",
+  "minimum_gpu_headroom_mib": 512,
+  "minimum_available_ram_mib": 2048,
+  "minimum_free_disk_mib": 20480,
+  "provisional_profile_mib": {
+    "diagonal_mlp": 4096,
+    "diagonal_gaussian": 2048,
+    "paper_mlp": 4096,
+    "diagonal_cifar_cnn": 8192,
+    "matrix_foo": 8192,
+    "neural_vbs": 8192,
+    "diagonal_fp64": 4096
+  },
+  "hosts": [
+    {
+      "name": "mtech",
+      "ssh": "mtech",
+      "repo": "/REPLACE/discovered/Drift-Aware-BGD",
+      "python": "/REPLACE/discovered/Drift-Aware-BGD/.venv/bin/python",
+      "data_root": "/REPLACE/discovered/data",
+      "state_root": "/REPLACE/authorized/track_b_runtime",
+      "gpu_indices": [
+        0
+      ]
+    },
+    {
+      "name": "v100",
+      "ssh": "v100",
+      "repo": "/REPLACE/discovered/Drift-Aware-BGD",
+      "python": "/REPLACE/discovered/Drift-Aware-BGD/.venv/bin/python",
+      "data_root": "/REPLACE/discovered/data",
+      "state_root": "/REPLACE/authorized/track_b_runtime",
+      "gpu_indices": [
+        0
+      ]
+    },
+    {
+      "name": "iiitd",
+      "ssh": "iiitd",
+      "repo": "/REPLACE/discovered/Drift-Aware-BGD",
+      "python": "/REPLACE/discovered/Drift-Aware-BGD/.venv/bin/python",
+      "data_root": "/REPLACE/discovered/data",
+      "state_root": "/REPLACE/authorized/track_b_runtime",
+      "gpu_indices": [
+        0
+      ]
+    },
+    {
+      "name": "h100",
+      "ssh": "h100",
+      "repo": "/REPLACE/discovered/Drift-Aware-BGD",
+      "python": "/REPLACE/discovered/Drift-Aware-BGD/.venv/bin/python",
+      "data_root": "/REPLACE/discovered/data",
+      "state_root": "/REPLACE/authorized/track_b_runtime",
+      "gpu_indices": [
+        0,
+        1
+      ]
+    }
+  ]
+}

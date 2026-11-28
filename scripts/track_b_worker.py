@@ -316,8 +316,9 @@ def execute(request_path):
               "--config",str(config_file),"--device","cuda","--data-root",request["data_root"],
               "--no-download","--eval-split",job["eval_split"]]
         if profile:
-            interval=cfg.get("evaluation_interval",cfg.get("checkpoint_interval",200))
-            args+=["--stop-after",str(min(cfg["stream"]["total_steps"],interval+1))]
+            # Initial held-out evaluation and partial final checkpoint execute;
+            # a short partial pilot is not scientific evidence.
+            args+=["--stop-after",str(min(cfg["stream"]["total_steps"],20))]
         env=os.environ.copy();env.update(CUDA_VISIBLE_DEVICES=gpu,OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
         with log.open("w") as f:
             proc=subprocess.Popen(args,cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT)
@@ -370,8 +371,8 @@ def start(request):
     verify_preparation(root,request["data_root"])
     if request["identity"]!=code_identity():
         raise ValueError("Controller source identity mismatch")
-    from drift_aware_bgd.track_b_plan import read_ledger
-    roster={r["job_id"]:r for r in read_ledger(LEDGER)}
+    # Host preparation already validated the immutable full ledger and hash.
+    roster={r["job_id"]:r for r in (json.loads(line) for line in LEDGER.read_text().splitlines() if line.strip())}
     original=roster[request["job"]["job_id"]]
     expected=dict(original);requested=request["job"]
     if original.get("binding"):
@@ -437,9 +438,32 @@ def historical(job,data_root):
             "reason":"Do not resume using a changed source fingerprint"}
 
 
+def wait_terminal(path):
+    """Linux inotify completion notification; fallback health check >=600 s."""
+    import ctypes
+    import select
+    path=Path(path)
+    libc=ctypes.CDLL(None,use_errno=True)
+    fd=libc.inotify_init1(os.O_CLOEXEC)
+    if fd<0:
+        raise OSError(ctypes.get_errno(),"inotify unavailable")
+    try:
+        if libc.inotify_add_watch(fd,os.fsencode(path),0x00000008|0x00000080|0x00000100)<0:
+            raise OSError(ctypes.get_errno(),"inotify watch unavailable")
+        while True:
+            s=status(path)
+            if s["state"] in TERMINAL or s["state"] in {"MISSING","NEEDS_AUDIT"}:
+                return s
+            ready,_,_=select.select([fd],[],[],600)
+            if ready:
+                os.read(fd,65536)
+    finally:
+        os.close(fd)
+
+
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("action",choices=("prepare","probe","inventory","start","status","execute","historical","profiles","legacy","events"))
+    p.add_argument("action",choices=("prepare","probe","inventory","start","status","execute","historical","profiles","legacy","events","wait"))
     p.add_argument("--state-root",default="results/track_b_runtime")
     p.add_argument("--data-root",default="data")
     p.add_argument("--download",action="store_true")
@@ -455,6 +479,7 @@ def main():
     elif a.action=="start":out=start(json.load(sys.stdin))
     elif a.action=="execute":out=execute(a.request)
     elif a.action=="status":out=status(attempt_path(root,a.job_id,a.attempt_id))
+    elif a.action=="wait":out=wait_terminal(attempt_path(root,a.job_id,a.attempt_id))
     elif a.action=="historical":out=historical(json.load(sys.stdin),a.data_root)
     elif a.action=="profiles":
         out=[read(x) for x in sorted((root/"profiles").glob("*/*.json"))] if (root/"profiles").exists() else []
