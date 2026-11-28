@@ -1,5 +1,15 @@
 from scripts.track_b_fleet import available_mib, check_gate, resolve_binding
 import pytest
+import importlib
+import os
+from pathlib import Path
+import sys
+
+def test_remote_worker_pins_imports_to_its_checkout():
+    module=importlib.import_module("scripts.track_b_worker")
+    source=str((Path(module.ROOT)/"src").resolve())
+    assert sys.path[0]==source
+    assert os.environ["PYTHONPATH"].split(os.pathsep)[0]==source
 
 def test_admission_pending_growth_not_double_counted():
     gpu={"uuid":"GPU-A","free_mib":5000}

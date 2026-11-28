@@ -137,8 +137,9 @@ class DiagonalBGD:
     @torch.no_grad()
     def posterior_summary(self) -> dict:
         means = torch.cat([v.detach().flatten() for v in self.std.values()])
-        q = torch.quantile(means, torch.tensor([0.01, 0.1, 0.5, 0.9, 0.99],
-                                              device=means.device))
+        q = torch.quantile(means, torch.tensor(
+            [0.01, 0.1, 0.5, 0.9, 0.99], dtype=means.dtype,
+            device=means.device))
         variance=means.square()
         initial=torch.cat([v.detach().flatten()
                            for v in self.initial_variance.values()])

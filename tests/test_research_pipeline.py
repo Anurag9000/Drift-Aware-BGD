@@ -19,10 +19,15 @@ def _fixture(tmp_path, monkeypatch):
         "#!/bin/bash\nexit 0\n")
     monkeypatch.setattr(pipeline, "_source_identity", lambda: "a" * 64)
     calls = []
-    def fake_run(argv, *, cwd, env, check):
-        assert cwd == root
-        assert check is True
-        calls.append((tuple(argv), dict(env)))
+    def fake_run(argv, **kwargs):
+        # runtime_environment also shells out to obtain the fixture repo's
+        # HEAD. Keep that read separate from the pipeline execution mock.
+        if argv[:2] == ["git", "-C"]:
+            return subprocess.CompletedProcess(argv, 1, stdout="",
+                                                stderr="fixture is not a git repo")
+        assert kwargs["cwd"] == root
+        assert kwargs["check"] is True
+        calls.append((tuple(argv), dict(kwargs["env"])))
         return subprocess.CompletedProcess(argv, 0)
     monkeypatch.setattr(pipeline.subprocess, "run", fake_run)
     return root, calls
@@ -60,13 +65,16 @@ def test_stage_refuses_missing_upstream_receipt_before_subprocess(tmp_path, monk
 def test_calibration_artifact_tampering_invalidates_all_descendants(tmp_path, monkeypatch):
     root, calls = _fixture(tmp_path, monkeypatch)
     pipeline.run_stage(root, "verify", device="cpu")
-    def with_calibration(argv, *, cwd, env, check):
+    def with_calibration(argv, **kwargs):
+        if argv[:2] == ["git", "-C"]:
+            return subprocess.CompletedProcess(argv, 1, stdout="",
+                                                stderr="fixture is not a git repo")
         if argv[-1] == "calibrate":
             for name in pipeline.STAGE_INDEX["calibrate"].outputs:
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(json.dumps({"code_fingerprint": "a"*64}) + "\n")
-        calls.append((tuple(argv), dict(env)))
+        calls.append((tuple(argv), dict(kwargs["env"])))
         return subprocess.CompletedProcess(argv, 0)
     monkeypatch.setattr(pipeline.subprocess, "run", with_calibration)
     receipt = pipeline.run_stage(root, "calibrate", device="cpu")

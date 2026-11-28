@@ -21,6 +21,13 @@ import sys
 import time
 
 ROOT=Path(__file__).resolve().parents[1]
+SOURCE=ROOT/"src"
+# A host may have another checkout installed in its virtualenv (Mtech does).
+# Pin both this worker and all child Python processes to this exact checkout.
+sys.path.insert(0,str(SOURCE))
+existing_pythonpath=os.environ.get("PYTHONPATH","")
+os.environ["PYTHONPATH"]=(str(SOURCE)+os.pathsep+existing_pythonpath
+                          if existing_pythonpath else str(SOURCE))
 LEDGER=ROOT/"configs/track_b/jobs.jsonl"
 MANIFEST=ROOT/"configs/track_b/manifest.json"
 TERMINAL={"VERIFIED_COMPLETE","SCIENTIFIC_FAILURE","RESOURCE_FAILURE",

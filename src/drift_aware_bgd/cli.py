@@ -111,8 +111,12 @@ def _base_config(args) -> RunConfig:
         stationary_protocol = frozen.get("stationary_reference_protocol")
         if not isinstance(stationary_protocol, dict):
             raise ValueError("CUSUM calibration lacks frozen source model/stream protocol")
+        # Compare the canonical serialized BGD config. ``asdict`` includes
+        # dataclass fields that older frozen protocol receipts intentionally
+        # omit when those fields were introduced with backward-compatible
+        # defaults.
         if (stationary_protocol.get("model") != asdict(cfg.model) or
-                stationary_protocol.get("bgd") != asdict(cfg.bgd)):
+                stationary_protocol.get("bgd") != cfg.as_dict()["bgd"]):
             raise ValueError("Frozen CUSUM source model/BGD protocol mismatch")
         stream_protocol = stationary_protocol.get("stream")
         if not isinstance(stream_protocol, dict):
