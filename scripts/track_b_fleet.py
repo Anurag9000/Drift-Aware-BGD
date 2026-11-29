@@ -368,6 +368,12 @@ class Controller:
             active=[r for r in self.states.values() if r.get("host")==name and r["state"] in POSSIBLY_LIVE]
             for d in p["gpus"]:
                 if d["index"] not in h["gpu_indices"]:continue
+                exclusion=self.fleet.get("gpu_training_seed_exclusions",{}).get(d["uuid"],{})
+                excluded_seeds=(exclusion if isinstance(exclusion,list) else
+                                exclusion.get("training_seeds",[]))
+                cfg=job.get("config",{});stream=cfg.get("stream",{})
+                training_seed=stream.get("training_seed",cfg.get("seed"))
+                if training_seed in excluded_seeds:continue
                 key=reserve_key(name,d["uuid"],job["profile"]);profile=self.profiles.get(key)
                 if not profile:continue
                 reserve=max(profile["reserve_mib"],self.state["reserve_overrides"].get(key,0))

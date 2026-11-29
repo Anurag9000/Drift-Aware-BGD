@@ -83,6 +83,27 @@ def test_fleet_admission_spreads_across_all_five_gpus(tmp_path):
     assert placement[1:3] in {("h100","H0"),("h100","H1")}
 
 
+def test_fleet_admission_routes_documented_unstable_seeds_away_from_gpu():
+    controller=object.__new__(Controller)
+    controller.fleet={"minimum_available_ram_mib":2048,"minimum_free_disk_mib":20480,
+        "minimum_gpu_headroom_mib":512,"gpu_training_seed_exclusions":{
+            "H0":{"training_seeds":[9711,9715],"reason":"reproduced early numerical divergence"}}}
+    controller.hosts={"v100":{"gpu_indices":[0]},"h100":{"gpu_indices":[0]}}
+    controller.probes={"v100":{"ram":{"MemAvailable":100000},"disk_free_mib":100000,
+        "apps":[],"gpus":[{"index":0,"uuid":"V0","total_mib":32768,"free_mib":30000}]},
+        "h100":{"ram":{"MemAvailable":100000},"disk_free_mib":100000,"apps":[],
+        "gpus":[{"index":0,"uuid":"H0","total_mib":95830,"free_mib":90000}]}}
+    controller.inventory={"v100":[],"h100":[]};controller.profiles={
+        "v100|V0|family":{"reserve_mib":2000},"h100|H0|family":{"reserve_mib":2000}}
+    controller.states={};controller.state={"reserve_overrides":{}}
+    risky={"job_id":"risky","profile":"family","config":{"seed":9711,
+        "stream":{"training_seed":9711}}}
+    safe={"job_id":"safe","profile":"family","config":{"seed":9712,
+        "stream":{"training_seed":9712}}}
+    assert controller.placement(risky)[1:3]==("v100","V0")
+    assert controller.placement(safe)[1:3]==("h100","H0")
+
+
 def test_campaign_state_survives_coordinator_restart(tmp_path):
     fleet={"hosts":[]}
     jobs={"j":{"job_id":"j"}}
