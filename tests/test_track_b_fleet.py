@@ -29,6 +29,24 @@ def test_profile_receipt_survives_coordinator_only_commit_change():
     current["worker"]="different"
     assert not profile_identity_matches(measured,current)
 
+def test_inventory_reconciliation_preserves_reviewed_scientific_failure():
+    controller=object.__new__(Controller)
+    aid="a0003-repeat"
+    controller.hosts={}
+    controller.inventory={"mtech":[{"job_id":"unstable","attempt_id":aid,
+        "request":{"mode":"production","gpu_uuid":"GPU-A","job":{"profile":"mlp"},
+                   "identity":{"ledger":"L"}},
+        "status":{"state":"EXECUTION_FAILURE","child_pid":7}}]}
+    controller.jobs={"unstable":{}}
+    controller.states={"unstable":{"state":"SCIENTIFIC_FAILURE","attempt_id":aid,
+        "reviewed_attempt":aid,"host":"mtech","attempts":[{"attempt_id":aid}],
+        "reason":"same failure on three devices"}}
+    controller.state={"ledger_sha256":"L","reserve_overrides":{}}
+    controller.errors={}
+    controller.save=lambda:None
+    controller.reconcile_inventory(only=[])
+    assert controller.states["unstable"]["state"]=="SCIENTIFIC_FAILURE"
+
 def test_admission_pending_growth_not_double_counted():
     gpu={"uuid":"GPU-A","free_mib":5000}
     apps=[{"uuid":"GPU-A","pid":7,"used_mib":800}]

@@ -240,6 +240,10 @@ class Controller:
             # Never roll a deliberate retry-ready state back to the same terminal attempt.
             if record["state"]=="RETRY_READY" and record.get("reviewed_attempt")==aid:
                 continue
+            # Preserve a reviewed scientific failure when the same immutable
+            # terminal attempt is rediscovered during later fleet polls.
+            if record["state"]=="SCIENTIFIC_FAILURE" and record.get("reviewed_attempt")==aid:
+                continue
             record.update(host=host,attempt_id=aid,gpu_uuid=req["gpu_uuid"],
                 profile=req["job"]["profile"],reserve_mib=req.get("reserve_mib",0),
                 child_pid=rs.get("child_pid"),state=rs["state"],result=rs)
