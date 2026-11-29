@@ -107,6 +107,12 @@ def reserve_key(host,gpu,profile):
     return "|".join((host,gpu,profile))
 
 
+def profile_identity_matches(profile_identity,current_identity):
+    """Keep measured VRAM profiles when only coordinator code changed."""
+    return all(profile_identity.get(k)==current_identity.get(k)
+               for k in ("ledger","package","worker"))
+
+
 def available_mib(device,apps,active,profiles,headroom_mib):
     """Memory not yet allocated by active/starting attempts is still reserved."""
     growth=0
@@ -267,7 +273,8 @@ class Controller:
         for host,profiles in raw.items():
             if host not in self.probes:continue
             for p in profiles:
-                if p.get("identity")==self.probes[host]["identity"] and p.get("status")=="MEASURED_PARTIAL_PROFILE":
+                if (profile_identity_matches(p.get("identity",{}),self.probes[host]["identity"])
+                        and p.get("status")=="MEASURED_PARTIAL_PROFILE"):
                     self.profiles[reserve_key(host,p["gpu_uuid"],p["profile"])]=p
         return self.profiles
 

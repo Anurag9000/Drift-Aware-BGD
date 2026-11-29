@@ -1,4 +1,4 @@
-from scripts.track_b_fleet import available_mib, check_gate, resolve_binding, Controller
+from scripts.track_b_fleet import available_mib, check_gate, resolve_binding, Controller, profile_identity_matches
 import pytest
 import importlib
 import os
@@ -21,6 +21,13 @@ def test_manifest_config_comparison_normalizes_json_tuple_lists():
     assert not runtime_config_matches(expected,serialized,"/tmp/other/run")
     serialized["seed"]=18
     assert not runtime_config_matches(expected,serialized,"/tmp/attempt/run")
+
+def test_profile_receipt_survives_coordinator_only_commit_change():
+    measured={"commit":"58faf54","ledger":"L","package":"P","worker":"W"}
+    current={"commit":"fb970e9","ledger":"L","package":"P","worker":"W"}
+    assert profile_identity_matches(measured,current)
+    current["worker"]="different"
+    assert not profile_identity_matches(measured,current)
 
 def test_admission_pending_growth_not_double_counted():
     gpu={"uuid":"GPU-A","free_mib":5000}
