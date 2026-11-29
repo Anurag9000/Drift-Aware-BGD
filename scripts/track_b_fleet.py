@@ -374,8 +374,14 @@ class Controller:
                 margin=max(self.fleet.get("minimum_gpu_headroom_mib",512),math.ceil(d["total_mib"]*.02))
                 available=available_mib(d,p["apps"],active,self.profiles,margin)
                 if reserve<=available:
-                    # Best-fit uses smaller fragmented gaps first, preserving large devices.
-                    candidates.append((available-reserve,name,d["uuid"],reserve))
+                    # Spread starts across the five devices before stacking
+                    # attempts on a GPU. Among equally loaded devices, prefer
+                    # the one with more post-admission headroom. This raises
+                    # fleet throughput while retaining strict VRAM admission.
+                    gpu_active=[r for r in active if r.get("gpu_uuid")==d["uuid"]]
+                    campaign_fraction=sum(r.get("reserve_mib",0) for r in gpu_active)/d["total_mib"]
+                    candidates.append(((campaign_fraction,-(available-reserve)),
+                                       name,d["uuid"],reserve))
         return min(candidates) if candidates else None
 
     def launch(self,job,placement):

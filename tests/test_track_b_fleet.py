@@ -1,4 +1,4 @@
-from scripts.track_b_fleet import available_mib, check_gate, resolve_binding
+from scripts.track_b_fleet import available_mib, check_gate, resolve_binding, Controller
 import pytest
 import importlib
 import os
@@ -33,3 +33,159 @@ def test_sgd_binding_requires_independent_receipt():
         "point_lr":.1,"source_job":"a","warmup_steps":200}}}})
     assert bound["config"]["bgd"]["point_lr"]==.1
     assert job["config"]["bgd"]["point_lr"]==.03
+
+
+def test_fleet_admission_spreads_across_all_five_gpus(tmp_path):
+    controller=object.__new__(Controller)
+    controller.fleet={"minimum_available_ram_mib":2048,"minimum_free_disk_mib":20480,
+                      "minimum_gpu_headroom_mib":512}
+    specs=[("mtech",0,"M",32768,24000),("v100",0,"V",32768,12000),
+           ("iiitd",0,"L",46068,28000),("h100",0,"H0",95830,60000),
+           ("h100",1,"H1",95830,53000)]
+    controller.hosts={}
+    controller.probes={}
+    controller.inventory={}
+    controller.profiles={}
+    controller.states={}
+    controller.state={"reserve_overrides":{}}
+    for host,index,uuid,total,free in specs:
+        controller.hosts.setdefault(host,{"gpu_indices":[]})["gpu_indices"].append(index)
+        p=controller.probes.setdefault(host,{"ram":{"MemAvailable":1000000},
+            "disk_free_mib":1000000,"apps":[],"gpus":[]})
+        p["gpus"].append({"index":index,"uuid":uuid,"total_mib":total,"free_mib":free})
+        controller.profiles[f"{host}|{uuid}|family"]={"reserve_mib":2000}
+    controller.inventory={name:[] for name in controller.hosts}
+    job={"job_id":"sim","profile":"family"}
+    selected=[]
+    for i in range(5):
+        placement=controller.placement(job)
+        assert placement is not None
+        _,host,gpu,reserve=placement
+        selected.append((host,gpu))
+        controller.states[f"job-{i}"]={"state":"RUNNING","host":host,
+            "gpu_uuid":gpu,"reserve_mib":reserve,"child_pid":None}
+    assert len(set(selected))==5
+    # With every device holding one reservation, the larger H100 still has
+    # enough measured capacity to take another distinct eligible job.
+    placement=controller.placement(job)
+    assert placement is not None
+    assert placement[1:3] in {("h100","H0"),("h100","H1")}
+
+
+def test_campaign_state_survives_coordinator_restart(tmp_path):
+    fleet={"hosts":[]}
+    jobs={"j":{"job_id":"j"}}
+    path=tmp_path/"state.json"
+    first=Controller(fleet,jobs,path)
+    first.states["j"].update(state="RETRY_READY",reason="verified correction")
+    first.save()
+    first.lock.close()
+    second=Controller(fleet,jobs,path)
+    assert second.states["j"]["state"]=="RETRY_READY"
+    second.lock.close()
+
+
+def test_uncertain_ssh_launch_retries_same_attempt_on_same_host(tmp_path,monkeypatch):
+    import scripts.track_b_fleet as fleet_module
+    controller=object.__new__(Controller)
+    controller.path=tmp_path/"state.json"
+    job={"job_id":"j","profile":"family","runner":"bgd","config":{},
+         "eval_split":"validation"}
+    controller.jobs={"j":job}
+    controller.states={"j":{"state":"PENDING","attempts":[]}}
+    controller.state={"ledger_sha256":"ledger","jobs":controller.states,"events":[]}
+    controller.hosts={"h":{"name":"h","state_root":"/runtime","data_root":"/data"}}
+    controller.fleet={}
+    controller.probes={"h":{"identity":{"commit":"commit","ledger":"ledger"}}}
+    controller.inventory={"h":[]}
+    calls=[]
+    def fake_remote(host,action,*args,payload=None,**kwargs):
+        calls.append((host["name"],action,payload))
+        if len(calls)==1:
+            raise TimeoutError("response lost after possible launch")
+        return {"state":"STARTING","supervisor_pid":123}
+    monkeypatch.setattr(fleet_module,"remote",fake_remote)
+    controller.launch(job,((0,0),"h","GPU-1",2048))
+    aid=controller.states["j"]["attempt_id"]
+    assert controller.states["j"]["state"]=="CLAIMED"
+    controller.reconcile_claims()
+    assert controller.states["j"]["state"]=="STARTING"
+    assert [(x[0],x[1]) for x in calls]==[("h","start"),("h","start")]
+    assert all(x[2]["attempt_id"]==aid for x in calls)
+
+
+def test_oom_inventory_raises_reservation_and_prioritizes_retry(tmp_path,monkeypatch):
+    import scripts.track_b_fleet as fleet_module
+    controller=object.__new__(Controller)
+    controller.path=tmp_path/"state.json"
+    job={"job_id":"j","profile":"family"}
+    request={"mode":"production","job":job,"attempt_id":"a1","gpu_uuid":"GPU-1",
+             "reserve_mib":2000,"identity":{"ledger":"ledger"}}
+    controller.jobs={"j":job}
+    controller.states={"j":{"state":"RUNNING","attempt_id":"a1","host":"h","attempts":[]}}
+    controller.state={"ledger_sha256":"ledger","jobs":controller.states,
+                      "reserve_overrides":{},"events":[]}
+    controller.hosts={"h":{"name":"h"}}
+    controller.errors={}
+    controller.inventory={}
+    attempt={"job_id":"j","attempt_id":"a1","request":request,
+             "status":{"state":"RESOURCE_FAILURE","child_pid":7}}
+    monkeypatch.setattr(fleet_module,"remote",lambda *a,**k:[attempt])
+    controller.reconcile_inventory()
+    assert controller.states["j"]["state"]=="RETRY_READY"
+    assert controller.state["reserve_overrides"]["h|GPU-1|family"]>=2512
+
+
+def test_duplicate_live_attempts_require_audit(tmp_path,monkeypatch):
+    import scripts.track_b_fleet as fleet_module
+    controller=object.__new__(Controller)
+    controller.path=tmp_path/"state.json"
+    job={"job_id":"j","profile":"family"}
+    controller.jobs={"j":job}
+    controller.states={"j":{"state":"PENDING","attempts":[]}}
+    controller.state={"ledger_sha256":"ledger","jobs":controller.states,"events":[]}
+    controller.hosts={"h1":{"name":"h1"},"h2":{"name":"h2"}}
+    controller.errors={}
+    controller.inventory={}
+    def attempt(aid,gpu):
+        return {"job_id":"j","attempt_id":aid,"request":{"mode":"production",
+            "job":job,"gpu_uuid":gpu,"reserve_mib":1000,"identity":{"ledger":"ledger"}},
+            "status":{"state":"RUNNING","child_pid":1}}
+    inventories={"h1":[attempt("a1","GPU-1")],"h2":[attempt("a2","GPU-2")]}
+    monkeypatch.setattr(fleet_module,"remote",lambda h,*a,**k:inventories[h["name"]])
+    controller.reconcile_inventory()
+    assert controller.states["j"]["state"]=="NEEDS_AUDIT"
+
+
+def test_numeric_summaries_include_range_and_keep_missing_values_missing():
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+    try:
+        from run_track_b_auxiliary import descriptive
+    finally:
+        sys.path.pop(0)
+    summary=descriptive([1.0,None,3.0])
+    assert summary=={"n":2,"mean":2.0,"median":2.0,"std":pytest.approx(2**.5),
+                     "minimum":1.0,"maximum":3.0}
+    assert descriptive([None])=={"n":0,"mean":None,"median":None,"std":None,
+                                 "minimum":None,"maximum":None}
+
+
+def test_floating_point_exception_is_not_auto_promoted_to_scientific_failure(tmp_path):
+    from scripts.track_b_worker import classify_failure
+    run=tmp_path/"run"
+    run.mkdir()
+    (run/"failure.json").write_text('{"type":"FloatingPointError"}')
+    log=tmp_path/"train.log"
+    log.write_text("FloatingPointError: nonfinite loss")
+    state,record=classify_failure(run,log)
+    assert state=="EXECUTION_FAILURE"
+    assert record["type"]=="FloatingPointError"
+
+
+def test_cuda_oom_is_classified_as_resource_failure(tmp_path):
+    from scripts.track_b_worker import classify_failure
+    run=tmp_path/"run"
+    run.mkdir()
+    log=tmp_path/"train.log"
+    log.write_text("CUDA out of memory")
+    assert classify_failure(run,log)[0]=="RESOURCE_FAILURE"

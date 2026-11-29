@@ -307,8 +307,9 @@ def classify_failure(run_dir,log):
         f.seek(max(0,f.seek(0,2)-65536));tail=f.read().decode(errors="replace").lower()
     if "cuda out of memory" in tail or "outofmemoryerror" in tail:
         return "RESOURCE_FAILURE",record
-    if record.get("type")=="FloatingPointError" or "floatingpointerror:" in tail:
-        return "SCIENTIFIC_FAILURE",record
+    # Exception type alone cannot establish a scientific failure. Preserve
+    # the failure record for review; only a validated diagnosis may promote
+    # an attempt to SCIENTIFIC_FAILURE.
     return "EXECUTION_FAILURE",record
 
 

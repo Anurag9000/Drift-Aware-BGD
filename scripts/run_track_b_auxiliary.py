@@ -61,7 +61,8 @@ def descriptive(values):
     v=[x for x in values if x is not None]
     return {"n":len(v),"mean":statistics.mean(v) if v else None,
             "median":statistics.median(v) if v else None,
-            "std":statistics.stdev(v) if len(v)>1 else None}
+            "std":statistics.stdev(v) if len(v)>1 else None,
+            "minimum":min(v) if v else None,"maximum":max(v) if v else None}
 
 
 def aggregate(jobs,states,records):
