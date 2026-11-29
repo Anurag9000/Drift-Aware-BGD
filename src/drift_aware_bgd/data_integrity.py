@@ -32,7 +32,11 @@ def split_content_sha256(name: str, dataset: tuple[torch.Tensor, torch.Tensor]) 
         meta = json.dumps({"field": field, "shape": list(raw.shape),
                            "dtype": str(raw.dtype)},
                           sort_keys=True, separators=(",", ":")).encode("utf-8")
-        view = memoryview(raw).cast("B")
+        # NumPy rejects a byte cast for some empty multidimensional arrays
+        # (for example an empty validation split shaped [0, C, H, W]).  The
+        # metadata above already records its shape and dtype, and its content
+        # is exactly zero bytes.
+        view = memoryview(raw).cast("B") if raw.size else memoryview(b"")
         digest.update(len(meta).to_bytes(8, "little"))
         digest.update(meta)
         digest.update(len(view).to_bytes(8, "little"))

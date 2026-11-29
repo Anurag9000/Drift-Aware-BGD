@@ -35,6 +35,17 @@ def test_split_fingerprints_are_independent():
     assert a["test"] == b["test"]
 
 
+def test_empty_multidimensional_split_has_stable_content_fingerprint():
+    images = torch.empty((0, 3, 28, 28), dtype=torch.uint8)
+    labels = torch.empty((0,), dtype=torch.long)
+    first = split_content_sha256("validation", (images, labels))
+    assert first == split_content_sha256("validation", (images.clone(), labels.clone()))
+    assert first != split_content_sha256("test", (images, labels))
+    assert first != split_content_sha256(
+        "validation", (torch.empty((0, 1, 28, 28), dtype=torch.uint8), labels)
+    )
+
+
 def test_invalid_dataset_pair_is_rejected():
     x = torch.zeros(3, 2)
     with pytest.raises(ValueError):
