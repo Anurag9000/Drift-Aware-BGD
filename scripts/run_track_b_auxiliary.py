@@ -42,6 +42,21 @@ def number(v):
     return v if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) else None
 
 
+def recorded_summary_sha256(result):
+    """Read the summary hash from ordinary or independently revalidated state."""
+    if not isinstance(result, dict):
+        return None
+    direct = result.get("summary_sha256")
+    if isinstance(direct, str) and direct:
+        return direct
+    nested = result.get("result")
+    if isinstance(nested, dict):
+        value = nested.get("summary_sha256")
+        if isinstance(value, str) and value:
+            return value
+    return None
+
+
 def metrics(record):
     s=record["summary"];ret=s.get("retention",{})
     out={k:number(s.get(k)) for k in ("mean_prequential_nll","mean_prequential_accuracy",
@@ -153,7 +168,10 @@ def main():
         try:
             cache=out/"runs"/(jid+".json")
             r=json.loads(cache.read_text()) if cache.exists() else request(jid,"collect")
-            if r["job_id"]!=jid or r["summary_sha256"]!=s["result"]["summary_sha256"] or not r["audit"]["valid"]:
+            expected_summary = recorded_summary_sha256(s.get("result"))
+            if not expected_summary:
+                raise ValueError("Verified controller state is missing its summary checksum")
+            if r["job_id"]!=jid or r["summary_sha256"]!=expected_summary or not r["audit"]["valid"]:
                 raise ValueError("Receipt mismatch")
             expected,_=resolve_binding(jobs[jid],states)
             if normalized(expected["config"],jobs[jid]["runner"])!=normalized(r["manifest"]["config"],jobs[jid]["runner"]):

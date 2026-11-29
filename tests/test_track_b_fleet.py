@@ -181,6 +181,17 @@ def test_numeric_summaries_include_range_and_keep_missing_values_missing():
                                  "minimum":None,"maximum":None}
 
 
+def test_auxiliary_collection_accepts_revalidated_summary_hash_shape():
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+    try:
+        from run_track_b_auxiliary import recorded_summary_sha256
+    finally:
+        sys.path.pop(0)
+    assert recorded_summary_sha256({"summary_sha256":"direct"})=="direct"
+    assert recorded_summary_sha256({"result":{"summary_sha256":"reviewed"}})=="reviewed"
+    assert recorded_summary_sha256({"result":{}}) is None
+
+
 def test_floating_point_exception_is_not_auto_promoted_to_scientific_failure(tmp_path):
     from scripts.track_b_worker import classify_failure
     run=tmp_path/"run"
