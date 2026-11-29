@@ -41,3 +41,16 @@ def test_solver_rejects_singular_and_nonsymmetric_matrices():
         solve_matrix_equation(torch.diag(torch.tensor([1.,0.])),torch.eye(2))
     with pytest.raises(ValueError,match="symmetric"):
         solve_matrix_equation(torch.tensor([[1.,2.],[0.,1.]]),torch.eye(2))
+
+
+def test_solver_accepts_roundoff_asymmetric_float32_gram_matrix():
+    torch.manual_seed(18)
+    factor=torch.randn(8,8)
+    v=factor@factor.T
+    # Model the last-bit asymmetry observed in float32 Gram products on two
+    # supported fleet hosts.  It is within the input-dtype rounding envelope.
+    v[0,1]+=2*torch.finfo(v.dtype).eps*max(1.,float(v.abs().max()))
+    e=torch.zeros_like(v)
+    x=solve_matrix_equation(v,e)
+    assert torch.isfinite(x).all()
+    assert relative_fixed_point_residual(x,v,e)<1e-5

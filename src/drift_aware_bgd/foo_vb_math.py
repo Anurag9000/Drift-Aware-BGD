@@ -18,8 +18,17 @@ def solve_matrix_equation(v_mat, e_mat, *, preserve_input_dtype=False):
         raise FloatingPointError("Nonfinite matrix fixed-point input")
     v = v_mat.double()
     e = e_mat.double()
-    if not torch.allclose(v, v.T, rtol=1e-8, atol=1e-10):
+    # V is formed as A @ A.T in the optimizer.  A float32 GEMM may leave
+    # roundoff-sized antisymmetric residue, which must not be judged using a
+    # float64 tolerance after conversion.  Admit only a dimension-scaled
+    # bound from the input dtype, then project that residue back to the exact
+    # symmetric covariance represented by the Gram matrix.
+    input_eps = torch.finfo(v_mat.dtype).eps
+    scale = v.abs().amax().clamp_min(1.0)
+    symmetry_tol = scale * (4 * max(1, v.shape[0]) * input_eps)
+    if bool((v-v.T).abs().amax() > symmetry_tol):
         raise ValueError("V must be symmetric")
+    v = 0.5*(v+v.T)
     eigv, _ = torch.linalg.eigh(v)
     if bool((eigv <= 0).any()):
         raise ValueError("V must be positive definite")
