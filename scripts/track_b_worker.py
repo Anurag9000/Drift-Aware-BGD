@@ -55,6 +55,17 @@ def read(path):
     return json.loads(Path(path).read_text())
 
 
+def canonical_json_value(value):
+    """Normalize JSON-compatible values before comparing serialized configs.
+
+    RunConfig can represent sequence-valued fields as tuples in memory, while
+    the manifest round trip through JSON turns those same fields into lists.
+    Canonical JSON normalization makes that representation difference
+    irrelevant while retaining exact value and key checks.
+    """
+    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))
+
+
 def command(argv,**kw):
     return subprocess.run(argv,cwd=ROOT,text=True,check=True,**kw)
 
@@ -267,7 +278,8 @@ def validate_output(job,run_dir,data_root):
         manifest=read(run_dir/"manifest.json")
         expected=RunConfig.from_dict(job["config"]).as_dict()
         actual=RunConfig.from_dict(manifest["config"]).as_dict()
-        if actual!=expected or manifest.get("evaluation_split")!=job["eval_split"]:
+        if (canonical_json_value(actual)!=canonical_json_value(expected) or
+                manifest.get("evaluation_split")!=job["eval_split"]):
             raise ValueError("Output manifest does not match requested config/split")
         if not audit.get("valid") or not audit.get("source_code_matches_current"):
             raise ValueError("Independent run validation failed: "+str(audit.get("problems")))
@@ -291,8 +303,8 @@ def validate_output(job,run_dir,data_root):
     from drift_aware_bgd.vbs_experiment import validate_vbs_experiment,VBSRunConfig
     audit=validate_vbs_experiment(run_dir,replay_heldout=True,data_root=data_root)
     manifest=read(run_dir/"vbs_manifest.json")
-    if (VBSRunConfig.from_dict(manifest["config"]).as_dict()!=
-            VBSRunConfig.from_dict(job["config"]).as_dict() or
+    if (canonical_json_value(VBSRunConfig.from_dict(manifest["config"]).as_dict())!=
+            canonical_json_value(VBSRunConfig.from_dict(job["config"]).as_dict()) or
             manifest.get("eval_split")!=job["eval_split"] or
             manifest.get("code_fingerprint")!=source_fingerprint() or not audit.get("valid")):
         raise ValueError("VBS-specific validation failed: "+str(audit))

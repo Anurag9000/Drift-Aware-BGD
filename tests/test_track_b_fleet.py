@@ -11,6 +11,14 @@ def test_remote_worker_pins_imports_to_its_checkout():
     assert sys.path[0]==source
     assert os.environ["PYTHONPATH"].split(os.pathsep)[0]==source
 
+def test_manifest_config_comparison_normalizes_json_tuple_lists():
+    from scripts.track_b_worker import canonical_json_value
+    expected={"stream":{"rotation_angles":(0.0,90.0)},"seed":17}
+    serialized={"seed":17,"stream":{"rotation_angles":[0.0,90.0]}}
+    assert canonical_json_value(expected)==canonical_json_value(serialized)
+    serialized["seed"]=18
+    assert canonical_json_value(expected)!=canonical_json_value(serialized)
+
 def test_admission_pending_growth_not_double_counted():
     gpu={"uuid":"GPU-A","free_mib":5000}
     apps=[{"uuid":"GPU-A","pid":7,"used_mib":800}]
