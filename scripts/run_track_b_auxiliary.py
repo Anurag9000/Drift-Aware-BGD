@@ -86,13 +86,16 @@ def aggregate(jobs,states,records):
     groups=defaultdict(list);rows=[];pairs=[]
     for jid,j in jobs.items():
         s=states[jid];r=records.get(jid)
+        evidence_scope=s.get("evidence_scope") or "registered"
         row={"job_id":jid,"block":j["block"],"runner":j["runner"],"state":s["state"],
              "seed":j["config"]["seed"],"reason":s.get("reason"),
+             "evidence_scope":evidence_scope,
              "source_fingerprint":r["manifest"].get("code_fingerprint") if r else None,
              "summary_sha256":r.get("summary_sha256") if r else None}
         if r:
             row.update(metrics(r))
             k=canonical({"block":j["block"],"runner":j["runner"],"eval_split":j["eval_split"],
+                         "evidence_scope":evidence_scope,
                          "condition":condition(r["manifest"]["config"]),
                          "source_fingerprint":row["source_fingerprint"]})
             groups[k].append(row)
@@ -104,10 +107,16 @@ def aggregate(jobs,states,records):
             paired=all(ca["stream"].get(k)==cb["stream"].get(k) for k in
                     ("name","training_seed","transformation_seed","total_steps","num_domains","batch_size","transition_steps"))
             ma,mb=metrics(a),metrics(b)
+            reference_scope=states[ref].get("evidence_scope") or "registered"
             pairs.append({"job_id":jid,"reference_id":ref,"same_declared_stream":paired,
                           "same_source":a["manifest"].get("code_fingerprint")==b["manifest"].get("code_fingerprint"),
+                          "evidence_scope":evidence_scope,
+                          "reference_evidence_scope":reference_scope,
+                          "same_evidence_scope":evidence_scope==reference_scope,
                           "differences":{k:ma[k]-mb[k] for k in ma if ma[k] is not None and mb.get(k) is not None},
-                          "interpretation":"descriptive; comparisons with mismatched stream or source are not paired confirmatory evidence"})
+                          "interpretation":("exploratory because at least one result has a waived gate; do not use as confirmatory evidence"
+                              if evidence_scope!="registered" or reference_scope!="registered"
+                              else "descriptive; comparisons with mismatched stream or source are not paired confirmatory evidence")})
     grouped=[{"condition":json.loads(k),"verified_n":len(v),
               "metrics":{m:descriptive([x.get(m) for x in v]) for m in metrics(records[v[0]["job_id"]])}}
              for k,v in sorted(groups.items())]
