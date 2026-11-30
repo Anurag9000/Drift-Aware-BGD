@@ -1,0 +1,63 @@
+{
+  "admission_refusal_event": {
+    "event": "admission_refused",
+    "host": "v100",
+    "job_id": "B01-250",
+    "reason": "Host memory, disk or GPU reservation no longer fits",
+    "time": 1795985023.3677754
+  },
+  "attempt_id": "a0001-1768a7ca24",
+  "attempt_terminal_state": "EXECUTION_FAILURE",
+  "authoritative_ledger_state": "EXECUTION_FAILURE",
+  "evidence_sha256": {
+    "request.json": {
+      "sha256": "88dfcd1f0b1072a06d94c3c6649e7203f1c12e73d0385553ad4e94b858d99f41",
+      "size_bytes": 5333
+    },
+    "run/environment_truth.jsonl": {
+      "sha256": "eb06aa9d8a8f6b0e7768b7785ad27322f792ee83ae2264f3f70c3ef7cc012b54",
+      "size_bytes": 10770
+    },
+    "run/evaluations.jsonl": {
+      "sha256": "caffc02d61019a586cdaa0a0f113f7f6f6896f5ef868da4d5780a3bbf5cc2faf",
+      "size_bytes": 194
+    },
+    "run/failure.json": {
+      "sha256": "b0c249eba77b7e02348246abfcf2c9d18c58911d78d4233a96fa7a890fe4aeda",
+      "size_bytes": 105
+    },
+    "run/manifest.json": {
+      "sha256": "063b988fbd1520095d37f29a93505526df85a5fbdce4510625b06964c6bcc170",
+      "size_bytes": 4730
+    },
+    "run/prequential.jsonl": {
+      "sha256": "b77e3f779a32ee3ad3acb1f686d9c7b9dba0a6c41093e1d415d32d4168eb2ae5",
+      "size_bytes": 10071
+    },
+    "state.json": {
+      "sha256": "c13ce735e5850146f875f8330162e5a44b5a39d96ad21273cca95490651c5f7a",
+      "size_bytes": 1041
+    },
+    "supervisor.log": {
+      "sha256": "b8bb9b067bd3c5cb014e02515fe2b14988a90a3c7236e6c9b586b8d68b023831",
+      "size_bytes": 971
+    },
+    "train.log": {
+      "sha256": "24b4aea5cd16b039aac69f0adbed210b7a7d8dad1f76ec37ac21abbbed02db7a",
+      "size_bytes": 894
+    }
+  },
+  "job_id": "B01-250",
+  "ledger_reason": "Host memory, disk or GPU reservation no longer fits",
+  "not_yet_applied": true,
+  "note": "The event-level a0002 claim was explicitly refused before remote attempt creation and was removed from the logical attempt list; it is not a second scientific run.",
+  "observed_failure": {
+    "completed_steps": 16,
+    "error": "Non-finite predictive surprise",
+    "type": "FloatingPointError"
+  },
+  "recommended_ledger_action": "After coordinator lock is released, record this attempt as reviewed and set logical job to RETRY_READY for one unchanged-configuration cross-device attempt on an eligible device (V100 remains the known eligible host for training_seed 9711). Do not modify scientific parameters. Preserve this attempt.",
+  "review": "The attempt terminal state is mislabeled by the worker/coordinator as EXECUTION_FAILURE. The preserved traceback in train.log and run/failure.json shows FloatingPointError: Non-finite predictive surprise at completed_steps=16; it is a numerical/scientific failure, not a host memory, disk, or GPU reservation failure.",
+  "reviewed_at_utc": "2026-11-29T20:47:26Z",
+  "schema": "track-b-failure-review-v1"
+}

@@ -1,0 +1,58 @@
+{
+  "artifacts": {
+    "B10-diagnostic-scale-06-eta-03_attempt03/diagnostic-result.json": "3862ccd6ea14abde38fa3ab067cdc88bddd5fdc0d51a8af07fcebbcac72f510e",
+    "B10-diagnostic-scale-06-eta-03_attempt03/environment_truth.jsonl": "25c78e2a3dd5d392c38b7b639d6d2fba211d983bd366862ba739e8fb5592ef85",
+    "B10-diagnostic-scale-06-eta-03_attempt03/evaluations.jsonl": "268dc105f8ff8c3ece467e505268c43b1611ad4c9736152437b1cee10421f8da",
+    "B10-diagnostic-scale-06-eta-03_attempt03/manifest.json": "4a82f50b49cfa6dae4530b6a9f74135212634ecd774cdec6bf44fe05b7032606",
+    "B10-diagnostic-scale-06-eta-03_attempt03/numeric-events.jsonl": "83165697425fec103c976ee0677c2830f935970f75ced62b923ff730620d703b",
+    "B10-diagnostic-scale-06-eta-03_attempt03/prequential.jsonl": "586942760ca1d6b535be530d79e4f3efb85d728313b55d42199db547e58b3183"
+  },
+  "campaign_ledger_changed": false,
+  "completed_prequential_rows_before_failure": 25,
+  "config_digest": "cabcba5e90ec2697e657a9e91a3a45bbb2570d7c5d837b74dbd1f2ba52534c72",
+  "evidence": {
+    "first_extreme_sample_peak_abs": 978953792.0,
+    "nonfinite_or_extreme_posterior": {
+      "last_layer.0.weight": {
+        "finite_count": 2000,
+        "inf_count": 0,
+        "max_abs": 8.513127959159667e+31,
+        "nan_count": 0,
+        "numel": 2000
+      },
+      "layer1.0.bias": {
+        "finite_count": 200,
+        "inf_count": 0,
+        "max_abs": 4.059242336612124e+28,
+        "nan_count": 0,
+        "numel": 200
+      },
+      "layer1.0.weight": {
+        "finite_count": 204799,
+        "inf_count": 1,
+        "max_abs": 1.2952723898945525e+36,
+        "nan_count": 0,
+        "numel": 204800
+      },
+      "layer2.0.weight": {
+        "finite_count": 40000,
+        "inf_count": 0,
+        "max_abs": 3.166083334469e+33,
+        "nan_count": 0,
+        "numel": 40000
+      }
+    },
+    "optimizer_step_exception": "FloatingPointError: Invalid BGD posterior for parameter layer1.0.weight"
+  },
+  "job_id": "B10-diagnostic-scale-06-eta-03",
+  "max_steps": 40,
+  "numeric_events": [
+    "extreme_sample",
+    "optimizer_step_exception"
+  ],
+  "observed_terminal_exception": "FloatingPointError: Invalid BGD posterior for parameter layer1.0.weight",
+  "schema": "track-b-numerical-failure-diagnostic-receipt-v1",
+  "scientific_settings_changed": false,
+  "scope": "diagnostic-only exact-configuration replay; not a campaign attempt or verified scientific result",
+  "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+}

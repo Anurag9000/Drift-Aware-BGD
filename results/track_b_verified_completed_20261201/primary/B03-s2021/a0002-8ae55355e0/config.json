@@ -1,0 +1,70 @@
+{
+  "bgd": {
+    "backend": "original",
+    "mc_samples": 10,
+    "mean_eta": 1,
+    "min_std": 1e-08,
+    "prediction_samples": 10,
+    "std_init": 0.06
+  },
+  "checkpoint_interval": 4690,
+  "detector": {
+    "alarm_consecutive": 3,
+    "alarm_high": 0.6,
+    "alarm_low": 0.25,
+    "cooldown_steps": 30,
+    "enabled": false,
+    "excess_threshold": 0.5,
+    "fast_decay": 0.85,
+    "fast_high": 1.5,
+    "fast_low": 0.15,
+    "gradient_decay": 0.99,
+    "gradient_weight": 0.25,
+    "persistent_decay": 0.98,
+    "persistent_high": 0.8,
+    "persistent_low": 0.08,
+    "quiet_consecutive": 5,
+    "reference_rate": 0.003,
+    "use_gradient_conflict": false,
+    "warmup_steps": 200,
+    "z_clip": 10
+  },
+  "device": "cuda",
+  "diffusion": {
+    "constant_level": 0.5,
+    "exponent": 1,
+    "max_std_multiplier": 2,
+    "min_gate": 0.05,
+    "mode": "none",
+    "strength": 0.001
+  },
+  "evaluation_interval": 4690,
+  "model": {
+    "hidden_dim": 200,
+    "initialization": "legacy_xavier",
+    "input_dim": 1024,
+    "num_classes": 10,
+    "source_architecture": "original"
+  },
+  "output_dir": "/home/rl-group4/Projects/Drift-Aware-BGD/results/track_b_runtime/prepare_4f0e4d8/attempts/B03-s2021/a0002-8ae55355e0/run",
+  "prediction_interval": 1,
+  "seed": 2021,
+  "stream": {
+    "batch_size": 128,
+    "max_eval_examples": 10000,
+    "name": "permuted",
+    "num_domains": 10,
+    "paper_beta": 4,
+    "paper_sampler_backend": "legacy_numpy",
+    "ramp": "linear",
+    "ramp_power": 2,
+    "scenario": "paper_profile",
+    "severity": "strong",
+    "total_steps": 93800,
+    "training_seed": 2021,
+    "transformation_seed": 2021,
+    "transition_steps": 0,
+    "validation_size": 0
+  },
+  "strict_determinism": false
+}

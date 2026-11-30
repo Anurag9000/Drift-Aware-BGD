@@ -1,0 +1,55 @@
+{
+  "captured_utc": "2026-11-30T12:33:57.358629+00:00",
+  "devices": [
+    {
+      "free_mib": 6945,
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+      "host": "mtech",
+      "model": "Tesla V100-PCIE-32GB",
+      "total_mib": 32768,
+      "used_mib": 25556
+    },
+    {
+      "free_mib": 11194,
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+      "host": "v100",
+      "model": "Tesla V100-PCIE-32GB",
+      "total_mib": 32768,
+      "used_mib": 21306
+    },
+    {
+      "free_mib": 17895,
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+      "host": "iiitd",
+      "model": "NVIDIA L40",
+      "total_mib": 46068,
+      "used_mib": 27600
+    },
+    {
+      "free_mib": 55978,
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+      "host": "h100",
+      "model": "NVIDIA H100 NVL",
+      "total_mib": 95830,
+      "used_mib": 39334
+    },
+    {
+      "free_mib": 58100,
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+      "host": "h100",
+      "model": "NVIDIA H100 NVL",
+      "total_mib": 95830,
+      "used_mib": 37212
+    }
+  ],
+  "policy": "raw live free VRAM only; no reservations or forecast deductions",
+  "query": "nvidia-smi --query-gpu=index,uuid,name,memory.total,memory.used,memory.free --format=csv,noheader,nounits",
+  "schema": "track-b-live-vram-snapshot-v1",
+  "total_free_gib": 146.59375,
+  "total_free_mib": 150112
+}

@@ -1,0 +1,120 @@
+{
+  "audit": {
+    "completed_steps": 4000,
+    "config_digest": "73e37e80b0a75de8e0a8953ef633bfb27f5e06201c862fdfe4df2e63e992d7eb",
+    "problems": [],
+    "valid": true
+  },
+  "job_id": "B09-beam-R800-s10203",
+  "manifest": {
+    "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+    "config": {
+      "checkpoint_interval": 200,
+      "device": "cuda",
+      "model": {
+        "backbone": "mlp",
+        "hidden_dim": 32,
+        "initialization": "pytorch_default",
+        "input_dim": 1024,
+        "num_classes": 10,
+        "source_architecture": "modern"
+      },
+      "output_dir": "/home/anurag/Projects/Drift-Aware-BGD/results/track_b_runtime/prepare_4f0e4d8/attempts/B09-beam-R800-s10203/a0001-97fc8294b3/run",
+      "seed": 10203,
+      "stream": {
+        "batch_size": 32,
+        "chunk_steps": 100,
+        "cifar_corruption": "brightness",
+        "cifar_severity_scale": 0.3,
+        "fixed_hold_steps": 0,
+        "gaussian_class_separation": 3,
+        "gaussian_dim": 16,
+        "gaussian_shift_scale": 2,
+        "gaussian_std": 1,
+        "gaussian_test_size": 10000,
+        "gaussian_train_size": 10000,
+        "max_eval_examples": 1000,
+        "name": "permuted",
+        "num_domains": 2,
+        "paper_beta": 3,
+        "paper_sampler_backend": "torch",
+        "pulse_steps": 200,
+        "ramp": "cosine",
+        "ramp_power": 2,
+        "rotation_angles": [],
+        "scenario": "balanced",
+        "severity": "strong",
+        "stationary_domain": 0,
+        "stationary_noise_std": 0,
+        "switch_count": 8,
+        "total_steps": 4000,
+        "training_seed": 10203,
+        "transformation_seed": 110203,
+        "transition_steps": 800,
+        "validation_size": 5000,
+        "visit_domains": [],
+        "visit_holds": []
+      },
+      "vbs": {
+        "beam_size": 2,
+        "beta": 0.1,
+        "broaden_factor": 1.5,
+        "decision_history_limit": 2000,
+        "evidence_mc": 2,
+        "initial_std": 0.05,
+        "jump_bias": 0,
+        "learning_rate": 0.001,
+        "predict_mc": 2,
+        "prior_std": 1,
+        "train_mc": 2,
+        "train_steps": 2
+      }
+    },
+    "config_digest": "73e37e80b0a75de8e0a8953ef633bfb27f5e06201c862fdfe4df2e63e992d7eb",
+    "dataset_sha256": "3fb460108c4bd26b3e88de3ebfaaf9579f3ff09370ddd528d05cdee8102c3b29",
+    "eval_split": "validation",
+    "method": "vbs_neural_experimental",
+    "resolved_device": "cuda",
+    "schema": 2
+  },
+  "runner": "vbs",
+  "summary": {
+    "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+    "completed_steps": 4000,
+    "config_digest": "73e37e80b0a75de8e0a8953ef633bfb27f5e06201c862fdfe4df2e63e992d7eb",
+    "dataset_sha256": "3fb460108c4bd26b3e88de3ebfaaf9579f3ff09370ddd528d05cdee8102c3b29",
+    "evaluation_forwards": 64,
+    "evidence_forwards": 31990,
+    "heldout": [
+      {
+        "accuracy": 0.91,
+        "domain": 0,
+        "examples": 1000,
+        "nll": 0.7025993347167969
+      },
+      {
+        "accuracy": 0.943,
+        "domain": 1,
+        "examples": 1000,
+        "nll": 0.2922064352035523
+      }
+    ],
+    "known_task_oracle": false,
+    "mean_prequential_nll": 0.4273660296900198,
+    "method": "vbs_neural_experimental",
+    "num_hypotheses": 2,
+    "online_prediction_forwards": 15996,
+    "prediction_forwards": 16060,
+    "resolved_device": "cuda",
+    "source_author_neural_reproduction": false,
+    "status": "completed",
+    "total_steps": 4000,
+    "training_backwards": 31990,
+    "training_forwards": 63980,
+    "vbs_checkpoint_sha256": "97a8ed963ea80735cf30cbf7298e7cb48d868277cc77cde4b31557074ee847c2",
+    "vbs_environment_sha256": "b68c2a5545c69d8ada8aa564652cc4ab257fa9f6f448e16a26717a3eb72031e1",
+    "vbs_prequential_sha256": "991cf786792b68605d844da46ce20ac10abcf6cbc8952935760ec3221fad36dc",
+    "wall_seconds_this_invocation": 1369.7153235347942
+  },
+  "summary_sha256": "3b7fd39cdb64280a1579e7f33027e9fae0d55667ebfbd2b2ab62e82231e985d9"
+}

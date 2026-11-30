@@ -1,0 +1,51 @@
+{
+  "action": "Preserve as scientific failure; do not change the seed or scientific parameters and do not repeat the same divergent configuration without new causal evidence. Apply the reviewed terminal classification only after the active coordinator releases the campaign state lock.",
+  "attempts": [
+    {
+      "attempt_id": "a0001-0d75c579ab",
+      "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+      "host": "mtech",
+      "matching_artifact_sha256": {
+        "environment_truth.jsonl": "c24b173c60560ec62c76879ce4d3b4ad10ffc95d3d85943579aa5b011cf0c4fe",
+        "evaluations.jsonl": "f78f4d7d1f9ddd129bd891f05abd1d53fdc4f445a815840675ff5f4572bcc9ba",
+        "failure.json": "383a8687d69e21f98c0cd65c0aa83a38419958d679a48ae5b5b066def2e98783",
+        "prequential.jsonl": "054de2f66520c77a58acd3e4cc1579ba55230f4f3191481db4e8355b41a31f4c"
+      },
+      "source_identity": {
+        "commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+        "ledger": "5365b4432217e5aa260bd7cc0fa3dd24d5ee1571b339f1f32200b344ee81611c",
+        "package": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+        "worker": "47b4a075861ba567857d0dc0a6aae48ded08f4268d8386af6e0a6d75433bde7e"
+      }
+    },
+    {
+      "attempt_id": "a0002-193df79941",
+      "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+      "host": "mtech",
+      "matching_artifact_sha256": {
+        "environment_truth.jsonl": "c24b173c60560ec62c76879ce4d3b4ad10ffc95d3d85943579aa5b011cf0c4fe",
+        "evaluations.jsonl": "f78f4d7d1f9ddd129bd891f05abd1d53fdc4f445a815840675ff5f4572bcc9ba",
+        "failure.json": "383a8687d69e21f98c0cd65c0aa83a38419958d679a48ae5b5b066def2e98783",
+        "prequential.jsonl": "054de2f66520c77a58acd3e4cc1579ba55230f4f3191481db4e8355b41a31f4c"
+      },
+      "source_identity": {
+        "commit": "b72768745e53179f71639d671082261e07f1cb61",
+        "ledger": "5365b4432217e5aa260bd7cc0fa3dd24d5ee1571b339f1f32200b344ee81611c",
+        "package": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+        "worker": "47b4a075861ba567857d0dc0a6aae48ded08f4268d8386af6e0a6d75433bde7e"
+      }
+    }
+  ],
+  "created_local": "2026-11-30T01:27:34.503721+05:30",
+  "evidence": "Both attempts have byte-identical failure.json, evaluations.jsonl, prequential.jsonl, and environment_truth.jsonl. Both report the same non-finite predictive surprise at step 8069 on the same Mtech V100. The training package and worker hashes match across attempts; only source commit differs. This is reproducible numerical divergence, not an SSH, data, or environment failure.",
+  "failure": {
+    "completed_steps": 8069,
+    "error": "Non-finite predictive surprise",
+    "type": "FloatingPointError"
+  },
+  "important_correction": "The existing attempt reason calls attempt 2 a cross-device retry, but both recorded attempts used the same Mtech GPU UUID. Do not claim cross-device evidence.",
+  "job_id": "B11-mean_only-s9711",
+  "proposed_terminal_state": "SCIENTIFIC_FAILURE",
+  "review_state": "REVIEWED_CLASSIFICATION_NOT_YET_APPLIED_TO_ACTIVE_LEDGER",
+  "schema": "track-b-failure-review-v1"
+}

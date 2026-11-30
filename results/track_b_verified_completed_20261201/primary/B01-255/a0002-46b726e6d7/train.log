@@ -1,0 +1,505 @@
+{
+  "status": "completed",
+  "completed_steps": 20000,
+  "total_steps": 20000,
+  "device": "cuda",
+  "parameters": 247210,
+  "optimizer": "bgd",
+  "gradient_reduction": "sum",
+  "bgd_backend": "original",
+  "model_source": "original",
+  "model_initialization": "legacy_xavier",
+  "detector_mode": "ema",
+  "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+  "adaptation_targets_sha256": null,
+  "stream_examples": 2560000,
+  "training_backwards": 200000,
+  "prediction_forwards": 200000,
+  "training_forwards": 200000,
+  "evaluation_forwards": 4400,
+  "peak_cuda_allocated_bytes": 43863040,
+  "mean_prequential_nll": 0.04262063883012743,
+  "mean_prequential_accuracy": 0.988851171875,
+  "mean_prequential_brier": 0.018282195209229052,
+  "retention": {
+    "status": "ok",
+    "per_domain": [
+      {
+        "domain": 0,
+        "status": "ok",
+        "reference_accuracy": 0.971,
+        "reference_step": 9775,
+        "final_accuracy": 0.974,
+        "final_forgetting": 0.0010000000000000009,
+        "peak_accuracy": 0.975,
+        "reference_to_final_forgetting": 0.0,
+        "max_forgetting": 0.0040000000000000036,
+        "backward_transfer": 0.0030000000000000027,
+        "retention_auc": 0.9713501222493888
+      },
+      {
+        "domain": 1,
+        "status": "ok",
+        "reference_accuracy": 0.91,
+        "reference_step": 10025,
+        "final_accuracy": 0.922,
+        "final_forgetting": 0.009000000000000008,
+        "peak_accuracy": 0.931,
+        "reference_to_final_forgetting": 0.0,
+        "max_forgetting": 0.0,
+        "backward_transfer": 0.01200000000000001,
+        "retention_auc": 0.9248215538847119
+      }
+    ],
+    "acquired_domains": [
+      0,
+      1
+    ],
+    "unseen_domains": [],
+    "historical_domain_ids": [
+      0
+    ],
+    "latest_acquired_domain": 1,
+    "mean_final_forgetting": 0.0010000000000000009,
+    "final_forgetting_definition": "eq20_peak_after_acquisition_minus_final",
+    "mean_reference_to_final_forgetting": 0.0,
+    "mean_max_forgetting": 0.0040000000000000036,
+    "mean_bwt": 0.0030000000000000027,
+    "mean_retention_auc": 0.9713501222493888,
+    "final_mean_accuracy": 0.948,
+    "final_mean_accuracy_seen": 0.948,
+    "final_mean_accuracy_all_domains": 0.948
+  },
+  "final_mean_brier": 0.07708467483520508,
+  "final_mean_ece": 0.015842102002352476,
+  "detection": {
+    "transition_count": 2,
+    "alarm_count": 0,
+    "matched": 0,
+    "false_alarms": 0,
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "false_alarms_per_1000_batches": 0.0,
+    "mean_detection_delay": null,
+    "matches": [
+      {
+        "transition": 0,
+        "alarm_step": null,
+        "delay": null
+      },
+      {
+        "transition": 1,
+        "alarm_step": null,
+        "delay": null
+      }
+    ]
+  },
+  "adaptation": {
+    "status": "unavailable",
+    "reason": "independent_targets_not_supplied"
+  },
+  "recurrence": [
+    {
+      "transition": 0,
+      "returning_domain": false,
+      "destination": 1,
+      "return_start": 9775,
+      "window_end": 10025,
+      "accuracy_before_return": 0.119,
+      "accuracy_at_window_end": 0.91,
+      "peak_accuracy_during_return": 0.91,
+      "change_after_return": 0.791
+    },
+    {
+      "transition": 1,
+      "returning_domain": true,
+      "destination": 0,
+      "return_start": 10025,
+      "window_end": 20000,
+      "accuracy_before_return": 0.968,
+      "accuracy_at_window_end": 0.974,
+      "peak_accuracy_during_return": 0.975,
+      "change_after_return": 0.006000000000000005
+    }
+  ],
+  "transient_recovery": {
+    "schema": "drift-bgd-transient-recovery-v1",
+    "status": "ok",
+    "home_domain": 0,
+    "excursion_domain": 1,
+    "reference_step": 9775,
+    "reference_accuracy": 0.971,
+    "outbound_onset_step": 9776,
+    "return_onset_step": 10026,
+    "return_transition_end_step": 10225,
+    "pulse_measurement_count": 8,
+    "minimum_accuracy_during_pulse": 0.968,
+    "minimum_accuracy_step": 9955,
+    "maximum_transient_damage": 0.0030000000000000027,
+    "mean_time_weighted_transient_damage": 0.001220000000000001,
+    "accuracy_immediately_before_return": 0.968,
+    "pre_return_damage": 0.0030000000000000027,
+    "already_at_reference_before_return": true,
+    "recovery_reference_threshold": 0.951,
+    "consecutive_evaluations_required": 2,
+    "recovery_status": "already_at_reference_before_return",
+    "recovery_attainment_step": null,
+    "recovery_confirmation_step": null,
+    "recovery_delay_after_return_end": null,
+    "last_measured_step": 20000,
+    "post_return_observation_count": 20,
+    "final_accuracy": 0.974,
+    "final_accuracy_minus_pre_pulse_reference": 0.0030000000000000027,
+    "right_censored": false,
+    "notes": "Damage/recovery are held-out home-domain metrics. No next-event or oracle signal enters online training."
+  },
+  "multi_excursion_recovery": {
+    "status": "not_applicable",
+    "reason": "non_custom_visit_stream"
+  },
+  "rate_tracking": {
+    "status": "ok",
+    "scenario": "pulse",
+    "truth_measure": "latent_source_id_total_variation_per_batch",
+    "rate_correlation": null,
+    "rate_spearman": null,
+    "true_rate_proxy_mean": 0.0001,
+    "estimated_rate_proxy_mean": 0.0,
+    "definition": "Evaluator-only designed drift proxy; not population image TV"
+  },
+  "latent_rate_diagnostics": {
+    "status": "ok",
+    "truth_measure": "latent_source_id_total_variation_per_batch",
+    "n_updates": 20000,
+    "positive_truth_updates": 256,
+    "positive_truth_fraction": 0.0128,
+    "random_ranking_ap_baseline": 0.0128,
+    "average_precision": 0.0128,
+    "stationary_proxy_mean": 0.0,
+    "positive_proxy_mean": 0.0,
+    "positive_only_correlation": null,
+    "signed_lag_correlations": [
+      {
+        "lag_batches": -16,
+        "correlation": null,
+        "paired_updates": 19984
+      },
+      {
+        "lag_batches": -15,
+        "correlation": null,
+        "paired_updates": 19985
+      },
+      {
+        "lag_batches": -14,
+        "correlation": null,
+        "paired_updates": 19986
+      },
+      {
+        "lag_batches": -13,
+        "correlation": null,
+        "paired_updates": 19987
+      },
+      {
+        "lag_batches": -12,
+        "correlation": null,
+        "paired_updates": 19988
+      },
+      {
+        "lag_batches": -11,
+        "correlation": null,
+        "paired_updates": 19989
+      },
+      {
+        "lag_batches": -10,
+        "correlation": null,
+        "paired_updates": 19990
+      },
+      {
+        "lag_batches": -9,
+        "correlation": null,
+        "paired_updates": 19991
+      },
+      {
+        "lag_batches": -8,
+        "correlation": null,
+        "paired_updates": 19992
+      },
+      {
+        "lag_batches": -7,
+        "correlation": null,
+        "paired_updates": 19993
+      },
+      {
+        "lag_batches": -6,
+        "correlation": null,
+        "paired_updates": 19994
+      },
+      {
+        "lag_batches": -5,
+        "correlation": null,
+        "paired_updates": 19995
+      },
+      {
+        "lag_batches": -4,
+        "correlation": null,
+        "paired_updates": 19996
+      },
+      {
+        "lag_batches": -3,
+        "correlation": null,
+        "paired_updates": 19997
+      },
+      {
+        "lag_batches": -2,
+        "correlation": null,
+        "paired_updates": 19998
+      },
+      {
+        "lag_batches": -1,
+        "correlation": null,
+        "paired_updates": 19999
+      },
+      {
+        "lag_batches": 0,
+        "correlation": null,
+        "paired_updates": 20000
+      },
+      {
+        "lag_batches": 1,
+        "correlation": null,
+        "paired_updates": 19999
+      },
+      {
+        "lag_batches": 2,
+        "correlation": null,
+        "paired_updates": 19998
+      },
+      {
+        "lag_batches": 3,
+        "correlation": null,
+        "paired_updates": 19997
+      },
+      {
+        "lag_batches": 4,
+        "correlation": null,
+        "paired_updates": 19996
+      },
+      {
+        "lag_batches": 5,
+        "correlation": null,
+        "paired_updates": 19995
+      },
+      {
+        "lag_batches": 6,
+        "correlation": null,
+        "paired_updates": 19994
+      },
+      {
+        "lag_batches": 7,
+        "correlation": null,
+        "paired_updates": 19993
+      },
+      {
+        "lag_batches": 8,
+        "correlation": null,
+        "paired_updates": 19992
+      },
+      {
+        "lag_batches": 9,
+        "correlation": null,
+        "paired_updates": 19991
+      },
+      {
+        "lag_batches": 10,
+        "correlation": null,
+        "paired_updates": 19990
+      },
+      {
+        "lag_batches": 11,
+        "correlation": null,
+        "paired_updates": 19989
+      },
+      {
+        "lag_batches": 12,
+        "correlation": null,
+        "paired_updates": 19988
+      },
+      {
+        "lag_batches": 13,
+        "correlation": null,
+        "paired_updates": 19987
+      },
+      {
+        "lag_batches": 14,
+        "correlation": null,
+        "paired_updates": 19986
+      },
+      {
+        "lag_batches": 15,
+        "correlation": null,
+        "paired_updates": 19985
+      },
+      {
+        "lag_batches": 16,
+        "correlation": null,
+        "paired_updates": 19984
+      }
+    ],
+    "highest_exploratory_correlation_lag": null,
+    "highest_exploratory_correlation": null,
+    "declared_max_lag": 16,
+    "positive_epsilon": 1e-12,
+    "interpretation": "Positive lag: rate proxy follows truth. Negative lag: rate proxy precedes truth. Lag selection is exploratory; no hidden truth enters the learner. AP baseline is rate-change prevalence."
+  },
+  "gaussian_population_rate_tracking": {
+    "status": "not_applicable",
+    "reason": "non_gaussian_data"
+  },
+  "gaussian_population_rate_diagnostics": {
+    "status": "not_applicable",
+    "reason": "non_gaussian_data"
+  },
+  "stable_false_alarms": {
+    "stable_steps": 19600,
+    "alarms_during_stable_steps": 0,
+    "stable_false_alarms_per_1000": 0.0
+  },
+  "posterior": {
+    "std_mean": 0.05344507843255997,
+    "std_min": 0.0014653662219643593,
+    "std_median": 0.05753795802593231,
+    "std_max": 0.8035538196563721,
+    "std_q01": 0.0110753970220685,
+    "std_q10": 0.03664632514119148,
+    "std_q90": 0.06251455843448639,
+    "std_q99": 0.07275433838367462,
+    "mean_posterior_variance": 0.00302232732065022,
+    "plasticity_ratio_mean": 0.8395352959632874,
+    "plasticity_ratio_median": 0.9196138381958008,
+    "plasticity_ratio_p01": 0.034073445945978165,
+    "plasticity_ratio_p10": 0.3730425238609314,
+    "plasticity_ratio_p90": 1.085574984550476,
+    "plasticity_ratio_p99": 1.4703314304351807,
+    "plasticity_fraction_below_50pct": 0.1392783373594284,
+    "plasticity_fraction_below_90pct": 0.4581206142902374,
+    "plasticity_fraction_below_10pct": 0.03651955723762512,
+    "effective_mean_update_coeff_mean": 0.00302232732065022,
+    "effective_mean_update_coeff_max": 0.6456987261772156,
+    "posterior_entropy_nats_per_parameter": -1.5564237833023071,
+    "last_gradient_rms": 0.04219290614128113,
+    "layer_std": {
+      "layer1.0.weight": {
+        "mean": 0.05418354272842407,
+        "min": 0.006414822768419981,
+        "max": 0.22132791578769684,
+        "plasticity_ratio_mean": 0.8501144051551819,
+        "effective_mean_update_coeff_mean": 0.003060411661863327
+      },
+      "layer1.0.bias": {
+        "mean": 0.05207974463701248,
+        "min": 0.017599627375602722,
+        "max": 0.088075190782547,
+        "plasticity_ratio_mean": 0.8100682497024536,
+        "effective_mean_update_coeff_mean": 0.0029162459541112185
+      },
+      "layer2.0.weight": {
+        "mean": 0.051018260419368744,
+        "min": 0.0014653662219643593,
+        "max": 0.8035538196563721,
+        "plasticity_ratio_mean": 0.8023362159729004,
+        "effective_mean_update_coeff_mean": 0.0028884103521704674
+      },
+      "layer2.0.bias": {
+        "mean": 0.043759897351264954,
+        "min": 0.010930447839200497,
+        "max": 0.07684864103794098,
+        "plasticity_ratio_mean": 0.5719864964485168,
+        "effective_mean_update_coeff_mean": 0.002059151418507099
+      },
+      "last_layer.0.weight": {
+        "mean": 0.027675358578562737,
+        "min": 0.0016848561353981495,
+        "max": 0.7120735049247742,
+        "plasticity_ratio_mean": 0.5339206457138062,
+        "effective_mean_update_coeff_mean": 0.0019221140537410975
+      },
+      "last_layer.0.bias": {
+        "mean": 0.011861920356750488,
+        "min": 0.00920786801725626,
+        "max": 0.014815527014434338,
+        "plasticity_ratio_mean": 0.04010055586695671,
+        "effective_mean_update_coeff_mean": 0.00014436199853662401
+      }
+    },
+    "last_diffusion_mean": 0.0,
+    "cumulative_diffusion": 0.0
+  },
+  "temporal_gate_state": {
+    "schema": "drift-bgd-temporal-volatility-v1",
+    "mode": "identity",
+    "steps": 20000,
+    "ema": 0.0,
+    "delay_queue": [],
+    "active": false,
+    "armed": true,
+    "burst_remaining": 0,
+    "last_output": 0.0
+  },
+  "wall_seconds": 2714.8749178154394,
+  "known_task_oracle": false,
+  "exposure_accounting": {
+    "schema": "drift-bgd-exposure-accounting-v1",
+    "total_draws": 2560000,
+    "dataset_pool_size": 55000,
+    "unique_base_examples": 55000,
+    "repeated_base_example_draws": 2505000,
+    "unique_domain_example_pairs": 87000,
+    "repeated_domain_example_draws": 2473000,
+    "base_example_reuse_fraction": 0.978515625,
+    "domain_example_reuse_fraction": 0.966015625,
+    "per_domain": {
+      "0": {
+        "draws": 2528000,
+        "unique_examples": 55000,
+        "repeated_draws": 2473000
+      },
+      "1": {
+        "draws": 32000,
+        "unique_examples": 32000,
+        "repeated_draws": 0
+      }
+    },
+    "continuous_transform_domain_id": -1
+  },
+  "adaptation_survival": {
+    "status": "unavailable",
+    "reason": "independent_targets_not_supplied"
+  },
+  "dataset_fingerprints": {
+    "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+    "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4",
+    "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4"
+  },
+  "scientific_condition_id": "9fe36485b9a2d2981d524eaf0c927d355ba9342c335b51bcf0558d1726ed3fda",
+  "stochastic_run_id": "ddbb6009de056363a19a61a3b01e1185489a8652b423300d7cd548dd94ca007c",
+  "execution_artifact_id": "80e84fa2b76544fb9a8e6f566c3c53b2148d7abf827bcaec1eedabb47b883a4f",
+  "completed_trace_hashes": {
+    "prequential.jsonl": {
+      "sha256": "2a7fc090106d7541b6b520c1546b0b54063157858ec2fbb1ad3d3402a1dcc190",
+      "bytes": 13689133
+    },
+    "environment_truth.jsonl": {
+      "sha256": "cffbb84739b67e504f4cd00fcd0c382da630a98a304c71af68ce3ef36c5273a4",
+      "bytes": 14553158
+    },
+    "evaluations.jsonl": {
+      "sha256": "205df707d3f496c819d363fad1154153942ec95d59cc96c6248fd536952add05",
+      "bytes": 11116
+    }
+  },
+  "completed_checkpoint_record": {
+    "sha256": "fd73b04bc6d73375f06d642ee1317ef338d604786dc4855362fe4b3517a39ded",
+    "bytes": 10140002
+  }
+}

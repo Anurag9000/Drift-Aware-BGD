@@ -1,0 +1,120 @@
+{
+  "audit": {
+    "completed_steps": 4000,
+    "config_digest": "272ba009545aab118d34e29ec7caf881ebe7f745fb0e2b994c72cab7e301e7ee",
+    "problems": [],
+    "valid": true
+  },
+  "job_id": "B09-beam-R0-s10203",
+  "manifest": {
+    "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+    "config": {
+      "checkpoint_interval": 200,
+      "device": "cuda",
+      "model": {
+        "backbone": "mlp",
+        "hidden_dim": 32,
+        "initialization": "pytorch_default",
+        "input_dim": 1024,
+        "num_classes": 10,
+        "source_architecture": "modern"
+      },
+      "output_dir": "/home/anurag/Projects/Drift-Aware-BGD/results/track_b_runtime/prepare_4f0e4d8/attempts/B09-beam-R0-s10203/a0001-95417c4704/run",
+      "seed": 10203,
+      "stream": {
+        "batch_size": 32,
+        "chunk_steps": 100,
+        "cifar_corruption": "brightness",
+        "cifar_severity_scale": 0.3,
+        "fixed_hold_steps": 0,
+        "gaussian_class_separation": 3,
+        "gaussian_dim": 16,
+        "gaussian_shift_scale": 2,
+        "gaussian_std": 1,
+        "gaussian_test_size": 10000,
+        "gaussian_train_size": 10000,
+        "max_eval_examples": 1000,
+        "name": "permuted",
+        "num_domains": 2,
+        "paper_beta": 3,
+        "paper_sampler_backend": "torch",
+        "pulse_steps": 200,
+        "ramp": "cosine",
+        "ramp_power": 2,
+        "rotation_angles": [],
+        "scenario": "balanced",
+        "severity": "strong",
+        "stationary_domain": 0,
+        "stationary_noise_std": 0,
+        "switch_count": 8,
+        "total_steps": 4000,
+        "training_seed": 10203,
+        "transformation_seed": 110203,
+        "transition_steps": 0,
+        "validation_size": 5000,
+        "visit_domains": [],
+        "visit_holds": []
+      },
+      "vbs": {
+        "beam_size": 2,
+        "beta": 0.1,
+        "broaden_factor": 1.5,
+        "decision_history_limit": 2000,
+        "evidence_mc": 2,
+        "initial_std": 0.05,
+        "jump_bias": 0,
+        "learning_rate": 0.001,
+        "predict_mc": 2,
+        "prior_std": 1,
+        "train_mc": 2,
+        "train_steps": 2
+      }
+    },
+    "config_digest": "272ba009545aab118d34e29ec7caf881ebe7f745fb0e2b994c72cab7e301e7ee",
+    "dataset_sha256": "3fb460108c4bd26b3e88de3ebfaaf9579f3ff09370ddd528d05cdee8102c3b29",
+    "eval_split": "validation",
+    "method": "vbs_neural_experimental",
+    "resolved_device": "cuda",
+    "schema": 2
+  },
+  "runner": "vbs",
+  "summary": {
+    "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+    "completed_steps": 4000,
+    "config_digest": "272ba009545aab118d34e29ec7caf881ebe7f745fb0e2b994c72cab7e301e7ee",
+    "dataset_sha256": "3fb460108c4bd26b3e88de3ebfaaf9579f3ff09370ddd528d05cdee8102c3b29",
+    "evaluation_forwards": 64,
+    "evidence_forwards": 31990,
+    "heldout": [
+      {
+        "accuracy": 0.863,
+        "domain": 0,
+        "examples": 1000,
+        "nll": 1.1158975601196288
+      },
+      {
+        "accuracy": 0.941,
+        "domain": 1,
+        "examples": 1000,
+        "nll": 0.31777343940734865
+      }
+    ],
+    "known_task_oracle": false,
+    "mean_prequential_nll": 0.4392635974571312,
+    "method": "vbs_neural_experimental",
+    "num_hypotheses": 2,
+    "online_prediction_forwards": 15996,
+    "prediction_forwards": 16060,
+    "resolved_device": "cuda",
+    "source_author_neural_reproduction": false,
+    "status": "completed",
+    "total_steps": 4000,
+    "training_backwards": 31990,
+    "training_forwards": 63980,
+    "vbs_checkpoint_sha256": "0c81918fda05e41f924c9bdd7576fa479af1a5d0c3fba228a2dfb589d93bfde9",
+    "vbs_environment_sha256": "ba52b86fe087b57bee45cabc72104a12692b2478b8b8964f935c945d8747c576",
+    "vbs_prequential_sha256": "1430bc9273bc1f5921c4b4e973e60bc3a892a96f2c94f4726b5f2d29f349b262",
+    "wall_seconds_this_invocation": 874.2793682068586
+  },
+  "summary_sha256": "390b9a107272570c4f267d243128a9ec7714d4f7d5a83630b3c782cb51739e7f"
+}

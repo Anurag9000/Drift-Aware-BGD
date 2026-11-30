@@ -1,0 +1,46 @@
+{
+  "artifacts": {
+    "B10-diagnostic-mc2_attempt03/diagnostic-result.json": "ed72b6a50ef572875cc83cbce32ab75f84d20183e97864c9ae6a59d0260b30eb",
+    "B10-diagnostic-mc2_attempt03/environment_truth.jsonl": "9502650845f594a5b62d2920ea112d40d194b2466c86b8be3ccfde480e3b910d",
+    "B10-diagnostic-mc2_attempt03/evaluations.jsonl": "3d3c196dfb3f51a8e44fcff07d2209357c29468350b36f2c663c1e4a212b0eac",
+    "B10-diagnostic-mc2_attempt03/manifest.json": "ae06597d92e074fc2d1448b9fceafc734eb6655067b5f1b984c8e9f5c17a4d22",
+    "B10-diagnostic-mc2_attempt03/numeric-events.jsonl": "21c300bb9ee2b4eae1dd0f4ba9730b0b267c6de6b14f9ffc14ad8ec64c87bc74",
+    "B10-diagnostic-mc2_attempt03/prequential.jsonl": "2a4b3ebcc8f128ab43965a207dd9bc14a29ace02cbb4bf9334239df7487d6194"
+  },
+  "campaign_ledger_changed": false,
+  "completed_prequential_rows_before_failure": 6,
+  "config_digest": "aa0269053e3c7ffa74e21fc27aac16b31fa3aeb18a37314a5a30d7ffbe90b373",
+  "evidence": {
+    "first_extreme_sample_peak_abs": 19111206.0,
+    "input_max_abs_at_failure": 3.27034854888916,
+    "nonfinite_logits": {
+      "finite_count": 0,
+      "inf_count": 182,
+      "max_abs": null,
+      "nan_count": 1098,
+      "numel": 1280,
+      "shape": [
+        128,
+        10
+      ]
+    },
+    "nonfinite_predictive_probabilities": {
+      "finite_count": 0,
+      "inf_count": 0,
+      "nan_count": 1280,
+      "numel": 1280
+    }
+  },
+  "job_id": "B10-diagnostic-mc2",
+  "max_steps": 40,
+  "numeric_events": [
+    "extreme_sample",
+    "nonfinite_logits",
+    "nonfinite_predictive"
+  ],
+  "observed_terminal_exception": "FloatingPointError: Nonfinite prequential surprise",
+  "schema": "track-b-numerical-failure-diagnostic-receipt-v1",
+  "scientific_settings_changed": false,
+  "scope": "diagnostic-only exact-configuration replay; not a campaign attempt or verified scientific result",
+  "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+}

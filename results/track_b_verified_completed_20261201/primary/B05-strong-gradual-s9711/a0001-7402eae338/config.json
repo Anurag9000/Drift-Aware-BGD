@@ -1,0 +1,45 @@
+{
+  "bgd": {
+    "backend": "original",
+    "gradient_reduction": "sum",
+    "mc_samples": 10,
+    "mean_eta": 0.1,
+    "optimizer": "bgd",
+    "prediction_samples": 10,
+    "std_init": 0.015
+  },
+  "checkpoint_interval": 1000,
+  "detector": {
+    "enabled": false,
+    "mode": "off"
+  },
+  "device": "cuda",
+  "diffusion": {
+    "mode": "none"
+  },
+  "evaluation_interval": 500,
+  "model": {
+    "backbone": "small_cnn",
+    "hidden_dim": 200,
+    "input_dim": 3072,
+    "num_classes": 10,
+    "source_architecture": "modern"
+  },
+  "output_dir": "/home/rl-group4/Projects/Drift-Aware-BGD/results/track_b_runtime/prepare_4f0e4d8/attempts/B05-strong-gradual-s9711/a0001-7402eae338/run",
+  "seed": 9711,
+  "stream": {
+    "batch_size": 128,
+    "cifar_corruption": "brightness",
+    "cifar_severity_scale": 0.3,
+    "max_eval_examples": 1000,
+    "name": "cifar10",
+    "num_domains": 5,
+    "scenario": "balanced",
+    "severity": "strong",
+    "total_steps": 20000,
+    "training_seed": 9711,
+    "transformation_seed": 109711,
+    "transition_steps": 3200,
+    "validation_size": 5000
+  }
+}

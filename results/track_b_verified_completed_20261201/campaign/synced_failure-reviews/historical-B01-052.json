@@ -1,0 +1,53 @@
+{
+  "active_track_b_source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+  "assessment": "Exact source fingerprint and normalized configuration match. Preserved failure is FloatingPointError Non-finite predictive surprise at completed_steps=4010. Both prequential and environment traces contain 4009 rows, consistent with failure while producing the next prediction; this is a partial numerical failure, not a completed result.",
+  "audited_at_utc": "2026-11-29T20:55:14Z",
+  "config_matches_campaign": true,
+  "environment_truth_rows": 4009,
+  "evaluation_rows": 9,
+  "excluded_checkpoint": "training_checkpoint.pt retained on Mtech; excluded from Kakarot transfer",
+  "expected_source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "failure": {
+    "completed_steps": 4010,
+    "error": "Non-finite predictive surprise",
+    "type": "FloatingPointError"
+  },
+  "historical_plan_job_id": "c1fff9e3cc01e02c",
+  "historical_source_matches_active_track_b": false,
+  "host": "mtech",
+  "job_id": "B01-052",
+  "manifest_status": "initialized",
+  "not_yet_applied": true,
+  "prequential_rows": 4009,
+  "recommended_ledger_action": "Record historical failure evidence and queue one unchanged-configuration Track B attempt on an eligible non-excluded device; do not count the historical partial run as VERIFIED_COMPLETE.",
+  "schema": "track-b-historical-failure-audit-v1",
+  "source_fingerprint": "6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa",
+  "source_scope_note": "This failure matches roster-declared historical fingerprint 6d400e171e38841e92aef4caa8fa0291009f36862cf2058a0ae0f3f0c1a95afa, not active Track B package 2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e; it is partial historical evidence only.",
+  "transferred_files": [
+    {
+      "path": "environment_truth.jsonl",
+      "sha256": "778ec83932af93f1db5b235c155258289f42de684f27565f0a046f1fdadfb3c9",
+      "size_bytes": 3004607
+    },
+    {
+      "path": "evaluations.jsonl",
+      "sha256": "e97a2add9d2bd808e4cd3f5e794eb2eacaf37a81bd963787a9729ffc3e462313",
+      "size_bytes": 3580
+    },
+    {
+      "path": "failure.json",
+      "sha256": "c6e03a06fd05f07eb9e61dd3d1e24f6b68ece9ce993bfa1fa70f6bff31cb3482",
+      "size_bytes": 107
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "d4a8e9c4111d4f6b7c307ef5388218f495c531138765a74f3b55d6ef5cd0ab72",
+      "size_bytes": 4749
+    },
+    {
+      "path": "prequential.jsonl",
+      "sha256": "50e2c66343113c460c503ed35204799e6d1842a5aafda9a6f0295c5addd63ba8",
+      "size_bytes": 2744400
+    }
+  ]
+}

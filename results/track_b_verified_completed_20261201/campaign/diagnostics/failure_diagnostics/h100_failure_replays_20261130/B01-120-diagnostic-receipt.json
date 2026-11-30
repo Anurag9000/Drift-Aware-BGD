@@ -1,0 +1,46 @@
+{
+  "artifacts": {
+    "B01-120_attempt03/diagnostic-result.json": "437f607904851c850c4f2b926adf048837a065d102835f1cea2c73e75d4bd153",
+    "B01-120_attempt03/environment_truth.jsonl": "d4ec709115ec18a0d8854ea74ecdd4fd24ab8ce155f30ad9816d173efcbbb6a6",
+    "B01-120_attempt03/evaluations.jsonl": "8dd4a8e2a633c35570886920b60922948cefdebd58ab805ef7ee4c7607a46be7",
+    "B01-120_attempt03/manifest.json": "63f982e46e331198f1f5b2121029e6285452a2bd625b5a704de68da82b798451",
+    "B01-120_attempt03/numeric-events.jsonl": "7cee15549a391032fbd1120c1ab582a9b29f06165fcec3519b092c21e9363ebe",
+    "B01-120_attempt03/prequential.jsonl": "b77e3f779a32ee3ad3acb1f686d9c7b9dba0a6c41093e1d415d32d4168eb2ae5"
+  },
+  "campaign_ledger_changed": false,
+  "completed_prequential_rows_before_failure": 15,
+  "config_digest": "b6f3836edc122cf285290b87d9586ef994563a5f480aa0be999aad80a3ac00b1",
+  "evidence": {
+    "first_extreme_sample_peak_abs": 18088536.0,
+    "input_max_abs_at_failure": 3.27034854888916,
+    "nonfinite_logits": {
+      "finite": 516,
+      "finite_max_abs": 3.1206931205575335e+38,
+      "infinities": 685,
+      "nans": 79,
+      "numel": 1280,
+      "shape": [
+        128,
+        10
+      ]
+    },
+    "nonfinite_predictive_probabilities": {
+      "finite": 60,
+      "nans": 1220,
+      "numel": 1280
+    }
+  },
+  "interpretation": "The unchanged run reproduces rapid posterior/sample magnitude explosion followed by float32 nonfinite logits and predictive probabilities. This is a numerical divergence in the frozen configuration; no evidence of a dispatcher, data, or CUDA admission failure was observed. Do not alter optimizer, seed, or hyperparameters to relabel it successful.",
+  "job_id": "B01-120",
+  "max_steps": 40,
+  "numeric_events": [
+    "extreme_sample",
+    "nonfinite_logits",
+    "nonfinite_predictive"
+  ],
+  "observed_terminal_exception": "FloatingPointError: Non-finite predictive surprise",
+  "schema": "track-b-numerical-failure-diagnostic-receipt-v1",
+  "scientific_settings_changed": false,
+  "scope": "diagnostic-only exact-configuration replay; not a campaign attempt or verified scientific result",
+  "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+}

@@ -1,0 +1,89 @@
+{
+  "attempt_id": "a0001-f905056167",
+  "data_root": "/home/rl-group4/Projects/Drift-Aware-BGD/data",
+  "evidence_scope": "exploratory_gate_waived",
+  "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+  "headroom_mib": 512,
+  "identity": {
+    "commit": "b72768745e53179f71639d671082261e07f1cb61",
+    "ledger": "5365b4432217e5aa260bd7cc0fa3dd24d5ee1571b339f1f32200b344ee81611c",
+    "package": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+    "worker": "47b4a075861ba567857d0dc0a6aae48ded08f4268d8386af6e0a6d75433bde7e"
+  },
+  "job": {
+    "block": "B05",
+    "config": {
+      "bgd": {
+        "backend": "original",
+        "gradient_reduction": "sum",
+        "mc_samples": 10,
+        "mean_eta": 0.1,
+        "optimizer": "bgd",
+        "prediction_samples": 10,
+        "std_init": 0.015
+      },
+      "checkpoint_interval": 1000,
+      "detector": {
+        "enabled": false,
+        "mode": "off"
+      },
+      "device": "cuda",
+      "diffusion": {
+        "mode": "none"
+      },
+      "evaluation_interval": 500,
+      "model": {
+        "backbone": "small_cnn",
+        "hidden_dim": 200,
+        "input_dim": 3072,
+        "num_classes": 10,
+        "source_architecture": "modern"
+      },
+      "output_dir": "results/track_b/B05-mild-abrupt-s9712",
+      "seed": 9712,
+      "stream": {
+        "batch_size": 128,
+        "cifar_corruption": "brightness",
+        "cifar_severity_scale": 0.3,
+        "max_eval_examples": 1000,
+        "name": "cifar10",
+        "num_domains": 5,
+        "scenario": "balanced",
+        "severity": "mild",
+        "total_steps": 20000,
+        "training_seed": 9712,
+        "transformation_seed": 109712,
+        "transition_steps": 0,
+        "validation_size": 5000
+      }
+    },
+    "depends_on": [
+      "B05-stationary-s9711",
+      "B05-stationary-s9712",
+      "B05-stationary-s9713",
+      "B05-stationary-s9714",
+      "B05-stationary-s9715"
+    ],
+    "eval_split": "validation",
+    "gate": {
+      "kind": "cifar_competence",
+      "minimum_individual_accuracy": 0.4,
+      "minimum_mean_accuracy": 0.5
+    },
+    "job_id": "B05-mild-abrupt-s9712",
+    "priority": 65,
+    "profile": "diagonal_cifar_cnn",
+    "runner": "bgd"
+  },
+  "minimum_available_ram_mib": 2048,
+  "minimum_free_disk_mib": 20480,
+  "mode": "production",
+  "reserve_mib": 1470,
+  "state_root": "/home/rl-group4/Projects/Drift-Aware-BGD/results/track_b_runtime/prepare_4f0e4d8",
+  "waiver_receipt": {
+    "observed_mean_accuracy": 0.46159999999999995,
+    "observed_minimum_individual_accuracy": 0.435,
+    "receipt": "/home/anurag-basistha/Trash/Drift-Aware-BGD_trackb_preparation_20261129/exploratory_gate_waiver_20261130.json",
+    "sha256": "110f78377590e03e664e2ddcd6006ae7479ca0353fbbd7d51d6cb2eeaf3e0aed"
+  }
+}

@@ -1,0 +1,959 @@
+{
+  "blocked_gate_jobs": [
+    {
+      "job_id": "B05-mild-abrupt-s9711",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-mild-abrupt-s9712",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-mild-abrupt-s9713",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-mild-abrupt-s9714",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-mild-abrupt-s9715",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-abrupt-s9711",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-abrupt-s9712",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-abrupt-s9713",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-abrupt-s9714",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-abrupt-s9715",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-gradual-s9711",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-gradual-s9712",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-gradual-s9713",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-gradual-s9714",
+      "reason": "Stationary CIFAR competence requirement not met"
+    },
+    {
+      "job_id": "B05-strong-gradual-s9715",
+      "reason": "Stationary CIFAR competence requirement not met"
+    }
+  ],
+  "counts": {
+    "BLOCKED_GATE": 15,
+    "RUNNING": 6,
+    "SCIENTIFIC_FAILURE": 8,
+    "VERIFIED_COMPLETE": 280
+  },
+  "created_utc": "2026-11-30T05:14:31.325827+00:00",
+  "experiment_ledger_sha256": "5365b4432217e5aa260bd7cc0fa3dd24d5ee1571b339f1f32200b344ee81611c",
+  "schema": "track-b-verified-failure-inventory-v1",
+  "scientific_failures": [
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/h100/attempts/B01-120/a0001-9987d56cd8",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "d4ec709115ec18a0d8854ea74ecdd4fd24ab8ce155f30ad9816d173efcbbb6a6",
+            "run/evaluations.jsonl": "8dd4a8e2a633c35570886920b60922948cefdebd58ab805ef7ee4c7607a46be7",
+            "run/failure.json": "b0c249eba77b7e02348246abfcf2c9d18c58911d78d4233a96fa7a890fe4aeda",
+            "run/manifest.json": "f01d65f8aa2bb95a47bfacd217429ba6dd2a3627703a4c6b4a55bd3a37b95171",
+            "run/prequential.jsonl": "b77e3f779a32ee3ad3acb1f686d9c7b9dba0a6c41093e1d415d32d4168eb2ae5",
+            "state.json": "1b66e7c076b98d7269a363eab0c00f57bcb2609e5c48006a1c4b9f7d6becccfb",
+            "train.log": "24b4aea5cd16b039aac69f0adbed210b7a7d8dad1f76ec37ac21abbbed02db7a"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-9987d56cd8",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "45886fcca9c92170ab67e7e0140f99a46a161d48ac4d02a394c08dfab35ef327",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 16,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+          "host": "h100",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.1328125,
+            "prequential_nll": 20.384803771972656,
+            "step": 15
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "1960d7a5aeefb0e36a882b62c3106144af920cc27dfacd7d3ea5b3bb0db594f2",
+          "pre_failure_rows": 15,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/mtech/attempts/B01-120/a0002-65e23cb13e",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "204d5bd4d1e2726281d66d81e1f00fb015ddf19f81cfb0b58ceb7042d893fb2a",
+            "run/evaluations.jsonl": "d75a6e9375ffc0ccfeb0a808ce0f55e4c8e883c21f986b5f92a369541026c626",
+            "run/failure.json": "ebd7c399e362ea5d0f5785d59a3c38c1907034bb12fb1498279f36db6283a1c3",
+            "run/manifest.json": "0450729177b0058fc603c657cc289bd110b8984bc4b9098d0e389b4d31f29e35",
+            "run/prequential.jsonl": "3cd4d5c24e04461a02b729bb5d8468d62c3b26c9814479d489bebfb970b8d9a9",
+            "state.json": "e4bbd5d5e8ea4082f6c99ca01ac4f348267eb85fb67199e58831b2b3dca9574e",
+            "train.log": "14842fa91c8eff5fe491c93b414cf18960ac437281baca4be5a7b03825523afd"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0002-65e23cb13e",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "4119b7045bd856bbaab068273e1470378e02d6fd2fc10c20ebc0d69c37e409aa",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 1011,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+          "host": "mtech",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.109375,
+            "prequential_nll": 24.020626068115234,
+            "step": 1010
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "1960d7a5aeefb0e36a882b62c3106144af920cc27dfacd7d3ea5b3bb0db594f2",
+          "pre_failure_rows": 1010,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "2b866182878c7ec483b7a2d5183849b3f077a5df",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/iiitd/attempts/B01-120/a0003-ba34ddb353",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "d4ec709115ec18a0d8854ea74ecdd4fd24ab8ce155f30ad9816d173efcbbb6a6",
+            "run/evaluations.jsonl": "2d1c9eab25b1730a109a727afa55e40d7925954382b48e68800769fb6f407e61",
+            "run/failure.json": "b0c249eba77b7e02348246abfcf2c9d18c58911d78d4233a96fa7a890fe4aeda",
+            "run/manifest.json": "7a335b358e8115fb12d322ae991ce4b1e3a52f2bcbb8d45fec81833b9ee69a23",
+            "run/prequential.jsonl": "9f1270c2fbed515fcb881f14e5df9991ca31e648d2f874aac3764aefd57cac80",
+            "state.json": "cfe542d045e953397171721824c4c8178c0e81391b168c3e389ce70cb807b463",
+            "train.log": "d24750fcea52c690bc0800327ef1fa46ab8363fb6eb3782592eaed5659d2cf1c"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0003-ba34ddb353",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "843239dfa552ce5f734300ad2a29eb17e6cc3fbb03fb0eeafd9d612db33ebc58",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 16,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+          "host": "iiitd",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.1328125,
+            "prequential_nll": 20.384803771972656,
+            "step": 15
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "1960d7a5aeefb0e36a882b62c3106144af920cc27dfacd7d3ea5b3bb0db594f2",
+          "pre_failure_rows": 15,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "b72768745e53179f71639d671082261e07f1cb61",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B01-120",
+      "ledger_reason": "Exact configuration produced FloatingPointError on three authorized GPU hosts (h100, mtech, iiitd); bounded cross-device diagnosis exhausted.",
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/h100/attempts/B01-130/a0001-7a43869d89",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "d4ec709115ec18a0d8854ea74ecdd4fd24ab8ce155f30ad9816d173efcbbb6a6",
+            "run/evaluations.jsonl": "8dd4a8e2a633c35570886920b60922948cefdebd58ab805ef7ee4c7607a46be7",
+            "run/failure.json": "b0c249eba77b7e02348246abfcf2c9d18c58911d78d4233a96fa7a890fe4aeda",
+            "run/manifest.json": "0e507f1b3d96b22806ff02a631a2e632116e03b44213d6d35415bb485a83ba90",
+            "run/prequential.jsonl": "b77e3f779a32ee3ad3acb1f686d9c7b9dba0a6c41093e1d415d32d4168eb2ae5",
+            "state.json": "b65faed929e1c3ae8fc4139f4dc9bf9794013e0872a5ba07922dc7abd5340f55",
+            "train.log": "24b4aea5cd16b039aac69f0adbed210b7a7d8dad1f76ec37ac21abbbed02db7a"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-7a43869d89",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "9ca0f4d5c25f28138e48e0f483d669598e9a77a1ecaeba50aa332f769841c1e4",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 16,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+          "host": "h100",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.1328125,
+            "prequential_nll": 20.384803771972656,
+            "step": 15
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "99afd5b519f89980cb528c0a098f06ce04548d5f8702eeeae09f4c08b92dc12b",
+          "pre_failure_rows": 15,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/mtech/attempts/B01-130/a0002-e42ab9a452",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "204d5bd4d1e2726281d66d81e1f00fb015ddf19f81cfb0b58ceb7042d893fb2a",
+            "run/evaluations.jsonl": "d75a6e9375ffc0ccfeb0a808ce0f55e4c8e883c21f986b5f92a369541026c626",
+            "run/failure.json": "ebd7c399e362ea5d0f5785d59a3c38c1907034bb12fb1498279f36db6283a1c3",
+            "run/manifest.json": "c9d8baad54473ba6892cccf02ef1815c77b03e9f60395687a0222a57d8eac4de",
+            "run/prequential.jsonl": "3cd4d5c24e04461a02b729bb5d8468d62c3b26c9814479d489bebfb970b8d9a9",
+            "state.json": "aa0ebe78f5bc7b21f24ce574c6779d3b9114f05a21c3f918948bb9de8ea4e4b6",
+            "train.log": "14842fa91c8eff5fe491c93b414cf18960ac437281baca4be5a7b03825523afd"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0002-e42ab9a452",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "eee978a9bb6d4cf3110030dbeac9b1706f03511d182bb9c5e899d295ea157ec1",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 1011,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+          "host": "mtech",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.109375,
+            "prequential_nll": 24.020626068115234,
+            "step": 1010
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "99afd5b519f89980cb528c0a098f06ce04548d5f8702eeeae09f4c08b92dc12b",
+          "pre_failure_rows": 1010,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "2b866182878c7ec483b7a2d5183849b3f077a5df",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/iiitd/attempts/B01-130/a0003-12a2d933e2",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "d4ec709115ec18a0d8854ea74ecdd4fd24ab8ce155f30ad9816d173efcbbb6a6",
+            "run/evaluations.jsonl": "2d1c9eab25b1730a109a727afa55e40d7925954382b48e68800769fb6f407e61",
+            "run/failure.json": "b0c249eba77b7e02348246abfcf2c9d18c58911d78d4233a96fa7a890fe4aeda",
+            "run/manifest.json": "7e53cb72cadb0e4e0382cae152b2ee51fc0fa09bc8d3ab1cbdc7bb025a79f7df",
+            "run/prequential.jsonl": "9f1270c2fbed515fcb881f14e5df9991ca31e648d2f874aac3764aefd57cac80",
+            "state.json": "cc636abf6a52f3b01651143dadf4412c15ed5605af07fcab9019d24f6652b928",
+            "train.log": "d24750fcea52c690bc0800327ef1fa46ab8363fb6eb3782592eaed5659d2cf1c"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0003-12a2d933e2",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "27e9871620492e947f99eece9016f9aade2c2aa05058884166a43343ec3f5062",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 16,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+          "host": "iiitd",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.1328125,
+            "prequential_nll": 20.384803771972656,
+            "step": 15
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "99afd5b519f89980cb528c0a098f06ce04548d5f8702eeeae09f4c08b92dc12b",
+          "pre_failure_rows": 15,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "b72768745e53179f71639d671082261e07f1cb61",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B01-130",
+      "ledger_reason": "Exact configuration produced FloatingPointError on three authorized GPU hosts (h100, mtech, iiitd); bounded cross-device diagnosis exhausted.",
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/mtech/attempts/B03-s2019/a0001-44819d3489",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "9c89918798142f285809cdc570dac03dcdc2d249b6fd9607eb2d6675f96cdaf7",
+            "run/evaluations.jsonl": "9b1d4008a3376b0b2a3e4f12e8e21d6d4576eed58498eed3101b457cf3b0ebe0",
+            "run/failure.json": "c7ba77a288abe12d28a83cfd6f10e8936a1347609c4403b45edfd34bff5cfdff",
+            "run/manifest.json": "b16e8405bf0612b36a77e06bb37a834d7704af415c9cd65d0f9e3a85a267c7d8",
+            "run/prequential.jsonl": "8dd21be54e6d3c765ad08c4755da352f14512bd4244545b4e49be06ea9c56c86",
+            "state.json": "db5865df3aef3c5d19083a340ae215f8d175a21bfbf59c7a4f9c513b79002b54",
+            "train.log": "14842fa91c8eff5fe491c93b414cf18960ac437281baca4be5a7b03825523afd"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-44819d3489",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "8a4024beabca8f99d4671623c22c22537647bb874f0d05fb420415657f28ce51",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "8d2dd00154dbec35f0278bd22f5c75fc7af079ac4943453ec50b5d8b2a17954b",
+            "validation": "8ded1924f7971380c3e478eb6a3c686cdddfbe264a848aaafeec1ed26a8d8b6e"
+          },
+          "failure": {
+            "completed_steps": 13,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+          "host": "mtech",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.171875,
+            "prequential_nll": 22.707273483276367,
+            "step": 12
+          },
+          "manifest_eval_split": "test",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "db3f9bfb45d462a554251e890f04becdd46528c589f886de094942d2794fbbc4",
+          "pre_failure_rows": 12,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/h100/attempts/B03-s2019/a0002-17d9eecbfe",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "eb3f84363043f8d7bc203685cd9a615c3b361dbe788f9b82ecd675f82e0d6186",
+            "run/evaluations.jsonl": "7b03860b999a9ddb14f5215067f7ce4fed6bf6b45fc54502bc2096ad39557413",
+            "run/failure.json": "cd113ce6fa27ab1d2760128c46d03d02060cbf2199f7466035ed04b791795346",
+            "run/manifest.json": "b9cab6969db9e548f1fc51a6fb1f376c3f60f8c5fd8e98915491316f31895dc0",
+            "run/prequential.jsonl": "85bfc3861f68165936232384a0899d952ba497cdd8443733df800322e76ed500",
+            "state.json": "a5aff9bd9ffdd21147b42b47f464219363c8459b82df9fda8819137453976954",
+            "train.log": "24b4aea5cd16b039aac69f0adbed210b7a7d8dad1f76ec37ac21abbbed02db7a"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0002-17d9eecbfe",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "1d6b2bfcbd59f47a604d7bb596a3dd8093ad56c07d105800a51c4dad4de3ea21",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "8d2dd00154dbec35f0278bd22f5c75fc7af079ac4943453ec50b5d8b2a17954b",
+            "validation": "8ded1924f7971380c3e478eb6a3c686cdddfbe264a848aaafeec1ed26a8d8b6e"
+          },
+          "failure": {
+            "completed_steps": 14,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+          "host": "h100",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.109375,
+            "prequential_nll": 24.60887908935547,
+            "step": 13
+          },
+          "manifest_eval_split": "test",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "db3f9bfb45d462a554251e890f04becdd46528c589f886de094942d2794fbbc4",
+          "pre_failure_rows": 13,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "2b866182878c7ec483b7a2d5183849b3f077a5df",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/iiitd/attempts/B03-s2019/a0003-334a7e7508",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "eb3f84363043f8d7bc203685cd9a615c3b361dbe788f9b82ecd675f82e0d6186",
+            "run/evaluations.jsonl": "2c7601d7f679ad9658a662e047304559a14f0549f56439abc3103b201f19da0d",
+            "run/failure.json": "cd113ce6fa27ab1d2760128c46d03d02060cbf2199f7466035ed04b791795346",
+            "run/manifest.json": "115af6b3f2869f9d93b270ecdd9c6929144d111da2ab78dcaf9f309d1e2e0d3b",
+            "run/prequential.jsonl": "ed0b17dd6acbe235c9e9b012799b04bba3e7c2a593f71a9b8049b6cdecef8c22",
+            "state.json": "256e4fefe5bdcac52390e4d2534212a6e8c8796c45c8208b84a4a017d9a438a8",
+            "train.log": "d24750fcea52c690bc0800327ef1fa46ab8363fb6eb3782592eaed5659d2cf1c"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0003-334a7e7508",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "a3ac000983dccc2f7960589134768aa994ac7ebf58a9e3a9cd93a3e522b3efdb",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "8d2dd00154dbec35f0278bd22f5c75fc7af079ac4943453ec50b5d8b2a17954b",
+            "validation": "8ded1924f7971380c3e478eb6a3c686cdddfbe264a848aaafeec1ed26a8d8b6e"
+          },
+          "failure": {
+            "completed_steps": 14,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+          "host": "iiitd",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.109375,
+            "prequential_nll": 24.60887908935547,
+            "step": 13
+          },
+          "manifest_eval_split": "test",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "db3f9bfb45d462a554251e890f04becdd46528c589f886de094942d2794fbbc4",
+          "pre_failure_rows": 13,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "b72768745e53179f71639d671082261e07f1cb61",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B03-s2019",
+      "ledger_reason": "Exact configuration produced FloatingPointError on three authorized GPU hosts (mtech, h100, iiitd); bounded cross-device diagnosis exhausted.",
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/v100/attempts/B10-diagnostic-mc2/a0001-ca53e3df2e",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "9502650845f594a5b62d2920ea112d40d194b2466c86b8be3ccfde480e3b910d",
+            "run/evaluations.jsonl": "3d3c196dfb3f51a8e44fcff07d2209357c29468350b36f2c663c1e4a212b0eac",
+            "run/failure.json": "e91df4894c3e594bc044d5436d92d172ccea7857367457beab191753c52c0f24",
+            "run/manifest.json": "de3ef062aa2b1872b7c88c5c6bccf9522e0f98139c46994bf2e5d7f0e74ebb56",
+            "run/prequential.jsonl": "2a4b3ebcc8f128ab43965a207dd9bc14a29ace02cbb4bf9334239df7487d6194",
+            "state.json": "dccc9c2d3229fb352f5213c696e11afd1ed7ed8f1d642af9c91e3bf44574e360",
+            "train.log": "d4af45a3ab8fdedc9d205a62c8ba89557c47e86cfc948e0a42bed94f1fd7fce5"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-ca53e3df2e",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "a5eacfcc0482a551fce040c59f7d74036716199c200a328a80e13ede5d7829fc",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "c16a4dc843916527fc0a3c9bcbdeb58ef0442636420d05e2d5bc7138989fb301",
+            "validation": "e97be4ed669fa47cc3f9ad653ca222e87af3903495cd5dddcffcc0673e99f20b"
+          },
+          "failure": {
+            "completed_steps": 7,
+            "message": "Nonfinite prequential surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+          "host": "v100",
+          "last_finite_metrics": {
+            "posterior_kl": 4.701646750404405e+42,
+            "posterior_kl_likelihood_only": 4.701646750404405e+42,
+            "prequential_accuracy": 0.1171875,
+            "prequential_nll": 22.810836791992188,
+            "step": 6
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "e60df630da7f2f29604e058bceb378d724579ad1b2399cc8497e7b50e520451c",
+          "pre_failure_rows": 6,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "4f0e4d86b6dcf93f9f6981f73f4b1cbb0192d6c9",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B10-diagnostic-mc2",
+      "ledger_reason": null,
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/iiitd/attempts/B10-diagnostic-mc4/a0001-9f9dc1d997",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "93108caa353ab8585e56cee1c1c1b36375664331881a6759ae03c31ffc1d8237",
+            "run/evaluations.jsonl": "66d1f4bd90fa8e2ed1048fb4052299d9bf2a97e565dbed65e157b44fe2fc465d",
+            "run/failure.json": "1731c53d962279c3d81f0dde75c347dd70a5d505089b5e5e1f1a129423d8aa53",
+            "run/manifest.json": "f72e29fce88eb3babf17677a59bb161e2661e2e7909f626bad42dc3646cd06d5",
+            "run/prequential.jsonl": "4f7b2b4321e92656b580f05ab7f99ed11900770e598cfd1d6bd44d1880e62df4",
+            "state.json": "434ed3ea39139a0064442c88118d0eef21186460da573ec85a5d10d3a8e0e01c",
+            "train.log": "ffa61004d10da910c531c78753cc5ce1d0bc42d6919de087ea44e1a9395e1720"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-9f9dc1d997",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "1048173d06a4066d08d95683cc27611e07842ad86134021c36f4f0ee7b516123",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "c16a4dc843916527fc0a3c9bcbdeb58ef0442636420d05e2d5bc7138989fb301",
+            "validation": "e97be4ed669fa47cc3f9ad653ca222e87af3903495cd5dddcffcc0673e99f20b"
+          },
+          "failure": {
+            "completed_steps": 10,
+            "message": "Nonfinite prequential surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+          "host": "iiitd",
+          "last_finite_metrics": {
+            "posterior_kl": 1.671806384189916e+36,
+            "posterior_kl_likelihood_only": 1.671806384189916e+36,
+            "prequential_accuracy": 0.125,
+            "prequential_nll": 22.014667510986328,
+            "step": 9
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "36be2bdcb5d8f3b0f6be83f6a52b416a8d608b16a2ff99504dad0852de7ffab3",
+          "pre_failure_rows": 9,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "4f0e4d86b6dcf93f9f6981f73f4b1cbb0192d6c9",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B10-diagnostic-mc4",
+      "ledger_reason": null,
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/v100/attempts/B10-diagnostic-scale-06-eta-03/a0001-36a3b16b54",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "27ea20b3a2a8b30d3b5802a0e26b5762f96a181506af12812838fb67bf8996e8",
+            "run/evaluations.jsonl": "3d3c196dfb3f51a8e44fcff07d2209357c29468350b36f2c663c1e4a212b0eac",
+            "run/failure.json": "5e985f85c1a3436a59c01756b05f5f26a828fb01405063254793580f041c90a2",
+            "run/manifest.json": "c4af0c4b3abcfd7b5b6fb2e89313461f40e66e5e8a4e79356c1b7d8ee0fb139e",
+            "run/prequential.jsonl": "d49c57908b197835f70ada58a374120201c776abed10af1efcaacbb1a831170a",
+            "state.json": "58f9d6ce716876bb37abd2cb1039e771e5867d21d98e84f3cb75049b0203aa39",
+            "train.log": "d4af45a3ab8fdedc9d205a62c8ba89557c47e86cfc948e0a42bed94f1fd7fce5"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-36a3b16b54",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "2f01ce961c47f9aa4232cacba5a81e8aefa0f0537bc45d5337170a0ee627ab4d",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "c16a4dc843916527fc0a3c9bcbdeb58ef0442636420d05e2d5bc7138989fb301",
+            "validation": "e97be4ed669fa47cc3f9ad653ca222e87af3903495cd5dddcffcc0673e99f20b"
+          },
+          "failure": {
+            "completed_steps": 15,
+            "message": "Nonfinite prequential surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+          "host": "v100",
+          "last_finite_metrics": {
+            "posterior_kl": 1.3504125859207543e+23,
+            "posterior_kl_likelihood_only": 1.3504125859207543e+23,
+            "prequential_accuracy": 0.1328125,
+            "prequential_nll": 15.238180160522461,
+            "step": 14
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "6612d449f720e4811f68b6fe281bdada64b5b59a671966bc7cfdec1024779349",
+          "pre_failure_rows": 14,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "4f0e4d86b6dcf93f9f6981f73f4b1cbb0192d6c9",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B10-diagnostic-scale-06-eta-03",
+      "ledger_reason": null,
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/mtech/attempts/B11-mean_only-s9711/a0001-0d75c579ab",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "c24b173c60560ec62c76879ce4d3b4ad10ffc95d3d85943579aa5b011cf0c4fe",
+            "run/evaluations.jsonl": "f78f4d7d1f9ddd129bd891f05abd1d53fdc4f445a815840675ff5f4572bcc9ba",
+            "run/failure.json": "383a8687d69e21f98c0cd65c0aa83a38419958d679a48ae5b5b066def2e98783",
+            "run/manifest.json": "b23b1a975a4ea20a292058dfde0de62caf4ee3b509166eba0b8541f24ca087a0",
+            "run/prequential.jsonl": "054de2f66520c77a58acd3e4cc1579ba55230f4f3191481db4e8355b41a31f4c",
+            "state.json": "499254e77e6c9986f8901901179ed33147eedebd8c59d6dcce2ff007b29f5a3f",
+            "train.log": "14842fa91c8eff5fe491c93b414cf18960ac437281baca4be5a7b03825523afd"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-0d75c579ab",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "26020991de7c40087ed0f8fd4d0f13fc03c0b7c11fd71ad401d99a569c1e3c23",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 8069,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+          "host": "mtech",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.109375,
+            "prequential_nll": 24.60887908935547,
+            "step": 8068,
+            "track_b_mean_gradient_l2": 6.742031634054147e+19,
+            "track_b_update_l2": 3.1067281383831073e+19
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "e6034770a082385494b24629cf36191f1d786dec126d485f4c6a4d6188fdc697",
+          "pre_failure_rows": 8068,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/mtech/attempts/B11-mean_only-s9711/a0002-193df79941",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "c24b173c60560ec62c76879ce4d3b4ad10ffc95d3d85943579aa5b011cf0c4fe",
+            "run/evaluations.jsonl": "f78f4d7d1f9ddd129bd891f05abd1d53fdc4f445a815840675ff5f4572bcc9ba",
+            "run/failure.json": "383a8687d69e21f98c0cd65c0aa83a38419958d679a48ae5b5b066def2e98783",
+            "run/manifest.json": "5e6ac73119c9e461a1dddd22d99f9218bb346c2bfc7106316eb6fd97371971aa",
+            "run/prequential.jsonl": "054de2f66520c77a58acd3e4cc1579ba55230f4f3191481db4e8355b41a31f4c",
+            "state.json": "ae4add3da3e336e13d0f6c81fe82c6c9b68b4114b44796e2e04858af53218223",
+            "train.log": "14842fa91c8eff5fe491c93b414cf18960ac437281baca4be5a7b03825523afd"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0002-193df79941",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "25bc92b1b702a25d48eca02933be5ef511bc47af284470ccf43b8d7641dc74bf",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 8069,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+          "host": "mtech",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.109375,
+            "prequential_nll": 24.60887908935547,
+            "step": 8068,
+            "track_b_mean_gradient_l2": 6.742031634054147e+19,
+            "track_b_update_l2": 3.1067281383831073e+19
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "e6034770a082385494b24629cf36191f1d786dec126d485f4c6a4d6188fdc697",
+          "pre_failure_rows": 8068,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "b72768745e53179f71639d671082261e07f1cb61",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B11-mean_only-s9711",
+      "ledger_reason": "Repeated identical non-finite predictive surprise at step 8069 in two byte-identical attempts on the same Mtech V100; classify as reproducible scientific numerical failure. No cross-device retry is claimed.",
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    },
+    {
+      "attempts": [
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/iiitd/attempts/B16-target-domain4-s10505/a0001-46951bd6e0",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "6b5d1c22c458248c2d745ea001f639bc99fb86768ccc81bc7bac93a78097ceaf",
+            "run/evaluations.jsonl": "aa1d95ae36080a4f80b72050f8547e1ae7ee454fd35c8bfd85622da164e3944b",
+            "run/failure.json": "28e180554bfdb9038cd02da66b768d4a3df15e53dfafb27e1d175c65be06b423",
+            "run/manifest.json": "28bdbf2855f1751d84ab8090bd7fb0e86d6e7dfa86e96e241c630a5dd7c56c00",
+            "run/prequential.jsonl": "c9839c13f9b750e85e364255824c78796a8c18bd57e595915c396f3690d03001",
+            "state.json": "eb83afa63abc3079e8bac870566e3b4376f928256bc5b4d0ef60df7fe6283510",
+            "train.log": "d24750fcea52c690bc0800327ef1fa46ab8363fb6eb3782592eaed5659d2cf1c"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0001-46951bd6e0",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "d5690707147cc7bbdb582af7cdb2cd979fed06c4067ae167ea87587f0afb6ecb",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 12,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+          "host": "iiitd",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.09375,
+            "prequential_nll": 20.447708129882812,
+            "step": 11
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "7530ec74e075e6a8245a64ba2fb28b56987f11455af520a8f26dec8a26178c22",
+          "pre_failure_rows": 11,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/h100/attempts/B16-target-domain4-s10505/a0002-2c76096b62",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "6b5d1c22c458248c2d745ea001f639bc99fb86768ccc81bc7bac93a78097ceaf",
+            "run/evaluations.jsonl": "66417467bc2414f6aca905a6c4e867cc111bf1f72bbec8f105c825e881ab8259",
+            "run/failure.json": "28e180554bfdb9038cd02da66b768d4a3df15e53dfafb27e1d175c65be06b423",
+            "run/manifest.json": "47886b05d699edb438ce4c63e6cd8bbde54454a3a6fb9d5e04adf78b16f6da60",
+            "run/prequential.jsonl": "c2c960ebae31755cd49936a90e78e31b22e18dcc671c2d2d6ec1bdf72bbe147b",
+            "state.json": "5bf01122c90bb3d90fae7eabd9782df85ab45e30ee954206d9613b2227c4a71f",
+            "train.log": "24b4aea5cd16b039aac69f0adbed210b7a7d8dad1f76ec37ac21abbbed02db7a"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0002-2c76096b62",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "3462d633c476695dd31c94df52220443ff6807ade19fa4d7fc95ecd0473997ff",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 12,
+            "message": "Non-finite predictive surprise",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+          "host": "h100",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.09375,
+            "prequential_nll": 20.447708129882812,
+            "step": 11
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "7530ec74e075e6a8245a64ba2fb28b56987f11455af520a8f26dec8a26178c22",
+          "pre_failure_rows": 11,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "58faf54afc5ddb467ccee5cd04759cbe19f568aa",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        },
+        {
+          "all_pre_failure_numeric_values_finite": true,
+          "archive": "/home/anurag-basistha/Trash/Drift-Aware-BGD_main_sync_20261129/results/track_b_campaign_sync_20261129/failed_attempts/mtech/attempts/B16-target-domain4-s10505/a0003-1758dfea86",
+          "artifact_sha256": {
+            "run/environment_truth.jsonl": "4f4fc056837da4948816a7fbe80c18be6d20473303a5c36c9c9edf27247e6cb4",
+            "run/evaluations.jsonl": "575573acc746cb18b62b54ec6a3493e7c10fd73c5172e45857f86d06fe2ca5af",
+            "run/failure.json": "288090332a86f30fed6fa3379af8bef3a76c65886c81c88f76eadded66bfc84c",
+            "run/manifest.json": "c0f3746c7d6048b2a6a0594cf038cbc72c1e1f8eaf612909808d1281a70d2fc3",
+            "run/prequential.jsonl": "92ad12b7c0165ebde7901c4296a122d3ebbc251e332b647bf1202ee269bd2014",
+            "state.json": "37848a6a0d745d82f12e70c6ca44c517d380465193ae010bd6ca4eea0be21ea5",
+            "train.log": "da82c719041f5abf01cda26a10ea6931b7db4cddeb221ac76763ab96c7095d69"
+          },
+          "attempt_evidence_valid": true,
+          "attempt_id": "a0003-1758dfea86",
+          "code_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e",
+          "config_digest": "7c6c5cfa6a3691e3975df94fecf3a4eed8c1f88ec8db90bef7484ffdef6365d9",
+          "dataset_fingerprints": {
+            "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+            "train": "fe8475edf553f1c7245b9a8c1918e4d4db656fb29eb84f5ad08c1c411f230924",
+            "validation": "dd33ffb245b5833f8ca0eaa2f0e8ef6d4ff6803cfa78239a814992caefcb88e4"
+          },
+          "failure": {
+            "completed_steps": 13,
+            "message": "Invalid BGD posterior for parameter layer1.0.weight",
+            "type": "FloatingPointError"
+          },
+          "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+          "host": "mtech",
+          "last_finite_metrics": {
+            "posterior_kl": null,
+            "posterior_kl_likelihood_only": null,
+            "prequential_accuracy": 0.0703125,
+            "prequential_nll": 25.490337371826172,
+            "step": 12
+          },
+          "manifest_eval_split": "validation",
+          "manifest_status": "initialized",
+          "missing_required_artifacts": [],
+          "no_oom_signature_in_train_log": true,
+          "normalized_scientific_config_sha256": "7530ec74e075e6a8245a64ba2fb28b56987f11455af520a8f26dec8a26178c22",
+          "pre_failure_rows": 12,
+          "pre_failure_rows_reconcile": true,
+          "returncode": 1,
+          "source_commit": "2b866182878c7ec483b7a2d5183849b3f077a5df",
+          "source_fingerprint": "2a03c0d91b2d22b7b2930ef481f6a83efba6274ca9a8441faccb3ea8243ae99e"
+        }
+      ],
+      "classification": "SCIENTIFIC_FAILURE",
+      "independently_validated_failure_artifacts": true,
+      "interpretation": "Finite traces end before an explicitly recorded FloatingPointError; archived worker logs do not indicate OOM. This validates the scientific numerical failure classification, not a fix to the numerical instability.",
+      "job_id": "B16-target-domain4-s10505",
+      "ledger_reason": "Exact configuration produced FloatingPointError on three authorized hosts (IIITD L40, H100, Mtech V100) at the same early posterior update; bounded cross-device diagnosis exhausted.",
+      "same_dataset_fingerprints_across_attempts": true,
+      "same_scientific_config_across_attempts": true,
+      "same_source_fingerprint_across_attempts": true
+    }
+  ],
+  "source_state_path": "/home/anurag-basistha/Trash/Drift-Aware-BGD_trackb_preparation_20261129/fleet_controller/state.json",
+  "source_state_sha256": "f8d318a8f89d42ab1289ab800d7a2df2f6881aa4c4d24dc6caae0b33b807c202"
+}
