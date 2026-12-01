@@ -1,80 +1,75 @@
-# Unified single-seed follow-up campaign
+# Focused single-seed campaign
 
-This revision supersedes the 905-row exploratory ledger; original ledger remains in Git history (blob ead13c2f201eb48ab261703f6c8516767e5b0a63). Exactly one training RNG realization per registered experimental condition, with separate calibration/development/audit/reference/evaluation identities. No multi-seed significance or confirmatory claims. Historical results are untouched. New output root prevents receipt collisions. Counts refer to logical planned training jobs, not completion. Exact physical reuse aliases in manifest. 
+Supersedes 1,094-job ledger at 379dd0ff2467ad55f675ceb1aa00553cbbb334eb; old rows remain in Git history, not executable. Exactly one replication per condition; independent calibration/development/audit/evaluation roles. 417 jobs, 8855080 updates, 87726800 sampled backwards excluding VBS. No automatic expansion.
 
-| Block | Jobs | Scope |
+| Block | Jobs |
+|---|---:|
+| C00 | 3 |
+| C01 | 5 |
+| C02 | 9 |
+| C03 | 30 |
+| C04 | 16 |
+| C05 | 26 |
+| C06 | 18 |
+| C07 | 25 |
+| C08 | 2 |
+| C09 | 6 |
+| C10 | 5 |
+| C11 | 4 |
+| C12 | 20 |
+| C14 | 15 |
+| C15 | 60 |
+| C16 | 26 |
+| C17 | 3 |
+| C18 | 18 |
+| C19 | 14 |
+| C20 | 5 |
+| C21 | 6 |
+| C22 | 2 |
+| C23 | 6 |
+| C24 | 7 |
+| C25 | 28 |
+| C26 | 13 |
+| C27 | 36 |
+| C28 | 9 |
+| **Total** | **417** |
+
+| Priority | Jobs | Positions |
 |---|---:|---|
-| C00 | 3 | Detector calibration |
-| C01 | 15 | Development |
-| C02 | 19 | Stationary active |
-| C03 | 36 | Domain scaling fixed exposure |
-| C04 | 30 | Domain scaling fixed horizon |
-| C05 | 26 | Core rates |
-| C06 | 30 | Mechanisms |
-| C07 | 40 | Stress |
-| C08 | 8 | Strength |
-| C09 | 6 | Cross calibration |
-| C10 | 5 | Cross dose development |
-| C11 | 6 | Cross stationarity |
-| C12 | 20 | Cross active |
-| C13 | 4 | Original-protocol calibration |
-| C14 | 15 | Original dose development |
-| C15 | 60 | Frozen one-seed heldout original matrix |
-| C16 | 82 | Rate/severity/ramp/dwell |
-| C17 | 3 | Trajectory calibration |
-| C18 | 78 | Rotation angles/trajectory |
-| C19 | 54 | Gaussian magnitudes |
-| C20 | 7 | CIFAR competence/calibration |
-| C21 | 60 | CIFAR active conditional |
-| C22 | 12 | Batch-pure mixture |
-| C23 | 48 | Batch and MC controls |
-| C24 | 29 | Frequency, chunks, corruption and Gaussian construction |
-| C25 | 134 | Matched-Q grid/audit/treatments |
-| C26 | 24 | Small-model BGD/FOO/VBS/SGD/Adam |
-| C27 | 200 | Independent adaptation references |
-| C28 | 24 | Independent B/K calibration cohorts |
-| C29 | 16 | Fixed sampled-backward budget |
-| **Total** | **1094** | Includes optional heldout rows |
+| 1: Core viability | 53 | 1–53 |
+| 2: Mechanisms and domain scaling | 86 | 54–139 |
+| 3: Cross-benchmark generalization | 135 | 140–274 |
+| 4: Focused dose and compute controls | 47 | 275–321 |
+| 5: Held-out preparation and CIFAR pilot | 36 | 322–357 |
+| 6: Frozen held-out assessment | 60 | 358–417 |
 
-Updates: 22539200; planned sampled BGD/point/FOO backwards: 211784000; VBS jobs use a separate compute accounting. 10 exact main-run aliases. 45 independent target protocols.
+## Design
 
-Run `bash scripts/run_drift_followup.sh --device cuda --data-root /path/to/data` for validation; add `--include-heldout` only after freezing the design, with no selection using test results. Heldout rows are exploratory. Failed competence, calibration, or matching gates block dependent jobs; inspect all failures. Independent matched-Q calibration fits five strengths per method and rate; audit uses separate seed and 15% tolerance, no post-audit retuning. Match is empirical, never exact by assertion. Batch-pure composition uses mirrored draws within transitions to preserve exact total exposures; instantaneous realized rate differs from nominal ramp. Small-model external comparisons share the model and stream but compute differs. Independent stationary target scoring is evaluator-only and does not influence training. Existing calibration safeguards for the original multi-seed confirmatory pipeline remain unchanged.
+- **calibration:** One independent run per normalizer, threshold and passive audit role per group; no across-seed claims.
+- **constant:** C01 fits corrected dose for core strong streams; C14 independently fits corrected dose per held-out severity and duration.
+- **budget:** Defaults alpha .001, max fractional per-step precision loss .02 and lifetime absolute variance equal to total initial variance, as exploratory predeclared choices, not optimal.
+- **domain_count:** 2/3/4/5 at R0/R800; 10/20 at R800; fixed-horizon stable/corrected comparison for 2/3/4 and larger counts at R800.
+- **gates:** Fail closed on missing calibration; active failures recorded; no silent retuning, no scientific failure retries.
+- **cross_benchmark:** One seed per configuration with independently reserved calibration/development/evaluation roles. Harmonized 20000-update cross-benchmark comparisons; previous stable/corrected rows incorrectly mixed 8000 and 20000 updates. Small-model comparison uses 6000 updates so R800 has a stable hold. All Gaussian extensions and references use the same independent diagonal BGD backend as Gaussian calibration; not a claim of original-source parity.
+- **sensitivity:** B16/B32 exposure-matched and K5 vs K10 at representative rate; separate calibration. Fixed-backward grid removed because exposure confounded.
+- **passive_baselines:** Independent threshold-fit and stationary audit of Page-Hinkley, River ADWIN and Bayesian predictive reset on already planned traces; no extra training. Failed audit or missing dependency is recorded.
+- **heldout:** 60 single-seed test jobs: original BGD, stable BGD, corrected VG-BGD and independent average-dose constant control, five domains, 20000 updates, all 15 severity/duration cells. Corrected/stable/constant share optimizer. Disjoint permuted calibration and corrected closed-loop audit. No confirmatory claim.
+- **ramp:** Power ramps use the proposal's p=4; linear, cosine and power comparisons preserve symmetric exposure.
+- **focused:** All major factors retained, not all interactions. Independent adaptation targets limited to nine exact protocols; other targets unavailable. Historical reuse not counted until attested.
+- **matched_q:** Corrected selective reference; corrected global and global burst, two rates, three strengths, independent audit, 15% empirical tolerance; not exact equality.
 
-## Remaining limitations / not executable as part of this ledger
-
-- Faithful MESU / exact Li et al. implementation and verification are not available in this runner; neural VBS is an explicitly experimental comparator, not a source-author reproduction.
-- Historical auxiliary checkpoint probes, exact historical host/profile and archive reconciliation require original artifacts and host access; no fake training rows.
-- Original confirmatory inference, multi-seed calibration confidence, and publication-level statistics cannot be satisfied with one seed. Original frozen confirmatory protocol is unchanged.
-- CIFAR competence and matched-Q are conditional; failures block dependent runs; no silent retuning.
-- Exact equal-wallclock matching and active external alarm-detector treatments remain unimplemented. Passive Page-Hinkley/ADWIN/Bayesian predictive reset comparison is integrated.
-
-No hardware runs or successful test execution are claimed by this commit. Preflight and tests must pass before execution. See prior revision for audit history and original rationale.
-
-## Additional integrity fixes
-
-Cross-benchmark C11/C12 and additional Gaussian/rotation conditions use a common 20,000 updates; the prior ledger incorrectly mixed 8,000/20,000 and some Gaussian R3200 rows were infeasible. Small-model comparisons use 6,000 updates. C28 calibrates each changed B/K configuration independently. C29 fixes the sampled backward count at 200,000 for each comparison (not identical sample exposure or FLOPs). Passive analysis runs after training, or separately with `--phase passive`. See manifest `analysis_tasks` for unexecuted archive work and blocked faithful comparator obligations.
-
-Gaussian methods and stationary references share the same independent diagonal BGD backend, consistent with existing Gaussian calibration. Duplicate identical Gaussian scale-two main jobs reuse aliases instead of retraining. Heldout execution is explicit opt-in and also requires passed independent original-protocol passive and closed-loop stationary validation. Failure blocks dependent rows; no threshold retuning on heldout data.
-
-Power-ramp conditions use p=4 as specified by the proposal. The campaign report retains available detection, posterior, exposure, recurrence, recovery and compute diagnostics from verified training summaries.
-
-## Priority-first execution (all 1,094 jobs retained)
-
-The JSONL line order is now the execution order; each row records `execution_order` and `priority_tier`. The default `--phase all` follows this order, rather than running every calibration/development job globally first. Required calibration, dose, matched-Q and competence proofs are generated on demand from independent sources. Full validation is performed before launch; prerequisite order is checked against the manifest. Reports are emitted at tier boundaries and on exit. Failed science is not retried automatically and dependent jobs remain blocked; independent later jobs are still attempted. No training settings, seed assignments, or job IDs changed in this scheduling revision.
-
-| Tier | Priority | Jobs | Positions |
-|---|---|---:|---|
-| 1 | Core BGD and VG-BGD viability | 63 | 1–63 |
-| 2 | Main research mechanisms and sequential domains | 168 | 64–231 |
-| 3 | Generalization and remaining primary factors | 410 | 232–641 |
-| 4 | Causal and resource-matched sensitivity | 262 | 642–903 |
-| 5 | Harder benchmark and remaining auxiliary references | 131 | 904–1034 |
-| 6 | Frozen held-out assessment | 60 | 1035–1094 |
-
-Run all (including optional frozen heldout, when explicitly authorized):
+## Run
 
 ```bash
 bash scripts/run_drift_followup.sh --device cuda --data-root /path/to/data --include-heldout
 ```
 
-Inspect the order without running training: `python scripts/run_drift_followup.py --list-order`. Optional `--through-tier 2` or `--through-order 100` applies only to `--phase all`; rerun without the cutoff to continue, reusing verified same-identity receipts. Explicit phase or job-id commands remain manual diagnostic paths and require their prerequisite proof files. The revised ledger/runner fingerprint differs from previous commits; do not silently reuse receipts from a different ledger identity. If a previous revision has been run, preserve it and use a distinct `--output-root` for the new revision or explicitly audit compatibility before migration. Single coordinator recommended; no changes to hardware parallelism.
+Without flag excludes 60 heldout rows. Inspect `python scripts/run_drift_followup.py --list-order`; optional `--through-tier` and `--through-order`. Default output `results/followup_20261201_focused`. Historical results untouched. No GPU execution or full test success claimed. Prior CI failed during dependency install (disk space); verify before training.
+
+## Limitations
+- Faithful MESU / exact Li et al. implementation and verification are not available in this runner; neural VBS is an explicitly experimental comparator, not a source-author reproduction.
+- Historical auxiliary checkpoint probes, exact historical host/profile and archive reconciliation require original artifacts and host access; no fake training rows.
+- Original confirmatory inference, multi-seed calibration confidence, and publication-level statistics cannot be satisfied with one seed. Original frozen confirmatory protocol is unchanged.
+- CIFAR competence and matched-Q are conditional; failures block dependent runs; no silent retuning.
+- Exact equal-wallclock matching and active closed-loop variants of external alarm detectors remain unimplemented; passive detector comparisons are integrated.
+- Broad CIFAR corruption grid, extreme MC/batch and fixed-backward sweeps, additional matched-Q variants, full secondary reference matrix and active label-corruption interventions excluded from focused campaign. Label-corruption diagnostic remains passive. No claims for omitted interactions.

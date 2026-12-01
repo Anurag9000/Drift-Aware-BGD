@@ -39,7 +39,7 @@ def test_cross_benchmark_and_small_model_horizons():
     r=runner();jobs,_=r.load_plan()
     assert all(j["config"]["stream"]["total_steps"]==20000 for j in jobs if j["block"] in {"C11","C12","C18","C19"})
     assert all(j["config"]["stream"]["total_steps"]==6000 for j in jobs if j["block"]=="C26")
-    assert all(j["config"]["stream"]["total_steps"]*j["config"]["bgd"]["mc_samples"]==200000 for j in jobs if j["block"]=="C29")
+    assert not any(j["block"]=="C29" for j in jobs)
 
 def test_batch_pure_sampler_handles_empty_source():
     import torch
@@ -63,8 +63,8 @@ def test_proposal_power_ramps():
 def test_priority_order_and_invariants():
     r=runner();jobs,spec=r.load_plan()
     r.validate_priority(jobs,spec)
-    assert len(jobs)==1094
-    assert len({j["job_id"] for j in jobs})==1094
+    assert len(jobs)==417
+    assert len({j["job_id"] for j in jobs})==417
     assert jobs[0]["block"]=="C00"
     assert all(j["phase"]=="heldout" for j in jobs[-60:])
     assert all(j["priority_tier"]==1 for j in jobs if j["block"]=="C05")
@@ -96,3 +96,22 @@ def test_priority_metadata_does_not_change_seed_normalized_identity():
         for k in ("training_seed","transformation_seed"):item["config"]["stream"].pop(k)
         keys.append(json.dumps(item,sort_keys=True))
     assert len(keys)==len(set(keys))
+
+def test_focused_heldout_comparability():
+    r=runner();jobs,_=r.load_plan()
+    for severity in ("mild","medium","strong"):
+        for rate in (0,50,200,800,3200):
+            c=[j for j in jobs if j["phase"]=="heldout" and j["config"]["stream"]["severity"]==severity and j["config"]["stream"]["transition_steps"]==rate]
+            assert {j["method"] for j in c}=={"original","stable","corrected","constant"}
+            assert len({json.dumps(j["config"]["stream"],sort_keys=True) for j in c})==1
+            assert len({json.dumps(j["config"]["bgd"],sort_keys=True) for j in c if j["method"]!="original"})==1
+    for j in jobs:
+        if j.get("budget_key"):assert len(r.budget_sources(jobs,j))==1
+
+def test_focused_q_controls():
+    jobs,_=runner().load_plan()
+    keys={j["target_reference"] for j in jobs if j.get("target_reference")}
+    assert all(j["target_key"] in keys for j in jobs if j.get("target_key"))
+    assert {j["q_variant"] for j in jobs if j["block"]=="C25"}=={"reference","none","global","burst"}
+    assert all(j["method"]=="corrected" for j in jobs if j.get("q_variant")=="reference")
+    assert all(j["config"]["stream"]["num_domains"]==5 and j["config"]["stream"]["total_steps"]==20000 for j in jobs if j["block"]=="C16" and j["method"]=="original")

@@ -220,7 +220,7 @@ def fit_budget(jobs,root):
           for j in jobs if j.get("budget_key")}
     for key,(dataset,R) in sorted(keys.items()):
         group=[j for j in jobs if j["phase"]=="development" and j["method"]=="corrected"
-               and group_of(j)==dataset and j["config"]["stream"]["transition_steps"]==R]
+               and group_of(j)==dataset and j["config"]["stream"]["transition_steps"]==R and not j.get("budget_source_key") and not j.get("q_role")]
         values=[]
         explicit=[j for j in jobs if j.get("budget_source_key")==key]
         if explicit: group=explicit
@@ -348,13 +348,13 @@ def reference_values(jobs,root):
 
 def heldout_ready(jobs,root):
     """Do not unlock test evaluation with missing or failed validation gates."""
-    p=root/"calibration-original-proposal.json"
+    p=root/"calibration-permuted.json"
     if not p.exists():return False
     c=read(p)
     if c.get("ledger_sha256")!=ledger_identity() or c.get("source")!=source_fingerprint():return False
-    policy=c.get("policies",{}).get("full",{})
+    policy=c.get("policies",{}).get("corrected",{})
     if policy.get("status")!="fitted" or not policy.get("passive_gate_passed"):return False
-    stationarity=[j for j in jobs if j["block"]=="C13" and j["phase"]=="closed_loop"]
+    stationarity=[j for j in jobs if j["block"]=="C02" and j["method"]=="corrected"]
     if len(stationarity)!=1 or verified(root,stationarity[0]) is None:return False
     job=stationarity[0]
     trace=rows(root/"runs"/job["job_id"]/"prequential.jsonl")[job["config"]["detector"]["warmup_steps"]:]
@@ -379,7 +379,7 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
               "scope":"single_seed_exploratory_"+j["eval_split"]}
         if j.get("runner")=="vbs":return execute_vbs(j,root,data_root,device,meta,path)
         try:
-            if j["phase"]=="heldout" and not heldout_ready(rows(PLAN),root):raise ValueError("Original-protocol independent validation gate failed or missing")
+            if j["phase"]=="heldout" and not heldout_ready(rows(PLAN),root):raise ValueError("Corrected-policy independent validation gate failed or missing")
             if j.get("requires_competence") and not competence_ok(root,j["requires_competence"]):raise ValueError("CIFAR competence gate failed or missing")
             cfg=policy_config(j,spec,c)
             if j.get("q_role") in {"audit","main"} and j.get("q_variant") not in {"reference","none"}:
@@ -391,6 +391,7 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
             if p!="off":
                 meta["calibration_sha256"]=sha(calibration_path(root,j))
                 meta["passive_gate_passed"]=c["policies"][p]["passive_gate_passed"]
+                if not meta["passive_gate_passed"]:meta["scope"]="diagnostic_failed_passive_audit_"+j["eval_split"]
             if j["budget_key"]: meta["budget_sha256"]=sha(root/"budgets.json")
         except (ValueError, KeyError) as e:
             dump(path,{**meta,"status":"BLOCKED","reason":str(e)}); return "BLOCKED"
@@ -472,7 +473,8 @@ def report(jobs,root):
         c=j["config"]; s=verified(root,j)
         p=receipt_path(root,j)
         state=read(p).get("status") if p.exists() else "NOT_RUN"
-        row={"job_id":j["job_id"],"block":j["block"],"phase":j["phase"],
+        receipt=read(p) if p.exists() else {}
+        row={"passive_gate_passed":receipt.get("passive_gate_passed"),"scientific_scope":receipt.get("scope"),"job_id":j["job_id"],"block":j["block"],"phase":j["phase"],
              "method":j["method"],"dataset":c["stream"]["name"],"calibration_group":group_of(j),"seed":c["seed"],"J":c["stream"]["num_domains"],
              "R":c["stream"]["transition_steps"],"N":c["stream"]["total_steps"],
              "scenario":c["stream"]["scenario"],"state":state,
@@ -497,6 +499,8 @@ def report(jobs,root):
                     schedule=make_schedule(RunConfig.from_dict(policy_config(j,read(MANIFEST),{},dummy=True)).stream)
                     row["independent_adaptation"]=adaptation_delay_metrics(rows(out/"evaluations.jsonl"),schedule.transitions(),{d:x["accuracy"] for d,x in targets.items()})
                 else:row["independent_adaptation"]={"status":"unavailable","reason":"missing_reference_runs"}
+            elif j["phase"] in {"main","heldout"}:
+                row["independent_adaptation"]={"status":"unavailable","reason":"not_in_focused_reference_scope"}
             eligible=trace[c["detector"]["warmup_steps"]:]
             if eligible:
                 row.update(gate_active_fraction=sum(bool(x.get("alarm_active")) for x in eligible)/len(eligible),
@@ -536,7 +540,7 @@ def report(jobs,root):
 def budget_sources(jobs,j):
     exact=[x for x in jobs if x.get("budget_source_key")==j.get("budget_key")]
     return exact or [x for x in jobs if x["phase"]=="development" and x["method"]=="corrected"
-        and group_of(x)==group_of(j) and x["config"]["stream"]["transition_steps"]==j["config"]["stream"]["transition_steps"]]
+        and group_of(x)==group_of(j) and x["config"]["stream"]["transition_steps"]==j["config"]["stream"]["transition_steps"] and not x.get("budget_source_key") and not x.get("q_role")]
 
 def priority_dependencies(jobs,j):
     deps=[]
@@ -552,7 +556,7 @@ def priority_dependencies(jobs,j):
     if j.get("requires_competence"):
         deps.extend(x for x in jobs if x.get("competence_gate")==j["requires_competence"])
     if j["phase"]=="heldout":
-        deps.extend(x for x in jobs if x["block"]=="C13" and x["phase"]=="closed_loop")
+        deps.extend(x for x in jobs if x["block"]=="C02" and x["method"]=="corrected")
     return sorted({x["job_id"] for x in deps})
 
 def validate_priority(jobs,spec):
@@ -589,9 +593,9 @@ def prepare_priority_artifacts(jobs,spec,root,j,prepared):
         elif calibration_path(root,j).exists():
             raise ValueError("Existing calibration has incomplete source evidence: "+group)
         prepared.add(("calibration",group))
-    if j.get("budget_key") and ("budget",group) not in prepared:
+    if j.get("budget_key") and ("budget",j["budget_key"]) not in prepared:
         fit_budget(jobs,root)
-        prepared.add(("budget",group))
+        prepared.add(("budget",j["budget_key"]))
     if j.get("q_role") in {"audit","main"} and ("q_fit","all") not in prepared:
         fit_q(jobs,root);prepared.add(("q_fit","all"))
     if j.get("q_role")=="main" and ("q_audit","all") not in prepared:
@@ -623,7 +627,7 @@ def main():
     p.add_argument("--phase",choices=("preflight","all","fit","budget","report","passive",*PHASES),default="preflight")
     p.add_argument("--job-id")
     p.add_argument("--block",help="Execute only this block; dependencies must already be ready")
-    p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201_single_seed")
+    p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201_focused")
     p.add_argument("--data-root",type=Path,default=ROOT/"data")
     p.add_argument("--device",choices=("cpu","cuda","auto"),default="auto")
     p.add_argument("--retry-infrastructure",action="store_true")
