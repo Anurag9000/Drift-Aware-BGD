@@ -483,6 +483,8 @@ def report(jobs,root):
                 wall_seconds=s.get("wall_seconds"),training_backwards=s.get("training_backwards"),
                 stream_examples=s.get("stream_examples"),training_forwards=s.get("training_forwards"),prediction_forwards=s.get("prediction_forwards"),
                 final_brier=s.get("final_mean_brier"),final_ece=s.get("final_mean_ece"))
+            for metric in ("mean_prequential_accuracy","mean_prequential_brier","rate_tracking","latent_rate_diagnostics","gaussian_population_rate_tracking","gaussian_population_rate_diagnostics","stable_false_alarms","detection","posterior","exposure_accounting","peak_cuda_allocated_bytes","evaluation_forwards","transient_recovery","multi_excursion_recovery"):
+                if metric in s: row[metric]=s[metric]
             out=root/"runs"/j["job_id"]
             trace=rows(out/"prequential.jsonl")
             if j.get("target_key"):

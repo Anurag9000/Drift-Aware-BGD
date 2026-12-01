@@ -54,3 +54,8 @@ def test_batch_pure_sampler_handles_empty_source():
 def test_gaussian_uses_calibration_backend():
     jobs,_=runner().load_plan()
     assert all(j["config"]["bgd"]["backend"]=="independent" for j in jobs if j["config"]["stream"]["name"]=="gaussian")
+
+
+def test_proposal_power_ramps():
+    jobs,_=runner().load_plan()
+    assert all(j["config"]["stream"]["ramp_power"]==4 for j in jobs if j["config"]["stream"]["ramp"]=="power")
