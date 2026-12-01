@@ -531,7 +531,27 @@ def report(jobs,root):
                if isinstance(r.get(k),(int,float)) and isinstance(b.get(k),(int,float))}
             comparisons.append({"baseline_job":b["job_id"],"treatment_job":r["job_id"],
                 "dataset":r["dataset"],"method":r["method"],"seed":r["seed"],"stream":json.loads(key),"differences":d})
-    doc={"scope":"single-seed exploratory; no across-seed inference; incomplete and failed rows retained","reference_targets":refs,"aliases":read(MANIFEST).get("aliases",{}),
+    # C25 reference and stable main trajectories are exact C05 aliases.
+    # Do not retrain or count them as independent observations.
+    by_id={row["job_id"]:row for row in result}
+    matched=[]
+    reuse=read(MANIFEST).get("pruning",{}).get("reused_q_controls",{})
+    for j in jobs:
+        if j.get("q_role")!="main":continue
+        cohort={old:new for old,new in reuse.items() if old.startswith("C25-"+j["q_study"]+"-main-")}
+        reference=next((new for old,new in cohort.items() if "-ref-" in old),None)
+        control=next((new for old,new in cohort.items() if "-control-" in old),None)
+        a=by_id.get(reference,{})
+        b=by_id[j["job_id"]]
+        record={"study":j["q_study"],"variant":j["q_variant"],"job_id":j["job_id"],
+                "reference_job":reference,"stable_control_job":control,"state":b["state"]}
+        q=a.get("cumulative_diffusion");other=b.get("cumulative_diffusion")
+        if isinstance(q,(int,float)) and q>0 and isinstance(other,(int,float)):
+            gap=abs(other/q-1)
+            record.update(realized_q_relative_gap=gap,realized_q_within_15_percent=gap<=.15)
+        record["differences_vs_corrected"]={k:b[k]-a[k] for k in ("nll","retention","forgetting","final_accuracy","wall_seconds") if isinstance(a.get(k),(int,float)) and isinstance(b.get(k),(int,float))}
+        matched.append(record)
+    doc={"matched_q_main_comparisons":matched,"scope":"single-seed exploratory; no across-seed inference; incomplete and failed rows retained","reference_targets":refs,"aliases":read(MANIFEST).get("aliases",{}),
          "counts":dict(Counter(r["state"] for r in result)),"seed_level":result,
          "boundary_events":boundaries,"paired_seed_differences":comparisons}
     dump(root/"analysis.json",doc); return doc["counts"]

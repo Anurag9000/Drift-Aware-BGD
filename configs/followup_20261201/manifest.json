@@ -2,7 +2,7 @@
   "schema": "drift-followup-focused-single-seed-v3",
   "basis": "76206e133a7f8241329d64337b2e7268f180dd31",
   "scope": "Single-seed exploratory campaign. Independent stage-specific RNG identities; heldout exploratory only, never confirmatory.",
-  "jobs": 417,
+  "jobs": 413,
   "counts": {
     "C00": 3,
     "C02": 9,
@@ -24,7 +24,7 @@
     "C18": 18,
     "C26": 13,
     "C20": 5,
-    "C25": 28,
+    "C25": 24,
     "C08": 2,
     "C22": 2,
     "C28": 9,
@@ -268,7 +268,7 @@
     "heldout": "60 single-seed test jobs: original BGD, stable BGD, corrected VG-BGD and independent average-dose constant control, five domains, 20000 updates, all 15 severity/duration cells. Corrected/stable/constant share optimizer. Disjoint permuted calibration and corrected closed-loop audit. No confirmatory claim.",
     "ramp": "Power ramps use the proposal's p=4; linear, cosine and power comparisons preserve symmetric exposure.",
     "focused": "All major factors retained, not all interactions. Independent adaptation targets limited to nine exact protocols; other targets unavailable. Historical reuse not counted until attested.",
-    "matched_q": "Corrected selective reference; corrected global and global burst, two rates, three strengths, independent audit, 15% empirical tolerance; not exact equality."
+    "matched_q": "Corrected selective reference; corrected global and global burst, two rates, three strengths, independent audit, 15% empirical tolerance; not exact equality. Four main reference/control jobs reuse identical C05 trajectories; main realized Q gap is reported, not assumed matched."
   },
   "replicates_per_condition": 1,
   "aliases": {
@@ -281,18 +281,22 @@
     "C19-scale2-R0-corrected-s12401": "C12-corrected-gaussian-J5-N20000-R0-balanced-s12401",
     "C19-scale2-R3200-stable-s12401": "C12-stable-gaussian-J5-N20000-R3200-balanced-s12401",
     "C19-scale2-R3200-legacy-s12401": "C12-legacy-gaussian-J5-N20000-R3200-balanced-s12401",
-    "C19-scale2-R3200-corrected-s12401": "C12-corrected-gaussian-J5-N20000-R3200-balanced-s12401"
+    "C19-scale2-R3200-corrected-s12401": "C12-corrected-gaussian-J5-N20000-R3200-balanced-s12401",
+    "C25-matched-R200-main-ref-corrected-s12101": "C05-corrected-permuted-J5-N20000-R200-balanced-s12101",
+    "C25-matched-R200-main-control-stable-s12101": "C05-stable-permuted-J5-N20000-R200-balanced-s12101",
+    "C25-matched-R3200-main-ref-corrected-s12101": "C05-corrected-permuted-J5-N20000-R3200-balanced-s12101",
+    "C25-matched-R3200-main-control-stable-s12101": "C05-stable-permuted-J5-N20000-R3200-balanced-s12101"
   },
   "original_905_blob": "ead13c2f201eb48ab261703f6c8516767e5b0a63",
-  "planned_updates": 8855080,
-  "planned_bgd_backward_passes": 87726800,
+  "planned_updates": 8775080,
+  "planned_bgd_backward_passes": 86926800,
   "vbs_jobs": 2,
   "target_protocols": 9,
   "phase_counts": {
     "calibration": 27,
     "closed_loop": 15,
     "development": 39,
-    "main": 234,
+    "main": 230,
     "reference": 36,
     "q_audit": 6,
     "heldout": 60
@@ -419,34 +423,34 @@
         "tier": 4,
         "name": "Focused dose and compute controls",
         "description": "Focused dose and compute controls",
-        "jobs": 47,
+        "jobs": 43,
         "first": 275,
-        "last": 321
+        "last": 317
       },
       {
         "tier": 5,
         "name": "Held-out preparation and CIFAR pilot",
         "description": "Held-out preparation and CIFAR pilot",
         "jobs": 36,
-        "first": 322,
-        "last": 357
+        "first": 318,
+        "last": 353
       },
       {
         "tier": 6,
         "name": "Frozen held-out assessment",
         "description": "Frozen held-out assessment",
         "jobs": 60,
-        "first": 358,
-        "last": 417
+        "first": 354,
+        "last": 413
       }
     ],
-    "dependency_edges": 933,
+    "dependency_edges": 887,
     "prior_ledger_blob": "56aa2be9a3208d9c690374cdade1117861707de6"
   },
   "pruning": {
     "prior_jobs": 1094,
-    "retained_jobs": 417,
-    "net_reduction": 677,
+    "retained_jobs": 413,
+    "net_reduction": 681,
     "changed_rows": 107,
     "previous_commit": "379dd0ff2467ad55f675ceb1aa00553cbbb334eb",
     "removed_or_replaced_job_ids": [
@@ -1177,7 +1181,17 @@
       "C15-mild-R50-legacy-s41",
       "C15-mild-R50-global-s41",
       "C15-mild-R800-legacy-s41",
-      "C15-mild-R800-global-s41"
-    ]
+      "C15-mild-R800-global-s41",
+      "C25-matched-R200-main-ref-corrected-s12101",
+      "C25-matched-R200-main-control-stable-s12101",
+      "C25-matched-R3200-main-ref-corrected-s12101",
+      "C25-matched-R3200-main-control-stable-s12101"
+    ],
+    "reused_q_controls": {
+      "C25-matched-R200-main-ref-corrected-s12101": "C05-corrected-permuted-J5-N20000-R200-balanced-s12101",
+      "C25-matched-R200-main-control-stable-s12101": "C05-stable-permuted-J5-N20000-R200-balanced-s12101",
+      "C25-matched-R3200-main-ref-corrected-s12101": "C05-corrected-permuted-J5-N20000-R3200-balanced-s12101",
+      "C25-matched-R3200-main-control-stable-s12101": "C05-stable-permuted-J5-N20000-R3200-balanced-s12101"
+    }
   }
 }

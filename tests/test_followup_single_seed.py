@@ -63,8 +63,8 @@ def test_proposal_power_ramps():
 def test_priority_order_and_invariants():
     r=runner();jobs,spec=r.load_plan()
     r.validate_priority(jobs,spec)
-    assert len(jobs)==417
-    assert len({j["job_id"] for j in jobs})==417
+    assert len(jobs)==413
+    assert len({j["job_id"] for j in jobs})==413
     assert jobs[0]["block"]=="C00"
     assert all(j["phase"]=="heldout" for j in jobs[-60:])
     assert all(j["priority_tier"]==1 for j in jobs if j["block"]=="C05")
@@ -112,6 +112,14 @@ def test_focused_q_controls():
     jobs,_=runner().load_plan()
     keys={j["target_reference"] for j in jobs if j.get("target_reference")}
     assert all(j["target_key"] in keys for j in jobs if j.get("target_key"))
-    assert {j["q_variant"] for j in jobs if j["block"]=="C25"}=={"reference","none","global","burst"}
+    assert {j["q_variant"] for j in jobs if j["block"]=="C25"}=={"reference","global","burst"}
     assert all(j["method"]=="corrected" for j in jobs if j.get("q_variant")=="reference")
     assert all(j["config"]["stream"]["num_domains"]==5 and j["config"]["stream"]["total_steps"]==20000 for j in jobs if j["block"]=="C16" and j["method"]=="original")
+
+
+def test_q_main_reuses_exact_core_controls():
+    jobs,spec=runner().load_plan()
+    ids={j["job_id"] for j in jobs}
+    reuse=spec["pruning"]["reused_q_controls"]
+    assert len(reuse)==4
+    assert all(k not in ids and v in ids for k,v in reuse.items())

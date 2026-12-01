@@ -1,6 +1,6 @@
 # Focused single-seed campaign
 
-Supersedes 1,094-job ledger at 379dd0ff2467ad55f675ceb1aa00553cbbb334eb; old rows remain in Git history, not executable. Exactly one replication per condition; independent calibration/development/audit/evaluation roles. 417 jobs, 8855080 updates, 87726800 sampled backwards excluding VBS. No automatic expansion.
+Supersedes 1,094-job ledger at 379dd0ff2467ad55f675ceb1aa00553cbbb334eb; old rows remain in Git history, not executable. Exactly one replication per condition; independent calibration/development/audit/evaluation roles. 413 jobs, 8775080 updates, 86926800 sampled backwards excluding VBS. No automatic expansion.
 
 | Block | Jobs |
 |---|---:|
@@ -28,20 +28,20 @@ Supersedes 1,094-job ledger at 379dd0ff2467ad55f675ceb1aa00553cbbb334eb; old row
 | C22 | 2 |
 | C23 | 6 |
 | C24 | 7 |
-| C25 | 28 |
+| C25 | 24 |
 | C26 | 13 |
 | C27 | 36 |
 | C28 | 9 |
-| **Total** | **417** |
+| **Total** | **413** |
 
 | Priority | Jobs | Positions |
 |---|---:|---|
 | 1: Core viability | 53 | 1–53 |
 | 2: Mechanisms and domain scaling | 86 | 54–139 |
 | 3: Cross-benchmark generalization | 135 | 140–274 |
-| 4: Focused dose and compute controls | 47 | 275–321 |
-| 5: Held-out preparation and CIFAR pilot | 36 | 322–357 |
-| 6: Frozen held-out assessment | 60 | 358–417 |
+| 4: Focused dose and compute controls | 43 | 275–317 |
+| 5: Held-out preparation and CIFAR pilot | 36 | 318–353 |
+| 6: Frozen held-out assessment | 60 | 354–413 |
 
 ## Design
 
@@ -73,3 +73,5 @@ Without flag excludes 60 heldout rows. Inspect `python scripts/run_drift_followu
 - CIFAR competence and matched-Q are conditional; failures block dependent runs; no silent retuning.
 - Exact equal-wallclock matching and active closed-loop variants of external alarm detectors remain unimplemented; passive detector comparisons are integrated.
 - Broad CIFAR corruption grid, extreme MC/batch and fixed-backward sweeps, additional matched-Q variants, full secondary reference matrix and active label-corruption interventions excluded from focused campaign. Label-corruption diagnostic remains passive. No claims for omitted interactions.
+
+Four C25 main control trajectories are reused from identical C05 configurations. The report links them explicitly and evaluates realized main-stream dosage mismatch rather than asserting exact equality.
