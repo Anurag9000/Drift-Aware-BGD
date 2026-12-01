@@ -341,6 +341,7 @@ class StreamConfig:
     stationary_domain: int = 0
     chunk_steps: int = 100
     stationary_noise_std: float = 0.0
+    batch_pure_mixture: bool = False
     cifar_corruption: Literal["brightness", "contrast", "blur", "color_shift", "fixed_noise", "none"] = "brightness"
     cifar_severity_scale: float = 0.3
     gaussian_dim: int = 16
@@ -422,6 +423,8 @@ class StreamConfig:
             raise ValueError("stationary_domain out of bounds")
         if self.total_steps < self.num_domains:
             raise ValueError("total_steps too short")
+        if not isinstance(self.batch_pure_mixture,bool) or (self.batch_pure_mixture and self.scenario!="balanced"):
+            raise ValueError("Batch-pure mixture requires balanced schedule")
         if self.scenario == "balanced" and self.total_steps % self.num_domains:
             raise ValueError("Balanced total_steps must be divisible by num_domains")
         budget = self.total_steps // self.num_domains
@@ -612,7 +615,7 @@ def omit_track_b_defaults(payload: dict) -> None:
         ("bgd", {"track_b_variant": "standard", "track_b_sampling": "independent",
                  "track_b_precision": "float32", "track_b_record_updates": False}),
         ("stream", {"track_b_gaussian_kind": "translated", "track_b_label_rate": 0.0,
-                    "track_b_label_start": 0, "track_b_label_steps": 0}),
+                    "track_b_label_start": 0, "track_b_label_steps": 0, "batch_pure_mixture": False}),
     ):
         for key, value in defaults.items():
             if payload.get(section, {}).get(key) == value:

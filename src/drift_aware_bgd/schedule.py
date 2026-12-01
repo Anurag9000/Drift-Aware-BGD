@@ -2,6 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import math
+import random
 from .config import StreamConfig
 
 
@@ -40,6 +41,12 @@ class BalancedSchedule:
             incoming = math.floor(B * weight + 0.5)
             incoming = max(1, min(B - 1, incoming))
             transition_counts.append((B - incoming, incoming, weight))
+        if cfg.batch_pure_mixture and R:
+            # Independent schedule RNG; mirrored Bernoulli draws preserve exact exposure.
+            rng=random.Random(cfg.training_seed+76193)
+            pure=[int(rng.random()<transition_counts[s][2]) for s in range(R//2)]
+            pure+= [1-v for v in reversed(pure)]
+            transition_counts=[(B*(1-v),B*v,w) for v,(_,_,w) in zip(pure,transition_counts)]
         if R and (sum(x[0] for x in transition_counts) != B * R // 2 or
                   sum(x[1] for x in transition_counts) != B * R // 2):
             raise ValueError("Ramp/rounding breaks symmetric per-domain exposures")

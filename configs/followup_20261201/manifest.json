@@ -1,29 +1,40 @@
 {
-  "schema": "drift-followup-ledger-v1",
+  "schema": "drift-followup-ledger-v2-single-seed",
   "basis": "76206e133a7f8241329d64337b2e7268f180dd31",
-  "scope": "Validation-only exploratory extension; five-seed main comparisons, three-seed mechanistic screening. No confirmatory test labels or hidden source data enter learner.",
-  "jobs": 905,
+  "scope": "Single-seed exploratory campaign. Independent stage-specific RNG identities; heldout exploratory only, never confirmatory.",
+  "jobs": 1060,
   "counts": {
-    "C00": 7,
-    "C01": 30,
-    "C02": 38,
-    "C03": 180,
-    "C04": 150,
-    "C05": 130,
-    "C06": 90,
-    "C07": 120,
-    "C08": 24,
-    "C09": 14,
-    "C10": 10,
-    "C11": 12,
-    "C12": 100
+    "C00": 3,
+    "C01": 15,
+    "C02": 19,
+    "C03": 36,
+    "C04": 30,
+    "C05": 26,
+    "C06": 30,
+    "C07": 40,
+    "C08": 8,
+    "C09": 6,
+    "C10": 5,
+    "C11": 6,
+    "C12": 20,
+    "C13": 4,
+    "C14": 15,
+    "C15": 60,
+    "C16": 82,
+    "C17": 3,
+    "C18": 78,
+    "C19": 60,
+    "C20": 7,
+    "C21": 60,
+    "C22": 12,
+    "C23": 48,
+    "C24": 29,
+    "C25": 134,
+    "C26": 24,
+    "C27": 200
   },
   "seeds": [
-    12101,
-    12102,
-    12103,
-    12104,
-    12105
+    12101
   ],
   "methods": {
     "original": {
@@ -238,17 +249,30 @@
     }
   },
   "decisions": {
-    "calibration": "Fresh 2+3+2 independent stationary runs on stable .015/.1 protocol; thresholds fitted on threshold cohort only; active closed-loop held separately.",
-    "constant": "Independent development corrected-policy average added variance per update at each R; report mismatch on evaluation, no post-hoc parameter fitting.",
+    "calibration": "One independent run per normalizer, threshold and passive audit role per group; no across-seed claims.",
+    "constant": "One independent dose-development run per registered key. Failed fits block controls.",
     "budget": "Defaults alpha .001, max fractional per-step precision loss .02 and lifetime absolute variance equal to total initial variance, as exploratory predeclared choices, not optimal.",
     "domain_count": "Equal 4000 batch-equivalents/domain and separately 19980 fixed total calls. J=5 fixed exposure 20000; fixed-budget block uses 19980 to divide all J, omits redundant near-identical J5.",
     "gates": "Fail closed on missing calibration; active failures recorded; no silent retuning, no scientific failure retries.",
     "deferred": [
-      "Active continuous-rotation trajectory, additional Gaussian magnitudes, CIFAR-10 (competence gate failed), and other datasets remain separate from the focused rotated/Gaussian extension.",
-      "Within-batch mixing vs batch-pure stochastic mixture requires a new sampler and exposure-aware schedule design.",
-      "True matched-Q temporal/spatial controls need independent dosage fitting beyond the initial constant baseline.",
-      "Confirmatory held-out tests, exact stable adaptation targets, MESU comparator and paper-level inferential claims remain separate."
+      "Faithful MESU / exact Li et al. implementation and verification are not available in this runner; neural VBS is an explicitly experimental comparator, not a source-author reproduction.",
+      "Historical auxiliary checkpoint probes, exact historical host/profile and archive reconciliation require original artifacts and host access; no fake training rows.",
+      "Original confirmatory inference, multi-seed calibration confidence, and publication-level statistics cannot be satisfied with one seed. Original frozen confirmatory protocol is unchanged.",
+      "CIFAR competence and matched-Q are conditional; failures block dependent runs; no silent retuning.",
+      "Exact equal-wallclock matching and externally calibrated Page-Hinkley/ADWIN active treatments remain unimplemented in this unified runner."
     ],
-    "cross_benchmark": "Independent 2+3+2 stationary calibration per rotated/gaussian benchmark; 2 independent corrected dose-development seeds per rate, 2 closed-loop stationarity seeds per method, 5 main paired seeds. Rotated fixed endpoint mixtures 0/90; Gaussian shift scale 2. No transfer of Permuted-MNIST thresholds."
-  }
+    "cross_benchmark": "One seed per configuration with independently reserved calibration/development/evaluation roles."
+  },
+  "replicates_per_condition": 1,
+  "aliases": {
+    "C16-hold4000-R800-stable-s12101": "C07-stable-fixed-hold-s12101",
+    "C16-hold4000-R800-corrected-s12101": "C07-corrected-fixed-hold-s12101",
+    "C24-switches16-R0-stable-s12101": "C07-stable-switch-fast-s12101",
+    "C24-switches16-R0-corrected-s12101": "C07-corrected-switch-fast-s12101"
+  },
+  "original_905_blob": "ead13c2f201eb48ab261703f6c8516767e5b0a63",
+  "planned_updates": 18208200,
+  "planned_bgd_backward_passes": 180210000,
+  "vbs_jobs": 3,
+  "target_protocols": 45
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the independent follow-up ledger. Validation only; no hidden oracle.
+"""Run the independent follow-up ledger. Single-seed exploratory validation; optional frozen heldout assessment; no hidden oracle.
 
 Calibration policies are fitted on disjoint stationary traces; failed policies
 are explicitly blocked. The main campaign is exploratory even if audit passes.
@@ -27,7 +27,7 @@ from drift_aware_bgd.schedule import make_schedule
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "configs/followup_20261201/jobs.jsonl"
 MANIFEST = PLAN.with_name("manifest.json")
-PHASES = ("calibration", "development", "closed_loop", "main")
+PHASES = ("calibration", "development", "closed_loop", "q_audit", "reference", "main", "heldout")
 SIGNALS = {"surprise":"prequential_nll","kl":"lagged_posterior_kl",
            "conflict":"lagged_gradient_conflict"}
 
@@ -67,6 +67,16 @@ def load_plan():
     ids=[j["job_id"] for j in jobs]
     if len(ids)!=len(set(ids)) or any(Path(i).name!=i for i in ids):
         raise ValueError("Duplicate or invalid job IDs")
+    if spec.get("replicates_per_condition") != 1:
+        raise ValueError("Expected strict single-seed protocol")
+    keys=[]
+    for j in jobs:
+        item=json.loads(json.dumps(j)); item.pop("job_id"); c=item["config"]
+        for k in ("seed", "output_dir"): c.pop(k,None)
+        for k in ("training_seed","transformation_seed"): c["stream"].pop(k,None)
+        keys.append(json.dumps(item,sort_keys=True))
+    if len(keys)!=len(set(keys)):
+        raise ValueError("Repeated seed-normalized experiment condition")
     return jobs,spec
 
 def policy_config(job, spec, calibration, *, dummy=False):
@@ -89,6 +99,9 @@ def policy_config(job, spec, calibration, *, dummy=False):
 
 def preflight(jobs,spec):
     for j in jobs:
+        if j.get("runner")=="vbs":
+            from drift_aware_bgd.vbs_experiment import VBSRunConfig
+            VBSRunConfig.from_dict(j["config"]); continue
         c=RunConfig.from_dict(policy_config(j,spec,{},dummy=True))
         schedule=make_schedule(c.stream)
         if len(schedule)!=c.stream.total_steps:
@@ -98,7 +111,7 @@ def preflight(jobs,spec):
                 raise ValueError(j["job_id"]+" boundary count mismatch")
             if len(set(schedule.exposure_counts()))!=1:
                 raise ValueError(j["job_id"]+" exposure imbalance")
-        if j["eval_split"]!="validation" or c.diffusion.mode=="oracle":
+        if j["eval_split"]!=("test" if j["phase"]=="heldout" else "validation") or c.diffusion.mode=="oracle":
             raise ValueError("Forbidden evaluation or oracle protocol")
     return {"status":"configuration_preflight_only","jobs":len(jobs),
             "ledger_sha256":ledger_identity(),"planned_updates":sum(j["config"]["stream"]["total_steps"] for j in jobs),
@@ -113,6 +126,11 @@ def verified(root,j):
     r=read(receipt)
     if r.get("status")!="VERIFIED_COMPLETE": return None
     d=root/"runs"/j["job_id"]
+    if j.get("runner")=="vbs":
+        from drift_aware_bgd.vbs_experiment import validate_vbs_experiment
+        if r.get("ledger_sha256")!=ledger_identity() or r.get("source")!=source_fingerprint() or any(not (d/f).is_file() or sha(d/f)!=r.get(k) for f,k in (("vbs_summary.json","summary_sha256"),("vbs_manifest.json","manifest_sha256"),("vbs_prequential.jsonl","trace_sha256"))) or not validate_vbs_experiment(d)["valid"]:
+            raise ValueError("Stale VBS receipt: "+j["job_id"])
+        return read(d/"vbs_summary.json")
     if (r.get("ledger_sha256")!=ledger_identity() or r.get("source")!=source_fingerprint()
             or not (d/"summary.json").exists() or sha(d/"summary.json")!=r.get("summary_sha256")
             or not (d/"manifest.json").exists() or sha(d/"manifest.json")!=r.get("manifest_sha256")
@@ -135,7 +153,7 @@ def fit_group(jobs,spec,root,group):
             raise ValueError("Invalid calibration trace")
         groups[role].append(trace)
         provenance.append({"job_id":j["job_id"],"role":role,"trace_sha256":sha(p)})
-    if [len(groups[k]) for k in groups]!=[2,3,2]:
+    if [len(groups[k]) for k in groups]!=[1,1,1]:
         raise ValueError("Unexpected calibration cohort")
     normals={}
     for k,field in SIGNALS.items():
@@ -196,6 +214,8 @@ def fit_budget(jobs,root):
         group=[j for j in jobs if j["phase"]=="development" and j["method"]=="corrected"
                and group_of(j)==dataset and j["config"]["stream"]["transition_steps"]==R]
         values=[]
+        explicit=[j for j in jobs if j.get("budget_source_key")==key]
+        if explicit: group=explicit
         for j in group:
             s=verified(root,j)
             if s is None: continue
@@ -203,8 +223,8 @@ def fit_budget(jobs,root):
             q=s["posterior"]["cumulative_diffusion"]/(s["parameters"]*v0*s["completed_steps"])
             if not math.isfinite(q) or q<0: raise ValueError("Invalid development Q")
             values.append({"job_id":j["job_id"],"normalized_q_per_update":q})
-        budgets[key]={"status":"fitted" if len(values)==2 else "BLOCKED",
-            "strength":statistics.mean(x["normalized_q_per_update"] for x in values) if len(values)==2 else None,
+        budgets[key]={"status":"fitted" if len(values)==1 else "BLOCKED",
+            "strength":statistics.mean(x["normalized_q_per_update"] for x in values) if len(values)==1 else None,
             "source_values":values}
     doc={"ledger_sha256":ledger_identity(),"source":source_fingerprint(),"budgets":budgets}
     dump(root/"budgets.json",doc); return doc
@@ -219,6 +239,105 @@ def load_budget(root,key):
     if b["status"]!="fitted": raise ValueError("Independent budget fit incomplete")
     return b["strength"]
 
+
+def q_value(summary):
+    value=float(summary["posterior"]["cumulative_diffusion"])
+    if not math.isfinite(value) or value < 0: raise ValueError("Invalid injected Q")
+    return value
+
+def fit_q(jobs, root):
+    studies={}
+    for study in sorted({j["q_study"] for j in jobs if j.get("q_role")=="fit"}):
+        cohort=[j for j in jobs if j.get("q_study")==study and j.get("q_role")=="fit"]
+        ref=next(j for j in cohort if j["q_variant"]=="reference")
+        summary=verified(root,ref)
+        target=q_value(summary) if summary is not None else 0
+        out={}
+        for variant in sorted({j["q_variant"] for j in cohort}-{"reference"}):
+            candidates=[]
+            grid=[j for j in cohort if j["q_variant"]==variant]
+            for j in grid:
+                s=verified(root,j)
+                if s is not None and target>0:
+                    candidates.append({"job_id":j["job_id"],"strength":j["config"]["diffusion"]["strength"],"gap":abs(q_value(s)/target-1)})
+            best=min(candidates,key=lambda x:(x["gap"],x["strength"])) if len(candidates)==len(grid) and candidates else None
+            out[variant]={"status":"fitted" if best and best["gap"]<=.15 else "BLOCKED","selected":best,"candidates":candidates}
+        studies[study]=out
+    dump(root/"matched-q-fit.json",{"ledger_sha256":ledger_identity(),"source":source_fingerprint(),"studies":studies})
+
+def audit_q(jobs,root):
+    studies={}
+    for study in sorted({j["q_study"] for j in jobs if j.get("q_role")=="audit"}):
+        cohort=[j for j in jobs if j.get("q_study")==study and j.get("q_role")=="audit"]
+        ref=next(j for j in cohort if j["q_variant"]=="reference")
+        s=verified(root,ref); target=q_value(s) if s is not None else 0
+        studies[study]={}
+        for j in cohort:
+            if j["q_variant"]=="reference":continue
+            r=verified(root,j);gap=abs(q_value(r)/target-1) if r is not None and target>0 else None
+            studies[study][j["q_variant"]]={"status":"passed" if gap is not None and gap<=.15 else "BLOCKED","relative_gap":gap,"job_id":j["job_id"]}
+    dump(root/"matched-q-audit.json",{"ledger_sha256":ledger_identity(),"source":source_fingerprint(),"studies":studies})
+
+def q_strength(j,root):
+    def proof(name):
+        p=root/name
+        if not p.exists():raise ValueError("Missing "+name)
+        d=read(p)
+        if d["ledger_sha256"]!=ledger_identity() or d["source"]!=source_fingerprint():raise ValueError("Stale matched Q evidence")
+        return d["studies"][j["q_study"]][j["q_variant"]]
+    fit=proof("matched-q-fit.json")
+    if fit["status"]!="fitted":raise ValueError("Q fit failed")
+    if j["q_role"]=="main" and proof("matched-q-audit.json")["status"]!="passed":
+        raise ValueError("Independent Q audit failed")
+    return fit["selected"]["strength"]
+
+def competence_ok(root,group):
+    p=root/"competence.json"
+    if not p.exists():return False
+    doc=read(p)
+    return doc.get("ledger_sha256")==ledger_identity() and doc.get("source")==source_fingerprint() and doc.get("groups",{}).get(group,{}).get("passed") is True
+
+def fit_competence(jobs,root):
+    groups={}
+    for j in jobs:
+        if not j.get("competence_gate"):continue
+        s=verified(root,j)
+        accuracy=(s or {}).get("retention",{}).get("final_mean_accuracy_seen")
+        groups[j["competence_gate"]]={"passed":isinstance(accuracy,(int,float)) and accuracy>=.5,"accuracy":accuracy,"job_id":j["job_id"]}
+    dump(root/"competence.json",{"ledger_sha256":ledger_identity(),"source":source_fingerprint(),"groups":groups})
+
+def execute_vbs(j,root,data_root,device,meta,path):
+    from drift_aware_bgd.vbs_experiment import VBSRunConfig, validate_vbs_experiment
+    cfg=json.loads(json.dumps(j["config"]));out=root/"runs"/j["job_id"]
+    cfg.update(output_dir=str(out.resolve()),device=device)
+    run=VBSRunConfig.from_dict(cfg); frozen=root/"resolved_configs"/(j["job_id"]+".json")
+    frozen.parent.mkdir(parents=True,exist_ok=True)
+    if frozen.exists() and VBSRunConfig.load(frozen).digest()!=run.digest():raise ValueError("Changed VBS config")
+    run.save(frozen)
+    log=root/"logs"/(j["job_id"]+".log");log.parent.mkdir(parents=True,exist_ok=True)
+    with log.open("a") as f:
+        done=subprocess.run([sys.executable,"-m","drift_aware_bgd","vbs-neural","--ensure","--config",str(frozen),"--no-download","--data-root",str(data_root),"--eval-split","validation"],cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
+    if done.returncode:
+        dump(path,{**meta,"status":"REVIEW_REQUIRED","returncode":done.returncode,"log":str(log)})
+        return "REVIEW_REQUIRED"
+    verdict=validate_vbs_experiment(out)
+    if not verdict["valid"]:
+        dump(path,{**meta,"status":"REVIEW_REQUIRED","audit":verdict});return "REVIEW_REQUIRED"
+    dump(path,{**meta,"status":"VERIFIED_COMPLETE","config_digest":run.digest(),"summary_sha256":sha(out/"vbs_summary.json"),"manifest_sha256":sha(out/"vbs_manifest.json"),"trace_sha256":sha(out/"vbs_prequential.jsonl"),"audit":verdict})
+    return "VERIFIED_COMPLETE"
+
+def reference_values(jobs,root):
+    groups={}
+    for j in jobs:
+        if not j.get("target_reference"):continue
+        s=verified(root,j)
+        if s is None:continue
+        p=root/"runs"/j["job_id"]/"evaluations.jsonl"
+        last=rows(p)[-1];domain=j["config"]["stream"]["stationary_domain"]
+        if last["step"]!=j["config"]["stream"]["total_steps"]:raise ValueError("Incomplete target")
+        groups.setdefault(j["target_reference"],{})[domain]={"accuracy":last["accuracies"][domain],"job_id":j["job_id"],"sha256":sha(p)}
+    return groups
+
 def execute(j,spec,root,data_root,device,allow_infra_retry):
     path=receipt_path(root,j); path.parent.mkdir(parents=True,exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
@@ -228,13 +347,19 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
             status=read(path).get("status")
             if status=="VERIFIED_COMPLETE":
                 verified(root,j); return status
-            if status=="SCIENTIFIC_FAILURE" or (status=="INFRASTRUCTURE_FAILURE" and not allow_infra_retry):
+            if status in {"SCIENTIFIC_FAILURE","REVIEW_REQUIRED"} or (status=="INFRASTRUCTURE_FAILURE" and not allow_infra_retry):
                 return status
         p=j["detector_policy"]; c=get_calibration(root,j) if p!="off" else {}
         meta={"job_id":j["job_id"],"ledger_sha256":ledger_identity(),"source":source_fingerprint(),
-              "scope":"exploratory_validation_only"}
+              "scope":"single_seed_exploratory_"+j["eval_split"]}
+        if j.get("runner")=="vbs":return execute_vbs(j,root,data_root,device,meta,path)
         try:
+            if j.get("requires_competence") and not competence_ok(root,j["requires_competence"]):raise ValueError("CIFAR competence gate failed or missing")
             cfg=policy_config(j,spec,c)
+            if j.get("q_role") in {"audit","main"} and j.get("q_variant") not in {"reference","none"}:
+                cfg["diffusion"]["strength"]=q_strength(j,root)
+                meta["matched_q_fit_sha256"]=sha(root/"matched-q-fit.json")
+                if j["q_role"]=="main":meta["matched_q_audit_sha256"]=sha(root/"matched-q-audit.json")
             if j["budget_key"]:
                 cfg["diffusion"]["strength"]=load_budget(root,j["budget_key"])
             if p!="off":
@@ -252,7 +377,7 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
         run.save(frozen)
         log=root/"logs"/(j["job_id"]+".log"); log.parent.mkdir(parents=True,exist_ok=True)
         cmd=[sys.executable,"-m","drift_aware_bgd","ensure-run","--config",str(frozen),
-             "--data-root",str(data_root),"--no-download","--eval-split","validation"]
+             "--data-root",str(data_root),"--no-download","--eval-split",j["eval_split"]]
         with log.open("a") as f:
             done=subprocess.run(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
         if done.returncode!=0:
@@ -271,6 +396,7 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
 
 def report(jobs,root):
     result=[]; boundaries=[]; comparisons=[]; keyed={}
+    refs=reference_values(jobs,root)
     for j in jobs:
         c=j["config"]; s=verified(root,j)
         p=receipt_path(root,j)
@@ -279,7 +405,9 @@ def report(jobs,root):
              "method":j["method"],"dataset":group_of(j),"seed":c["seed"],"J":c["stream"]["num_domains"],
              "R":c["stream"]["transition_steps"],"N":c["stream"]["total_steps"],
              "scenario":c["stream"]["scenario"],"state":state}
-        if s is not None:
+        if s is not None and j.get("runner")=="vbs":
+            row.update(vbs_summary=s,comparison_scope="VBS experimental; no comparable retention AUC")
+        elif s is not None:
             ret=s.get("retention",{})
             row.update(nll=s.get("mean_prequential_nll"),retention=ret.get("mean_retention_auc"),
                 forgetting=ret.get("mean_final_forgetting"),final_accuracy=ret.get("final_mean_accuracy_seen"),
@@ -287,6 +415,13 @@ def report(jobs,root):
                 final_brier=s.get("final_mean_brier"),final_ece=s.get("final_mean_ece"))
             out=root/"runs"/j["job_id"]
             trace=rows(out/"prequential.jsonl")
+            if j.get("target_key"):
+                from drift_aware_bgd.metrics import adaptation_delay_metrics
+                targets=refs.get(j["target_key"],{})
+                if len(targets)==row["J"]:
+                    schedule=make_schedule(RunConfig.from_dict(policy_config(j,read(MANIFEST),{},dummy=True)).stream)
+                    row["independent_adaptation"]=adaptation_delay_metrics(rows(out/"evaluations.jsonl"),schedule.transitions(),{d:x["accuracy"] for d,x in targets.items()})
+                else:row["independent_adaptation"]={"status":"unavailable","reason":"missing_reference_runs"}
             eligible=trace[200:]
             if eligible:
                 row.update(gate_active_fraction=sum(bool(x.get("alarm_active")) for x in eligible)/len(eligible),
@@ -303,12 +438,12 @@ def report(jobs,root):
                     "method":j["method"],"J":row["J"],"R":row["R"],"N":row["N"],
                     "boundary_ordinal":i,**event})
         result.append(row)
-        if s is not None and j["phase"]=="main":
+        if s is not None and j["phase"] in {"main","heldout"} and j.get("runner")!="vbs":
             # Exact stream and seed, including ramp, severity, visits and noise.
-            key=json.dumps(c["stream"],sort_keys=True,separators=(",",":"))
+            key=json.dumps({"stream":c["stream"],"model":c["model"],"split":j["eval_split"],"q_study":j.get("q_study")},sort_keys=True,separators=(",",":"))
             keyed.setdefault(key,[]).append(row)
     for key,group in keyed.items():
-        baseline=[r for r in group if r["method"]=="stable"]
+        baseline=[r for r in group if r["method"]=="stable"] or [r for r in group if r["method"]=="original"]
         if len(baseline)!=1: continue
         b=baseline[0]
         for r in group:
@@ -317,7 +452,7 @@ def report(jobs,root):
                if isinstance(r.get(k),(int,float)) and isinstance(b.get(k),(int,float))}
             comparisons.append({"baseline_job":b["job_id"],"treatment_job":r["job_id"],
                 "dataset":r["dataset"],"method":r["method"],"seed":r["seed"],"stream":json.loads(key),"differences":d})
-    doc={"scope":"exploratory; seed-level units; incomplete and failed rows retained",
+    doc={"scope":"single-seed exploratory; no across-seed inference; incomplete and failed rows retained","reference_targets":refs,
          "counts":dict(Counter(r["state"] for r in result)),"seed_level":result,
          "boundary_events":boundaries,"paired_seed_differences":comparisons}
     dump(root/"analysis.json",doc); return doc["counts"]
@@ -327,10 +462,11 @@ def main():
     p.add_argument("--phase",choices=("preflight","all","fit","budget","report",*PHASES),default="preflight")
     p.add_argument("--job-id")
     p.add_argument("--block",help="Execute only this block; dependencies must already be ready")
-    p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201")
+    p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201_single_seed")
     p.add_argument("--data-root",type=Path,default=ROOT/"data")
     p.add_argument("--device",choices=("cpu","cuda","auto"),default="auto")
     p.add_argument("--retry-infrastructure",action="store_true")
+    p.add_argument("--include-heldout",action="store_true",help="Explicitly authorize frozen single-seed heldout assessment; not confirmatory")
     a=p.parse_args(); root=a.output_root.resolve(); root.mkdir(parents=True,exist_ok=True)
     jobs,spec=load_plan()
     if a.phase=="preflight": print(json.dumps(preflight(jobs,spec),indent=2));return 0
@@ -341,21 +477,26 @@ def main():
         p.error("--block requires an explicit execution phase")
     if a.block and a.block not in spec["counts"]:
         p.error("Unknown block")
+    if a.phase=="heldout" and not a.include_heldout:p.error("Heldout requires --include-heldout")
     if a.job_id:
         matches=[j for j in jobs if j["job_id"]==a.job_id and a.phase in ("all",j["phase"])]
         if len(matches)!=1: raise ValueError("Unknown or wrong-phase job")
+        if matches[0]["phase"]=="heldout" and not a.include_heldout:p.error("Heldout requires --include-heldout")
         status=execute(matches[0],spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
         print(status);return int(status!="VERIFIED_COMPLETE")
     print(json.dumps(preflight(jobs,spec)))
     failures=[]
     for phase in PHASES if a.phase=="all" else (a.phase,):
+        if phase=="heldout" and not a.include_heldout:continue
         for j in jobs:
             if j["phase"]!=phase or (a.block and j["block"]!=a.block): continue
             status=execute(j,spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
             print(j["job_id"],status,flush=True)
             if status!="VERIFIED_COMPLETE": failures.append(j["job_id"])
         if phase=="calibration": fit(jobs,spec,root)
-        if phase=="development": fit_budget(jobs,root)
+        if phase=="development": fit_budget(jobs,root); fit_q(jobs,root)
+        if phase=="closed_loop":fit_competence(jobs,root)
+        if phase=="q_audit":audit_q(jobs,root)
     print(report(jobs,root))
     return int(bool(failures))
 
