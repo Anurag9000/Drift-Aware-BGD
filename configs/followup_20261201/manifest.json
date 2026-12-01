@@ -2,7 +2,7 @@
   "schema": "drift-followup-ledger-v1",
   "basis": "76206e133a7f8241329d64337b2e7268f180dd31",
   "scope": "Validation-only exploratory extension; five-seed main comparisons, three-seed mechanistic screening. No confirmatory test labels or hidden source data enter learner.",
-  "jobs": 769,
+  "jobs": 905,
   "counts": {
     "C00": 7,
     "C01": 30,
@@ -12,7 +12,11 @@
     "C05": 130,
     "C06": 90,
     "C07": 120,
-    "C08": 24
+    "C08": 24,
+    "C09": 14,
+    "C10": 10,
+    "C11": 12,
+    "C12": 100
   },
   "seeds": [
     12101,
@@ -240,10 +244,11 @@
     "domain_count": "Equal 4000 batch-equivalents/domain and separately 19980 fixed total calls. J=5 fixed exposure 20000; fixed-budget block uses 19980 to divide all J, omits redundant near-identical J5.",
     "gates": "Fail closed on missing calibration; active failures recorded; no silent retuning, no scientific failure retries.",
     "deferred": [
-      "Cross-benchmark active mechanisms require independent dataset-specific calibration and competence, not borrowed MNIST thresholds.",
+      "Active continuous-rotation trajectory, additional Gaussian magnitudes, CIFAR-10 (competence gate failed), and other datasets remain separate from the focused rotated/Gaussian extension.",
       "Within-batch mixing vs batch-pure stochastic mixture requires a new sampler and exposure-aware schedule design.",
       "True matched-Q temporal/spatial controls need independent dosage fitting beyond the initial constant baseline.",
       "Confirmatory held-out tests, exact stable adaptation targets, MESU comparator and paper-level inferential claims remain separate."
-    ]
+    ],
+    "cross_benchmark": "Independent 2+3+2 stationary calibration per rotated/gaussian benchmark; 2 independent corrected dose-development seeds per rate, 2 closed-loop stationarity seeds per method, 5 main paired seeds. Rotated fixed endpoint mixtures 0/90; Gaussian shift scale 2. No transfer of Permuted-MNIST thresholds."
   }
 }

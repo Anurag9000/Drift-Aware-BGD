@@ -56,3 +56,11 @@ def test_default_fields_do_not_change_legacy_serialization():
     assert "cusum_leak" not in p["detector"]
     assert "max_precision_discount" not in p["diffusion"]
     assert RunConfig.from_dict(p).digest()==c.digest()
+
+
+def test_exhausted_budget_is_bitwise_noop():
+    o=opt()
+    before=o.std["weight"].clone()
+    o.apply_diffusion(DiffusionConfig(mode="proposal_global",strength=1,
+        max_cumulative_variance_ratio=0),1)
+    assert torch.equal(o.std["weight"],before)

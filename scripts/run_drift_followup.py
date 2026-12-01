@@ -39,7 +39,20 @@ def rows(path):
         return [json.loads(line) for line in f if line.strip()]
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def ledger_identity():
+    return hashlib.sha256((sha(PLAN)+sha(MANIFEST)+sha(Path(__file__))).encode()).hexdigest()
+
+def group_of(j):
+    return j.get("calibration_group","permuted")
+
+def calibration_path(root,j):
+    return root/("calibration-"+group_of(j)+".json")
 
 def dump(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +101,7 @@ def preflight(jobs,spec):
         if j["eval_split"]!="validation" or c.diffusion.mode=="oracle":
             raise ValueError("Forbidden evaluation or oracle protocol")
     return {"status":"configuration_preflight_only","jobs":len(jobs),
-            "ledger_sha256":sha(PLAN),"planned_updates":sum(j["config"]["stream"]["total_steps"] for j in jobs),
+            "ledger_sha256":ledger_identity(),"planned_updates":sum(j["config"]["stream"]["total_steps"] for j in jobs),
             "counts":spec["counts"]}
 
 def receipt_path(root,j):
@@ -100,20 +113,20 @@ def verified(root,j):
     r=read(receipt)
     if r.get("status")!="VERIFIED_COMPLETE": return None
     d=root/"runs"/j["job_id"]
-    if (r.get("ledger_sha256")!=sha(PLAN) or r.get("source")!=source_fingerprint()
+    if (r.get("ledger_sha256")!=ledger_identity() or r.get("source")!=source_fingerprint()
             or not (d/"summary.json").exists() or sha(d/"summary.json")!=r.get("summary_sha256")
             or not (d/"manifest.json").exists() or sha(d/"manifest.json")!=r.get("manifest_sha256")
             or not (d/"prequential.jsonl").exists() or sha(d/"prequential.jsonl")!=r.get("trace_sha256")):
         raise ValueError("Stale or changed receipt: "+j["job_id"])
     return read(d/"summary.json")
 
-def fit(jobs,spec,root):
+def fit_group(jobs,spec,root,group):
     import statistics
     groups={k:[] for k in ("normalizer","threshold","passive_audit")}
     provenance=[]
     for j in jobs:
         role=j.get("calibration_role")
-        if role is None: continue
+        if role is None or group_of(j)!=group: continue
         if verified(root,j) is None:
             raise ValueError("Incomplete calibration source: "+j["job_id"])
         p=root/"runs"/j["job_id"]/"prequential.jsonl"
@@ -149,25 +162,39 @@ def fit(jobs,spec,root):
                 "passive_gate_passed":far<=1 and active<=.05}
         except ValueError as e:
             policies[name]={"status":"INCONCLUSIVE","reason":str(e)}
-    doc={"status":"exploratory_calibration","ledger_sha256":sha(PLAN),
+    doc={"status":"exploratory_calibration","ledger_sha256":ledger_identity(),
          "source":source_fingerprint(),"sources":provenance,
          "normalizers":normals,"policies":policies}
-    dump(root/"calibration.json",doc)
+    dump(root/("calibration-"+group+".json"),doc)
     return doc
 
-def get_calibration(root):
-    p=root/"calibration.json"
+def fit(jobs,spec,root):
+    outcomes={}
+    for group in sorted({group_of(j) for j in jobs if j.get("calibration_role")}):
+        try:
+            outcomes[group]=fit_group(jobs,spec,root,group)
+        except ValueError as e:
+            p=root/("calibration-"+group+".json")
+            if p.exists(): raise
+            outcomes[group]={"status":"BLOCKED","reason":str(e)}
+    dump(root/"calibration-status.json",outcomes)
+    return outcomes
+
+def get_calibration(root,j):
+    p=calibration_path(root,j)
     if not p.exists(): return {}
     c=read(p)
-    if c["ledger_sha256"]!=sha(PLAN) or c["source"]!=source_fingerprint():
+    if c["ledger_sha256"]!=ledger_identity() or c["source"]!=source_fingerprint():
         raise ValueError("Calibration identity mismatch")
     return c
 
 def fit_budget(jobs,root):
     budgets={}
-    for R in (0,50,200,800,3200):
+    keys={j["budget_key"]:(group_of(j),j["config"]["stream"]["transition_steps"])
+          for j in jobs if j.get("budget_key")}
+    for key,(dataset,R) in sorted(keys.items()):
         group=[j for j in jobs if j["phase"]=="development" and j["method"]=="corrected"
-               and j["config"]["stream"]["transition_steps"]==R]
+               and group_of(j)==dataset and j["config"]["stream"]["transition_steps"]==R]
         values=[]
         for j in group:
             s=verified(root,j)
@@ -176,17 +203,17 @@ def fit_budget(jobs,root):
             q=s["posterior"]["cumulative_diffusion"]/(s["parameters"]*v0*s["completed_steps"])
             if not math.isfinite(q) or q<0: raise ValueError("Invalid development Q")
             values.append({"job_id":j["job_id"],"normalized_q_per_update":q})
-        budgets["R"+str(R)]={"status":"fitted" if len(values)==2 else "BLOCKED",
+        budgets[key]={"status":"fitted" if len(values)==2 else "BLOCKED",
             "strength":statistics.mean(x["normalized_q_per_update"] for x in values) if len(values)==2 else None,
             "source_values":values}
-    doc={"ledger_sha256":sha(PLAN),"source":source_fingerprint(),"budgets":budgets}
+    doc={"ledger_sha256":ledger_identity(),"source":source_fingerprint(),"budgets":budgets}
     dump(root/"budgets.json",doc); return doc
 
 def load_budget(root,key):
     p=root/"budgets.json"
     if not p.exists(): raise ValueError("Development budget not available")
     doc=read(p)
-    if doc["ledger_sha256"]!=sha(PLAN) or doc["source"]!=source_fingerprint():
+    if doc["ledger_sha256"]!=ledger_identity() or doc["source"]!=source_fingerprint():
         raise ValueError("Budget identity mismatch")
     b=doc["budgets"][key]
     if b["status"]!="fitted": raise ValueError("Independent budget fit incomplete")
@@ -203,15 +230,15 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
                 verified(root,j); return status
             if status=="SCIENTIFIC_FAILURE" or (status=="INFRASTRUCTURE_FAILURE" and not allow_infra_retry):
                 return status
-        p=j["detector_policy"]; c=get_calibration(root) if p!="off" else {}
-        meta={"job_id":j["job_id"],"ledger_sha256":sha(PLAN),"source":source_fingerprint(),
+        p=j["detector_policy"]; c=get_calibration(root,j) if p!="off" else {}
+        meta={"job_id":j["job_id"],"ledger_sha256":ledger_identity(),"source":source_fingerprint(),
               "scope":"exploratory_validation_only"}
         try:
             cfg=policy_config(j,spec,c)
             if j["budget_key"]:
                 cfg["diffusion"]["strength"]=load_budget(root,j["budget_key"])
             if p!="off":
-                meta["calibration_sha256"]=sha(root/"calibration.json")
+                meta["calibration_sha256"]=sha(calibration_path(root,j))
                 meta["passive_gate_passed"]=c["policies"][p]["passive_gate_passed"]
             if j["budget_key"]: meta["budget_sha256"]=sha(root/"budgets.json")
         except (ValueError, KeyError) as e:
@@ -249,7 +276,7 @@ def report(jobs,root):
         p=receipt_path(root,j)
         state=read(p).get("status") if p.exists() else "NOT_RUN"
         row={"job_id":j["job_id"],"block":j["block"],"phase":j["phase"],
-             "method":j["method"],"seed":c["seed"],"J":c["stream"]["num_domains"],
+             "method":j["method"],"dataset":group_of(j),"seed":c["seed"],"J":c["stream"]["num_domains"],
              "R":c["stream"]["transition_steps"],"N":c["stream"]["total_steps"],
              "scenario":c["stream"]["scenario"],"state":state}
         if s is not None:
@@ -285,6 +312,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--phase",choices=("preflight","all","fit","budget","report",*PHASES),default="preflight")
     p.add_argument("--job-id")
+    p.add_argument("--block",help="Execute only this block; dependencies must already be ready")
     p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201")
     p.add_argument("--data-root",type=Path,default=ROOT/"data")
     p.add_argument("--device",choices=("cpu","cuda","auto"),default="auto")
@@ -295,6 +323,10 @@ def main():
     if a.phase=="fit": fit(jobs,spec,root);return 0
     if a.phase=="budget": fit_budget(jobs,root);return 0
     if a.phase=="report": print(report(jobs,root));return 0
+    if a.block and a.phase=="all":
+        p.error("--block requires an explicit execution phase")
+    if a.block and a.block not in spec["counts"]:
+        p.error("Unknown block")
     if a.job_id:
         matches=[j for j in jobs if j["job_id"]==a.job_id and a.phase in ("all",j["phase"])]
         if len(matches)!=1: raise ValueError("Unknown or wrong-phase job")
@@ -304,7 +336,7 @@ def main():
     failures=[]
     for phase in PHASES if a.phase=="all" else (a.phase,):
         for j in jobs:
-            if j["phase"]!=phase: continue
+            if j["phase"]!=phase or (a.block and j["block"]!=a.block): continue
             status=execute(j,spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
             print(j["job_id"],status,flush=True)
             if status!="VERIFIED_COMPLETE": failures.append(j["job_id"])

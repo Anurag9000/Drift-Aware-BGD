@@ -90,7 +90,7 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
         prior_variance = variance + q
         if not torch.isfinite(prior_variance).all() or not (prior_variance > 0).all():
             raise FloatingPointError("Invalid predictive-prior variance")
-        updated.append((name, prior_variance.sqrt()))
+        updated.append((name, torch.where(q > 0, prior_variance.sqrt(), optimizer.std[name])))
         active += int((q > 0).sum())
         sum_q += float(q.double().sum())
         ratio = q.double() / variance.double().clamp_min(1e-300)
