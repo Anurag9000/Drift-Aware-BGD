@@ -77,7 +77,7 @@ def policy_config(job, spec, calibration, *, dummy=False):
             normalizers={k:{"median":0.,"mad":0.,"scale_floor":1.} for k in SIGNALS}
             params={"cusum_low":1.,"cusum_high":5.,"cusum_kappa":.35}
         else:
-            selected=calibration["policies"].get(p,{})
+            selected=calibration.get("policies",{}).get(p,{})
             if selected.get("status")!="fitted":
                 raise ValueError("Detector calibration unavailable: "+p)
             normalizers=calibration["normalizers"]
@@ -270,7 +270,7 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
         return "VERIFIED_COMPLETE"
 
 def report(jobs,root):
-    result=[]; boundaries=[]
+    result=[]; boundaries=[]; comparisons=[]; keyed={}
     for j in jobs:
         c=j["config"]; s=verified(root,j)
         p=receipt_path(root,j)
@@ -303,9 +303,23 @@ def report(jobs,root):
                     "method":j["method"],"J":row["J"],"R":row["R"],"N":row["N"],
                     "boundary_ordinal":i,**event})
         result.append(row)
+        if s is not None and j["phase"]=="main":
+            # Exact stream and seed, including ramp, severity, visits and noise.
+            key=json.dumps(c["stream"],sort_keys=True,separators=(",",":"))
+            keyed.setdefault(key,[]).append(row)
+    for key,group in keyed.items():
+        baseline=[r for r in group if r["method"]=="stable"]
+        if len(baseline)!=1: continue
+        b=baseline[0]
+        for r in group:
+            if r["job_id"]==b["job_id"]: continue
+            d={k:r[k]-b[k] for k in ("nll","retention","forgetting","final_accuracy","wall_seconds","cumulative_diffusion")
+               if isinstance(r.get(k),(int,float)) and isinstance(b.get(k),(int,float))}
+            comparisons.append({"baseline_job":b["job_id"],"treatment_job":r["job_id"],
+                "dataset":r["dataset"],"method":r["method"],"seed":r["seed"],"stream":json.loads(key),"differences":d})
     doc={"scope":"exploratory; seed-level units; incomplete and failed rows retained",
          "counts":dict(Counter(r["state"] for r in result)),"seed_level":result,
-         "boundary_events":boundaries}
+         "boundary_events":boundaries,"paired_seed_differences":comparisons}
     dump(root/"analysis.json",doc); return doc["counts"]
 
 def main():
