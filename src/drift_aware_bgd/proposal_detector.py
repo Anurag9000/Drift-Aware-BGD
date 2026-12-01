@@ -65,8 +65,9 @@ class ThreeSignalCUSUM:
             # independently because the stationary alarm distribution changes.
             accumulated = evidence - self.cfg.cusum_kappa
         else:
-            accumulated = self.cusum + evidence - self.cfg.cusum_kappa
-        self.cusum = min(self.cfg.cusum_max, max(0.0, accumulated))
+            accumulated = self.cfg.cusum_leak * self.cusum + evidence - self.cfg.cusum_kappa
+        limit = self.cfg.cusum_high if self.cfg.cusum_anti_windup else self.cfg.cusum_max
+        self.cusum = min(limit, max(0.0, accumulated))
         previous = self.volatility
         self.volatility = min(1.0, max(0.0,
             (self.cusum - self.cfg.cusum_low) /

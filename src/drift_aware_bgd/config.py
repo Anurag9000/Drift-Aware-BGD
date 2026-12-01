@@ -116,6 +116,9 @@ class DetectorConfig:
     cusum_low: float = 1.0
     cusum_high: float = 5.0
     cusum_max: float = 100.0
+    # Opt-in follow-up interventions; defaults preserve original detector.
+    cusum_leak: float = 1.0
+    cusum_anti_windup: bool = False
     cusum_fast_decay: float = 0.7
     cusum_slow_decay: float = 0.98
     record_full_posterior_kl: bool = False
@@ -180,6 +183,9 @@ class DetectorConfig:
         _finite(self.cusum_kappa, self.cusum_low, self.cusum_high,
                 self.cusum_max, self.cusum_fast_decay, self.cusum_slow_decay,
                 *self.cusum_weights)
+        _finite(self.cusum_leak)
+        if not 0 <= self.cusum_leak <= 1 or not isinstance(self.cusum_anti_windup, bool):
+            raise ValueError("Invalid CUSUM leak/anti-windup configuration")
         if not (len(self.cusum_weights) == 3 and
                 all(x >= 0 for x in self.cusum_weights) and
                 abs(sum(self.cusum_weights)-1) <= 1e-8):
@@ -239,6 +245,10 @@ class DiffusionConfig:
     max_std_multiplier: float = 2.0
     rate_gain: float = 1.0
     max_added_variance_ratio: float = 0.5  # Proposal q_max: cap on Q / initial_variance
+    # Optional safeguards, distinct from the original proposal and all legacy runs.
+    max_precision_discount: float | None = None
+    max_cumulative_variance_ratio: float | None = None
+    max_prior_variance_ratio: float | None = None
     temporal_gate: Literal["identity","ema","delay","hysteresis","burst"] = "identity"
     temporal_ema_decay: float = 0.9
     temporal_delay_steps: int = 10
@@ -283,6 +293,19 @@ class DiffusionConfig:
             raise ValueError("Max std multiplier must be >= 1")
         if self.max_added_variance_ratio <= 0:
             raise ValueError("Proposal injected-variance cap must be positive")
+        safeguards = (self.max_precision_discount, self.max_cumulative_variance_ratio,
+                      self.max_prior_variance_ratio)
+        if any(v is not None for v in safeguards) and not self.mode.startswith("proposal_"):
+            raise ValueError("Follow-up safeguards require proposal process noise")
+        for v in safeguards:
+            if v is not None:
+                _finite(v)
+        if self.max_precision_discount is not None and not 0 <= self.max_precision_discount < 1:
+            raise ValueError("Precision discount cap must be in [0,1)")
+        if self.max_cumulative_variance_ratio is not None and self.max_cumulative_variance_ratio < 0:
+            raise ValueError("Cumulative variance budget must be nonnegative")
+        if self.max_prior_variance_ratio is not None and self.max_prior_variance_ratio <= 0:
+            raise ValueError("Prior variance ceiling must be positive")
         _positive_int("constant_budget_source_runs", self.constant_budget_source_runs,
                       minimum=0)
         _positive_int("constant_budget_source_steps", self.constant_budget_source_steps,
@@ -583,6 +606,9 @@ class RunConfig:
 def omit_track_b_defaults(payload: dict) -> None:
     """Keep legacy JSON/digests byte-compatible for unchanged default fields."""
     for section, defaults in (
+        ("detector", {"cusum_leak": 1.0, "cusum_anti_windup": False}),
+        ("diffusion", {"max_precision_discount": None, "max_cumulative_variance_ratio": None,
+                       "max_prior_variance_ratio": None}),
         ("bgd", {"track_b_variant": "standard", "track_b_sampling": "independent",
                  "track_b_precision": "float32", "track_b_record_updates": False}),
         ("stream", {"track_b_gaussian_kind": "translated", "track_b_label_rate": 0.0,

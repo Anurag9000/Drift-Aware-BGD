@@ -1,0 +1,254 @@
+{
+  "schema": "drift-followup-ledger-v1",
+  "basis": "76206e133a7f8241329d64337b2e7268f180dd31",
+  "scope": "Validation-only exploratory extension; five-seed main comparisons, three-seed mechanistic screening. No confirmatory test labels or hidden source data enter learner.",
+  "jobs": 905,
+  "counts": {
+    "C00": 7,
+    "C01": 30,
+    "C02": 38,
+    "C03": 180,
+    "C04": 150,
+    "C05": 130,
+    "C06": 90,
+    "C07": 120,
+    "C08": 24,
+    "C09": 14,
+    "C10": 10,
+    "C11": 12,
+    "C12": 100
+  },
+  "seeds": [
+    12101,
+    12102,
+    12103,
+    12104,
+    12105
+  ],
+  "methods": {
+    "original": {
+      "base": "original",
+      "detector": "off",
+      "diffusion": "none"
+    },
+    "stable": {
+      "base": "stable",
+      "detector": "off",
+      "diffusion": "none"
+    },
+    "passive": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "none"
+    },
+    "legacy": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05
+    },
+    "immediate": {
+      "base": "stable",
+      "detector": "immediate_surprise",
+      "diffusion": "proposal_global"
+    },
+    "surprise_persistent": {
+      "base": "stable",
+      "detector": "surprise",
+      "diffusion": "proposal_global"
+    },
+    "surprise_kl": {
+      "base": "stable",
+      "detector": "surprise_kl",
+      "diffusion": "proposal_global"
+    },
+    "surprise_conflict": {
+      "base": "stable",
+      "detector": "surprise_conflict",
+      "diffusion": "proposal_global"
+    },
+    "global": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_global"
+    },
+    "no_floor": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_selective",
+      "min_gate": 0
+    },
+    "likelihood": {
+      "base": "stable",
+      "detector": "likelihood",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05
+    },
+    "antiwindup": {
+      "base": "stable",
+      "detector": "antiwindup",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05
+    },
+    "leaky": {
+      "base": "stable",
+      "detector": "leaky",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05
+    },
+    "power": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_gate_power",
+      "min_gate": 0,
+      "exponent": 2
+    },
+    "relative_cap": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05,
+      "max_precision_discount": 0.02
+    },
+    "lifetime_cap": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05,
+      "max_cumulative_variance_ratio": 1
+    },
+    "corrected": {
+      "base": "stable",
+      "detector": "corrected",
+      "diffusion": "proposal_gate_power",
+      "min_gate": 0,
+      "exponent": 2,
+      "max_precision_discount": 0.02,
+      "max_cumulative_variance_ratio": 1,
+      "max_prior_variance_ratio": 4
+    },
+    "corrected_floor": {
+      "base": "stable",
+      "detector": "corrected",
+      "diffusion": "proposal_gate_power",
+      "min_gate": 0.01,
+      "exponent": 2,
+      "max_precision_discount": 0.02,
+      "max_cumulative_variance_ratio": 1,
+      "max_prior_variance_ratio": 4
+    },
+    "corrected_global": {
+      "base": "stable",
+      "detector": "corrected",
+      "diffusion": "proposal_global",
+      "max_precision_discount": 0.02,
+      "max_cumulative_variance_ratio": 1,
+      "max_prior_variance_ratio": 4
+    },
+    "constant": {
+      "base": "stable",
+      "detector": "off",
+      "diffusion": "proposal_constant"
+    },
+    "temporal_burst": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05,
+      "temporal_gate": "burst"
+    },
+    "temporal_hysteresis": {
+      "base": "stable",
+      "detector": "full",
+      "diffusion": "proposal_selective",
+      "min_gate": 0.05,
+      "temporal_gate": "hysteresis"
+    }
+  },
+  "detectors": {
+    "full": {
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ]
+    },
+    "surprise": {
+      "cusum_weights": [
+        1,
+        0,
+        0
+      ]
+    },
+    "surprise_kl": {
+      "cusum_weights": [
+        0.5,
+        0.5,
+        0
+      ]
+    },
+    "surprise_conflict": {
+      "cusum_weights": [
+        0.5,
+        0,
+        0.5
+      ]
+    },
+    "immediate_surprise": {
+      "cusum_weights": [
+        1,
+        0,
+        0
+      ],
+      "cusum_instantaneous": true
+    },
+    "likelihood": {
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "kl_evidence_basis": "likelihood_only"
+    },
+    "antiwindup": {
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "cusum_anti_windup": true
+    },
+    "leaky": {
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "cusum_leak": 0.95
+    },
+    "corrected": {
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "kl_evidence_basis": "likelihood_only",
+      "cusum_anti_windup": true,
+      "cusum_leak": 0.95
+    }
+  },
+  "decisions": {
+    "calibration": "Fresh 2+3+2 independent stationary runs on stable .015/.1 protocol; thresholds fitted on threshold cohort only; active closed-loop held separately.",
+    "constant": "Independent development corrected-policy average added variance per update at each R; report mismatch on evaluation, no post-hoc parameter fitting.",
+    "budget": "Defaults alpha .001, max fractional per-step precision loss .02 and lifetime absolute variance equal to total initial variance, as exploratory predeclared choices, not optimal.",
+    "domain_count": "Equal 4000 batch-equivalents/domain and separately 19980 fixed total calls. J=5 fixed exposure 20000; fixed-budget block uses 19980 to divide all J, omits redundant near-identical J5.",
+    "gates": "Fail closed on missing calibration; active failures recorded; no silent retuning, no scientific failure retries.",
+    "deferred": [
+      "Active continuous-rotation trajectory, additional Gaussian magnitudes, CIFAR-10 (competence gate failed), and other datasets remain separate from the focused rotated/Gaussian extension.",
+      "Within-batch mixing vs batch-pure stochastic mixture requires a new sampler and exposure-aware schedule design.",
+      "True matched-Q temporal/spatial controls need independent dosage fitting beyond the initial constant baseline.",
+      "Confirmatory held-out tests, exact stable adaptation targets, MESU comparator and paper-level inferential claims remain separate."
+    ],
+    "cross_benchmark": "Independent 2+3+2 stationary calibration per rotated/gaussian benchmark; 2 independent corrected dose-development seeds per rate, 2 closed-loop stationarity seeds per method, 5 main paired seeds. Rotated fixed endpoint mixtures 0/90; Gaussian shift scale 2. No transfer of Permuted-MNIST thresholds."
+  }
+}
