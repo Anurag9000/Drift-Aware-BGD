@@ -45,7 +45,12 @@ def test_batch_pure_sampler_handles_empty_source():
     import torch
     from drift_aware_bgd.data import TaskFreeStream
     c=StreamConfig(name="synthetic",num_domains=2,total_steps=100,batch_size=8,transition_steps=20,batch_pure_mixture=True,validation_size=0)
-    stream=TaskFreeStream(c,torch.rand(32,1,32,32),torch.arange(32)%10)
+    stream=TaskFreeStream(c,torch.randint(0,256,(32,28,28),dtype=torch.uint8),torch.arange(32)%10)
     for _ in range(c.total_steps):
         envelope=stream.next_batch()
-        assert envelope.batch.inputs.shape[0]==8
+        assert envelope.learner.inputs.shape[0]==8
+
+
+def test_gaussian_uses_calibration_backend():
+    jobs,_=runner().load_plan()
+    assert all(j["config"]["bgd"]["backend"]=="independent" for j in jobs if j["config"]["stream"]["name"]=="gaussian")

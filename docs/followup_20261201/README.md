@@ -23,7 +23,7 @@ This revision supersedes the 905-row exploratory ledger; original ledger remains
 | C16 | 82 | Rate/severity/ramp/dwell |
 | C17 | 3 | Trajectory calibration |
 | C18 | 78 | Rotation angles/trajectory |
-| C19 | 60 | Gaussian magnitudes |
+| C19 | 54 | Gaussian magnitudes |
 | C20 | 7 | CIFAR competence/calibration |
 | C21 | 60 | CIFAR active conditional |
 | C22 | 12 | Batch-pure mixture |
@@ -34,9 +34,9 @@ This revision supersedes the 905-row exploratory ledger; original ledger remains
 | C27 | 200 | Independent adaptation references |
 | C28 | 24 | Independent B/K calibration cohorts |
 | C29 | 16 | Fixed sampled-backward budget |
-| **Total** | **1100** | Includes optional heldout rows |
+| **Total** | **1094** | Includes optional heldout rows |
 
-Updates: 22659200; planned sampled BGD/point/FOO backwards: 212984000; VBS jobs use a separate compute accounting. 4 exact main-run aliases. 45 independent target protocols.
+Updates: 22539200; planned sampled BGD/point/FOO backwards: 211784000; VBS jobs use a separate compute accounting. 10 exact main-run aliases. 45 independent target protocols.
 
 Run `bash scripts/run_drift_followup.sh --device cuda --data-root /path/to/data` for validation; add `--include-heldout` only after freezing the design, with no selection using test results. Heldout rows are exploratory. Failed competence, calibration, or matching gates block dependent jobs; inspect all failures. Independent matched-Q calibration fits five strengths per method and rate; audit uses separate seed and 15% tolerance, no post-audit retuning. Match is empirical, never exact by assertion. Batch-pure composition uses mirrored draws within transitions to preserve exact total exposures; instantaneous realized rate differs from nominal ramp. Small-model external comparisons share the model and stream but compute differs. Independent stationary target scoring is evaluator-only and does not influence training. Existing calibration safeguards for the original multi-seed confirmatory pipeline remain unchanged.
 
@@ -53,3 +53,5 @@ No hardware runs or successful test execution are claimed by this commit. Prefli
 ## Additional integrity fixes
 
 Cross-benchmark C11/C12 and additional Gaussian/rotation conditions use a common 20,000 updates; the prior ledger incorrectly mixed 8,000/20,000 and some Gaussian R3200 rows were infeasible. Small-model comparisons use 6,000 updates. C28 calibrates each changed B/K configuration independently. C29 fixes the sampled backward count at 200,000 for each comparison (not identical sample exposure or FLOPs). Passive analysis runs after training, or separately with `--phase passive`. See manifest `analysis_tasks` for unexecuted archive work and blocked faithful comparator obligations.
+
+Gaussian methods and stationary references share the same independent diagonal BGD backend, consistent with existing Gaussian calibration. Duplicate identical Gaussian scale-two main jobs reuse aliases instead of retraining. Heldout execution is explicit opt-in and also requires passed independent original-protocol passive and closed-loop stationary validation. Failure blocks dependent rows; no threshold retuning on heldout data.

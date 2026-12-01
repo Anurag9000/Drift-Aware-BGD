@@ -344,6 +344,23 @@ def reference_values(jobs,root):
         groups.setdefault(j["target_reference"],{})[domain]={"accuracy":last["accuracies"][domain],"job_id":j["job_id"],"sha256":sha(p)}
     return groups
 
+def heldout_ready(jobs,root):
+    """Do not unlock test evaluation with missing or failed validation gates."""
+    p=root/"calibration-original-proposal.json"
+    if not p.exists():return False
+    c=read(p)
+    if c.get("ledger_sha256")!=ledger_identity() or c.get("source")!=source_fingerprint():return False
+    policy=c.get("policies",{}).get("full",{})
+    if policy.get("status")!="fitted" or not policy.get("passive_gate_passed"):return False
+    stationarity=[j for j in jobs if j["block"]=="C13" and j["phase"]=="closed_loop"]
+    if len(stationarity)!=1 or verified(root,stationarity[0]) is None:return False
+    job=stationarity[0]
+    trace=rows(root/"runs"/job["job_id"]/"prequential.jsonl")[job["config"]["detector"]["warmup_steps"]:]
+    if not trace:return False
+    far=1000*sum(bool(t.get("alarm")) for t in trace)/len(trace)
+    occupancy=sum(bool(t.get("alarm_active")) for t in trace)/len(trace)
+    return far<=1 and occupancy<=.05
+
 def execute(j,spec,root,data_root,device,allow_infra_retry):
     path=receipt_path(root,j); path.parent.mkdir(parents=True,exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
@@ -360,6 +377,7 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
               "scope":"single_seed_exploratory_"+j["eval_split"]}
         if j.get("runner")=="vbs":return execute_vbs(j,root,data_root,device,meta,path)
         try:
+            if j["phase"]=="heldout" and not heldout_ready(rows(PLAN),root):raise ValueError("Original-protocol independent validation gate failed or missing")
             if j.get("requires_competence") and not competence_ok(root,j["requires_competence"]):raise ValueError("CIFAR competence gate failed or missing")
             cfg=policy_config(j,spec,c)
             if j.get("q_role") in {"audit","main"} and j.get("q_variant") not in {"reference","none"}:
@@ -504,7 +522,7 @@ def report(jobs,root):
                if isinstance(r.get(k),(int,float)) and isinstance(b.get(k),(int,float))}
             comparisons.append({"baseline_job":b["job_id"],"treatment_job":r["job_id"],
                 "dataset":r["dataset"],"method":r["method"],"seed":r["seed"],"stream":json.loads(key),"differences":d})
-    doc={"scope":"single-seed exploratory; no across-seed inference; incomplete and failed rows retained","reference_targets":refs,
+    doc={"scope":"single-seed exploratory; no across-seed inference; incomplete and failed rows retained","reference_targets":refs,"aliases":read(MANIFEST).get("aliases",{}),
          "counts":dict(Counter(r["state"] for r in result)),"seed_level":result,
          "boundary_events":boundaries,"paired_seed_differences":comparisons}
     dump(root/"analysis.json",doc); return doc["counts"]
