@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Run the independent follow-up ledger. Validation only; no hidden oracle.
+
+Calibration policies are fitted on disjoint stationary traces; failed policies
+are explicitly blocked. The main campaign is exploratory even if audit passes.
+Every output directory is owned by one immutable job, not the Track B fleet.
+"""
+from __future__ import annotations
+import argparse
+from collections import Counter
+from dataclasses import replace
+import fcntl
+import hashlib
+import json
+import math
+from pathlib import Path
+import statistics
+import subprocess
+import sys
+from drift_aware_bgd.config import RunConfig, DetectorConfig
+from drift_aware_bgd.experiments import validate_run
+from drift_aware_bgd.proposal_thresholds import (
+    fit_disjoint_cusum_thresholds, replay_stationary_alarm_rate)
+from drift_aware_bgd.provenance import source_fingerprint
+from drift_aware_bgd.schedule import make_schedule
+
+ROOT = Path(__file__).resolve().parents[1]
+PLAN = ROOT / "configs/followup_20261201/jobs.jsonl"
+MANIFEST = PLAN.with_name("manifest.json")
+PHASES = ("calibration", "development", "closed_loop", "main")
+SIGNALS = {"surprise":"prequential_nll","kl":"lagged_posterior_kl",
+           "conflict":"lagged_gradient_conflict"}
+
+def read(path):
+    return json.loads(path.read_text())
+
+def rows(path):
+    with path.open() as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def dump(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False)+"\n")
+    tmp.replace(path)
+
+def load_plan():
+    jobs=rows(PLAN); spec=read(MANIFEST)
+    if len(jobs)!=spec["jobs"] or dict(Counter(j["block"] for j in jobs))!=spec["counts"]:
+        raise ValueError("Ledger count mismatch")
+    ids=[j["job_id"] for j in jobs]
+    if len(ids)!=len(set(ids)) or any(Path(i).name!=i for i in ids):
+        raise ValueError("Duplicate or invalid job IDs")
+    return jobs,spec
+
+def policy_config(job, spec, calibration, *, dummy=False):
+    c=json.loads(json.dumps(job["config"]))
+    p=job["detector_policy"]
+    if p!="off":
+        if dummy:
+            normalizers={k:{"median":0.,"mad":0.,"scale_floor":1.} for k in SIGNALS}
+            params={"cusum_low":1.,"cusum_high":5.,"cusum_kappa":.35}
+        else:
+            selected=calibration["policies"].get(p,{})
+            if selected.get("status")!="fitted":
+                raise ValueError("Detector calibration unavailable: "+p)
+            normalizers=calibration["normalizers"]
+            params=selected["selected"]
+        c["detector"].update(spec["detectors"][p])
+        c["detector"].update(enabled=True,calibration=normalizers,
+            **{k:params[k] for k in ("cusum_low","cusum_high","cusum_kappa")})
+    return c
+
+def preflight(jobs,spec):
+    for j in jobs:
+        c=RunConfig.from_dict(policy_config(j,spec,{},dummy=True))
+        schedule=make_schedule(c.stream)
+        if len(schedule)!=c.stream.total_steps:
+            raise ValueError(j["job_id"]+" horizon mismatch")
+        if c.stream.scenario=="balanced":
+            if len(schedule.transitions())!=c.stream.num_domains-1:
+                raise ValueError(j["job_id"]+" boundary count mismatch")
+            if len(set(schedule.exposure_counts()))!=1:
+                raise ValueError(j["job_id"]+" exposure imbalance")
+        if j["eval_split"]!="validation" or c.diffusion.mode=="oracle":
+            raise ValueError("Forbidden evaluation or oracle protocol")
+    return {"status":"configuration_preflight_only","jobs":len(jobs),
+            "ledger_sha256":sha(PLAN),"planned_updates":sum(j["config"]["stream"]["total_steps"] for j in jobs),
+            "counts":spec["counts"]}
+
+def receipt_path(root,j):
+    return root/"receipts"/(j["job_id"]+".json")
+
+def verified(root,j):
+    receipt=receipt_path(root,j)
+    if not receipt.exists(): return None
+    r=read(receipt)
+    if r.get("status")!="VERIFIED_COMPLETE": return None
+    d=root/"runs"/j["job_id"]
+    if (r.get("ledger_sha256")!=sha(PLAN) or r.get("source")!=source_fingerprint()
+            or not (d/"summary.json").exists() or sha(d/"summary.json")!=r.get("summary_sha256")
+            or not (d/"manifest.json").exists() or sha(d/"manifest.json")!=r.get("manifest_sha256")
+            or not (d/"prequential.jsonl").exists() or sha(d/"prequential.jsonl")!=r.get("trace_sha256")):
+        raise ValueError("Stale or changed receipt: "+j["job_id"])
+    return read(d/"summary.json")
+
+def fit(jobs,spec,root):
+    import statistics
+    groups={k:[] for k in ("normalizer","threshold","passive_audit")}
+    provenance=[]
+    for j in jobs:
+        role=j.get("calibration_role")
+        if role is None: continue
+        if verified(root,j) is None:
+            raise ValueError("Incomplete calibration source: "+j["job_id"])
+        p=root/"runs"/j["job_id"]/"prequential.jsonl"
+        trace=rows(p)
+        if len(trace)!=j["config"]["stream"]["total_steps"] or any(x["step"]!=i for i,x in enumerate(trace,1)):
+            raise ValueError("Invalid calibration trace")
+        groups[role].append(trace)
+        provenance.append({"job_id":j["job_id"],"role":role,"trace_sha256":sha(p)})
+    if [len(groups[k]) for k in groups]!=[2,3,2]:
+        raise ValueError("Unexpected calibration cohort")
+    normals={}
+    for k,field in SIGNALS.items():
+        a=[float(r[field]) for trace in groups["normalizer"] for r in trace[200:] if r.get(field) is not None]
+        if len(a)<100 or not all(math.isfinite(v) for v in a):
+            raise ValueError("Insufficient finite calibration values")
+        m=statistics.median(a)
+        normals[k]={"median":m,"mad":statistics.median(abs(v-m) for v in a),
+                    "scale_floor":max(1e-6,abs(m)*1e-3)}
+    policies={}
+    for name,overrides in spec["detectors"].items():
+        base=DetectorConfig(mode="proposal_cusum",enabled=False,warmup_steps=200,**overrides)
+        try:
+            fitted=fit_disjoint_cusum_thresholds(groups["threshold"],normals,base)
+            selected=fitted["selected"]
+            candidate=replace(base,enabled=True,calibration=normals,
+                **{k:selected[k] for k in ("cusum_kappa","cusum_low","cusum_high")})
+            audit=[replay_stationary_alarm_rate(t,candidate) for t in groups["passive_audit"]]
+            n=sum(x["eligible_steps"] for x in audit)
+            far=1000*sum(x["alarms"] for x in audit)/n
+            active=sum(x["active_steps"] for x in audit)/n
+            policies[name]={"status":"fitted","selected":selected,"fit":fitted,
+                "independent_passive_audit":audit,"audit_far":far,"audit_active":active,
+                "passive_gate_passed":far<=1 and active<=.05}
+        except ValueError as e:
+            policies[name]={"status":"INCONCLUSIVE","reason":str(e)}
+    doc={"status":"exploratory_calibration","ledger_sha256":sha(PLAN),
+         "source":source_fingerprint(),"sources":provenance,
+         "normalizers":normals,"policies":policies}
+    dump(root/"calibration.json",doc)
+    return doc
+
+def get_calibration(root):
+    p=root/"calibration.json"
+    if not p.exists(): return {}
+    c=read(p)
+    if c["ledger_sha256"]!=sha(PLAN) or c["source"]!=source_fingerprint():
+        raise ValueError("Calibration identity mismatch")
+    return c
+
+def fit_budget(jobs,root):
+    budgets={}
+    for R in (0,50,200,800,3200):
+        group=[j for j in jobs if j["phase"]=="development" and j["method"]=="corrected"
+               and j["config"]["stream"]["transition_steps"]==R]
+        values=[]
+        for j in group:
+            s=verified(root,j)
+            if s is None: continue
+            v0=j["config"]["bgd"]["std_init"]**2
+            q=s["posterior"]["cumulative_diffusion"]/(s["parameters"]*v0*s["completed_steps"])
+            if not math.isfinite(q) or q<0: raise ValueError("Invalid development Q")
+            values.append({"job_id":j["job_id"],"normalized_q_per_update":q})
+        budgets["R"+str(R)]={"status":"fitted" if len(values)==2 else "BLOCKED",
+            "strength":statistics.mean(x["normalized_q_per_update"] for x in values) if len(values)==2 else None,
+            "source_values":values}
+    doc={"ledger_sha256":sha(PLAN),"source":source_fingerprint(),"budgets":budgets}
+    dump(root/"budgets.json",doc); return doc
+
+def load_budget(root,key):
+    p=root/"budgets.json"
+    if not p.exists(): raise ValueError("Development budget not available")
+    doc=read(p)
+    if doc["ledger_sha256"]!=sha(PLAN) or doc["source"]!=source_fingerprint():
+        raise ValueError("Budget identity mismatch")
+    b=doc["budgets"][key]
+    if b["status"]!="fitted": raise ValueError("Independent budget fit incomplete")
+    return b["strength"]
+
+def execute(j,spec,root,data_root,device,allow_infra_retry):
+    path=receipt_path(root,j); path.parent.mkdir(parents=True,exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError: return "BUSY"
+        if path.exists():
+            status=read(path).get("status")
+            if status=="VERIFIED_COMPLETE":
+                verified(root,j); return status
+            if status=="SCIENTIFIC_FAILURE" or (status=="INFRASTRUCTURE_FAILURE" and not allow_infra_retry):
+                return status
+        p=j["detector_policy"]; c=get_calibration(root) if p!="off" else {}
+        meta={"job_id":j["job_id"],"ledger_sha256":sha(PLAN),"source":source_fingerprint(),
+              "scope":"exploratory_validation_only"}
+        try:
+            cfg=policy_config(j,spec,c)
+            if j["budget_key"]:
+                cfg["diffusion"]["strength"]=load_budget(root,j["budget_key"])
+            if p!="off":
+                meta["calibration_sha256"]=sha(root/"calibration.json")
+                meta["passive_gate_passed"]=c["policies"][p]["passive_gate_passed"]
+            if j["budget_key"]: meta["budget_sha256"]=sha(root/"budgets.json")
+        except (ValueError, KeyError) as e:
+            dump(path,{**meta,"status":"BLOCKED","reason":str(e)}); return "BLOCKED"
+        out=root/"runs"/j["job_id"]; cfg["output_dir"]=str(out.resolve())
+        cfg["device"]=device
+        run=RunConfig.from_dict(cfg)
+        frozen=root/"resolved_configs"/(j["job_id"]+".json")
+        if frozen.exists() and RunConfig.load(frozen).digest()!=run.digest():
+            raise ValueError("Refuse changed resolved config: "+j["job_id"])
+        run.save(frozen)
+        log=root/"logs"/(j["job_id"]+".log"); log.parent.mkdir(parents=True,exist_ok=True)
+        cmd=[sys.executable,"-m","drift_aware_bgd","ensure-run","--config",str(frozen),
+             "--data-root",str(data_root),"--no-download","--eval-split","validation"]
+        with log.open("a") as f:
+            done=subprocess.run(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
+        if done.returncode!=0:
+            failure=out/"failure.json"
+            status="SCIENTIFIC_FAILURE" if failure.exists() and "FloatingPointError" in failure.read_text() else "INFRASTRUCTURE_FAILURE"
+            dump(path,{**meta,"status":status,"returncode":done.returncode,"log":str(log)})
+            return status
+        verdict=validate_run(out)
+        if not verdict["valid"] or not verdict["source_code_matches_current"]:
+            dump(path,{**meta,"status":"INFRASTRUCTURE_FAILURE","audit":verdict})
+            return "INFRASTRUCTURE_FAILURE"
+        dump(path,{**meta,"status":"VERIFIED_COMPLETE","config_digest":run.digest(),
+                   "summary_sha256":sha(out/"summary.json"),"manifest_sha256":sha(out/"manifest.json"),
+                   "trace_sha256":sha(out/"prequential.jsonl"),"audit":verdict})
+        return "VERIFIED_COMPLETE"
+
+def report(jobs,root):
+    result=[]; boundaries=[]
+    for j in jobs:
+        c=j["config"]; s=verified(root,j)
+        p=receipt_path(root,j)
+        state=read(p).get("status") if p.exists() else "NOT_RUN"
+        row={"job_id":j["job_id"],"block":j["block"],"phase":j["phase"],
+             "method":j["method"],"seed":c["seed"],"J":c["stream"]["num_domains"],
+             "R":c["stream"]["transition_steps"],"N":c["stream"]["total_steps"],
+             "scenario":c["stream"]["scenario"],"state":state}
+        if s is not None:
+            ret=s.get("retention",{})
+            row.update(nll=s.get("mean_prequential_nll"),retention=ret.get("mean_retention_auc"),
+                forgetting=ret.get("mean_final_forgetting"),final_accuracy=ret.get("final_mean_accuracy_seen"),
+                wall_seconds=s.get("wall_seconds"),training_backwards=s.get("training_backwards"),
+                final_brier=s.get("final_mean_brier"),final_ece=s.get("final_mean_ece"))
+            out=root/"runs"/j["job_id"]
+            trace=rows(out/"prequential.jsonl")
+            eligible=trace[200:]
+            if eligible:
+                row.update(gate_active_fraction=sum(bool(x.get("alarm_active")) for x in eligible)/len(eligible),
+                    diffusion_active_fraction=sum(float(x.get("added_variance_mean",0))>0 for x in eligible)/len(eligible),
+                    false_alarms_per_1000=1000*sum(bool(x.get("alarm")) for x in eligible)/len(eligible)
+                        if c["stream"]["scenario"] in {"stationary","stationary_noise"} else None,
+                    precision_discount_sum=sum(float(x.get("precision_discount_mean",0)) for x in trace),
+                    entropy_increase_sum=sum(float(x.get("entropy_increase_mean",0)) for x in trace),
+                    process_noise_kl_sum=sum(float(x.get("process_noise_kl_mean",0)) for x in trace),
+                    cumulative_diffusion=s.get("posterior",{}).get("cumulative_diffusion"))
+            # Evaluator-only ordinal analysis: a boundary is not an independent seed.
+            for i,event in enumerate(s.get("recurrence",[]),1):
+                boundaries.append({"job_id":j["job_id"],"seed":c["seed"],
+                    "method":j["method"],"J":row["J"],"R":row["R"],"N":row["N"],
+                    "boundary_ordinal":i,**event})
+        result.append(row)
+    doc={"scope":"exploratory; seed-level units; incomplete and failed rows retained",
+         "counts":dict(Counter(r["state"] for r in result)),"seed_level":result,
+         "boundary_events":boundaries}
+    dump(root/"analysis.json",doc); return doc["counts"]
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--phase",choices=("preflight","all","fit","budget","report",*PHASES),default="preflight")
+    p.add_argument("--job-id")
+    p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201")
+    p.add_argument("--data-root",type=Path,default=ROOT/"data")
+    p.add_argument("--device",choices=("cpu","cuda","auto"),default="auto")
+    p.add_argument("--retry-infrastructure",action="store_true")
+    a=p.parse_args(); root=a.output_root.resolve(); root.mkdir(parents=True,exist_ok=True)
+    jobs,spec=load_plan()
+    if a.phase=="preflight": print(json.dumps(preflight(jobs,spec),indent=2));return 0
+    if a.phase=="fit": fit(jobs,spec,root);return 0
+    if a.phase=="budget": fit_budget(jobs,root);return 0
+    if a.phase=="report": print(report(jobs,root));return 0
+    if a.job_id:
+        matches=[j for j in jobs if j["job_id"]==a.job_id and a.phase in ("all",j["phase"])]
+        if len(matches)!=1: raise ValueError("Unknown or wrong-phase job")
+        status=execute(matches[0],spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
+        print(status);return int(status!="VERIFIED_COMPLETE")
+    print(json.dumps(preflight(jobs,spec)))
+    failures=[]
+    for phase in PHASES if a.phase=="all" else (a.phase,):
+        for j in jobs:
+            if j["phase"]!=phase: continue
+            status=execute(j,spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
+            print(j["job_id"],status,flush=True)
+            if status!="VERIFIED_COMPLETE": failures.append(j["job_id"])
+        if phase=="calibration": fit(jobs,spec,root)
+        if phase=="development": fit_budget(jobs,root)
+    print(report(jobs,root))
+    return int(bool(failures))
+
+if __name__=="__main__": raise SystemExit(main())
