@@ -274,11 +274,13 @@ class TaskFreeStream:
             return StreamEnvelope(batch, truth)
         idx_a = self.queues[plan.from_domain].take(plan.from_count)
         idx_b = self.queues[plan.to_domain].take(plan.to_count)
-        xs = [self.transforms(self.images[idx_a], plan.from_domain)]
         from .track_b_mechanisms import domain_labels, corrupt_labels
-        ys = [domain_labels(self.cfg, self.labels[idx_a], plan.from_domain)]
-        ids = [torch.full((len(idx_a),), plan.from_domain, dtype=torch.long)]
-        indices = [idx_a]
+        xs, ys, ids, indices = [], [], [], []
+        if plan.from_count:
+            xs.append(self.transforms(self.images[idx_a], plan.from_domain))
+            ys.append(domain_labels(self.cfg, self.labels[idx_a], plan.from_domain))
+            ids.append(torch.full((len(idx_a),), plan.from_domain, dtype=torch.long))
+            indices.append(idx_a)
         if plan.to_count:
             xs.append(self.transforms(self.images[idx_b], plan.to_domain))
             ys.append(domain_labels(self.cfg, self.labels[idx_b], plan.to_domain))

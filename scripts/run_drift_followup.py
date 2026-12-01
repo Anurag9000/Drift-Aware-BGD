@@ -142,6 +142,8 @@ def fit_group(jobs,spec,root,group):
     import statistics
     groups={k:[] for k in ("normalizer","threshold","passive_audit")}
     provenance=[]
+    warmups=set()
+    identities=set()
     for j in jobs:
         role=j.get("calibration_role")
         if role is None or group_of(j)!=group: continue
@@ -152,12 +154,16 @@ def fit_group(jobs,spec,root,group):
         if len(trace)!=j["config"]["stream"]["total_steps"] or any(x["step"]!=i for i,x in enumerate(trace,1)):
             raise ValueError("Invalid calibration trace")
         groups[role].append(trace)
+        warmups.add(j["config"]["detector"]["warmup_steps"])
+        identities.add((j["config"]["seed"],j["config"]["stream"]["training_seed"]))
         provenance.append({"job_id":j["job_id"],"role":role,"trace_sha256":sha(p)})
     if [len(groups[k]) for k in groups]!=[1,1,1]:
         raise ValueError("Unexpected calibration cohort")
+    if len(warmups)!=1 or len(identities)!=3:raise ValueError("Calibration roles must have distinct seeds and one common warmup")
+    warmup=next(iter(warmups))
     normals={}
     for k,field in SIGNALS.items():
-        a=[float(r[field]) for trace in groups["normalizer"] for r in trace[200:] if r.get(field) is not None]
+        a=[float(r[field]) for trace in groups["normalizer"] for r in trace[warmup:] if r.get(field) is not None]
         if len(a)<100 or not all(math.isfinite(v) for v in a):
             raise ValueError("Insufficient finite calibration values")
         m=statistics.median(a)
@@ -165,7 +171,7 @@ def fit_group(jobs,spec,root,group):
                     "scale_floor":max(1e-6,abs(m)*1e-3)}
     policies={}
     for name,overrides in spec["detectors"].items():
-        base=DetectorConfig(mode="proposal_cusum",enabled=False,warmup_steps=200,**overrides)
+        base=DetectorConfig(mode="proposal_cusum",enabled=False,warmup_steps=warmup,**overrides)
         try:
             fitted=fit_disjoint_cusum_thresholds(groups["threshold"],normals,base)
             selected=fitted["selected"]
@@ -394,6 +400,51 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
                    "trace_sha256":sha(out/"prequential.jsonl"),"audit":verdict})
         return "VERIFIED_COMPLETE"
 
+
+def passive_report(jobs,root):
+    """Prequential replay, calibration and audit are independent of drift truth."""
+    from .passive_alarm_calibration import _simulate
+    from .metrics import detection_metrics
+    grids={"page_hinkley":(2.,5.,10.,20.,50.,100.),
+           "adwin":(.0001,.0005,.001,.002,.01,.05),
+           "bocpd":(.05,.1,.2,.4,.6,.8,.95)}
+    result={}
+    for group in sorted({group_of(j) for j in jobs if j.get("calibration_role")}):
+        cohort={j["calibration_role"]:j for j in jobs if group_of(j)==group and j.get("calibration_role")}
+        a=cohort["threshold"];b=cohort["passive_audit"]
+        if verified(root,a) is None or verified(root,b) is None:
+            result[group]={"status":"BLOCKED","reason":"independent source traces incomplete"};continue
+        def source(j):
+            p=root/"runs"/j["job_id"]/"prequential.jsonl"
+            return [float(r["prequential_nll"]) for r in rows(p)]
+        fit,audit=source(a),source(b);warm=a["config"]["detector"]["warmup_steps"]
+        fit,audit=fit[warm:],audit[warm:]
+        record={}
+        # Keep evaluation on the declared stable, no-diffusion trajectories only.
+        drifts=[j for j in jobs if group_of(j)==group and j["phase"]=="main" and j["method"]=="stable" and j["detector_policy"]=="off" and j.get("runner")!="vbs"]
+        for name,grid in grids.items():
+            try:
+                candidates=[{"threshold":t,"far":1000*len(_simulate(fit,name,t,{}))/len(fit)} for t in grid]
+                eligible=[x for x in candidates if x["far"]<=1.]
+                if not eligible:
+                    record[name]={"status":"BLOCKED","candidates":candidates};continue
+                selected=(max if name=="adwin" else min)(eligible,key=lambda x:x["threshold"])
+                far=1000*len(_simulate(audit,name,selected["threshold"],{}))/len(audit)
+                scores=[]
+                if far<=1.:
+                    for j in drifts:
+                        if verified(root,j) is None:continue
+                        values=source(j);w=j["config"]["detector"]["warmup_steps"]
+                        alarms=[i+w for i in _simulate(values[w:],name,selected["threshold"],{})]
+                        schedule=make_schedule(RunConfig.from_dict(j["config"]).stream)
+                        scores.append({"job_id":j["job_id"],"metrics":detection_metrics(alarms,schedule.transitions(),len(values))})
+                record[name]={"status":"evaluated" if far<=1 else "BLOCKED","selected":selected,"independent_audit_far":far,"candidates":candidates,"drift_scores":scores,"threshold_job":a["job_id"],"audit_job":b["job_id"]}
+            except (ImportError,ValueError,FloatingPointError) as exc:
+                record[name]={"status":"BLOCKED","reason":str(exc)}
+        result[group]=record
+    dump(root/"passive_baselines.json",{"scope":"single-seed passive replay; no closed-loop claims","ledger_sha256":ledger_identity(),"source":source_fingerprint(),"groups":result})
+    return result
+
 def report(jobs,root):
     result=[]; boundaries=[]; comparisons=[]; keyed={}
     refs=reference_values(jobs,root)
@@ -402,7 +453,7 @@ def report(jobs,root):
         p=receipt_path(root,j)
         state=read(p).get("status") if p.exists() else "NOT_RUN"
         row={"job_id":j["job_id"],"block":j["block"],"phase":j["phase"],
-             "method":j["method"],"dataset":group_of(j),"seed":c["seed"],"J":c["stream"]["num_domains"],
+             "method":j["method"],"dataset":c["stream"]["name"],"calibration_group":group_of(j),"seed":c["seed"],"J":c["stream"]["num_domains"],
              "R":c["stream"]["transition_steps"],"N":c["stream"]["total_steps"],
              "scenario":c["stream"]["scenario"],"state":state}
         if s is not None and j.get("runner")=="vbs":
@@ -412,6 +463,7 @@ def report(jobs,root):
             row.update(nll=s.get("mean_prequential_nll"),retention=ret.get("mean_retention_auc"),
                 forgetting=ret.get("mean_final_forgetting"),final_accuracy=ret.get("final_mean_accuracy_seen"),
                 wall_seconds=s.get("wall_seconds"),training_backwards=s.get("training_backwards"),
+                stream_examples=s.get("stream_examples"),training_forwards=s.get("training_forwards"),prediction_forwards=s.get("prediction_forwards"),
                 final_brier=s.get("final_mean_brier"),final_ece=s.get("final_mean_ece"))
             out=root/"runs"/j["job_id"]
             trace=rows(out/"prequential.jsonl")
@@ -422,7 +474,7 @@ def report(jobs,root):
                     schedule=make_schedule(RunConfig.from_dict(policy_config(j,read(MANIFEST),{},dummy=True)).stream)
                     row["independent_adaptation"]=adaptation_delay_metrics(rows(out/"evaluations.jsonl"),schedule.transitions(),{d:x["accuracy"] for d,x in targets.items()})
                 else:row["independent_adaptation"]={"status":"unavailable","reason":"missing_reference_runs"}
-            eligible=trace[200:]
+            eligible=trace[c["detector"]["warmup_steps"]:]
             if eligible:
                 row.update(gate_active_fraction=sum(bool(x.get("alarm_active")) for x in eligible)/len(eligible),
                     diffusion_active_fraction=sum(float(x.get("added_variance_mean",0))>0 for x in eligible)/len(eligible),
@@ -440,7 +492,7 @@ def report(jobs,root):
         result.append(row)
         if s is not None and j["phase"] in {"main","heldout"} and j.get("runner")!="vbs":
             # Exact stream and seed, including ramp, severity, visits and noise.
-            key=json.dumps({"stream":c["stream"],"model":c["model"],"split":j["eval_split"],"q_study":j.get("q_study")},sort_keys=True,separators=(",",":"))
+            key=json.dumps({"stream":c["stream"],"model":c["model"],"split":j["eval_split"],"q_study":j.get("q_study"),"seed":c["seed"],"mc_samples":c["bgd"]["mc_samples"],"prediction_samples":c["bgd"]["prediction_samples"]},sort_keys=True,separators=(",",":"))
             keyed.setdefault(key,[]).append(row)
     for key,group in keyed.items():
         baseline=[r for r in group if r["method"]=="stable"] or [r for r in group if r["method"]=="original"]
@@ -459,7 +511,7 @@ def report(jobs,root):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--phase",choices=("preflight","all","fit","budget","report",*PHASES),default="preflight")
+    p.add_argument("--phase",choices=("preflight","all","fit","budget","report","passive",*PHASES),default="preflight")
     p.add_argument("--job-id")
     p.add_argument("--block",help="Execute only this block; dependencies must already be ready")
     p.add_argument("--output-root",type=Path,default=ROOT/"results/followup_20261201_single_seed")
@@ -473,6 +525,7 @@ def main():
     if a.phase=="fit": fit(jobs,spec,root);return 0
     if a.phase=="budget": fit_budget(jobs,root);return 0
     if a.phase=="report": print(report(jobs,root));return 0
+    if a.phase=="passive": passive_report(jobs,root);return 0
     if a.block and a.phase=="all":
         p.error("--block requires an explicit execution phase")
     if a.block and a.block not in spec["counts"]:
@@ -498,6 +551,7 @@ def main():
         if phase=="closed_loop":fit_competence(jobs,root)
         if phase=="q_audit":audit_q(jobs,root)
     print(report(jobs,root))
+    if a.phase=="all":passive_report(jobs,root)
     return int(bool(failures))
 
 if __name__=="__main__": raise SystemExit(main())

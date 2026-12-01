@@ -2,7 +2,7 @@
   "schema": "drift-followup-ledger-v2-single-seed",
   "basis": "76206e133a7f8241329d64337b2e7268f180dd31",
   "scope": "Single-seed exploratory campaign. Independent stage-specific RNG identities; heldout exploratory only, never confirmatory.",
-  "jobs": 1060,
+  "jobs": 1100,
   "counts": {
     "C00": 3,
     "C01": 15,
@@ -31,7 +31,9 @@
     "C24": 29,
     "C25": 134,
     "C26": 24,
-    "C27": 200
+    "C27": 200,
+    "C28": 24,
+    "C29": 16
   },
   "seeds": [
     12101
@@ -259,9 +261,11 @@
       "Historical auxiliary checkpoint probes, exact historical host/profile and archive reconciliation require original artifacts and host access; no fake training rows.",
       "Original confirmatory inference, multi-seed calibration confidence, and publication-level statistics cannot be satisfied with one seed. Original frozen confirmatory protocol is unchanged.",
       "CIFAR competence and matched-Q are conditional; failures block dependent runs; no silent retuning.",
-      "Exact equal-wallclock matching and externally calibrated Page-Hinkley/ADWIN active treatments remain unimplemented in this unified runner."
+      "Exact equal-wallclock matching and active closed-loop variants of external alarm detectors remain unimplemented; passive detector comparisons are integrated."
     ],
-    "cross_benchmark": "One seed per configuration with independently reserved calibration/development/evaluation roles."
+    "cross_benchmark": "One seed per configuration with independently reserved calibration/development/evaluation roles. Harmonized 20000-update cross-benchmark comparisons; previous stable/corrected rows incorrectly mixed 8000 and 20000 updates. Small-model comparison uses 6000 updates so R800 has a stable hold.",
+    "sensitivity": "Independent one-seed normalizer/threshold/audit per B/K setting. Fixed-backward comparisons match 200000 sampled training backwards, not examples or wall-clock.",
+    "passive_baselines": "Independent threshold-fit and stationary audit of Page-Hinkley, River ADWIN and Bayesian predictive reset on already planned traces; no extra training. Failed audit or missing dependency is recorded."
   },
   "replicates_per_condition": 1,
   "aliases": {
@@ -271,8 +275,56 @@
     "C24-switches16-R0-corrected-s12101": "C07-corrected-switch-fast-s12101"
   },
   "original_905_blob": "ead13c2f201eb48ab261703f6c8516767e5b0a63",
-  "planned_updates": 18208200,
-  "planned_bgd_backward_passes": 180210000,
+  "planned_updates": 22659200,
+  "planned_bgd_backward_passes": 212984000,
   "vbs_jobs": 3,
-  "target_protocols": 45
+  "target_protocols": 45,
+  "phase_counts": {
+    "calibration": 45,
+    "development": 127,
+    "closed_loop": 30,
+    "main": 618,
+    "heldout": 60,
+    "q_audit": 20,
+    "reference": 200
+  },
+  "analysis_tasks": [
+    {
+      "id": "A01",
+      "purpose": "Independent passive Page-Hinkley/ADWIN/Bayesian predictive-reset replay",
+      "state": "integrated_no_training"
+    },
+    {
+      "id": "A02",
+      "purpose": "Independent adaptation-delay scoring and recurrence/retention analysis",
+      "state": "integrated_no_extra_training_beyond_C27"
+    },
+    {
+      "id": "A03",
+      "purpose": "Paired descriptive and measured-compute reporting",
+      "state": "integrated_no_training"
+    },
+    {
+      "id": "A04",
+      "purpose": "Historical archive integrity and checkpoint probes A01–A10",
+      "state": "requires_archive_and_original_host_artifacts",
+      "entrypoint": "scripts/run_track_b_auxiliary.py"
+    },
+    {
+      "id": "A05",
+      "purpose": "Exact source-author VBS and MESU/Li baseline fidelity",
+      "state": "blocked_pending_verified_implementation"
+    },
+    {
+      "id": "A06",
+      "purpose": "Publication-level across-seed inference",
+      "state": "excluded_by_single_seed_requirement"
+    },
+    {
+      "id": "A07",
+      "purpose": "Source parity, tests, synthetic smoke and GPU verification",
+      "state": "requires_execution",
+      "entrypoint": "scripts/run_source_first_pipeline.sh verify"
+    }
+  ]
 }

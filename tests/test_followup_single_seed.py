@@ -33,3 +33,19 @@ def test_batch_pure_exact_exposure():
     assert all(p.from_count in (0,32) and p.to_count in (0,32) for p in s.steps)
     assert s.steps==make_schedule(c).steps
     assert make_schedule(replace(c,batch_pure_mixture=False)).exposure_counts()==s.exposure_counts()
+
+
+def test_cross_benchmark_and_small_model_horizons():
+    r=runner();jobs,_=r.load_plan()
+    assert all(j["config"]["stream"]["total_steps"]==20000 for j in jobs if j["block"] in {"C11","C12","C18","C19"})
+    assert all(j["config"]["stream"]["total_steps"]==6000 for j in jobs if j["block"]=="C26")
+    assert all(j["config"]["stream"]["total_steps"]*j["config"]["bgd"]["mc_samples"]==200000 for j in jobs if j["block"]=="C29")
+
+def test_batch_pure_sampler_handles_empty_source():
+    import torch
+    from drift_aware_bgd.data import TaskFreeStream
+    c=StreamConfig(name="synthetic",num_domains=2,total_steps=100,batch_size=8,transition_steps=20,batch_pure_mixture=True,validation_size=0)
+    stream=TaskFreeStream(c,torch.rand(32,1,32,32),torch.arange(32)%10)
+    for _ in range(c.total_steps):
+        envelope=stream.next_batch()
+        assert envelope.batch.inputs.shape[0]==8

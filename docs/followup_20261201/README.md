@@ -32,9 +32,11 @@ This revision supersedes the 905-row exploratory ledger; original ledger remains
 | C25 | 134 | Matched-Q grid/audit/treatments |
 | C26 | 24 | Small-model BGD/FOO/VBS/SGD/Adam |
 | C27 | 200 | Independent adaptation references |
-| **Total** | **1060** | Includes optional heldout rows |
+| C28 | 24 | Independent B/K calibration cohorts |
+| C29 | 16 | Fixed sampled-backward budget |
+| **Total** | **1100** | Includes optional heldout rows |
 
-Updates: 18208200; planned sampled BGD/point/FOO backwards: 180210000; VBS jobs use a separate compute accounting. 4 exact main-run aliases. 45 independent target protocols.
+Updates: 22659200; planned sampled BGD/point/FOO backwards: 212984000; VBS jobs use a separate compute accounting. 4 exact main-run aliases. 45 independent target protocols.
 
 Run `bash scripts/run_drift_followup.sh --device cuda --data-root /path/to/data` for validation; add `--include-heldout` only after freezing the design, with no selection using test results. Heldout rows are exploratory. Failed competence, calibration, or matching gates block dependent jobs; inspect all failures. Independent matched-Q calibration fits five strengths per method and rate; audit uses separate seed and 15% tolerance, no post-audit retuning. Match is empirical, never exact by assertion. Batch-pure composition uses mirrored draws within transitions to preserve exact total exposures; instantaneous realized rate differs from nominal ramp. Small-model external comparisons share the model and stream but compute differs. Independent stationary target scoring is evaluator-only and does not influence training. Existing calibration safeguards for the original multi-seed confirmatory pipeline remain unchanged.
 
@@ -44,6 +46,10 @@ Run `bash scripts/run_drift_followup.sh --device cuda --data-root /path/to/data`
 - Historical auxiliary checkpoint probes, exact historical host/profile and archive reconciliation require original artifacts and host access; no fake training rows.
 - Original confirmatory inference, multi-seed calibration confidence, and publication-level statistics cannot be satisfied with one seed. Original frozen confirmatory protocol is unchanged.
 - CIFAR competence and matched-Q are conditional; failures block dependent runs; no silent retuning.
-- Exact equal-wallclock matching and externally calibrated Page-Hinkley/ADWIN active treatments remain unimplemented in this unified runner.
+- Exact equal-wallclock matching and active external alarm-detector treatments remain unimplemented. Passive Page-Hinkley/ADWIN/Bayesian predictive reset comparison is integrated.
 
 No hardware runs or successful test execution are claimed by this commit. Preflight and tests must pass before execution. See prior revision for audit history and original rationale.
+
+## Additional integrity fixes
+
+Cross-benchmark C11/C12 and additional Gaussian/rotation conditions use a common 20,000 updates; the prior ledger incorrectly mixed 8,000/20,000 and some Gaussian R3200 rows were infeasible. Small-model comparisons use 6,000 updates. C28 calibrates each changed B/K configuration independently. C29 fixes the sampled backward count at 200,000 for each comparison (not identical sample exposure or FLOPs). Passive analysis runs after training, or separately with `--phase passive`. See manifest `analysis_tasks` for unexecuted archive work and blocked faithful comparator obligations.
