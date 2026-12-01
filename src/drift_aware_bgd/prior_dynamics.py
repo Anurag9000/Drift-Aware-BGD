@@ -1,7 +1,9 @@
 """Proposal-exact additive predictive-prior process variance.
 
 q_max limits the *injected* variance, normalized by initial variance, at
-each step; it never caps or reduces the current posterior variance.
+each step. Optional follow-up caps limit only new diffusion, never reduce
+existing posterior variance. The lifetime budget is in total initial-variance
+units and uses the already-checkpointed optimizer.cumulative_diffusion.
 """
 from __future__ import annotations
 import math
@@ -26,12 +28,16 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
                 "active_fraction": 0.0, "mean_gate": 0.0,
                 "gate_at_floor_fraction": 0.0,
                 "gate_near_unit_fraction": 0.0,
-                "gate_protected_fraction": 0.0}
+                "gate_protected_fraction": 0.0, "relative_variance_mean": 0.0,
+                "precision_discount_mean": 0.0, "precision_discount_max": 0.0,
+                "entropy_increase_mean": 0.0, "process_noise_kl_mean": 0.0,
+                "budget_scale": 1.0}
     cap = cfg.max_added_variance_ratio
     total, capped, active, sum_gate, sum_q = 0, 0, 0, 0.0, 0.0
     floor_bound = 0
     near_unit = 0
     protected = 0
+    pending = []
     for name, _ in optimizer.parameters:
         variance = optimizer.std[name].square()
         base = optimizer.initial_variance[name]
@@ -57,18 +63,46 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
         q = base * raw.clamp(max=cap)
         if not (torch.isfinite(q).all() and (q >= 0).all()):
             raise FloatingPointError("Nonfinite or negative process variance")
-        prior_variance = variance + q
-        if not torch.isfinite(prior_variance).all():
-            raise FloatingPointError("Nonfinite predictive-prior variance")
-        optimizer.std[name].copy_(prior_variance.sqrt())
+        if cfg.max_precision_discount is not None:
+            delta = cfg.max_precision_discount
+            q = torch.minimum(q, variance * (delta / (1.0-delta)))
+        if cfg.max_prior_variance_ratio is not None:
+            q = torch.minimum(q, (base * cfg.max_prior_variance_ratio - variance).clamp_min(0))
+        pending.append((name, variance, q))
         total += q.numel()
         capped += int((raw >= cap).sum())
-        active += int((q > 0).sum())
         sum_gate += float(gate.double().sum())
         floor_bound += int((gate <= cfg.min_gate + 1e-8).sum())
         near_unit += int((gate >= 0.90).sum())
         protected += int((gate < 0.50).sum())
+    budget_scale = 1.0
+    if cfg.max_cumulative_variance_ratio is not None:
+        initial_total = sum(float(v.double().sum()) for v in optimizer.initial_variance.values())
+        remaining = max(0.0, cfg.max_cumulative_variance_ratio * initial_total - optimizer.cumulative_diffusion)
+        proposed = sum(float(q.double().sum()) for _, _, q in pending)
+        if proposed > 0:
+            budget_scale = min(1.0, remaining / proposed)
+    rel_sum = precision_sum = entropy_sum = kl_sum = precision_max = 0.0
+    # Validate the whole proposed intervention before mutating any parameter.
+    updated = []
+    for name, variance, q in pending:
+        q = q * budget_scale
+        prior_variance = variance + q
+        if not torch.isfinite(prior_variance).all() or not (prior_variance > 0).all():
+            raise FloatingPointError("Invalid predictive-prior variance")
+        updated.append((name, prior_variance.sqrt()))
+        active += int((q > 0).sum())
         sum_q += float(q.double().sum())
+        ratio = q.double() / variance.double().clamp_min(1e-300)
+        discount = ratio / (1 + ratio)
+        log_ratio = torch.log1p(ratio)
+        rel_sum += float(ratio.sum())
+        precision_sum += float(discount.sum())
+        precision_max = max(precision_max, float(discount.max()))
+        entropy_sum += float((0.5*log_ratio).sum())
+        kl_sum += float((0.5*(ratio-log_ratio)).sum())
+    for name, std in updated:
+        optimizer.std[name].copy_(std)
     avg_q = sum_q / max(1, total)
     optimizer.last_diffusion = avg_q
     optimizer.cumulative_diffusion += sum_q
@@ -80,4 +114,10 @@ def apply_proposal_diffusion(optimizer, cfg: DiffusionConfig,
         "gate_at_floor_fraction": floor_bound / max(1, total),
         "gate_near_unit_fraction": near_unit / max(1, total),
         "gate_protected_fraction": protected / max(1, total),
+        "relative_variance_mean": rel_sum / max(1, total),
+        "precision_discount_mean": precision_sum / max(1, total),
+        "precision_discount_max": precision_max,
+        "entropy_increase_mean": entropy_sum / max(1, total),
+        "process_noise_kl_mean": kl_sum / max(1, total),
+        "budget_scale": budget_scale,
     }
