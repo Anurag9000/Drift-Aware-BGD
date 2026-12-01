@@ -59,3 +59,40 @@ def test_gaussian_uses_calibration_backend():
 def test_proposal_power_ramps():
     jobs,_=runner().load_plan()
     assert all(j["config"]["stream"]["ramp_power"]==4 for j in jobs if j["config"]["stream"]["ramp"]=="power")
+
+def test_priority_order_and_invariants():
+    r=runner();jobs,spec=r.load_plan()
+    r.validate_priority(jobs,spec)
+    assert len(jobs)==1094
+    assert len({j["job_id"] for j in jobs})==1094
+    assert jobs[0]["block"]=="C00"
+    assert all(j["phase"]=="heldout" for j in jobs[-60:])
+    assert all(j["priority_tier"]==1 for j in jobs if j["block"]=="C05")
+    assert max(j["execution_order"] for j in jobs if j["block"]=="C05")<min(j["execution_order"] for j in jobs if j["block"]=="C25")
+    assert all(j["priority_tier"]<=2 for j in jobs if j["block"]=="C03" and j["config"]["stream"]["num_domains"]<=5)
+
+def test_priority_executor_uses_ledger_not_phase_barriers(monkeypatch,tmp_path):
+    r=runner();jobs,spec=r.load_plan()
+    calls=[]
+    monkeypatch.setattr(r,"prepare_priority_artifacts",lambda *a:None)
+    monkeypatch.setattr(r,"execute",lambda j,*a:(calls.append(j["job_id"]) or "VERIFIED_COMPLETE"))
+    monkeypatch.setattr(r,"report",lambda *a:{})
+    assert r.run_priority(jobs,spec,tmp_path,tmp_path,"cpu",False,False,through_tier=2)==0
+    assert calls==[j["job_id"] for j in jobs if j["priority_tier"]<=2]
+    calls.clear()
+    assert r.run_priority(jobs,spec,tmp_path,tmp_path,"cpu",False,False)==0
+    assert calls==[j["job_id"] for j in jobs if j["phase"]!="heldout"]
+    calls.clear()
+    assert r.run_priority(jobs,spec,tmp_path,tmp_path,"cpu",False,True)==0
+    assert calls==[j["job_id"] for j in jobs]
+
+def test_priority_metadata_does_not_change_seed_normalized_identity():
+    r=runner();jobs,_=r.load_plan()
+    keys=[]
+    for j in jobs:
+        item=json.loads(json.dumps(j))
+        for k in ("job_id","priority_tier","execution_order"):item.pop(k)
+        for k in ("seed","output_dir"):item["config"].pop(k)
+        for k in ("training_seed","transformation_seed"):item["config"]["stream"].pop(k)
+        keys.append(json.dumps(item,sort_keys=True))
+    assert len(keys)==len(set(keys))

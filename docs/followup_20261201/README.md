@@ -57,3 +57,24 @@ Cross-benchmark C11/C12 and additional Gaussian/rotation conditions use a common
 Gaussian methods and stationary references share the same independent diagonal BGD backend, consistent with existing Gaussian calibration. Duplicate identical Gaussian scale-two main jobs reuse aliases instead of retraining. Heldout execution is explicit opt-in and also requires passed independent original-protocol passive and closed-loop stationary validation. Failure blocks dependent rows; no threshold retuning on heldout data.
 
 Power-ramp conditions use p=4 as specified by the proposal. The campaign report retains available detection, posterior, exposure, recurrence, recovery and compute diagnostics from verified training summaries.
+
+## Priority-first execution (all 1,094 jobs retained)
+
+The JSONL line order is now the execution order; each row records `execution_order` and `priority_tier`. The default `--phase all` follows this order, rather than running every calibration/development job globally first. Required calibration, dose, matched-Q and competence proofs are generated on demand from independent sources. Full validation is performed before launch; prerequisite order is checked against the manifest. Reports are emitted at tier boundaries and on exit. Failed science is not retried automatically and dependent jobs remain blocked; independent later jobs are still attempted. No training settings, seed assignments, or job IDs changed in this scheduling revision.
+
+| Tier | Priority | Jobs | Positions |
+|---|---|---:|---|
+| 1 | Core BGD and VG-BGD viability | 63 | 1–63 |
+| 2 | Main research mechanisms and sequential domains | 168 | 64–231 |
+| 3 | Generalization and remaining primary factors | 410 | 232–641 |
+| 4 | Causal and resource-matched sensitivity | 262 | 642–903 |
+| 5 | Harder benchmark and remaining auxiliary references | 131 | 904–1034 |
+| 6 | Frozen held-out assessment | 60 | 1035–1094 |
+
+Run all (including optional frozen heldout, when explicitly authorized):
+
+```bash
+bash scripts/run_drift_followup.sh --device cuda --data-root /path/to/data --include-heldout
+```
+
+Inspect the order without running training: `python scripts/run_drift_followup.py --list-order`. Optional `--through-tier 2` or `--through-order 100` applies only to `--phase all`; rerun without the cutoff to continue, reusing verified same-identity receipts. Explicit phase or job-id commands remain manual diagnostic paths and require their prerequisite proof files. The revised ledger/runner fingerprint differs from previous commits; do not silently reuse receipts from a different ledger identity. If a previous revision has been run, preserve it and use a distinct `--output-root` for the new revision or explicitly audit compatibility before migration. Single coordinator recommended; no changes to hardware parallelism.

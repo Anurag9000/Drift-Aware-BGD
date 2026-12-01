@@ -71,12 +71,14 @@ def load_plan():
         raise ValueError("Expected strict single-seed protocol")
     keys=[]
     for j in jobs:
-        item=json.loads(json.dumps(j)); item.pop("job_id"); c=item["config"]
+        item=json.loads(json.dumps(j)); item.pop("job_id")
+        item.pop("priority_tier",None); item.pop("execution_order",None); c=item["config"]
         for k in ("seed", "output_dir"): c.pop(k,None)
         for k in ("training_seed","transformation_seed"): c["stream"].pop(k,None)
         keys.append(json.dumps(item,sort_keys=True))
     if len(keys)!=len(set(keys)):
         raise ValueError("Repeated seed-normalized experiment condition")
+    validate_priority(jobs,spec)
     return jobs,spec
 
 def policy_config(job, spec, calibration, *, dummy=False):
@@ -473,7 +475,8 @@ def report(jobs,root):
         row={"job_id":j["job_id"],"block":j["block"],"phase":j["phase"],
              "method":j["method"],"dataset":c["stream"]["name"],"calibration_group":group_of(j),"seed":c["seed"],"J":c["stream"]["num_domains"],
              "R":c["stream"]["transition_steps"],"N":c["stream"]["total_steps"],
-             "scenario":c["stream"]["scenario"],"state":state}
+             "scenario":c["stream"]["scenario"],"state":state,
+             "priority_tier":j["priority_tier"],"execution_order":j["execution_order"]}
         if s is not None and j.get("runner")=="vbs":
             row.update(vbs_summary=s,comparison_scope="VBS experimental; no comparable retention AUC")
         elif s is not None:
@@ -529,6 +532,92 @@ def report(jobs,root):
          "boundary_events":boundaries,"paired_seed_differences":comparisons}
     dump(root/"analysis.json",doc); return doc["counts"]
 
+
+def budget_sources(jobs,j):
+    exact=[x for x in jobs if x.get("budget_source_key")==j.get("budget_key")]
+    return exact or [x for x in jobs if x["phase"]=="development" and x["method"]=="corrected"
+        and group_of(x)==group_of(j) and x["config"]["stream"]["transition_steps"]==j["config"]["stream"]["transition_steps"]]
+
+def priority_dependencies(jobs,j):
+    deps=[]
+    if j["detector_policy"]!="off" or j["phase"]=="heldout":
+        deps.extend(x for x in jobs if x.get("calibration_role") and group_of(x)==group_of(j))
+    if j.get("budget_key"):
+        sources=budget_sources(jobs,j)
+        if len(sources)!=1:raise ValueError("Single-seed dose dependency must have exactly one source: "+j["job_id"])
+        deps.extend(sources)
+    if j.get("q_role") in {"audit","main"}:
+        deps.extend(x for x in jobs if x.get("q_study")==j["q_study"] and
+            (x.get("q_role")=="fit" or j["q_role"]=="main" and x.get("q_role")=="audit"))
+    if j.get("requires_competence"):
+        deps.extend(x for x in jobs if x.get("competence_gate")==j["requires_competence"])
+    if j["phase"]=="heldout":
+        deps.extend(x for x in jobs if x["block"]=="C13" and x["phase"]=="closed_loop")
+    return sorted({x["job_id"] for x in deps})
+
+def validate_priority(jobs,spec):
+    tiers=spec["execution_priority"]["tiers"]
+    if [j["execution_order"] for j in jobs]!=list(range(1,len(jobs)+1)):
+        raise ValueError("Ledger execution order is not contiguous")
+    if [j["priority_tier"] for j in jobs]!=sorted(j["priority_tier"] for j in jobs):
+        raise ValueError("Priority tiers are not monotonic")
+    position={j["job_id"]:j["execution_order"] for j in jobs}
+    counts=Counter(j["priority_tier"] for j in jobs)
+    if counts!={t["tier"]:t["jobs"] for t in tiers}:raise ValueError("Priority counts mismatch")
+    for t in tiers:
+        orders=[j["execution_order"] for j in jobs if j["priority_tier"]==t["tier"]]
+        if (orders[0],orders[-1])!=(t["first"],t["last"]):raise ValueError("Priority range mismatch")
+    edges=0
+    for j in jobs:
+        deps=priority_dependencies(jobs,j);edges+=len(deps)
+        if any(position[d]>=position[j["job_id"]] for d in deps):
+            raise ValueError("Priority order violates prerequisites: "+j["job_id"])
+        if j["phase"]=="heldout" and j["priority_tier"]!=tiers[-1]["tier"]:
+            raise ValueError("Heldout must be last")
+    if edges!=spec["execution_priority"]["dependency_edges"]:raise ValueError("Dependency count mismatch")
+
+def prepare_priority_artifacts(jobs,spec,root,j,prepared):
+    """Generate only the proofs needed by the next job, once per invocation.
+    Failed source runs remain explicit; execute() enforces existing scientific gates.
+    No proof is fitted using main or heldout outcomes.
+    """
+    group=group_of(j)
+    if (j["detector_policy"]!="off" or j["phase"]=="heldout") and ("calibration",group) not in prepared:
+        cohort=[x for x in jobs if x.get("calibration_role") and group_of(x)==group]
+        if len(cohort)==3 and all(verified(root,x) is not None for x in cohort):
+            fit_group(jobs,spec,root,group)
+        elif calibration_path(root,j).exists():
+            raise ValueError("Existing calibration has incomplete source evidence: "+group)
+        prepared.add(("calibration",group))
+    if j.get("budget_key") and ("budget",group) not in prepared:
+        fit_budget(jobs,root)
+        prepared.add(("budget",group))
+    if j.get("q_role") in {"audit","main"} and ("q_fit","all") not in prepared:
+        fit_q(jobs,root);prepared.add(("q_fit","all"))
+    if j.get("q_role")=="main" and ("q_audit","all") not in prepared:
+        audit_q(jobs,root);prepared.add(("q_audit","all"))
+    if j.get("requires_competence") and ("competence","all") not in prepared:
+        fit_competence(jobs,root);prepared.add(("competence","all"))
+
+def run_priority(jobs,spec,root,data_root,device,allow_infra_retry,include_heldout,
+                 through_tier=None,through_order=None):
+    failures=[];prepared=set();last_tier=None
+    for j in jobs:
+        tier=j["priority_tier"];order=j["execution_order"]
+        if through_tier is not None and tier>through_tier:break
+        if through_order is not None and order>through_order:break
+        if j["phase"]=="heldout" and not include_heldout:continue
+        if tier!=last_tier:
+            if last_tier is not None:
+                print("PRIORITY TIER",last_tier,"complete; report",report(jobs,root),flush=True)
+            print("PRIORITY TIER",tier,"starting",flush=True);last_tier=tier
+        prepare_priority_artifacts(jobs,spec,root,j,prepared)
+        status=execute(j,spec,root,data_root,device,allow_infra_retry)
+        print(f'{order}/{len(jobs)} T{tier} {j["job_id"]} {status}',flush=True)
+        if status!="VERIFIED_COMPLETE":failures.append(j["job_id"])
+    print(report(jobs,root),flush=True)
+    return int(bool(failures))
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--phase",choices=("preflight","all","fit","budget","report","passive",*PHASES),default="preflight")
@@ -539,8 +628,16 @@ def main():
     p.add_argument("--device",choices=("cpu","cuda","auto"),default="auto")
     p.add_argument("--retry-infrastructure",action="store_true")
     p.add_argument("--include-heldout",action="store_true",help="Explicitly authorize frozen single-seed heldout assessment; not confirmatory")
+    p.add_argument("--list-order",action="store_true",help="Print all frozen job positions and tiers; no training")
+    p.add_argument("--through-tier",type=int,choices=range(1,7),help="Optional stop after this priority tier; default all")
+    p.add_argument("--through-order",type=int,help="Optional stop after this global job position; default all")
     a=p.parse_args(); root=a.output_root.resolve(); root.mkdir(parents=True,exist_ok=True)
     jobs,spec=load_plan()
+    if a.list_order:
+        for j in jobs:print(f'{j["execution_order"]:04d} T{j["priority_tier"]} {j["phase"]} {j["job_id"]}')
+        return 0
+    if (a.through_tier is not None or a.through_order is not None) and (a.phase!="all" or a.job_id or a.block):p.error("Priority cutoffs require --phase all without --job-id or --block")
+    if a.through_order is not None and not 1<=a.through_order<=len(jobs):p.error("Order outside ledger")
     if a.phase=="preflight": print(json.dumps(preflight(jobs,spec),indent=2));return 0
     if a.phase=="fit": fit(jobs,spec,root);return 0
     if a.phase=="budget": fit_budget(jobs,root);return 0
@@ -558,8 +655,12 @@ def main():
         status=execute(matches[0],spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
         print(status);return int(status!="VERIFIED_COMPLETE")
     print(json.dumps(preflight(jobs,spec)))
+    if a.phase=="all":
+        status=run_priority(jobs,spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure,a.include_heldout,a.through_tier,a.through_order)
+        if a.through_tier is None and a.through_order is None:passive_report(jobs,root)
+        return status
     failures=[]
-    for phase in PHASES if a.phase=="all" else (a.phase,):
+    for phase in (a.phase,):
         if phase=="heldout" and not a.include_heldout:continue
         for j in jobs:
             if j["phase"]!=phase or (a.block and j["block"]!=a.block): continue
@@ -571,7 +672,6 @@ def main():
         if phase=="closed_loop":fit_competence(jobs,root)
         if phase=="q_audit":audit_q(jobs,root)
     print(report(jobs,root))
-    if a.phase=="all":passive_report(jobs,root)
     return int(bool(failures))
 
 if __name__=="__main__": raise SystemExit(main())
