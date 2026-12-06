@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/__main__.py", line 4, in <module>
+    main()
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/cli.py", line 1514, in main
+    result = train_run(
+             ^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/training.py", line 502, in train_run
+    detector.update_gradient(opt.last_g)
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/src/drift_aware_bgd/proposal_detector.py", line 108, in update_gradient
+    dot += float((short*long).sum())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

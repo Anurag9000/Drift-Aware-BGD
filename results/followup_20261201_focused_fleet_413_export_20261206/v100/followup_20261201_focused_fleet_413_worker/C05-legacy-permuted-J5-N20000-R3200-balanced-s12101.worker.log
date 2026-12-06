@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 701, in <module>
+    if __name__=="__main__": raise SystemExit(main())
+                                              ^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 679, in main
+    status=execute(matches[0],spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 409, in execute
+    done=subprocess.run(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.cache/drift-aware-bgd/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.cache/drift-aware-bgd/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 1201, in communicate
+    self.wait()
+  File "/home/anurag24092/.cache/drift-aware-bgd/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.cache/drift-aware-bgd/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 2053, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.cache/drift-aware-bgd/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 2011, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

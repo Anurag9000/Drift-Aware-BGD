@@ -1,0 +1,193 @@
+{
+  "adaptation_target_values": null,
+  "adaptation_targets_sha256": null,
+  "code_fingerprint": "35b9d3d7ce8f19b4f949dca783fc3bbfa86144b51a7253e15c763b5dd8a1013c",
+  "completed_checkpoint_record": {
+    "bytes": 10714602,
+    "sha256": "0c9005e8e7e73245c0a6cd77847033d38853188020e5372e5e7e17e022d4e5c9"
+  },
+  "completed_trace_hashes": {
+    "environment_truth.jsonl": {
+      "bytes": 14540046,
+      "sha256": "6a8d0ff304d8257bf1c64eaaaadf487443b692a84046db4cd8a5a5add3060b50"
+    },
+    "evaluations.jsonl": {
+      "bytes": 8131,
+      "sha256": "c4d16e81b75c89f526052e2ab17896087532189a002de835c8914b0b5f241eb1"
+    },
+    "prequential.jsonl": {
+      "bytes": 23302304,
+      "sha256": "ba659850b9e214721215802fe374e13aa6c828baf46eda20330159164c21dbfd"
+    }
+  },
+  "config": {
+    "bgd": {
+      "backend": "original",
+      "foo_alpha": 0.5,
+      "foo_eta": 1,
+      "gradient_reduction": "sum",
+      "mc_samples": 10,
+      "mean_eta": 0.1,
+      "min_std": 1e-08,
+      "optimizer": "bgd",
+      "point_lr": 0.03,
+      "prediction_samples": 10,
+      "std_init": 0.015
+    },
+    "checkpoint_interval": 1000,
+    "detector": {
+      "alarm_consecutive": 3,
+      "alarm_high": 0.6,
+      "alarm_low": 0.25,
+      "audit_empirically_passed": false,
+      "audit_sha256": null,
+      "calibration": {
+        "conflict": {
+          "mad": 0.06614651821218337,
+          "median": 0.5335775432130281,
+          "scale_floor": 0.0005335775432130281
+        },
+        "kl": {
+          "mad": 1.1753864410269826e-07,
+          "median": 3.255474340609894e-07,
+          "scale_floor": 1e-06
+        },
+        "surprise": {
+          "mad": 0.05232980102300644,
+          "median": 0.20136260241270065,
+          "scale_floor": 0.00020136260241270066
+        }
+      },
+      "calibration_sha256": null,
+      "closed_loop_audit_sha256": null,
+      "closed_loop_empirically_passed": false,
+      "cooldown_steps": 30,
+      "cusum_anti_windup": true,
+      "cusum_fast_decay": 0.7,
+      "cusum_high": 80.0,
+      "cusum_instantaneous": false,
+      "cusum_kappa": 0.1,
+      "cusum_leak": 0.95,
+      "cusum_low": 1.0,
+      "cusum_max": 100.0,
+      "cusum_slow_decay": 0.98,
+      "cusum_weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "enabled": true,
+      "excess_threshold": 0.5,
+      "fast_decay": 0.85,
+      "fast_high": 1.5,
+      "fast_low": 0.15,
+      "gradient_decay": 0.99,
+      "gradient_weight": 0.25,
+      "kl_evidence_basis": "likelihood_only",
+      "mode": "proposal_cusum",
+      "persistent_decay": 0.98,
+      "persistent_high": 0.8,
+      "persistent_low": 0.08,
+      "quiet_consecutive": 5,
+      "record_full_posterior_kl": true,
+      "reference_rate": 0.003,
+      "threshold_holdout_runs": 0,
+      "threshold_holdout_steps": 0,
+      "thresholds_calibrated": false,
+      "use_gradient_conflict": false,
+      "warmup_steps": 200,
+      "z_clip": 10.0
+    },
+    "device": "cuda",
+    "diffusion": {
+      "constant_budget_sha256": null,
+      "constant_budget_source_runs": 0,
+      "constant_budget_source_steps": 0,
+      "constant_level": 1,
+      "exponent": 2,
+      "gate_threshold": 0.5,
+      "matched_q_audit_path": null,
+      "matched_q_audit_sha256": null,
+      "matched_q_calibration_path": null,
+      "matched_q_calibration_sha256": null,
+      "max_added_variance_ratio": 0.5,
+      "max_cumulative_variance_ratio": 1,
+      "max_precision_discount": 0.02,
+      "max_prior_variance_ratio": 4,
+      "max_std_multiplier": 2.0,
+      "min_gate": 0,
+      "mode": "proposal_gate_power",
+      "rate_gain": 1.0,
+      "strength": 0.001,
+      "temporal_burst_steps": 20,
+      "temporal_delay_steps": 10,
+      "temporal_ema_decay": 0.9,
+      "temporal_gate": "identity",
+      "temporal_off_threshold": 0.25,
+      "temporal_on_threshold": 0.65
+    },
+    "evaluation_interval": 500,
+    "model": {
+      "backbone": "mlp",
+      "hidden_dim": 200,
+      "initialization": "legacy_xavier",
+      "input_dim": 1024,
+      "num_classes": 10,
+      "source_architecture": "original"
+    },
+    "output_dir": "/home/[restricted-account]/Projects/Drift-Aware-BGD/results/followup_20261201_focused_fleet_413_worker/runs/C11-corrected-rotated-J2-N20000-R0-stationary-s12231",
+    "prediction_interval": 1,
+    "seed": 12231,
+    "stream": {
+      "batch_size": 128,
+      "chunk_steps": 100,
+      "cifar_corruption": "brightness",
+      "cifar_severity_scale": 0.3,
+      "fixed_hold_steps": 0,
+      "gaussian_class_separation": 3,
+      "gaussian_dim": 16,
+      "gaussian_shift_scale": 2,
+      "gaussian_std": 1,
+      "gaussian_test_size": 10000,
+      "gaussian_train_size": 10000,
+      "max_eval_examples": 1000,
+      "name": "rotated",
+      "num_domains": 2,
+      "paper_beta": 3,
+      "paper_sampler_backend": "torch",
+      "pulse_steps": 200,
+      "ramp": "cosine",
+      "ramp_power": 2,
+      "rotation_angles": [
+        0,
+        90
+      ],
+      "scenario": "stationary",
+      "severity": "strong",
+      "stationary_domain": 0,
+      "stationary_noise_std": 0,
+      "switch_count": 8,
+      "total_steps": 20000,
+      "training_seed": 12231,
+      "transformation_seed": 112231,
+      "transition_steps": 0,
+      "validation_size": 5000,
+      "visit_domains": [],
+      "visit_holds": []
+    },
+    "strict_determinism": false
+  },
+  "config_digest": "fec2e0d033c41ef6e1f9bc01c680bbabb909490b187de8d128fe7b2252acd172",
+  "dataset_fingerprints": {
+    "test": "3b43ce94bc942047d000c2ec16d9f7160246d782df67b1167a5de4862031d2f4",
+    "train": "7aee82a7a30dedcbcbf6f674b5824cc2dba03ee829fed6e4e91f1093f1ed3ac4",
+    "validation": "d8eb3a1c360688f9d4fd3da9cf49243f4c318e370e596f6949411f97643ce958"
+  },
+  "evaluation_split": "validation",
+  "execution_artifact_id": "b05f717947bcc9b1e5da4109c1f91c4035d5dbad4036f64f05784809f8cb01ce",
+  "method": "proposal_gate_power",
+  "scientific_condition_id": "3cfbe9dbb62ef93807d373e98ec0f1d7c007af4a453d71c642964e61e8240a70",
+  "status": "completed",
+  "stochastic_run_id": "48c8eb80cec4b67c462051bc56e925d0bda74ef44e3979c15bb76aee0db386b1",
+  "version": "0.1.0"
+}

@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 701, in <module>
+    if __name__=="__main__": raise SystemExit(main())
+                                              ^^^^^^
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 679, in main
+    status=execute(matches[0],spec,root,a.data_root.resolve(),a.device,a.retry_infrastructure)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 380, in execute
+    if j.get("runner")=="vbs":return execute_vbs(j,root,data_root,device,meta,path)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/scripts/run_drift_followup.py", line 324, in execute_vbs
+    run.save(frozen)
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/src/drift_aware_bgd/vbs_experiment.py", line 147, in save
+    file.write_text(json.dumps(self.as_dict(),sort_keys=True,indent=2)+"\n")
+                               ^^^^^^^^^^^^^^
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/src/drift_aware_bgd/vbs_experiment.py", line 116, in as_dict
+    omit_track_b_defaults(payload)
+  File "/home/[restricted-account]/Projects/Drift-Aware-BGD/src/drift_aware_bgd/config.py", line 622, in omit_track_b_defaults
+    payload[section].pop(key, None)
+    ~~~~~~~^^^^^^^^^
+KeyError: 'diffusion'
