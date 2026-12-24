@@ -617,6 +617,9 @@ def omit_track_b_defaults(payload: dict) -> None:
         ("stream", {"track_b_gaussian_kind": "translated", "track_b_label_rate": 0.0,
                     "track_b_label_start": 0, "track_b_label_steps": 0, "batch_pure_mixture": False}),
     ):
+        values = payload.get(section)
+        if values is None:
+            continue
         for key, value in defaults.items():
-            if payload.get(section, {}).get(key) == value:
-                payload[section].pop(key, None)
+            if key in values and values[key] == value:
+                del values[key]

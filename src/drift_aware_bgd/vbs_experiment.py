@@ -250,11 +250,11 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         learner.load_state_dict(payload["neural_vbs"])
         if learner.steps!=stream.cursor:
             raise ValueError("Neural VBS checkpoint cursor/learner step mismatch")
-        torch.set_rng_state(payload["torch_cpu_rng"])
+        torch.set_rng_state(payload["torch_cpu_rng"].cpu())
         random.setstate(payload["python_rng"])
         np.random.set_state(payload["numpy_rng"])
         if device.type=="cuda":
-            torch.cuda.set_rng_state_all(payload["torch_cuda_rng"])
+            torch.cuda.set_rng_state_all([s.cpu() for s in payload["torch_cuda_rng"]])
         for file,prefix in verified_prefixes.items():
             restore_attested_vbs_trace_prefix(file,prefix)
     max_step=len(stream.schedule) if stop_after is None else min(

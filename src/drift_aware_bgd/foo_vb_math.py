@@ -5,6 +5,7 @@ source. NOT a complete optimizer or a validated baseline implementation.
 """
 from __future__ import annotations
 import math
+import os
 import torch
 
 
@@ -16,8 +17,15 @@ def solve_matrix_equation(v_mat, e_mat, *, preserve_input_dtype=False):
         raise ValueError("V and E must be identically shaped square matrices")
     if not (torch.isfinite(v_mat).all() and torch.isfinite(e_mat).all()):
         raise FloatingPointError("Nonfinite matrix fixed-point input")
+    # Consumer GPUs run float64 eigendecompositions many times slower than the
+    # CPU. Setting DRIFT_BGD_FOO_SOLVER_DEVICE=cpu moves only this solve.
+    solver = os.environ.get("DRIFT_BGD_FOO_SOLVER_DEVICE", "").strip()
+    if solver not in {"", "cpu"}:
+        raise ValueError("DRIFT_BGD_FOO_SOLVER_DEVICE must be unset or 'cpu'")
     v = v_mat.double()
     e = e_mat.double()
+    if solver:
+        v, e = v.cpu(), e.cpu()
     # V is formed as A @ A.T in the optimizer.  A float32 GEMM may leave
     # roundoff-sized antisymmetric residue, which must not be judged using a
     # float64 tolerance after conversion.  Admit only a dimension-scaled
@@ -44,7 +52,8 @@ def solve_matrix_equation(v_mat, e_mat, *, preserve_input_dtype=False):
     x = l @ (uu @ vh) - 0.5*ve
     if not torch.isfinite(x).all():
         raise FloatingPointError("Nonfinite matrix-equation output")
-    return x.to(v_mat.dtype if preserve_input_dtype else torch.float32)
+    return x.to(device=v_mat.device,
+                dtype=v_mat.dtype if preserve_input_dtype else torch.float32)
 
 
 @torch.no_grad()

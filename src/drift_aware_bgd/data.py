@@ -226,7 +226,7 @@ class DomainQueue:
             raise ValueError("Queue offset out of range")
         self.order = state["order"].clone()
         self.offset = state["offset"]
-        self.generator.set_state(state["rng_state"])
+        self.generator.set_state(state["rng_state"].cpu())
 
 
 class TaskFreeStream:
@@ -319,8 +319,8 @@ class TaskFreeStream:
             raise ValueError("Stream domain count mismatch")
         for queue, saved in zip(self.queues, state["queues"]):
             queue.load_state_dict(saved)
-        self.mix_generator.set_state(state["mix_rng_state"])
-        self.noise_generator.set_state(state["noise_rng_state"])
+        self.mix_generator.set_state(state["mix_rng_state"].cpu())
+        self.noise_generator.set_state(state["noise_rng_state"].cpu())
         self.cursor = int(state["cursor"])
 
 

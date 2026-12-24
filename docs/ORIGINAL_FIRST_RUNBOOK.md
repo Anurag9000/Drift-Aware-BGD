@@ -24,9 +24,13 @@ Diagnostic CUSUM mode is enabled as an instrumentation class but its detector de
 
 Enable the frozen detector via the calibration file. Use a new output directory and explicitly select the pinned original optimizer backend.
 
-    python -m drift_aware_bgd run --config configs/reference.json --bgd-backend original --cusum-calibration results/calibration/proposal_cusum.json --method proposal_selective --transition 200 --output results/pilot_vg_bgd_proposal --eval-split validation
+    python -m drift_aware_bgd run --config configs/proposal_balanced_run.json --cusum-calibration results/calibration/proposal_cusum.json --method proposal_selective --output results/pilot_vg_bgd_proposal --eval-split validation
+
+The run configuration must share the model and BGD settings of the calibration configuration; `configs/reference.json` does not and is refused.
 
 Run the same stream and seed with --method none, proposal_global, and proposal_constant as declared comparisons. The constant diffusion strength/level must be frozen from separate validation data, not after inspecting held-out results.
+
+**Stability warning.** With the published settings used by these two configurations (`std_init` 0.06, `mean_eta` 1, original initialisation), plain BGD diverged within 100 steps for 6 of 10 training seeds tried (1, 3, 4, 5, 6, 42) on an RTX 3050; at `mean_eta` 0.5 nine of nine completed. The run configuration uses seed 7, which completes. Decide the learning-rate factor on validation data before the study, apply it to the calibration and run configurations alike, and report every diverged run.
 
 ## Scientific restrictions
 

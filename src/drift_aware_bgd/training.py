@@ -381,9 +381,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         rng_train.set_state(state["rng_train"])
         rng_predict.set_state(state["rng_predict"])
         rng_eval.set_state(state["rng_eval"])
-        torch.set_rng_state(state["torch_rng_cpu"])
+        torch.set_rng_state(state["torch_rng_cpu"].cpu())
         if device.type == "cuda" and state.get("torch_rng_cuda") is not None:
-            torch.cuda.set_rng_state_all(state["torch_rng_cuda"])
+            torch.cuda.set_rng_state_all([s.cpu() for s in state["torch_rng_cuda"]])
         random.setstate(state["python_rng"])
         np.random.set_state(state["numpy_rng"])
         elapsed_previous = float(state.get("elapsed_seconds", 0))

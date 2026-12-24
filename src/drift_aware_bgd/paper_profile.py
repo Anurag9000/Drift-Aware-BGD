@@ -158,7 +158,7 @@ class OriginalPaperStream:
         self.cursor = int(state["cursor"])
         for q, saved in zip(self.queues, state["queues"]):
             q.load_state_dict(saved)
-        self.generator.set_state(state["generator_state"])
+        self.generator.set_state(state["generator_state"].cpu())
         if self.numpy_rng is not None:
             if state.get("numpy_rng_state") is None:
                 raise ValueError("Missing original NumPy sampler RNG state")
