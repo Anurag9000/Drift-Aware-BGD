@@ -121,8 +121,27 @@ def run_stationary_targets(base: RunConfig, *,
     return report
 
 
+def _document_for(path: str | Path, cfg: RunConfig) -> Path:
+    """Targets are per stream seed: a directory holds one document for each."""
+    path = Path(path)
+    if not path.is_dir():
+        return path
+    matches = []
+    for candidate in sorted(path.glob("*.json")):
+        document = json.loads(candidate.read_text())
+        if (document.get("target_type") == "independent_stationary_reference"
+                and document.get("protocol") == protocol_keys(cfg)):
+            matches.append(candidate)
+    if len(matches) != 1:
+        raise ValueError(
+            f"Target directory needs exactly one document for this stream "
+            f"protocol (training_seed={cfg.stream.training_seed}); "
+            f"found {len(matches)}")
+    return matches[0]
+
+
 def load_adaptation_targets(path: str | Path, cfg: RunConfig) -> dict[int,float]:
-    report = json.loads(Path(path).read_text())
+    report = json.loads(_document_for(path, cfg).read_text())
     if report.get("target_type") != "independent_stationary_reference":
         raise ValueError("Adaptation thresholds must originate from independent references")
     if report.get("split") != "validation":

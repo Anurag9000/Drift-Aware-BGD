@@ -359,7 +359,8 @@ def main(argv=None) -> None:
                        help="Never download datasets while executing planned jobs")
     suite.add_argument("--eval-split", choices=("validation","test"), default="validation")
     suite.add_argument("--resume", action="store_true")
-    suite.add_argument("--adaptation-targets", default=None)
+    suite.add_argument("--adaptation-targets", default=None,
+        help="Target document, or a directory with one document per stream seed")
     audit = sub.add_parser("validate", help="Validate scientific results for one run")
     audit.add_argument("output")
     audit.add_argument("--replay-heldout", action="store_true")

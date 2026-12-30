@@ -40,3 +40,7 @@ To plan confirmatory original-BGD proposal studies:
 A proposal pilot without a proven matched constant may use the explicitly
 exploratory \`proposal_pilot\` plan. The confirmatory \`proposal\` stage
 rejects missing frozen process-noise budget provenance.
+
+## Scope of the equal-budget match
+
+The frozen configurations fit the constant on balanced streams with 200 transition steps at strong severity only. The same value is used in every rate and severity cell, so the total injected variance is matched only in that source condition. Report the realised cumulative process variance per cell and do not describe the constant control as equal-budget elsewhere.

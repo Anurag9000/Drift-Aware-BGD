@@ -39,3 +39,7 @@ In the original neural VBS helper, `diffusion == 1.0` generates only the `s_t=0`
 ## Bounded VBS change-history state
 
 The authors' neural helper truncates old change-point decisions after a configured `max_decision_length` (default 2000). The online PyTorch adaptation now likewise keeps a bounded suffix of the last `decision_history_limit=2000` decisions per hypothesis, without dropping the underlying posterior or accumulated evidence score. Prequential logs and resume-checkpoint validation enforce the suffix length `min(completed_steps, limit)`. This limits historical path storage independent of stream length; per-step trace size remains O(limit), so extremely long streams may additionally require periodic/sampled diagnostics.
+
+## Known limitation: the jump hypothesis is never selected in the recorded runs
+
+In all ten recorded neural VBS runs (Track B block B09) `change_probability` is 0.0 at every step. The stay and jump children both start at the parent posterior, and the jump child's broadened prior gives it a KL penalty at initialisation (about 0.128 nats per parameter for a broadening factor of 1.5, times beta, divided by the batch size) that two Adam steps cannot remove. The ELBO gap therefore reflects the initialisation and not the data. These runs behave as a single continually updated posterior and must not be reported as a VBS baseline. A usable adaptation needs a different jump initialisation or a much larger inner-step budget, validated on development seeds.

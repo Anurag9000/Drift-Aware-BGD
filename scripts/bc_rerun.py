@@ -258,7 +258,7 @@ class Campaign:
             if not path.is_file():
                 raise RuntimeError(f"Missing calibration or audit gate: {path}")
             data = json.loads(path.read_text())
-            if data.get("code_fingerprint", data.get("source_fingerprint")) not in (None, source_fingerprint()):
+            if data.get("code_fingerprint", data.get("source_fingerprint")) != source_fingerprint():
                 raise RuntimeError(f"Wrong code revision for evidence: {path}")
             if name in ("stationary_audit.json", "closed_loop.json") and (
                     not data.get("passed")):

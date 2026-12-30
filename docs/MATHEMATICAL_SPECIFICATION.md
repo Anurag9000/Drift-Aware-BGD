@@ -55,3 +55,14 @@ integration across fixed checkpoints.
 Posterior process-noise capping controls the injected prior diffusion.
 It does not clamp the original BGD posterior recursion, because doing so
 would change the no-diffusion baseline.
+
+## Detection metrics across batch sizes
+
+The matching tolerance (100), detection delay and false-alarm rate are expressed in online updates. They are not comparable between runs with different batch sizes, because one update then covers a different number of examples.
+
+## Detector sensitivity under gradual drift
+
+In the recorded Gaussian runs with the EMA detector enabled (balanced stream,
+strong severity, R=3200, no diffusion; 29 runs) the detector raised no alarm. A
+method gated on it would therefore behave as stable BGD in that setting. Report
+detection recall beside any gated result for gradual drift.

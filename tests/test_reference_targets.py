@@ -99,3 +99,32 @@ def test_reference_target_rejects_changed_training_split(tmp_path):
     alt=replace(cfg,stream=replace(cfg.stream,training_seed=cfg.stream.training_seed+1))
     with pytest.raises(ValueError,match="protocol mismatch"):
         load_adaptation_targets(out,alt)
+
+
+def test_directory_of_targets_selects_the_document_for_each_seed(tmp_path):
+    """run-plan passes one path for every job, and targets are per seed."""
+    from drift_aware_bgd.provenance import source_fingerprint
+    fp=source_fingerprint()
+    base=RunConfig()
+    seeds=[replace(base,stream=replace(base.stream,training_seed=s))
+           for s in (41,42)]
+    for cfg,value in zip(seeds,(.7,.8)):
+        domains=range(cfg.stream.num_domains)
+        (tmp_path/f"seed{cfg.stream.training_seed}.json").write_text(json.dumps({
+            "target_type":"independent_stationary_reference",
+            "split":"validation","code_fingerprint":fp,
+            "reference_optimizer":"bgd",
+            "reference_optimizer_config":cfg.bgd.__dict__,
+            "reference_model_config":cfg.model.__dict__,
+            "reference_steps":10,"protocol":protocol_keys(cfg),
+            "targets":{str(i):value for i in domains},
+            "references":[{"domain":i,"code_fingerprint":fp,
+                           "config_digest":"0"*64,
+                           "reference_manifest_sha256":"1"*64,
+                           "reference_evaluations_sha256":"2"*64,
+                           "validation_accuracy":value} for i in domains]}))
+    assert load_adaptation_targets(tmp_path,seeds[0])[0]==.7
+    assert load_adaptation_targets(tmp_path,seeds[1])[0]==.8
+    other=replace(base,stream=replace(base.stream,training_seed=43))
+    with pytest.raises(ValueError,match="exactly one"):
+        load_adaptation_targets(tmp_path,other)

@@ -83,3 +83,22 @@ def test_frozen_selection_is_reused_only_for_the_same_source(tmp_path):
     assert frozen(tmp_path, "a"*64)
     with pytest.raises(RuntimeError, match="another source"):
         frozen(tmp_path, "b"*64)
+
+
+def test_campaign_proofs_without_a_source_fingerprint_are_refused(tmp_path):
+    import json
+    import pytest
+    obj = loaded("bc_rerun.py")
+    camp = obj["Campaign"](tmp_path/"campaign", "cpu")
+    camp.evidence.mkdir(parents=True)
+    bound = {"code_fingerprint": camp.fingerprint, "passed": True}
+    for name in ("rate_cusum.json", "stationary_audit.json", "closed_loop.json"):
+        (camp.evidence/name).write_text(json.dumps(bound))
+    (camp.evidence/"drift_audit.json").write_text(json.dumps(
+        {"independent_audit": {"macro_recall": 1.0}}))
+    with pytest.raises(RuntimeError, match="Wrong code revision"):
+        camp._require_proofs()
+    (camp.evidence/"drift_audit.json").write_text(json.dumps(
+        {"source_fingerprint": camp.fingerprint,
+         "independent_audit": {"macro_recall": 1.0}}))
+    camp._require_proofs()
