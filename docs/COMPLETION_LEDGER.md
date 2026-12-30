@@ -327,7 +327,7 @@ The previous independent optimizer and exploratory diffusion remain in place. Ne
 
 ## Matrix FOO-VB KL gap closed at source level
 
-- Implemented exact layerwise matrix-normal KL for q(previous)||q(updated) via small factor solves and determinant identities, preserving the common trainer's KL direction without assembling covariance over all network parameters. Added numerical tests against an explicit toy Kronecker Gaussian. This is CODED; whole-checkout execution and author-trajectory parity still outstanding.
+- Implemented exact layerwise matrix-normal KL for q(updated)||q(previous) via small factor solves and determinant identities, preserving the common trainer's KL direction without assembling covariance over all network parameters. Added numerical tests against an explicit toy Kronecker Gaussian. This is CODED; whole-checkout execution and author-trajectory parity still outstanding.
 
 ## Standalone FOO-VB promoted to explicitly experimental trainer backend
 

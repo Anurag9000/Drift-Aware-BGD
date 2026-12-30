@@ -206,3 +206,10 @@ def test_passive_alarm_budget_unit_is_minibatches():
 
 def test_math_spec_cap_never_shrinks_the_posterior():
     assert "max(sigma_i^2, min(" in _doc("docs/MATHEMATICAL_SPECIFICATION.md")
+
+
+def test_docs_state_the_foo_vb_kl_direction_that_the_code_computes():
+    for name in ("docs/FOO_VB_REFERENCE_AUDIT.md", "docs/COMPLETION_LEDGER.md"):
+        text = _doc(name)
+        assert "KL(q_previous || q_updated)" not in text
+        assert "q(previous)||q(updated)" not in text
