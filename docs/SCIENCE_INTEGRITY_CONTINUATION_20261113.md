@@ -30,7 +30,7 @@ On a capable checkout, the mandatory gate is:
 
 ```bash
 git pull --ff-only origin main
-python -m pip install -e ".[test,plot]"
+python -m pip install -e ".[test,stats,plot]"
 bash scripts/run_source_first_pipeline.sh verify
 ```
 

@@ -11,7 +11,7 @@ git clone https://github.com/Anurag9000/Drift-Aware-BGD.git
 cd Drift-Aware-BGD
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[test,plot]"
+python -m pip install -e ".[test,stats,plot]"
 python -m pytest -q
 ~~~
 
@@ -117,7 +117,7 @@ python -m drift_aware_bgd run --config configs/reference.json --method selective
 
 Reference targets must match transformation configurations; the program rejects mismatches. The main plan generates 300 jobs, and additional rate-policy, Monte Carlo, fixed-exposure batch-size, classical optimizer and stress registries are available.
 
-GitHub Actions has not provided a usable executed-test trace. Do not interpret the presence of test code or a CI workflow as proof of correctness or completed GPU experiments.
+CI (`.github/workflows/ci.yml`) runs the test suite on every push to `main`; check its current status on the Actions tab. Passing tests are not proof of completed GPU experiments.
 
 ## Source-authoritative original BGD and proposal-exact VG-BGD
 
@@ -256,8 +256,7 @@ lower bounds**, not measured hardware memory usage:
 [resource estimates](docs/RESOURCE_PREFLIGHT.md).
 
 This repository distinguishes source implementation from numerical
-verification, GPU execution and publishable scientific results. Current
-GitHub Actions failures do not establish successful integration testing.
+verification, GPU execution and publishable scientific results.
 Track open requirements with `python scripts/roadmap_status.py`.
 
 ## Additional research controls and evidence closure
@@ -303,7 +302,7 @@ components:
 A minimal implementation inspection is:
 
 ```bash
-python -m pip install -e ".[test,plot]"
+python -m pip install -e ".[test,stats,plot]"
 python -m compileall -q src tests scripts
 python -m pytest -q
 python scripts/roadmap_status.py
@@ -378,9 +377,8 @@ python scripts/roadmap_status.py
 
 **Scientific status:** All new research blocks are recorded as
 `coded_unverified` until the complete checkout tests and the relevant
-source/dataset/GPU experiments actually pass. GitHub Actions currently
-reports failures with no usable Python test-step logs exposed by its
-job-log API. Source commits are not measured performance results.
+source/dataset/GPU experiments actually pass. Source commits are not
+measured performance results.
 
 ## Source-first dataset and checkpoint evidence closure
 
@@ -405,8 +403,7 @@ contracts:
   independently streams the final checkpoint bytes to reject missing,
   changed or truncated artifacts.
 - [CI runner diagnostics and runnable CPU acceptance commands](docs/CI_RUNNER_DIAGNOSTICS.md).
-  Current Actions failures have no exposed test-step records and
-  cannot be interpreted as Python test failures or successes.
+  That document records the state of November 2026, not the current one.
 
 The 181-step ledger distinguishes committed code from successful unit
 tests and actual trained benchmark evidence. Source commits are not
@@ -444,9 +441,7 @@ python -m drift_aware_bgd audit-factorial \
 
 All new source components have accompanying tests and are committed
 to `main`, but still require full-checkout execution verification.
-GitHub Actions reports immediate failures without executed-step
-evidence exposed to this session. No GPU-derived research results
-are claimed by these commits.
+No GPU-derived research results are claimed by these commits.
 
 ## Continued algorithm research and requirement audits (November 2026)
 

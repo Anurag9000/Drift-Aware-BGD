@@ -578,7 +578,7 @@ Source implementations committed directly to main:
 Mandatory next execution gate:
 
 ~~~bash
-python -m pip install -e ".[test,plot]"
+python -m pip install -e ".[test,stats,plot]"
 python -m pytest -q tests/test_drift_rate_diagnostics.py tests/test_drift_rate_e2e.py
 python -m pytest -q tests/test_stagewise_diagnostics.py tests/test_analysis_plan_gate.py
 python -m pytest -q

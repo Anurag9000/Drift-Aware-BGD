@@ -4,7 +4,7 @@
 
 Clone this repository on a machine with Python >=3.10. Install the modern project dependencies, not the 2019 upstream requirements.
 
-    python -m pip install -e '.[test,plot]'
+    python -m pip install -e '.[test,stats,plot]'
     python -m pytest tests/test_upstream_parity.py tests/test_proposal_diffusion.py tests/test_proposal_detector.py tests/test_proposal_calibration.py -q
 
 ## Baseline reference

@@ -1,5 +1,6 @@
 """Small robustness defects found by the full-source audit."""
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 import torch
@@ -138,3 +139,24 @@ def test_ci_installs_the_extras_that_the_suite_needs():
     from pathlib import Path
     workflow = (Path(__file__).resolve().parents[1]/".github"/"workflows"/"ci.yml").read_text()
     assert 'pip install -e ".[test,stats,plot]"' in workflow
+
+
+def test_documented_installs_include_the_extras_that_the_suite_needs():
+    root = Path(__file__).resolve().parents[1]
+    documents = [root / "README.md", *sorted((root / "docs").rglob("*.md"))]
+    stale = [str(p.relative_to(root)) for p in documents if "[test,plot]" in p.read_text()]
+    assert not stale, stale
+
+
+def test_pipeline_doc_matches_calibration_restart_behaviour():
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "docs/SOURCE_FIRST_PIPELINE.md").read_text()
+    assert "--reuse-if-valid" in (root / "scripts/run_source_first_pipeline.sh").read_text()
+    assert "--reuse-if-valid" in text
+
+
+def test_readme_does_not_report_a_stale_ci_failure():
+    text = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    assert "Actions" not in text or ".github/workflows/ci.yml" in text
+    assert "reports\nfailures" not in text and "reports immediate failures" not in text
+    assert "Current\nGitHub Actions failures" not in text
