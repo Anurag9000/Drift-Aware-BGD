@@ -30,8 +30,8 @@ python -m drift_aware_bgd audit-passive \
 ```
 
 The threshold selector evaluates the complete predeclared candidate grid
-on stationary validation NLL traces, counts alarms per 1,000 examples of
-online minibatch feedback, and refuses the calibration when no candidate
+on stationary validation NLL traces, counts alarms per 1,000 online
+minibatches, and refuses the calibration when no candidate
 satisfies the predeclared target. For Page–Hinkley/BOCPD, among feasible
 candidates it picks the smallest threshold (higher sensitivity); for
 ADWIN it picks the largest feasible delta. The selected parameters and

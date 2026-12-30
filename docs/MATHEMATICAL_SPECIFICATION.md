@@ -21,7 +21,7 @@ v0_i = initial posterior variance of parameter i.
 r_i = clamp(sigma_i^2/v0_i, 0, 1).
 G_i = g_min + (1-g_min)*r_i^gamma.
 Q_i = strength * V * v0_i * G_i.
-sigma_minus_i^2 = min(sigma_i^2+Q_i, multiplier^2 * v0_i).
+sigma_minus_i^2 = max(sigma_i^2, min(sigma_i^2+Q_i, multiplier^2 * v0_i)).
 
 Uniform variant uses G_i=1. Constant variant replaces V with a fixed value.
 No-diffusion mode has Q_i=0, preserving the original BGD equations.

@@ -12,7 +12,7 @@ Use `bash scripts/run_source_first_pipeline.sh <mode>` from a clean, fully insta
 
 `pilot` runs one job by default (`LIMIT=1`). `primary` runs all 300 jobs by default (`LIMIT=0`) on the held-out test split, so set a positive `LIMIT` to run only part of it. Failures keep their seed and configuration identity; they must not be replaced based on accuracy. The runner refuses inconsistent completed manifests and hash mismatches.
 
-Calibration sources must be complete, distinct-seed, validation-only streaming runs. These are independent random-seed replicates; they are NOT guaranteed to use disjoint underlying MNIST examples. The detector source comes from stationary seed 9701; the injected process-noise budget comes from a separate 9702-seed validation stream. Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
+Calibration sources must be complete, distinct-seed, validation-only streaming runs. These are independent random-seed replicates; they are NOT guaranteed to use disjoint underlying MNIST examples. The detector source comes from stationary seed 9701; the injected process-noise budget comes from three separate validation streams (seeds 9702, 9710 and 9711). Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
 
 The command is provided as executable infrastructure. It has not been run on the user's GPU/server in this chat and makes no scientific performance claim.
 

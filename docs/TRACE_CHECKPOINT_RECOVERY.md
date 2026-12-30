@@ -13,9 +13,9 @@ all traces pass can uncheckpointed suffix bytes be discarded by atomic
 replacement. Partial/truncated trailing writes are recoverable, but tampering
 with any committed record fails closed.
 
-This is not a substitute for independent held-out prediction replay. Current
-result validation has additional structural checks but complete trained-model
-replay and hardware integration remain future verification stages.
+This is not a substitute for held-out prediction replay, which is a separate
+check: `validate --replay-heldout` (see
+[held-out replay](FINAL_HELDOUT_REPLAY.md)).
 
 ## Independent complete-result attestation
 

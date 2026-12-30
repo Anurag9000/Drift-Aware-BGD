@@ -184,8 +184,9 @@ python -m drift_aware_bgd study-plan --study gaussian_magnitude \
 The normal training pipeline now stores dataset-content fingerprints and
 checkpoint-attested trace prefixes; scientific artifact validation checks
 full trace byte hashes. See [dataset provenance](docs/DATA_CONTENT_PROVENANCE.md)
-and [trace recovery](docs/TRACE_CHECKPOINT_RECOVERY.md). Independent
-held-out prediction replay for the main BGD trainer remains future work.
+and [trace recovery](docs/TRACE_CHECKPOINT_RECOVERY.md). Held-out predictions
+can be recomputed from the final checkpoint with `validate --replay-heldout`
+([held-out replay](docs/FINAL_HELDOUT_REPLAY.md)).
 
 For the ordered backlog, consult
 [the 181-step implementation tracker](docs/IMPLEMENTATION_TRACKING.md)

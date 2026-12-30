@@ -166,3 +166,43 @@ def test_foo_vb_audit_does_not_deny_the_implemented_kl():
     root = Path(__file__).resolve().parents[1]
     text = (root / "docs/FOO_VB_REFERENCE_AUDIT.md").read_text()
     assert "`kl_from` explicitly returns None" not in text
+
+
+def _doc(name):
+    return " ".join((Path(__file__).resolve().parents[1] / name).read_text().split())
+
+
+def test_budget_doc_example_satisfies_the_confirmatory_gate():
+    text = _doc("docs/CONSTANT_PROCESS_NOISE_BUDGET.md")
+    example = text.split("calibrate-proposal-constant \\")[1].split("To plan confirmatory")[0]
+    assert example.count("--run-dir") >= 3
+    assert "--min-steps 6000" in example
+
+
+def test_pipeline_doc_names_all_budget_streams():
+    assert "a separate 9702-seed validation stream" not in _doc("docs/SOURCE_FIRST_PIPELINE.md")
+
+
+def test_docs_do_not_call_implemented_replay_future_work():
+    assert "replay for the main BGD trainer remains future work" not in _doc("README.md")
+    assert "a future independent replay command" not in _doc("docs/DATA_CONTENT_PROVENANCE.md")
+    assert "replay and hardware integration remain future" not in _doc(
+        "docs/TRACE_CHECKPOINT_RECOVERY.md")
+
+
+def test_identity_doc_matches_trainer_use():
+    assert "intentionally NOT yet used" not in _doc("docs/SCIENTIFIC_IDENTITIES.md")
+
+
+def test_protocol_doc_matches_proposal_detector_and_required_audit():
+    text = _doc("docs/SCIENTIFIC_PROTOCOL.md")
+    assert "previous step's posterior KL" in text
+    assert "remains an additional recommended stress test" not in text
+
+
+def test_passive_alarm_budget_unit_is_minibatches():
+    assert "alarms per 1,000 examples" not in _doc("docs/PASSIVE_ALARM_CALIBRATION.md")
+
+
+def test_math_spec_cap_never_shrinks_the_posterior():
+    assert "max(sigma_i^2, min(" in _doc("docs/MATHEMATICAL_SPECIFICATION.md")

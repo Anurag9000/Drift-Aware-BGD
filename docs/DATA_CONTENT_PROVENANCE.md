@@ -8,8 +8,8 @@ validator confirms they agree and recomputes the three-level scientific IDs.
 On resume, the loaded dataset is rehashed before the saved model or optimizer
 is mutated. A different split or different dataset bytes is rejected.
 
-This is **not** independent replay of every held-out prediction. The normal
-scientific validator cross-checks the stored provenance fields; a future
-independent replay command must reload original content and reconstruct saved
-predictions. The source fingerprint changes when code is extended, so frozen
+The normal check is **not** an independent replay of held-out predictions; it
+cross-checks the stored provenance fields. `validate --replay-heldout` reloads
+the original content and recomputes the predictions (see
+[held-out replay](FINAL_HELDOUT_REPLAY.md)). The source fingerprint changes when code is extended, so frozen
 calibration from old revisions must be refitted rather than silently reused.

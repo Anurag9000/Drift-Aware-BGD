@@ -19,12 +19,17 @@ control by itself, nor does it force equal posterior variance or equal
 adaptation outcomes. The five scientific seeds must never be used to fit this
 constant.
 
-Example workflow (after validating an independently calibrated selective run):
+Example workflow. The confirmatory `proposal` stage refuses a budget fitted
+from fewer than three independently seeded runs or fewer than 6000 minibatches
+in total, so fit it from all three validated selective runs (seeds 9702, 9710
+and 9711; the source-first script writes them to these directories):
 
     python -m drift_aware_bgd calibrate-proposal-constant \
-        --run-dir results/validation_selective \
+        --run-dir results/proposal_budget_validation \
+        --run-dir results/proposal_budget_validation_9710 \
+        --run-dir results/proposal_budget_validation_9711 \
         --output results/calibration/constant_budget.json \
-        --min-steps 1000
+        --min-steps 6000
 
 To plan confirmatory original-BGD proposal studies:
 

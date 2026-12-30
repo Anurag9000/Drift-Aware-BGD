@@ -15,9 +15,11 @@ versioned scientific identities:
    fingerprints, evaluation split, resolved device and deterministic settings.
    Relocating results alone does not change their identity.
 
-These helpers are intentionally NOT yet used to migrate legacy checkpoints,
-manifests or frozen calibration files. Integrations must use schema migration
-and fail-closed checks to avoid creating false parity with old results.
+The trainer records all three identities in the manifest, checkpoint and
+summary, refuses to resume when the execution identity differs, and the
+validator recomputes them. Legacy checkpoints, manifests and frozen calibration
+files are not migrated: an old result without these fields is never treated as
+having them.
 
 Scientific condition identity does not prove equality of generated training
 examples; dataset-content and schedule attestation are independent obligations.

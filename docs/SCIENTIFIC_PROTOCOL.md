@@ -10,7 +10,7 @@ A schedule with a short transition compensates using longer pure-task holds; mid
 
 ## RQ2: task-free detection
 
-Predict the incoming labels before learning; then evaluate surprise against a stationary-normalized reference. Fast and persistent exponentially filtered excess surprises yield a bounded volatility indicator. Optional gradient-conflict evidence can only be used on later updates. Posterior KL is logged, not used to trigger its own diffusion.
+Predict the incoming labels before learning; then evaluate surprise against a stationary-normalized reference. Fast and persistent exponentially filtered excess surprises yield a bounded volatility indicator. Optional gradient-conflict evidence can only be used on later updates. The EMA detector only logs posterior KL. The proposal three-signal CUSUM uses the previous step's posterior KL, never that of the update it is about to gate.
 
 Compare passive volatility, Page-Hinkley and faithful River ADWIN using an immutable prequential-loss trace. After alarms are fixed, the evaluator measures delay, precision, recall and false-alarm frequency using hidden transition annotations.
 
@@ -53,7 +53,7 @@ and published outcome reproduction* are not established.
 
 ## Confirmatory empirical control: detector and process-noise calibration
 
-Frozen-source research runs now use distinct RNG-seeded validation replicates: 9701 for robust normalizers; 9703–9705 for empirical stationary CUSUM threshold fitting (alarm frequency <=1/1000 minibatches and active-time occupancy <=5%); 9706–9707 for an out-of-selection CUSUM replay audit with no retuning; 9702/9710/9711 for matched mean injected-Q budget estimation. Engineering seed 901 and scientific seeds 41–45 are excluded from these calibrations. Every confirmatory proposal job requires the selected detector, passed no-retuning audit, and pooled variance-budget documents, all pinned by SHA256 and source fingerprints. Distinct RNG seeds do not make the benchmark examples physically disjoint; nor do finite stationary audits prove out-of-sample false-alarm guarantees, especially under CUSUM temporal dependence and adaptive posterior feedback. A fully coupled stationary VG-BGD feedback audit remains an additional recommended stress test.
+Frozen-source research runs now use distinct RNG-seeded validation replicates: 9701 for robust normalizers; 9703–9705 for empirical stationary CUSUM threshold fitting (alarm frequency <=1/1000 minibatches and active-time occupancy <=5%); 9706–9707 for an out-of-selection CUSUM replay audit with no retuning; 9702/9710/9711 for matched mean injected-Q budget estimation. Engineering seed 901 and scientific seeds 41–45 are excluded from these calibrations. Every confirmatory proposal job requires the selected detector, passed no-retuning audit, and pooled variance-budget documents, all pinned by SHA256 and source fingerprints. Distinct RNG seeds do not make the benchmark examples physically disjoint; nor do finite stationary audits prove out-of-sample false-alarm guarantees, especially under CUSUM temporal dependence and adaptive posterior feedback. Confirmatory proposal jobs also require the passed closed-loop feedback audit described below.
 
 ### CUSUM post-warmup stationary exposure convention
 
