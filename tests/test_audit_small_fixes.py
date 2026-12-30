@@ -160,3 +160,9 @@ def test_readme_does_not_report_a_stale_ci_failure():
     assert "Actions" not in text or ".github/workflows/ci.yml" in text
     assert "reports\nfailures" not in text and "reports immediate failures" not in text
     assert "Current\nGitHub Actions failures" not in text
+
+
+def test_foo_vb_audit_does_not_deny_the_implemented_kl():
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "docs/FOO_VB_REFERENCE_AUDIT.md").read_text()
+    assert "`kl_from` explicitly returns None" not in text
