@@ -15,17 +15,59 @@ sigma_i(new) = sigma_i * exp(-asinh(z_i)).
 The stable exp/asinh form is algebraically equal to the original
 sigma * (sqrt(1 + z^2) - z), avoiding positive-z cancellation.
 
-Proposed process noise, always before reference BGD MC sampling:
-V = causal detector output in [0,1].
+## Proposal VG-BGD process noise
+
+This is the studied method (`proposal_selective`, `proposal_global`,
+`proposal_constant`; `prior_dynamics.py`). It is applied before the BGD
+Monte Carlo sampling of the same update.
+
+V = causal volatility in [0,1] from the three-signal CUSUM below.
 v0_i = initial posterior variance of parameter i.
-r_i = clamp(sigma_i^2/v0_i, 0, 1).
-G_i = g_min + (1-g_min)*r_i^gamma.
+r_i = clip(sigma_i^2 / v0_i, 0, 1).
+G_i = clip(r_i, g_min, 1).
+Q_i = v0_i * min(q_max, strength * V * G_i).
+sigma_minus_i^2 = sigma_i^2 + Q_i.
+
+`proposal_global` uses G_i = 1. `proposal_constant` uses G_i = 1 and replaces V
+with the frozen `constant_level`. q_max is `max_added_variance_ratio`; it limits
+only the added variance, never the existing posterior variance. Further limits
+(precision discount, prior variance ratio, lifetime budget) apply only when set.
+
+## Proposal three-signal CUSUM
+
+Implemented in `proposal_detector.py`. The three signals are the current
+pre-update predictive NLL, the posterior KL of the previous update and the
+gradient conflict of the previous update. Conflict is 1 minus the cosine between
+a short and a long exponential average of the mean MC gradient, clipped to [0,2].
+
+Each signal s is normalized with its frozen stationary median and MAD:
+z_s = clip((s - median) / max(1.4826 * MAD, scale_floor), -z_clip, z_clip).
+A signal that does not exist yet contributes 0.
+
+e_t = w_surprise * z_surprise + w_kl * z_kl + w_conflict * z_conflict.
+C_t = min(limit, max(0, leak * C_(t-1) + e_t - kappa)).
+V_t = clip((C_t - low) / (high - low), 0, 1).
+
+limit is `cusum_max`, or `cusum_high` when `cusum_anti_windup` is set; the
+defaults are leak = 1 and no anti-windup. The instantaneous ablation replaces
+leak * C_(t-1) with 0. An alarm is raised on each step where V_t >= 0.5 becomes
+true after being false. V_t = 0 and C_t is not accumulated for the first `warmup_steps` updates.
+
+## Exploratory diffusion laws
+
+The method names `uniform`, `selective`, `rate_selective`, `constant` and
+`oracle` are a separate, earlier family (`optim.py`), not the proposal:
+
+r_i = clip(sigma_i^2 / v0_i, 0, 1).
+G_i = g_min + (1-g_min) * r_i^gamma for `selective` and `rate_selective`, else 1.
 Q_i = strength * V * v0_i * G_i.
 sigma_minus_i^2 = max(sigma_i^2, min(sigma_i^2+Q_i, multiplier^2 * v0_i)).
 
-Uniform variant uses G_i=1. Constant variant replaces V with a fixed value.
-No-diffusion mode has Q_i=0, preserving the original BGD equations.
-Oracle mode uses hidden transition truth, is NOT a task-free method.
+`constant` replaces V with a fixed value. `none` has Q_i=0, preserving the
+original BGD equations. `oracle` uses hidden transition truth and is NOT a
+task-free method.
+
+## EMA detector (exploratory)
 
 Predictive surprise:
 p_t(y|x) = mean_k softmax(f_theta(k)(x))[y].
@@ -35,6 +77,8 @@ u_t = max(0,z_t-z_threshold).
 F_t = fast_decay*F_(t-1)+(1-fast_decay)*u_t.
 P_t = slow_decay*P_(t-1)+(1-slow_decay)*u_t.
 V_t = clamp((F_t-fl)/(fh-fl),0,1)*clamp((P_t-pl)/(ph-pl),0,1).
+
+## Streams, retention and caps
 
 In controlled mixture P_t = (1-w_t)P_A+w_t P_B.
 The population total variation change is

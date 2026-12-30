@@ -137,7 +137,7 @@ class DetectorConfig:
     persistent_low: float = 0.08
     persistent_high: float = 0.8
     # alarm_*, quiet_consecutive and cooldown_steps drive the EMA detector only;
-    # proposal_cusum uses cusum_low/cusum_high hysteresis instead.
+    # proposal_cusum maps cusum_low..cusum_high to volatility and alarms at 0.5.
     alarm_high: float = 0.60
     alarm_low: float = 0.25
     alarm_consecutive: int = 3

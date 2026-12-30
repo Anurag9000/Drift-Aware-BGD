@@ -243,3 +243,20 @@ def test_pipeline_mode_table_lists_every_calibration_gate():
         assert "all four frozen calibration and audit files" in rows[mode]
     for step in ("integrity verifiers", "requirement audit", "FOO-VB"):
         assert step in rows["verify"]
+
+
+def test_math_spec_states_the_proposal_method_and_labels_the_exploratory_one():
+    """The spec once labelled the exploratory diffusion law as the proposed method."""
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "docs" / "MATHEMATICAL_SPECIFICATION.md").read_text(encoding="utf-8")
+    assert "Proposed process noise" not in text
+    proposal = text.split("## Proposal VG-BGD process noise", 1)[1].split("\n## ", 1)[0]
+    for piece in ("proposal_selective", "clip(r_i, g_min, 1)",
+                  "min(q_max, strength * V * G_i)", "sigma_i^2 + Q_i"):
+        assert piece in proposal
+    cusum = text.split("## Proposal three-signal CUSUM", 1)[1].split("\n## ", 1)[0]
+    for piece in ("1.4826", "leak * C_(t-1)", "(C_t - low) / (high - low)",
+                  "V_t >= 0.5", "previous update", "warmup_steps"):
+        assert piece in cusum
+    config = (root / "src" / "drift_aware_bgd" / "config.py").read_text(encoding="utf-8")
+    assert "cusum_high hysteresis" not in config
