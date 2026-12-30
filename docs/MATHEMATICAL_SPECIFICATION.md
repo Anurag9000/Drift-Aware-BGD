@@ -46,7 +46,9 @@ inside each adjacent transition. First/last hold = L-R/2, middle = L-R,
 where L=total_steps/num_domains.
 
 Retention reference is accuracy after each domain's first pure hold.
-Forgetting is positive reference-minus-final accuracy on earlier domains,
+Forgetting (`mean_final_forgetting`, Eq. 20) is positive peak-after-acquisition
+minus final accuracy on earlier domains; reference-minus-final is reported
+separately as `mean_reference_to_final_forgetting`,
 and backward transfer preserves its sign. Retention AUC uses trapezoidal
 integration across fixed checkpoints.
 

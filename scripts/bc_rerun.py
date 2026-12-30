@@ -38,6 +38,16 @@ RATES = (0, 200, 3200)
 METHODS = ("none", "proposal_constant", "proposal_global", "proposal_selective")
 
 
+def selection_is_frozen(evidence: Path, fingerprint: str) -> bool:
+    """A passed selection from this source is reused; it is never overwritten."""
+    audit, calibration = evidence/"drift_audit.json", evidence/"rate_cusum.json"
+    if not (audit.is_file() and calibration.is_file()):
+        return False
+    if json.loads(audit.read_text()).get("source_fingerprint") != fingerprint:
+        raise RuntimeError("Frozen detector selection belongs to another source revision")
+    return True
+
+
 class Campaign:
     def __init__(self, directory: Path, device: str):
         self.root = directory.resolve()
@@ -215,7 +225,8 @@ class Campaign:
             "--output-calibration", str(self.evidence/"rate_cusum.json"),
             "--output-audit", str(self.evidence/"drift_audit.json"),
         ]
-        subprocess.run(cmd, cwd=ROOT, check=True)
+        if not selection_is_frozen(self.evidence, self.fingerprint):
+            subprocess.run(cmd, cwd=ROOT, check=True)
         # The complete frozen calibration, now selected for shift sensitivity,
         # must *still* pass independent stationary false-alarm checks.
         self.call("audit-cusum", "--calibration", self.evidence/"rate_cusum.json",
@@ -247,7 +258,7 @@ class Campaign:
             if not path.is_file():
                 raise RuntimeError(f"Missing calibration or audit gate: {path}")
             data = json.loads(path.read_text())
-            if data.get("code_fingerprint") not in (None, source_fingerprint()):
+            if data.get("code_fingerprint", data.get("source_fingerprint")) not in (None, source_fingerprint()):
                 raise RuntimeError(f"Wrong code revision for evidence: {path}")
             if name in ("stationary_audit.json", "closed_loop.json") and (
                     not data.get("passed")):

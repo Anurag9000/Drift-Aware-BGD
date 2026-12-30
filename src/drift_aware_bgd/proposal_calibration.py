@@ -8,6 +8,15 @@ import statistics
 from .seed_splits import assert_reserved_seed_separation
 
 
+# Accumulator settings added after the first frozen documents; a document that
+# lacks them was fitted with these values.
+SIGNAL_POLICY_DEFAULTS = {"cusum_leak": 1.0, "cusum_anti_windup": False}
+
+
+def complete_signal_policy(policy: dict | None) -> dict:
+    return {**SIGNAL_POLICY_DEFAULTS, **(policy or {})}
+
+
 def stationary_reference_protocol(cfg) -> dict:
     """Stationary model/stream conditions which must match across calibration runs.
 
@@ -102,6 +111,9 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
             "cusum_fast_decay", "cusum_slow_decay", "kl_evidence_basis",
             "cusum_instantaneous",
             "warmup_steps")}
+        # Run manifests omit these when they hold their default value.
+        current_policy.update({key: detector.get(key, default)
+                               for key, default in SIGNAL_POLICY_DEFAULTS.items()})
         if policy is None:
             policy = current_policy
         elif policy != current_policy:
@@ -205,7 +217,8 @@ def fit_cusum_calibration(run_dirs: list[str], output: str,
                     cfg["detector"].get("mode") != "proposal_cusum" or
                     cfg["detector"].get("enabled")):
                 raise ValueError("Threshold source must use disabled stationary original BGD")
-            candidate_policy = {key: cfg["detector"].get(key)
+            candidate_policy = {
+                key: cfg["detector"].get(key, SIGNAL_POLICY_DEFAULTS.get(key))
                 for key in policy}
             if candidate_policy != policy:
                 raise ValueError("Threshold source changed the signal estimator")

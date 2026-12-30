@@ -234,6 +234,10 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     out.mkdir(parents=True, exist_ok=True)
     checkpoint = out / "training_checkpoint.pt"
     manifest_path = out / "manifest.json"
+    solver_record = (
+        {"foo_solver_device":
+         os.environ.get("DRIFT_BGD_FOO_SOLVER_DEVICE", "").strip() or "default"}
+        if config.bgd.optimizer == "foo_vb" else {})
     if manifest_path.exists():
         old = json.loads(manifest_path.read_text())
         if old["config_digest"] != config.digest() or old["evaluation_split"] != eval_split:
@@ -243,6 +247,8 @@ def train_run(config: RunConfig, *, data_root: str = "data",
         if (old.get("adaptation_targets_sha256") != target_hash or
                 old.get("adaptation_target_values") != target_payload):
             raise ValueError("Adaptation reference targets differ from original run")
+        if any(old.get(key, value) != value for key, value in solver_record.items()):
+            raise ValueError("FOO-VB solver device differs from the original run")
     elif resume:
         raise FileNotFoundError("Cannot resume without existing manifest")
     else:
@@ -252,6 +258,7 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                      "code_fingerprint": code_fingerprint,
                      "adaptation_targets_sha256": target_hash,
                      "adaptation_target_values": target_payload,
+                     **solver_record,
                      "status": "initialized", "version": "0.1.0"})
     seed_everything(config.seed, config.strict_determinism)
     data = (make_synthetic(config.stream)
@@ -572,6 +579,9 @@ def train_run(config: RunConfig, *, data_root: str = "data",
     records = _read_jsonl(traces)
     evaluation = _read_jsonl(eval_file)
     complete = stream.cursor == len(stream.schedule)
+    if complete and (out/"failure.json").exists():
+        # A resumed run finished: keep the evidence without marking it failed.
+        (out/"failure.json").replace(out/"failure.resumed.json")
     if not complete:
         report = {"status": "partial", "completed_steps": stream.cursor,
                   "total_steps": len(stream.schedule), "device": str(device)}
@@ -685,5 +695,6 @@ def train_run(config: RunConfig, *, data_root: str = "data",
                  "execution_artifact_id": artifact_id,
                  "completed_trace_hashes": completed_trace_hashes,
                  "completed_checkpoint_record": final_checkpoint_record,
+                 **solver_record,
                  "status": report["status"], "version": "0.1.0"})
     return report

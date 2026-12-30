@@ -250,6 +250,12 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
         learner.load_state_dict(payload["neural_vbs"])
         if learner.steps!=stream.cursor:
             raise ValueError("Neural VBS checkpoint cursor/learner step mismatch")
+        # A final checkpoint already advanced eval_rng by one heldout pass.
+        before_heldout=payload.get("evaluation_rng_before_heldout")
+        if before_heldout is not None:
+            learner.eval_rng.set_state(before_heldout.cpu())
+            learner.prediction_forwards-=learner.evaluation_forwards
+            learner.evaluation_forwards=0
         torch.set_rng_state(payload["torch_cpu_rng"].cpu())
         random.setstate(payload["python_rng"])
         np.random.set_state(payload["numpy_rng"])
@@ -311,6 +317,8 @@ def run_vbs_experiment(cfg:VBSRunConfig, *, data_root="data", download=True,
                 "cursor":stream.cursor})
             raise
     complete=(stream.cursor==len(stream.schedule))
+    if complete and (output/"vbs_failure.json").exists():
+        (output/"vbs_failure.json").replace(output/"vbs_failure.resumed.json")
     pre_evaluation_rng=(learner.eval_rng.get_state().clone()
                         if complete else None)
     heldout=evaluate_vbs(learner,eval_data,device) if complete else None

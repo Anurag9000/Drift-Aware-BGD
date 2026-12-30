@@ -9,7 +9,7 @@ import numpy as np
 # Physical and statistical conditions which must stay fixed in a paired
 # comparison. Distinct modes/MC budgets are never silently pooled together.
 DESIGN_KEYS = (
-    "evaluation_split", "adaptation_targets_sha256",
+    "evaluation_split",
     "comparison_protocol_sha256", "code_fingerprint",
     "dataset", "scenario", "ramp",
     "severity", "batch_size", "total_steps", "validation_size",
@@ -21,7 +21,7 @@ DESIGN_KEYS = (
     "closed_loop_audit_sha256",
 )
 DEFAULTS = {
-    "evaluation_split":"test", "adaptation_targets_sha256":"",
+    "evaluation_split":"test",
     "comparison_protocol_sha256":"unspecified",
     "code_fingerprint":"unspecified",
     "dataset":"unspecified", "scenario":"balanced", "ramp":"linear",
@@ -45,6 +45,7 @@ METRICS = {
     "gaussian_population_rate_spearman",
     "final_mean_brier", "final_mean_ece", "final_mean_accuracy",
     "final_forgetting", "retention_auc", "wall_seconds",
+    "detection_recall", "detection_f1", "detection_delay", "false_alarms_per_1000",
     "final_posterior_variance_mean","final_plasticity_ratio_mean",
     "final_plasticity_fraction_below_10pct",
     "final_effective_mean_update_coeff",
@@ -66,6 +67,15 @@ def read_aggregates(path: str | Path) -> list[dict]:
     return rows
 
 
+def _target_label(targets: list[str]) -> str:
+    return targets[0] if len(set(targets)) == 1 else "per_seed"
+
+
+def _require_one_target_revision(seeds: list[int]) -> None:
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("One seed was scored against two adaptation target revisions")
+
+
 def _build_observations(rows: list[dict], metric: str) -> dict:
     if metric not in METRICS:
         raise ValueError(f"Unregistered metric: {metric}")
@@ -78,7 +88,10 @@ def _build_observations(rows: list[dict], metric: str) -> dict:
         scalar = float(value)
         if not np.isfinite(scalar):
             raise ValueError("Nonfinite data in scientific aggregates")
-        condition = (_design(row), int(row["R"]), int(row["seed"]))
+        # Stationary targets are trained per seed, so their hash identifies a
+        # matched cell (all methods of one seed), never a cross-seed stratum.
+        condition = (_design(row), int(row["R"]), int(row["seed"]),
+                     row.get("adaptation_targets_sha256") or "")
         source_identity = (row.get("training_seed"),
                            row.get("transformation_seed"),
                            row.get("dataset_fingerprint_sha256"))
@@ -106,14 +119,17 @@ def paired_effects(rows: list[dict], *, treatment: str = "selective",
         raise ValueError("Bootstrap sample count too small")
     observed = _build_observations(rows, metric)
     effects = {}
-    for (design, rate, seed), methods in observed.items():
+    targets = {}
+    for (design, rate, seed, target), methods in observed.items():
         if treatment in methods and control in methods:
             effects.setdefault((design, rate), []).append((
                 seed, methods[treatment]-methods[control]))
+            targets.setdefault((design, rate), []).append(target)
     rng = np.random.default_rng(bootstrap_seed)
     output = []
     for (design, rate), pairs in sorted(effects.items()):
         ordered = sorted(pairs)
+        _require_one_target_revision([seed for seed, _ in ordered])
         arr = np.asarray([value for _,value in ordered], dtype=float)
         if len(arr) < 2:
             lo,hi = None,None
@@ -122,6 +138,7 @@ def paired_effects(rows: list[dict], *, treatment: str = "selective",
             lo,hi = (float(x) for x in np.quantile(samples.mean(axis=1),[.025,.975]))
         output.append({
             **_descriptor(design), "R":rate,
+            "adaptation_targets_sha256":_target_label(targets[(design, rate)]),
             "control":control, "treatment":treatment, "metric":metric,
             "n_pairs":len(arr), "seeds":[s for s,_ in ordered],
             "paired_mean_difference":float(arr.mean()),
@@ -145,24 +162,26 @@ def rate_interactions(rows: list[dict], *,
     if bootstrap_samples < 100:
         raise ValueError("Bootstrap sample count too small")
     observed = _build_observations(rows, metric)
-    designs = sorted({design for design,_,_ in observed})
+    designs = sorted({key[0] for key in observed})
     rng = np.random.default_rng(bootstrap_seed)
     output = []
     for design in designs:
-        rates = sorted({r for d,r,_ in observed if d==design and r!=anchor_R})
+        rates = sorted({r for d,r,_,_ in observed if d==design and r!=anchor_R})
         for rate in rates:
-            available_seeds = sorted({s for d,r,s in observed
-                                      if d==design and r in (rate,anchor_R)})
-            deltas, matched = [], []
-            for seed in available_seeds:
-                current = observed.get((design,rate,seed),{})
-                baseline = observed.get((design,anchor_R,seed),{})
+            available = sorted({(s,t) for d,r,s,t in observed
+                                if d==design and r in (rate,anchor_R)})
+            deltas, matched, used = [], [], []
+            for seed, target in available:
+                current = observed.get((design,rate,seed,target),{})
+                baseline = observed.get((design,anchor_R,seed,target),{})
                 if all(m in current and m in baseline for m in (treatment,control)):
                     deltas.append((current[treatment]-current[control]) -
                                   (baseline[treatment]-baseline[control]))
                     matched.append(seed)
+                    used.append(target)
             if not deltas:
                 continue
+            _require_one_target_revision(matched)
             arr = np.asarray(deltas,dtype=float)
             if len(arr)<2:
                 lo,hi=None,None
@@ -171,6 +190,7 @@ def rate_interactions(rows: list[dict], *,
                 lo,hi=(float(x) for x in np.quantile(samples.mean(axis=1),[.025,.975]))
             output.append({
                 **_descriptor(design), "R":rate, "anchor_R":anchor_R,
+                "adaptation_targets_sha256":_target_label(used),
                 "treatment":treatment, "control":control, "metric":metric,
                 "n_matched_seeds":len(matched), "seeds":matched,
                 "mean_interaction":float(arr.mean()),
@@ -257,7 +277,9 @@ def export_analysis(aggregated_csv: str | Path, output: str | Path) -> dict:
                   "gaussian_population_rate_average_precision",
                   "gaussian_population_rate_correlation",
                   "gaussian_population_rate_spearman",
-                  "final_forgetting", "retention_auc", "wall_seconds"):
+                  "final_forgetting", "retention_auc", "wall_seconds",
+                  "detection_recall", "detection_f1", "detection_delay",
+                  "false_alarms_per_1000"):
         effects[field] = paired_effects(rows, metric=field)
     interactions = {}
     for field in ("prequential_nll", "prequential_accuracy",

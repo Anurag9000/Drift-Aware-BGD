@@ -11,7 +11,7 @@ CORRUPTIONS = ("brightness", "contrast", "blur", "color_shift",
 
 def apply_cifar_domain(images: torch.Tensor, *, domain: int, cfg,
                        noise_template: torch.Tensor | None = None) -> torch.Tensor:
-    """Convert uint8 NHWC to normalized float NCHW then apply one domain shift.
+    """Convert uint8 NHWC to float NCHW in [0, 1] then apply one domain shift.
 
     Domain 0 always has no corruption. The fixed_noise condition is a
     deterministic sensor-pattern perturbation, not independent pixel noise

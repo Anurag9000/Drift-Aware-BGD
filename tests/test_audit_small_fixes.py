@@ -1,0 +1,133 @@
+"""Small robustness defects found by the full-source audit."""
+from dataclasses import replace
+
+import pytest
+import torch
+
+from drift_aware_bgd.config import BGDConfig, DetectorConfig, RunConfig
+from drift_aware_bgd.detector import VolatilityDetector
+from drift_aware_bgd.proposal_detector import ThreeSignalCUSUM
+
+
+def test_update_recording_without_bgd_is_refused_at_validation():
+    with pytest.raises(ValueError, match="undefined for FOO-VB"):
+        replace(BGDConfig(), optimizer="foo_vb", track_b_record_updates=True).validate()
+
+
+def test_original_backend_refuses_an_ignored_std_floor():
+    with pytest.raises(ValueError, match="min_std"):
+        replace(BGDConfig(), backend="original", min_std=1e-4).validate()
+
+
+def test_point_checkpoint_does_not_alias_live_gradients():
+    from drift_aware_bgd.point import PointOptimizer
+    opt = PointOptimizer(torch.nn.Linear(2, 2), replace(BGDConfig(), optimizer="sgd", mc_samples=1))
+    saved = opt.state_dict()["last_g"]
+    name = next(iter(saved))
+    opt.last_g[name].add_(1)
+    assert not torch.equal(saved[name], opt.last_g[name])
+
+
+@pytest.mark.parametrize("detector,field", [
+    (VolatilityDetector, "history_grad"), (ThreeSignalCUSUM, "fast_grad")])
+def test_detector_checkpoint_does_not_alias_live_state(detector, field):
+    mode = "proposal_cusum" if detector is ThreeSignalCUSUM else "ema"
+    live = detector(replace(DetectorConfig(), mode=mode, enabled=False))
+    setattr(live, field, [torch.zeros(2)])
+    saved = live.state_dict()
+    getattr(live, field)[0].add_(1)
+    assert torch.equal(saved[field][0], torch.zeros(2))
+
+
+@pytest.mark.parametrize("change", [{"track_b_precision": "float64"},
+                                    {"track_b_variant": "frozen_std"}])
+def test_replay_builds_the_same_model_and_optimizer_as_training(change):
+    from drift_aware_bgd.replay_main import _model_optimizer
+    cfg = RunConfig()
+    cfg = replace(cfg, bgd=replace(cfg.bgd, backend="original", **change),
+                  model=replace(cfg.model, source_architecture="original",
+                                initialization="legacy_xavier"))
+    model, opt = _model_optimizer(cfg, torch.device("cpu"))
+    if "track_b_precision" in change:
+        assert next(model.parameters()).dtype == torch.float64
+    else:
+        assert type(opt).__name__ == "TrackBDiagnosticBGD"
+
+
+def _tiny(tmp_path, **bgd):
+    cfg = RunConfig()
+    return replace(cfg,
+        bgd=replace(cfg.bgd, mc_samples=1, prediction_samples=1, **bgd),
+        stream=replace(cfg.stream, name="synthetic", num_domains=2, total_steps=6,
+                       batch_size=4, transition_steps=2, validation_size=0,
+                       max_eval_examples=20),
+        detector=replace(cfg.detector, warmup_steps=2),
+        output_dir=str(tmp_path/"run"), device="cpu",
+        checkpoint_interval=3, evaluation_interval=3)
+
+
+def test_resumed_successful_run_is_not_left_marked_failed(tmp_path):
+    from drift_aware_bgd.training import train_run
+    cfg = _tiny(tmp_path)
+    train_run(cfg, stop_after=3)
+    failure = tmp_path/"run"/"failure.json"
+    failure.write_text('{"type": "RuntimeError"}')
+    train_run(cfg, resume=True)
+    assert not failure.exists()
+    assert (tmp_path/"run"/"failure.resumed.json").exists()
+
+
+def test_manifest_records_the_foo_solver_device(tmp_path, monkeypatch):
+    import json
+    from drift_aware_bgd.training import train_run
+    monkeypatch.setenv("DRIFT_BGD_FOO_SOLVER_DEVICE", "cpu")
+    train_run(_tiny(tmp_path, optimizer="foo_vb"), stop_after=1)
+    manifest = json.loads((tmp_path/"run"/"manifest.json").read_text())
+    assert manifest["foo_solver_device"] == "cpu"
+
+
+def test_foo_vb_update_keeps_float64_precision(monkeypatch):
+    from drift_aware_bgd import foo_vb_matrix
+    seen = []
+    real = foo_vb_matrix.solve_matrix_equation
+    def spy(v, e, **kwargs):
+        seen.append(kwargs.get("preserve_input_dtype"))
+        return real(v, e, **kwargs)
+    monkeypatch.setattr(foo_vb_matrix, "solve_matrix_equation", spy)
+    from drift_aware_bgd.training import bgd_train_step
+    model = torch.nn.Linear(3, 2).double()
+    opt = foo_vb_matrix.MatrixFOOVB(model, mc_samples=1)
+    bgd_train_step(model, opt, torch.ones(2, 3).double(), torch.tensor([0, 1]),
+                   torch.Generator().manual_seed(0))
+    assert seen and all(seen)
+
+
+def test_download_command_prepares_the_configured_dataset(tmp_path, monkeypatch, capsys):
+    import json
+    from drift_aware_bgd import cli, replay_main
+    seen = []
+    def fake(cfg, root, download):
+        seen.append(cfg.stream.name)
+        return tuple((None, [0]*n) for n in (3, 2, 1))
+    monkeypatch.setattr(replay_main, "_dataset", fake)
+    def mnist_only(*args, **kwargs):
+        raise AssertionError("download ignored the configured dataset")
+    monkeypatch.setattr(cli, "load_mnist", mnist_only, raising=False)
+    cfg = RunConfig()
+    path = tmp_path/"cifar.json"
+    cfg = replace(cfg, stream=replace(cfg.stream, name="cifar10"),
+                  model=replace(cfg.model, input_dim=3072))
+    cfg.save(path)
+    cli.main(["download", "--config", str(path)])
+    assert seen == ["cifar10"]
+    assert json.loads(capsys.readouterr().out) == {"train": 3, "validation": 2, "test": 1}
+
+
+def test_foo_resume_refuses_a_different_solver_device(tmp_path, monkeypatch):
+    from drift_aware_bgd.training import train_run
+    cfg = _tiny(tmp_path, optimizer="foo_vb")
+    monkeypatch.delenv("DRIFT_BGD_FOO_SOLVER_DEVICE", raising=False)
+    train_run(cfg, stop_after=3)
+    monkeypatch.setenv("DRIFT_BGD_FOO_SOLVER_DEVICE", "cpu")
+    with pytest.raises(ValueError, match="solver device"):
+        train_run(cfg, resume=True)

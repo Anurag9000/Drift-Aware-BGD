@@ -192,3 +192,17 @@ def test_cli_binds_closed_loop_proof_and_rejects_tampering(tmp_path):
     loop.write_text(json.dumps(payload))
     with pytest.raises(ValueError,match="feedback audit failed"):
         _base_config(cli_args(cfg_path,**kwargs))
+
+
+@pytest.mark.parametrize("field,value", [("cusum_leak", 0.95),
+                                         ("cusum_anti_windup", True)])
+def test_cusum_rejects_changed_accumulator_policy(tmp_path, field, value):
+    source = Path(__file__).resolve().parents[1]/"configs"/"proposal_budget_validation.json"
+    data = json.loads(source.read_text())
+    data.setdefault("detector", {})[field] = value
+    config = tmp_path/"config.json"
+    config.write_text(json.dumps(data))
+    frozen = frozen_cusum(tmp_path/"cusum.json")
+    with pytest.raises(ValueError, match="signal policy mismatch"):
+        _base_config(cli_args(config, method="proposal_selective",
+                              cusum_calibration=str(frozen)))

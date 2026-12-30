@@ -123,3 +123,9 @@ def test_q_main_reuses_exact_core_controls():
     reuse=spec["pruning"]["reused_q_controls"]
     assert len(reuse)==4
     assert all(k not in ids and v in ids for k,v in reuse.items())
+
+
+def test_passive_report_runs_when_the_script_is_loaded_directly(tmp_path):
+    r=runner()
+    assert r.passive_report([],tmp_path)=={}
+    assert (tmp_path/"passive_baselines.json").exists()

@@ -94,3 +94,11 @@ def test_stationary_normalizer_rejects_manifest_config_tampering(tmp_path):
     with pytest.raises(ValueError,match="digest mismatch"):
         fit_cusum_calibration([str(run)],str(tmp_path/"frozen.json"),
                               min_observations=16)
+
+
+def test_frozen_signal_policy_records_leak_and_anti_windup(tmp_path):
+    source = make_run(tmp_path)
+    result = fit_cusum_calibration([str(source)], str(tmp_path/"cal.json"),
+                                   min_observations=16)
+    assert result["signal_policy"]["cusum_leak"] == 1.0
+    assert result["signal_policy"]["cusum_anti_windup"] is False

@@ -140,7 +140,7 @@ def paired_multitest_inference(
             design=tuple(str(row.get(k,DEFAULTS[k])) for k in DESIGN_KEYS)
             rate=int(row["R"])
             seed_id=int(row["seed"])
-            key=(design,rate,seed_id)
+            key=(design,rate,seed_id,row.get("adaptation_targets_sha256") or "")
             if method in by_condition[key]:
                 raise ValueError("Duplicate paired treatment cell")
             source=(row.get("training_seed"),
@@ -171,7 +171,8 @@ def paired_multitest_inference(
         raise ValueError("Neither requested method appears in aggregates")
     groups=defaultdict(lambda:defaultdict(list))
     missing=[]
-    for (design,rate,seed_id),cells in sorted(by_condition.items()):
+    targets=defaultdict(set)
+    for (design,rate,seed_id,target),cells in sorted(by_condition.items()):
         if treatment not in cells or control not in cells:
             missing.append({"R":rate,"seed":seed_id,
                             "present_methods":sorted(cells)})
@@ -185,6 +186,7 @@ def paired_multitest_inference(
                 missing.append({"R":rate,"seed":seed_id,"metric":metric,
                                 "reason":"missing outcome"})
                 continue
+            targets[(design,rate)].add(target)
             groups[(design,rate)][metric].append(
                 (seed_id,vals_t[metric]-vals_c[metric]))
     if missing and not allow_incomplete_pairs:
@@ -205,6 +207,9 @@ def paired_multitest_inference(
             output.append({
                 **dict(zip(DESIGN_KEYS,design)),
                 "R":rate, "metric":metric,"treatment":treatment,
+                "adaptation_targets_sha256":(
+                    next(iter(targets[(design,rate)]))
+                    if len(targets[(design,rate)])==1 else "per_seed"),
                 "control":control,"paired_seed_count":len(values),
                 "paired_seed_ids":[p[0] for p in pairs],
                 "effect_treatment_minus_control":mean,
@@ -398,6 +403,12 @@ def analyze_multitest_csv(
     else:
         result=paired_multitest_inference(rows,**kwargs)
     result["evidence_gate"]=evidence
+    if confirmatory_plan is not None:
+        # A single-contrast family may be what was predeclared, but the report
+        # must say which planned methods its multiplicity correction omits.
+        tested=set(treatments or (kwargs.get("treatment","proposal_selective"),))
+        result["uncorrected_required_methods"]=sorted(
+            set(required_methods)-tested-{kwargs.get("control","none")})
     dest=Path(output)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with dest.open("x") as stream:

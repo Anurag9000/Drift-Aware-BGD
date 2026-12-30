@@ -141,8 +141,10 @@ class MatrixFOOVB:
         for layer in self.layers:
             new_mean = matrix_normal_mean_update(
                 layer.mean, layer.a, layer.b, layer.avg_g, self.eta)
-            new_a = solve_matrix_equation(layer.a@layer.a.T, layer.ea)
-            new_b = solve_matrix_equation(layer.b@layer.b.T, layer.eb)
+            new_a = solve_matrix_equation(
+                layer.a@layer.a.T, layer.ea, preserve_input_dtype=True)
+            new_b = solve_matrix_equation(
+                layer.b@layer.b.T, layer.eb, preserve_input_dtype=True)
             if not all(torch.isfinite(t).all() for t in (new_mean,new_a,new_b)):
                 raise FloatingPointError("Nonfinite FOO-VB posterior update")
             staged.append((layer,new_mean,new_a,new_b))
@@ -179,7 +181,7 @@ class MatrixFOOVB:
 
     @torch.no_grad()
     def kl_from(self, old, *, per_parameter=True):
-        """KL(q_old || q_new) for each independent layerwise matrix-normal.
+        """KL(q_new || q_old) for each independent layerwise matrix-normal.
 
         This matches DiagonalBGD.kl_from's direction: compare the posterior
         BEFORE the most recent update with the posterior AFTER it. For a
@@ -215,14 +217,14 @@ class MatrixFOOVB:
             factors = (old_mu,old_a,old_b,new_mu,new_a,new_b)
             if not all(torch.isfinite(x).all() for x in factors):
                 raise FloatingPointError("FOO-VB KL nonfinite posterior factors")
-            # tr(Sigma_new^-1 Sigma_old) factorizes into two Frobenius norms.
-            aa = torch.linalg.solve(new_a, old_a)
-            bb = torch.linalg.solve(new_b, old_b)
+            # tr(Sigma_old^-1 Sigma_new) factorizes into two Frobenius norms.
+            aa = torch.linalg.solve(old_a, new_a)
+            bb = torch.linalg.solve(old_b, new_b)
             trace = aa.square().sum()*bb.square().sum()
-            # || B_new^-1 (M_old-M_new) A_new^-T ||_F^2
-            delta = old_mu-new_mu
+            # || B_old^-1 (M_new-M_old) A_old^-T ||_F^2
+            delta = new_mu-old_mu
             whitened = torch.linalg.solve(
-                new_a, torch.linalg.solve(new_b, delta).T).T
+                old_a, torch.linalg.solve(old_b, delta).T).T
             displacement = whitened.square().sum()
             # log |Sigma| = 2*p*log|A| + 2*n*log|B|.
             determinants = [
@@ -234,8 +236,8 @@ class MatrixFOOVB:
             log_new_a, log_old_a = determinants[0][1], determinants[1][1]
             log_new_b, log_old_b = determinants[2][1], determinants[3][1]
             log_ratio = (
-                2*p*(log_new_a-log_old_a) +
-                2*n*(log_new_b-log_old_b))
+                2*p*(log_old_a-log_new_a) +
+                2*n*(log_old_b-log_new_b))
             kl = 0.5*(trace+displacement-p*n+log_ratio)
             if not torch.isfinite(kl):
                 raise FloatingPointError("Nonfinite matrix-normal KL")

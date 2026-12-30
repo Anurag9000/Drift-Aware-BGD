@@ -34,7 +34,7 @@ def expected_calibration_error(probs: torch.Tensor, labels: torch.Tensor,
 
 def evaluate_retention(rows: list[dict], hold_reference_steps: list[int],
                        num_domains: int) -> dict:
-    """Evaluate reference-to-final forgetting without future-best-score leakage.
+    """Evaluate Eq.20 (peak-minus-final) and reference-to-final forgetting.
 
     rows: sorted snapshots, each containing step (number of completed updates)
     and accuracy vector indexed by hidden evaluator domain.
@@ -367,7 +367,9 @@ def stable_false_alarm_rate(alarm_steps: list[int], transitions: list[dict],
     for event in transitions:
         # Event onset is the NEXT batch after the zero-based start position.
         begin = max(1,int(event["start"])+1)
-        end = min(total_steps, max(int(event["end"]),begin+tolerance))
+        # Same window detection_metrics may match an alarm in, so no alarm is
+        # both a correct detection and a stationary false alarm.
+        end = min(total_steps, max(int(event["end"])+tolerance, begin+tolerance))
         excluded.update(range(begin,end+1))
     stable = total_steps-len(excluded)
     false = sum(int(t not in excluded) for t in alarm_steps)

@@ -124,7 +124,8 @@ def audit_closed_loop_stationarity(
                 any(getattr(cfg.detector,k) != threshold[k]
                     for k in ("cusum_kappa","cusum_low","cusum_high"))):
             raise ValueError("Closed-loop source uses different frozen detector evidence")
-        for key,val in (frozen.get("signal_policy") or {}).items():
+        from .proposal_calibration import complete_signal_policy
+        for key,val in complete_signal_policy(frozen.get("signal_policy")).items():
             actual = getattr(cfg.detector,key)
             if isinstance(actual,tuple):
                 actual = list(actual)

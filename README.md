@@ -2,7 +2,7 @@
 
 An implementation-oriented research framework for task-agnostic Bayesian continual learning under controlled distribution drift. Includes the original Bayesian Gradient Descent (BGD) equation structure, a proposed **Volatility-Gated BGD (VG-BGD)** extension, deterministic exposure-balanced streams, prequential evaluation, task-free detection, atomic checkpoints, and experiment planning.
 
-**Scientific status:** source implemented for the core BGD/VG-BGD pipeline; full MNIST/CUDA research sweeps and published-original reproduction are **not** claimed complete. External FOO-VB and Li et al. change-adaptive baselines are not yet integrated (see the completion ledger). The proposed adaptation is a hypothesis, not an established improvement.
+**Scientific status:** source implemented for the core BGD/VG-BGD pipeline; full MNIST/CUDA research sweeps and published-original reproduction are **not** claimed complete. A matrix-variate FOO-VB optimizer and a per-minibatch neural adaptation of variational beam search are implemented; neither is a reproduction of the original published experiments (see the FOO-VB and VBS reference audits). The proposed adaptation is a hypothesis, not an established improvement.
 
 ## Installation
 
@@ -45,13 +45,13 @@ python -m drift_aware_bgd run --config configs/reference.json --method selective
 ## Plan and run a limited scientific matrix
 
 ~~~bash
-python -m drift_aware_bgd plan --config configs/reference.json --stage pilot --seeds 42 --output results/pilot --plan-path results/plans/pilot.jsonl
+python -m drift_aware_bgd plan --config configs/reference.json --stage pilot --seeds 901 --output results/pilot --plan-path results/plans/pilot.jsonl
 python -m drift_aware_bgd run-plan --plan-path results/plans/pilot.jsonl --limit 1
 python -m drift_aware_bgd aggregate --plan-path results/plans/pilot.jsonl --output results/aggregated
 python -m drift_aware_bgd plots --csv results/aggregated/all_validated_runs.csv --output results/plots
 ~~~
 
-The main implemented matrix contains 3 severities x 5 transition durations x 5 seeds x 4 BGD/diffusion methods = **300 jobs**. The previously proposed 375-job comparison additionally includes FOO-VB, which has not yet been faithfully integrated. Planning does not execute jobs.
+The main implemented matrix contains 3 severities x 5 transition durations x 5 seeds x 4 BGD/diffusion methods = **300 jobs**. The previously proposed 375-job comparison additionally includes FOO-VB, which is not part of this planned matrix. Planning does not execute jobs.
 
 ## Design contracts
 

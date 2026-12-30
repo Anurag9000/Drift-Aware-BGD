@@ -47,7 +47,7 @@ After generating independent frozen CUSUM statistics as above, the following pro
     python -m drift_aware_bgd plan --config configs/original_bgd_balanced_reference.json --cusum-calibration results/calibration/proposal_cusum.json --stage proposal_pilot --seeds 901 --output results/proposal_pilot --plan-path results/plans/proposal_pilot.jsonl
     python -m drift_aware_bgd run-plan --plan-path results/plans/proposal_pilot.jsonl --limit 1 --eval-split validation
 
-The full predeclared method/severity/rate matrix uses --stage proposal --seeds 41,42,43,44,45. Planning must not be confused with completed runs. The default `main` stage still denotes the older exploratory method family.
+The full predeclared method/severity/rate matrix uses --stage proposal --seeds 41,42,43,44,45, and also requires --constant-budget, --cusum-audit and --closed-loop-audit; planning refuses without them. Planning must not be confused with completed runs. The default `main` stage still denotes the older exploratory method family.
 
 The constant-diffusion condition is a method only after its average injected-variance budget has been calibrated on independent validation streams. Matching default constant_level or matching mean volatility alone is not proof of equal injected process noise. Do not publish a head-to-head constant-control claim until budget matching is explicitly verified.
 

@@ -81,6 +81,10 @@ class BGDConfig:
             raise ValueError("Antithetic sampling requires an even K")
         if self.track_b_variant == "mean_only" and self.track_b_sampling != "independent":
             raise ValueError("Mean-only training cannot also be antithetic")
+        if self.track_b_record_updates and self.optimizer == "foo_vb":
+            raise ValueError("Track B update recording is undefined for FOO-VB")
+        if self.backend == "original" and self.min_std != 1e-8:
+            raise ValueError("The pinned original backend applies no min_std floor")
         if self.gradient_reduction not in {"sum", "mean"}:
             raise ValueError("BGD gradient reduction must be sum or mean")
         _positive_int("mc_samples", self.mc_samples)
@@ -132,6 +136,8 @@ class DetectorConfig:
     fast_high: float = 1.5
     persistent_low: float = 0.08
     persistent_high: float = 0.8
+    # alarm_*, quiet_consecutive and cooldown_steps drive the EMA detector only;
+    # proposal_cusum uses cusum_low/cusum_high hysteresis instead.
     alarm_high: float = 0.60
     alarm_low: float = 0.25
     alarm_consecutive: int = 3

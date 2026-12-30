@@ -16,7 +16,7 @@ from .adaptation_cluster_bootstrap import seed_clustered_adaptation_contrast
 
 
 GROUP_KEYS=("evaluation_split","comparison_protocol_sha256",
-            "adaptation_targets_sha256","code_fingerprint",
+            "code_fingerprint",
             "scenario","severity","dataset","R")
 
 
@@ -94,6 +94,7 @@ def analyze_adaptation_events(path: str | Path, *, output: str | Path,
         for seed in sorted(shared):
             signatures=[]
             hashes=set()
+            targets=set()
             for method in sorted(by_method):
                 events=by_method[method][seed]
                 identifiers=[r["event_index"] for r in events]
@@ -107,10 +108,13 @@ def analyze_adaptation_events(path: str | Path, *, output: str | Path,
                 if len(these)!=1:
                     raise ValueError("Inconsistent dataset fingerprint within run")
                 hashes.update(these)
+                targets.update(r.get("adaptation_targets_sha256","") for r in events)
             if len(set(map(frozenset,signatures)))!=1:
                 raise ValueError("Unequal transition schedules in matched methods")
             if len(hashes)!=1:
                 raise ValueError("Different dataset contents in matched methods")
+            if len(targets)!=1 or not all(targets):
+                raise ValueError("Matched methods need one frozen evaluator target per seed")
         result={}
         for method,per_seed in sorted(by_method.items()):
             events=[]

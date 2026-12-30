@@ -4,6 +4,7 @@ A frozen calibration must be provided to enable detection. With enabled=False,
 the same diagnostic mechanisms operate but no alarm/adaptation is emitted.
 """
 from __future__ import annotations
+import copy
 import math
 import torch
 from .config import DetectorConfig
@@ -116,7 +117,7 @@ class ThreeSignalCUSUM:
         return self.last_conflict
 
     def state_dict(self) -> dict:
-        return {key: getattr(self, key) for key in (
+        return {key: copy.deepcopy(getattr(self, key)) for key in (
             "steps", "cusum", "volatility", "active", "active_duration",
             "rate_proxy", "acceleration_proxy", "fast", "persistent",
             "last_kl", "last_conflict", "fast_grad", "slow_grad",

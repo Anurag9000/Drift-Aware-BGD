@@ -1,5 +1,6 @@
 """Task-free causal predictive-surprise detector and gradient-change diagnostics."""
 from __future__ import annotations
+import copy
 from dataclasses import asdict, dataclass
 import math
 import torch
@@ -133,7 +134,7 @@ class VolatilityDetector:
         return self.last_conflict
 
     def state_dict(self) -> dict:
-        return {k: getattr(self, k) for k in (
+        return {k: copy.deepcopy(getattr(self, k)) for k in (
             "steps", "reference_mean", "reference_m2", "reference_count",
             "fast", "persistent", "volatility", "active", "high_streak",
             "low_streak", "last_alarm_step", "last_conflict", "history_grad",

@@ -43,3 +43,10 @@ def test_stationary_false_alarm_windows_exclude_only_post_onset_batches():
     events=[{"index":0,"start":10,"end":10}]
     result=stable_false_alarm_rate([10,11],events,20,tolerance=1)
     assert result["alarms_during_stable_steps"]==1
+
+
+def test_matched_alarm_after_a_long_ramp_is_not_also_a_false_alarm():
+    from drift_aware_bgd.metrics import stable_false_alarm_rate
+    events=[{"index":0,"start":10,"end":50}]
+    assert detection_metrics([53],events,100,tolerance=5)["matched"]==1
+    assert stable_false_alarm_rate([53],events,100,tolerance=5)["alarms_during_stable_steps"]==0

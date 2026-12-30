@@ -157,11 +157,11 @@ def test_matrix_normal_kl_matches_explicit_dense_kronecker_gaussian():
     vec_delta=(ma-na).T.contiguous().reshape(-1)
     k=vec_delta.numel()
     expected=0.5*(
-        torch.trace(torch.linalg.solve(covariance_new,covariance_old)) +
-        torch.dot(vec_delta,torch.linalg.solve(covariance_new,vec_delta)) -
+        torch.trace(torch.linalg.solve(covariance_old,covariance_new)) +
+        torch.dot(vec_delta,torch.linalg.solve(covariance_old,vec_delta)) -
         k +
-        torch.linalg.slogdet(covariance_new).logabsdet -
-        torch.linalg.slogdet(covariance_old).logabsdet)
+        torch.linalg.slogdet(covariance_old).logabsdet -
+        torch.linalg.slogdet(covariance_new).logabsdet)
     assert opt.kl_from(before,per_parameter=False)==pytest.approx(
         float(expected),rel=1e-5,abs=1e-5)
     assert opt.kl_from(before)==pytest.approx(float(expected)/k,rel=1e-5)

@@ -109,6 +109,8 @@ def test_parallel_plan_mismatch_and_invalid_gpu_choice_rejected(tmp_path,monkeyp
 def test_invalid_requested_gpu_fails_before_log_directory_creation(tmp_path,monkeypatch):
     monkeypatch.setattr(parallel_dispatch,"source_fingerprint",lambda:"c"*64)
     monkeypatch.setattr(parallel_dispatch,"_available_cuda_ids",lambda:(0,))
+    # A masked parent environment is a different, earlier refusal.
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES",raising=False)
     path=_plan(tmp_path,2)
     out=tmp_path/"no_gpus"
     with pytest.raises(RuntimeError,match="Unavailable CUDA"):

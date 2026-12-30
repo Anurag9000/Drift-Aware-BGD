@@ -56,7 +56,8 @@ class PointOptimizer:
         return {"kind": self.cfg.optimizer, "has_bayesian_posterior": False}
 
     def state_dict(self) -> dict:
-        return {"optimizer": self.optimizer.state_dict(), "last_g": self.last_g}
+        return {"optimizer": self.optimizer.state_dict(),
+                "last_g": {n: v.clone() for n, v in self.last_g.items()}}
 
     def load_state_dict(self, state: dict) -> None:
         self.optimizer.load_state_dict(state["optimizer"])

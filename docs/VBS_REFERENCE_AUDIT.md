@@ -10,7 +10,9 @@ VBS maintains a beam of multiple alternative Bayesian hypotheses about change/no
 
 The untouched MIT-licensed original source snapshot is preserved under `upstream/vbs_original`: 17 selected toy, real-data, neural-learning and supporting text/code files. The integrity verifier checks their original Git blob IDs. The common code fingerprint now includes the vendored VBS Python files so changes invalidate prior run provenance.
 
-## Not yet implemented
+## Not yet implemented at the time of the source snapshot
+
+Superseded in part: the sections below describe the PyTorch adaptation added afterwards. Published-experiment reproduction and compute matching remain open.
 
 - A source-equivalent PyTorch neural variational-hypothesis posterior/updater.
 - Source-equivalent log evidence/ELBO scores, change prior/broadening, hypothesis branching, beam pruning and predictive mixture.

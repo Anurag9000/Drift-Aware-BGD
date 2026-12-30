@@ -31,6 +31,8 @@ To plan confirmatory original-BGD proposal studies:
     python -m drift_aware_bgd plan \
         --config configs/original_bgd_balanced_reference.json \
         --cusum-calibration results/calibration/proposal_cusum.json \
+        --cusum-audit results/calibration/proposal_cusum_audit.json \
+        --closed-loop-audit results/calibration/proposal_closed_loop_audit.json \
         --constant-budget results/calibration/constant_budget.json \
         --stage proposal --seeds 41,42,43,44,45 \
         --plan-path results/plans/proposal_main.jsonl

@@ -43,9 +43,14 @@ def _model_optimizer(cfg: RunConfig, device: torch.device):
         model = CIFARSmallCNN(cfg.model)
     else:
         model = MNISTMLP(cfg.model)
-    model = model.to(device)
+    # Same precision and diagnostic optimizer class as train_run.
+    model = model.to(device=device, dtype=(torch.float64 if
+                     cfg.bgd.track_b_precision == "float64" else torch.float32))
     if cfg.bgd.optimizer == "bgd":
         opt_type = OriginalBGDAdapter if cfg.bgd.backend == "original" else DiagonalBGD
+        if cfg.bgd.track_b_variant != "standard":
+            from .track_b_mechanisms import TrackBDiagnosticBGD
+            opt_type = TrackBDiagnosticBGD
         optimizer = opt_type(model, cfg.bgd)
     elif cfg.bgd.optimizer == "foo_vb":
         optimizer = MatrixFOOVB(

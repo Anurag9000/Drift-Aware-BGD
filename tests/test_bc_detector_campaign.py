@@ -71,3 +71,15 @@ def test_fresh_run_configs_enforce_sum_gradient_and_b512(tmp_path):
     assert cfg["detector"]["enabled"] is False
     assert cfg["detector"]["mode"] == "proposal_cusum"
     assert cfg["diffusion"]["mode"] == "none"
+
+
+def test_frozen_selection_is_reused_only_for_the_same_source(tmp_path):
+    import json
+    import pytest
+    frozen = loaded("bc_rerun.py")["selection_is_frozen"]
+    assert not frozen(tmp_path, "a"*64)
+    (tmp_path/"drift_audit.json").write_text(json.dumps({"source_fingerprint": "a"*64}))
+    (tmp_path/"rate_cusum.json").write_text("{}")
+    assert frozen(tmp_path, "a"*64)
+    with pytest.raises(RuntimeError, match="another source"):
+        frozen(tmp_path, "b"*64)

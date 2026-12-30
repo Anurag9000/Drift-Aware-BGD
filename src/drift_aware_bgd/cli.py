@@ -5,7 +5,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 from .config import RunConfig
-from .data import load_mnist, make_synthetic
+from .data import make_synthetic
 from .experiments import planned_configs, write_plan, read_plan, validate_run, aggregate
 from .training import train_run
 from .evaluation_targets import canonical_targets
@@ -129,7 +129,8 @@ def _base_config(args) -> RunConfig:
                 raise ValueError(f"Frozen CUSUM source stream protocol mismatch: {field}")
         if stationary_protocol.get("prediction_interval") != cfg.prediction_interval:
             raise ValueError("Frozen CUSUM prediction interval mismatch")
-        signal_policy = frozen.get("signal_policy") or {}
+        from .proposal_calibration import complete_signal_policy
+        signal_policy = complete_signal_policy(frozen.get("signal_policy"))
         for field, expected in signal_policy.items():
             if expected is not None:
                 actual = getattr(cfg.detector, field)
@@ -1456,7 +1457,8 @@ def main(argv=None) -> None:
     cfg = _base_config(args)
     if args.command == "download":
         if cfg.stream.name != "synthetic":
-            pools = load_mnist(cfg.stream)
+            from .replay_main import _dataset
+            pools = _dataset(cfg, "data", True)
             print(json.dumps({"train": len(pools[0][1]), "validation": len(pools[1][1]),
                               "test": len(pools[2][1])}))
         else:

@@ -4,6 +4,7 @@ Small synthetic CPU jobs; no training task IDs or hidden change indicators.
 These tests are NOT evidence of original NeurIPS neural VBS reproduction.
 """
 from dataclasses import replace
+import argparse
 import copy
 import json
 from pathlib import Path
@@ -122,10 +123,11 @@ def test_wrong_neural_architecture_and_corruption_are_rejected():
     name=next(iter(tampered["hypotheses"][0]["mean"]))
     tampered["hypotheses"][0]["mean"][name][0,0]=float("nan")
     before=base.state_dict()
+    kept=argparse.Namespace(hypotheses=copy.deepcopy(base.hypotheses))
     with pytest.raises(ValueError,match="nonfinite"):
         base.load_state_dict(tampered)
     assert before["steps"]==base.steps
-    same_hypotheses(base,base)
+    same_hypotheses(kept,base)
 
 
 def tiny_cfg(path):
@@ -558,3 +560,15 @@ def test_vbs_replay_detects_forged_plausible_accuracy(tmp_path):
     assert not replay["valid"]
     assert any("heldout replay accuracy mismatch" in p
                for p in replay["problems"])
+
+
+def test_resuming_after_the_final_checkpoint_reproduces_the_report(tmp_path):
+    cfg=tiny_cfg(tmp_path/"done")
+    first=run_vbs_experiment(cfg,eval_split="validation")
+    # Crash window: final checkpoint published, summary not yet written.
+    (tmp_path/"done"/"vbs_summary.json").unlink()
+    again=run_vbs_experiment(cfg,eval_split="validation",resume=True)
+    assert again["heldout"]==first["heldout"]
+    for key in ("evaluation_forwards","prediction_forwards","online_prediction_forwards"):
+        assert again[key]==first[key]
+    assert validate_vbs_experiment(cfg.output_dir)["valid"]

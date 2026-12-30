@@ -27,6 +27,23 @@ from .metric_integrity import audit_metric_consistency
 from .temporal_audit import audit_temporal_volatility
 
 
+def _rescale_detector(det, step_ratio: int):
+    """Keep detector memory and dwell fixed in observed examples, not updates."""
+    def decay(value: float) -> float:
+        return value ** (1.0/step_ratio)
+    return replace(
+        det,
+        warmup_steps=det.warmup_steps*step_ratio,
+        cooldown_steps=det.cooldown_steps*step_ratio,
+        alarm_consecutive=det.alarm_consecutive*step_ratio,
+        quiet_consecutive=det.quiet_consecutive*step_ratio,
+        fast_decay=decay(det.fast_decay),
+        persistent_decay=decay(det.persistent_decay),
+        gradient_decay=decay(det.gradient_decay),
+        reference_rate=1.0-decay(1.0-det.reference_rate),
+    )
+
+
 def planned_configs(base: RunConfig, *, stage: str = "main",
                     seeds=(41, 42, 43, 44, 45)) -> list[RunConfig]:
     """No jobs run from planning. Main matrix: 5 rates x 3 severities x
@@ -107,6 +124,11 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
             if seed in SEED_ROLES["confirmatory"]:
                 raise ValueError("Engineering pilots cannot use frozen scientific seeds 41-45")
             assert_reserved_seed_separation(seed, seed, role="engineering")
+    if (stage == "batch_ablation" and base.detector.enabled
+            and base.detector.mode == "proposal_cusum"):
+        raise ValueError(
+            "Frozen CUSUM statistics hold for one batch size; "
+            "a batch size sweep needs its own calibration per size")
     jobs = []
     scenarios = ("balanced",) if stage != "stress" else (
         "stationary", "stationary_chunks", "recurrence", "pulse", "rapid_switch", "trajectory", "paper_profile")
@@ -155,8 +177,9 @@ def planned_configs(base: RunConfig, *, stage: str = "main",
                             step_ratio = base.stream.batch_size // batch
                             eval_interval = base.evaluation_interval * step_ratio
                             checkpoint_interval = base.checkpoint_interval * step_ratio
-                            det = replace(base.detector,
-                                          warmup_steps=base.detector.warmup_steps*step_ratio)
+                            det = _rescale_detector(base.detector, step_ratio)
+                            diffusion = replace(
+                                diffusion, strength=diffusion.strength/step_ratio)
                         else:
                             eval_interval = base.evaluation_interval
                             checkpoint_interval = base.checkpoint_interval
@@ -774,6 +797,10 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "false_alarms_per_1000": summary["detection"][
                 "false_alarms_per_1000_batches"],
             "detection_delay": summary["detection"]["mean_detection_delay"],
+            "detection_recall": summary["detection"]["recall"],
+            "detection_f1": summary["detection"]["f1"],
+            "detection_matched": summary["detection"]["matched"],
+            "detection_transition_count": summary["detection"]["transition_count"],
             "wall_seconds": summary["wall_seconds"],
         })
     out = Path(output)
@@ -819,7 +846,9 @@ def aggregate(plan: str | Path, output: str | Path) -> dict:
             "final_plasticity_fraction_below_10pct",
             "final_effective_mean_update_coeff",
             "final_posterior_entropy_nats","final_gradient_rms",
-            "false_alarms_per_1000", "detection_delay", "wall_seconds")
+            "false_alarms_per_1000", "detection_delay",
+            "detection_recall", "detection_f1", "detection_matched",
+            "detection_transition_count", "wall_seconds")
     with (out/"all_validated_runs.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=keys)
         writer.writeheader()

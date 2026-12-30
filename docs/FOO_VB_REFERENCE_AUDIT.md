@@ -16,9 +16,9 @@ The source's continuous experiment actually uses unpadded 28x28 MNIST (despite t
 
 Implemented: byte-for-byte upstream snapshot, five-file integrity verifier, full-source fingerprint inclusion, isolated matrix-normal sample/mean-update/fixed-point solver, and mathematical regression tests.
 
-NOT yet implemented: complete modern FOO-VB parameter groups, gradient accumulators E_a/E_b, A/B updates over full sequential minibatches, deterministic checkpointing for all factors, original-author end-to-end numerical trajectory parity, compute-matched experimental settings, or independent GPU scientific baselines.
+Since implemented in `foo_vb_matrix.py` (selected by `bgd.optimizer=foo_vb`): per-layer parameter groups, gradient accumulators E_a/E_b, A/B updates over sequential minibatches and factor checkpointing. NOT established: original-author end-to-end numerical trajectory parity, compute-matched experimental settings, or validated scientific baselines.
 
-FOO-VB must remain excluded from validated comparison tables until those requirements are met; its source preservation and mathematical primitives do not constitute a working model pipeline.
+FOO-VB must remain excluded from validated comparison tables until those requirements are met; a working optimizer is not by itself a validated baseline.
 
 ## Standalone matrix optimizer, current implementation status
 

@@ -145,3 +145,15 @@ def test_confirmatory_inference_never_allows_missing_pairs(tmp_path,monkeypatch)
             treatment="proposal_selective",control="none",
             metrics=("prequential_nll",),bootstrap_samples=100,
             allow_incomplete_pairs=True)
+
+
+def test_single_contrast_confirmatory_report_names_omitted_methods(tmp_path,monkeypatch):
+    plan,csv_file,_,_,_,_,_=_setup(tmp_path,monkeypatch)
+    result=analyze_multitest_csv(
+        str(csv_file),str(tmp_path/"single.json"),
+        confirmatory_plan=str(plan),
+        expected_total_jobs=2,expected_pairing_strata=1,
+        required_methods=("none","proposal_selective","proposal_global"),
+        treatment="proposal_selective",control="none",
+        metrics=("prequential_nll",),bootstrap_samples=100)
+    assert result["uncorrected_required_methods"]==["proposal_global"]

@@ -424,8 +424,8 @@ def execute(j,spec,root,data_root,device,allow_infra_retry):
 
 def passive_report(jobs,root):
     """Prequential replay, calibration and audit are independent of drift truth."""
-    from .passive_alarm_calibration import _simulate
-    from .metrics import detection_metrics
+    from drift_aware_bgd.passive_alarm_calibration import _simulate
+    from drift_aware_bgd.metrics import detection_metrics
     grids={"page_hinkley":(2.,5.,10.,20.,50.,100.),
            "adwin":(.0001,.0005,.001,.002,.01,.05),
            "bocpd":(.05,.1,.2,.4,.6,.8,.95)}
