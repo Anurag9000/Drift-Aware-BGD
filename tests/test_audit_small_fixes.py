@@ -232,3 +232,14 @@ def test_readme_names_bgd_correctly_and_says_when_schedules_are_frozen():
     assert "BDG" not in readme
     paragraph = readme.split("- The source-first primary launcher", 1)[1].split("```", 1)[0]
     assert "PARALLEL_GPU_IDS" in paragraph
+
+
+def test_pipeline_mode_table_lists_every_calibration_gate():
+    text = (Path(__file__).resolve().parents[1] / "docs" / "SOURCE_FIRST_PIPELINE.md").read_text()
+    rows = {line.split("|")[1].strip(): line for line in text.splitlines() if line.startswith("| ")}
+    assert "9720" in rows["calibrate"] and "9721" in rows["calibrate"]
+    assert rows["calibrate"].index("9720") < rows["calibrate"].index("9702")
+    for mode in ("pilot", "primary"):
+        assert "all four frozen calibration and audit files" in rows[mode]
+    for step in ("integrity verifiers", "requirement audit", "FOO-VB"):
+        assert step in rows["verify"]

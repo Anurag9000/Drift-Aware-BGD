@@ -4,10 +4,10 @@ Use `bash scripts/run_source_first_pipeline.sh <mode>` from a clean, fully insta
 
 | Mode | Actual action |
 |---|---|
-| verify | Compile source, execute the complete pytest suite, run the synthetic integration smoke suite; stop on first failure |
-| calibrate | Verify, fit CUSUM normalizers (9701), select CUSUM thresholds (9703–9705), run a no-retuning stationary audit (9706–9707), then fit matched injected-Q budget (9702, 9710, 9711); stop on any failed gate |
-| pilot | Verify, require both frozen calibrations, plan 12 engineering jobs using seed 901, execute `LIMIT` jobs |
-| primary | Verify, require both calibrations, plan 300 paired confirmatory jobs using frozen scientific seeds 41–45, execute `LIMIT` jobs |
+| verify | Run the three upstream integrity verifiers, compile source, execute the complete pytest suite, write the requirement audit, run the synthetic integration and matrix FOO-VB smoke suites; stop on first failure |
+| calibrate | Verify, fit CUSUM normalizers (9701), select CUSUM thresholds (9703–9705), run a no-retuning stationary audit (9706–9707), run the active closed-loop stationary audit (9720, 9721), then fit matched injected-Q budget (9702, 9710, 9711); stop on any failed gate |
+| pilot | Verify, require all four frozen calibration and audit files (CUSUM, passive audit, closed-loop audit, injected-Q budget), plan 12 engineering jobs using seed 901, execute `LIMIT` jobs |
+| primary | Verify, require all four frozen calibration and audit files, plan 300 paired confirmatory jobs using frozen scientific seeds 41–45, execute `LIMIT` jobs |
 | paper | Verify, run the modern source-original ten-domain historical emulation; this is not a bitwise 2019 reproduction |
 
 `pilot` runs one job by default (`LIMIT=1`). `primary` runs all 300 jobs by default (`LIMIT=0`) on the held-out test split, so set a positive `LIMIT` to run only part of it. Failures keep their seed and configuration identity; they must not be replaced based on accuracy. The runner refuses inconsistent completed manifests and hash mismatches.
