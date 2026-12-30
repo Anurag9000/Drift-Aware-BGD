@@ -331,7 +331,7 @@ hardware-verified** workflows:
   are chosen solely from paired validation runs and checked on disjoint
   reserved audit seeds; failed independent Q-budget audits refuse
   positive scientific claims.
-- [BDG posterior plasticity and variance diagnostics](docs/POSTERIOR_VARIANCE_DIAGNOSTICS.md)
+- [BGD posterior plasticity and variance diagnostics](docs/POSTERIOR_VARIANCE_DIAGNOSTICS.md)
   through the original BGD posterior summary and `audit-variance`.
   The source code now reports `eta*sigma^2` effective mean-update
   coefficients, normalized uncertainty, Gaussian posterior entropy and
@@ -426,9 +426,9 @@ The newest implementation increment adds:
   18 rate × pulse-length × severity environmental conditions, separate
   pre-return competence from new post-return recovery, and preserve
   censored/unobserved outcomes in scientifically audited summaries.
-- The source-first primary launcher now automatically freezes and
-  verifies schedule receipts and audits exact factorial completeness
-  before bounded GPU training.
+- The source-first primary launcher audits exact factorial completeness
+  before training. When `PARALLEL_GPU_IDS` is set (bounded GPU
+  dispatch), it also freezes and verifies schedule receipts.
 
 ```bash
 python -m drift_aware_bgd freeze-schedules \

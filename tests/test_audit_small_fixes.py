@@ -225,3 +225,10 @@ def test_docs_have_no_escaped_backticks_and_close_every_code_fence():
         if "\\`" in text or fences % 2:
             broken.append(path.name)
     assert broken == []
+
+
+def test_readme_names_bgd_correctly_and_says_when_schedules_are_frozen():
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    assert "BDG" not in readme
+    paragraph = readme.split("- The source-first primary launcher", 1)[1].split("```", 1)[0]
+    assert "PARALLEL_GPU_IDS" in paragraph
