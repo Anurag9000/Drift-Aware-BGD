@@ -213,3 +213,15 @@ def test_docs_state_the_foo_vb_kl_direction_that_the_code_computes():
         text = _doc(name)
         assert "KL(q_previous || q_updated)" not in text
         assert "q(previous)||q(updated)" not in text
+
+
+def test_docs_have_no_escaped_backticks_and_close_every_code_fence():
+    """An escaped backtick turns a code block into run-together text on GitHub."""
+    root = Path(__file__).resolve().parents[1]
+    broken = []
+    for path in [root / "README.md", *sorted((root / "docs").rglob("*.md"))]:
+        text = path.read_text(encoding="utf-8")
+        fences = sum(line.lstrip().startswith(("```", "~~~")) for line in text.splitlines())
+        if "\\`" in text or fences % 2:
+            broken.append(path.name)
+    assert broken == []

@@ -63,15 +63,15 @@ this explicitly named rate measure.
 For the analytic Gaussian benchmark, a second evaluation is computed
 using exact population joint total variation of (X,Y) when the mixture
 has a supported two-domain representation. The separate
-\`gaussian_population_joint_tv_rate\` trace must **not** be conflated
+`gaussian_population_joint_tv_rate` trace must **not** be conflated
 with latent source-ID total variation or with marginal image TV P(X).
 
 ## Artifacts
 
 Each completed run stores:
 
-- \`latent_rate_diagnostics\`: signed lag curve, rare-change AP and prevalence;
-- \`gaussian_population_rate_diagnostics\`: the separate analytic population
+- `latent_rate_diagnostics`: signed lag curve, rare-change AP and prevalence;
+- `gaussian_population_rate_diagnostics`: the separate analytic population
   measure, or an explicit unavailable/not-applicable status.
 
 The scientific validator independently recomputes these from the
@@ -87,11 +87,11 @@ automatic triggers to change hyperparameters or exclude evidence.
 
 After installing the repository in a GPU-independent environment:
 
-\`\`\`bash
+```bash
 python -m pytest -q tests/test_drift_rate_diagnostics.py
 python -m pytest -q tests/test_drift_rate_e2e.py
 python -m pytest -q tests/test_stagewise_diagnostics.py
-\`\`\`
+```
 
 For frozen experimental results, use the independently validated
 aggregation and analysis pipeline. Never optimize the detector's

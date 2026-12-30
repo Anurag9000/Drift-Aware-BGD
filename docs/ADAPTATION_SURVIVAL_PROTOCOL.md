@@ -9,13 +9,13 @@ evaluation snapshots. None of the hidden event metadata is fed into BGD or
 the drift detector.
 
 For a transition whose first changed minibatch has zero-based stream position
-\`s\`, the first completed affected update is \`s+1\`. The last permitted
+`s`, the first completed affected update is `s+1`. The last permitted
 evaluation belongs to this event and is at or before the *next* transition
 onset. Subsequent learning is **never** used to mark an earlier transition as
 recovered.
 
-A reference attainment requires \`consecutive\` scheduled held-out evaluations
-meeting \`accuracy >= reference - tolerance\`:
+A reference attainment requires `consecutive` scheduled held-out evaluations
+meeting `accuracy >= reference - tolerance`:
 
 - **First crossing:** first successful evaluation in a qualifying sequence;
   useful retrospectively but not available as a confirmed recovery at the time.
@@ -39,25 +39,25 @@ recovery population without that advantage being reflected in the curve.
 
 ## Kaplan–Meier and restricted mean
 
-Let \`n_j\` be recovery episodes at risk immediately before measured follow-up
-duration \`t_j\`, \`d_j\` the recoveries confirmed at that duration and \`c_j\`
+Let `n_j` be recovery episodes at risk immediately before measured follow-up
+duration `t_j`, `d_j` the recoveries confirmed at that duration and `c_j`
 the episodes censored at that duration. The descriptive curve is:
 
-\`\`\`text
+```text
 S(t) = product over t_j <= t of (1 - d_j/n_j)
 risk after t_j = n_j - d_j - c_j
-\`\`\`
+```
 
 Confirmed recovery and censoring at the same timestamp share the same
 pre-event risk set. Censored cases do not reduce the survival probability,
 only subsequent risk-set size. Time is measured in completed minibatch
 updates from the first shifted update.
 
-If the user specifies a common \`--tau\`, the restricted mean unconfirmed
-duration is \`integral_0^tau S(t) dt\`. A horizon beyond the last observed event is identifiable only if the
+If the user specifies a common `--tau`, the restricted mean unconfirmed
+duration is `integral_0^tau S(t) dt`. A horizon beyond the last observed event is identifiable only if the
 at-risk Kaplan–Meier survival probability has reached zero through confirmed
 recoveries. Unresolved positive survival after the last censored observation
-must not be extrapolated. Use a predeclared \`tau\` supported by
+must not be extrapolated. Use a predeclared `tau` supported by
 each compared method; do not cherry-pick a favorable horizon.
 
 **Limitations:** events within one continual-learning model and repeated
@@ -71,28 +71,28 @@ endpoints and sensitivity analysis of censoring assumptions.
 
 After executing and validating the declared research jobs, aggregate them:
 
-\`\`\`bash
+```bash
 python -m drift_aware_bgd aggregate \
   --plan-path results/plans/proposal.jsonl \
   --output results/aggregated
-\`\`\`
+```
 
-Outputs include \`all_validated_runs.csv\`, \`adaptation_events.csv\` and
-\`audit.json\`. The event file records per-transition status, onset,
+Outputs include `all_validated_runs.csv`, `adaptation_events.csv` and
+`audit.json`. The event file records per-transition status, onset,
 reference target, first crossing, confirmation delay, measured follow-up and
 all exact experiment identity keys.
 
 For an explicitly matched seed-level descriptive report:
 
-\`\`\`bash
+```bash
 python -m drift_aware_bgd analyze-adaptation \
   --csv results/aggregated/adaptation_events.csv \
   --output results/analysis/adaptation_survival.json
-\`\`\`
+```
 
-Optionally provide a predeclared \`--tau 100\` (completed minibatch updates).
+Optionally provide a predeclared `--tau 100` (completed minibatch updates).
 The command refuses failed planned runs or incomplete seed sets by default.
-\`--allow-incomplete\` is a conspicuous **exploratory** override and never
+`--allow-incomplete` is a conspicuous **exploratory** override and never
 converts incomplete results into confirmatory scientific evidence.
 
 Stationary zero-transition controls are recognized by their explicit zero
@@ -101,18 +101,18 @@ actual transitions but missing event rows fails the audit.
 
 ## Verification evidence
 
-The exact committed \`adaptation_survival.py\` blob
-\`6e7a48549612e30ed5c1108255b1000758d2f0c2\` and
-\`adaptation_event_analysis.py\` blob
-\`868b4d40536cf04003c62fc7c2b1f0a5d07c9f57\`
+The exact committed `adaptation_survival.py` blob
+`6e7a48549612e30ed5c1108255b1000758d2f0c2` and
+`adaptation_event_analysis.py` blob
+`868b4d40536cf04003c62fc7c2b1f0a5d07c9f57`
 were reproduced byte-for-byte in a local Python 3.13 environment.
-\`git hash-object\` matched both GitHub content blobs and the isolated
+`git hash-object` matched both GitHub content blobs and the isolated
 pytest cases completed **15 passed**. These tests cover pure KM/RMST
 arithmetic, censored and pre-existing outcomes, invalid durations, complete
 seed matching, dataset identity, schedule identity, missing results, and
 stationary no-change controls.
 
-The *integrated* \`training.py\`, \`experiments.py\`, complete repository pytest
+The *integrated* `training.py`, `experiments.py`, complete repository pytest
 suite, dataset pipeline, CUDA training, and science experiments are **not**
 verified by this isolated pass. GitHub-hosted Actions jobs are still failing
 without executed-test steps being available through the connection. No

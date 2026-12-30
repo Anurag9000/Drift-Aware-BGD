@@ -3,7 +3,7 @@
 The original research's old calibrate-constant command freezes **mean detector
 volatility**, which is not an injected-variance-matched comparator and remains
 named as such. The proposal's new calibrate-proposal-constant command uses
-actual \`added_variance_mean\` from completed original-BGD selective-adaptation
+actual `added_variance_mean` from completed original-BGD selective-adaptation
 validation runs, separate from the confirmatory five seeds 41–45.
 
 For uniform initial standard deviation sigma0, the proposal-global/constant
@@ -43,7 +43,7 @@ To plan confirmatory original-BGD proposal studies:
         --plan-path results/plans/proposal_main.jsonl
 
 A proposal pilot without a proven matched constant may use the explicitly
-exploratory \`proposal_pilot\` plan. The confirmatory \`proposal\` stage
+exploratory `proposal_pilot` plan. The confirmatory `proposal` stage
 rejects missing frozen process-noise budget provenance.
 
 ## Scope of the equal-budget match
