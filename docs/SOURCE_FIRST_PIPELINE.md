@@ -10,7 +10,7 @@ Use `bash scripts/run_source_first_pipeline.sh <mode>` from a clean, fully insta
 | primary | Verify, require both calibrations, plan 300 paired confirmatory jobs using frozen scientific seeds 41–45, execute `LIMIT` jobs |
 | paper | Verify, run the modern source-original ten-domain historical emulation; this is not a bitwise 2019 reproduction |
 
-Default `LIMIT=1` is an explicit safety guard for the pilot and primary modes. To execute all 300 after the validation stages pass, use `LIMIT=0 DEVICE=cuda bash scripts/run_source_first_pipeline.sh primary`. Failures keep their seed and configuration identity; they must not be replaced based on accuracy. The runner refuses inconsistent completed manifests and hash mismatches.
+`pilot` runs one job by default (`LIMIT=1`). `primary` runs all 300 jobs by default (`LIMIT=0`) on the held-out test split, so set a positive `LIMIT` to run only part of it. Failures keep their seed and configuration identity; they must not be replaced based on accuracy. The runner refuses inconsistent completed manifests and hash mismatches.
 
 Calibration sources must be complete, distinct-seed, validation-only streaming runs. These are independent random-seed replicates; they are NOT guaranteed to use disjoint underlying MNIST examples. The detector source comes from stationary seed 9701; the injected process-noise budget comes from a separate 9702-seed validation stream. Both frozen documents are bound to the exact code source fingerprint. Any implementation change invalidates their use until calibration is repeated on the new revision.
 

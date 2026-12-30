@@ -131,3 +131,10 @@ def test_foo_resume_refuses_a_different_solver_device(tmp_path, monkeypatch):
     monkeypatch.setenv("DRIFT_BGD_FOO_SOLVER_DEVICE", "cpu")
     with pytest.raises(ValueError, match="solver device"):
         train_run(cfg, resume=True)
+
+
+def test_ci_installs_the_extras_that_the_suite_needs():
+    """CI failed on every push: a test fits MixedLM but CI installed only [test]."""
+    from pathlib import Path
+    workflow = (Path(__file__).resolve().parents[1]/".github"/"workflows"/"ci.yml").read_text()
+    assert 'pip install -e ".[test,stats,plot]"' in workflow

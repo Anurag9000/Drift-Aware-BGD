@@ -161,3 +161,9 @@ def test_run_plan_enforces_validation_after_every_newly_trained_job():
     assert 'verified = validate_run(out)' in block
     assert 'verified["config_digest"] != job.digest()' in block
     assert 'status": "completed_validated"' in block
+
+
+def test_pipeline_doc_states_the_real_primary_job_limit():
+    text=(Path(__file__).resolve().parents[1]/"docs"/"SOURCE_FIRST_PIPELINE.md").read_text()
+    assert "guard for the pilot and primary" not in text
+    assert "`primary` runs all 300 jobs by default" in text

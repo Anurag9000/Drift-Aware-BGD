@@ -18,7 +18,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[test]"
+          python -m pip install -e ".[test,stats,plot]"
       - name: Verify original BGD, FOO-VB and VBS source blobs
         run: |
           python scripts/verify_upstream_integrity.py
