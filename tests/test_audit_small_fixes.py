@@ -260,3 +260,16 @@ def test_math_spec_states_the_proposal_method_and_labels_the_exploratory_one():
         assert piece in cusum
     config = (root / "src" / "drift_aware_bgd" / "config.py").read_text(encoding="utf-8")
     assert "cusum_high hysteresis" not in config
+
+
+def test_pilot_run_config_uses_no_seed_reserved_for_another_role():
+    # F-063: the pilot ran its model on the detector-normalizer calibration seed.
+    import json
+    from pathlib import Path
+
+    from drift_aware_bgd.seed_splits import assert_reserved_seed_separation
+
+    path = Path(__file__).resolve().parents[1] / "configs" / "proposal_balanced_run.json"
+    config = json.loads(path.read_text())
+    assert_reserved_seed_separation(
+        config["seed"], config["stream"]["training_seed"], role="engineering")

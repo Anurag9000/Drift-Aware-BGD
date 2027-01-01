@@ -30,7 +30,7 @@ The run configuration must share the model and BGD settings of the calibration c
 
 Run the same stream and seed with --method none, proposal_global, and proposal_constant as declared comparisons. The constant diffusion strength/level must be frozen from separate validation data, not after inspecting held-out results.
 
-**Stability warning.** With the published settings used by these two configurations (`std_init` 0.06, `mean_eta` 1, original initialisation), plain BGD diverged within 100 steps for 6 of 10 training seeds tried (1, 3, 4, 5, 6, 42) on an RTX 3050; at `mean_eta` 0.5 nine of nine completed. The run configuration uses seed 7, which completes. Decide the learning-rate factor on validation data before the study, apply it to the calibration and run configurations alike, and report every diverged run.
+**Stability warning.** With the published settings used by these two configurations (`std_init` 0.06, `mean_eta` 1, original initialisation), plain BGD can diverge within 100 steps, and which seeds do so depends on the hardware. On an RTX 3050, 6 of 10 training-stream seeds tried (1, 3, 4, 5, 6, 42) diverged at `mean_eta` 1 and nine of nine completed at 0.5. On a Tesla V100 with model seed 9701, 4 of 10 (3, 5, 7, 8) diverged at `mean_eta` 1 and 1 of 10 (3) at 0.5, so a smaller factor reduces divergence but does not rule it out. The run configuration uses seed 901, the seed reserved for engineering runs, for both the model and the training stream. Decide the learning-rate factor on validation data before the study, apply it to the calibration and run configurations alike, and report every diverged run.
 
 ## Scientific restrictions
 
